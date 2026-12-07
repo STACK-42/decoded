@@ -102,6 +102,7 @@ Nothing. The exam-stack block (since 2026-11-06, over #68's inline practice ques
 
 Newest first. One line per run: date and run, what was done, PR link, merged or open.
 
+- 2026-12-07 06:10 (run A): main moved for the first time since 2026-11-17 (the owner added the Game Development course, RabbitPlayground controls and the Logic Design foundation lessons). Merged main into #122: no conflicts; lint, type-check, all 3755 tests and the build pass, and all 312 pages fit 390 px. #122 still lands every open autopilot PR. Held runs from 2026-11-28 to 2026-12-06 pushed nothing (nothing had changed).
 - 2026-11-27 14:50 (run C): held, no changes (nothing merged, no comments).
 - 2026-11-27 10:40 (run B): held, no changes (nothing merged, no comments).
 - 2026-11-27 06:10 (run A): held, no changes (nothing merged, no comments; reasons in 2026-11-26 run B's line). Nothing merged for 10 days.
