@@ -4,7 +4,7 @@ import { Diagram } from "@/components/mdx/Diagram";
 
 # The Architecture Process and Architectural Styles
 
-Lecture 5 moves from *describing* an architecture to *building* one. It starts with vocabulary, then walks through the steps an architect follows.
+You've been handed the requirements for a new system. Where do you start? Picking the framework you like best is tempting, and it's how many projects go wrong. Lecture 5 moves from *describing* an architecture to *building* one. It gives an order to work in. Find the requirements that shape the architecture. Choose proven styles that fit them. Then check the design against those requirements, and go round again.
 
 ## Terminology review: views and styles
 
@@ -65,7 +65,7 @@ The process has three steps, and it's **iterative**: validation sends you back t
 
 ### Step 1: determine architectural requirements
 
-Architecture requirements, also called **<Term id="architecturally-significant-requirements">architecturally significant requirements</Term>** or **architecture use cases**, are essentially the quality and <Term id="non-functional-requirement">non-functional requirements</Term> of the application. They come from two sources: the **functional requirements** and the **stakeholder requirements**.
+Architecture requirements, also called **<Term id="architecturally-significant-requirements">architecturally significant requirements</Term>** or **architecture use cases**, are mostly the quality and <Term id="non-functional-requirement">non-functional requirements</Term> of the application. They come from two sources: the **functional requirements** and the **stakeholder requirements**.
 
 *Example:* "show the account balance" is a functional requirement. "Show it within 1 second for 10,000 simultaneous users" is architecturally significant: it decides caching, replication and the choice of style.
 
@@ -73,7 +73,7 @@ Architecture requirements, also called **<Term id="architecturally-significant-r
 
 Its **input** is the architecture requirements; its **outputs** are the **architecture views** and the **architecture document**. In between are two sub-steps:
 
-- **Step 2a, choose the architecture framework:** choose an overall strategy, based on proven **architecture patterns** (a.k.a. **architectural styles**).
+- **Step 2a, choose the architecture framework:** choose an overall strategy, based on proven **architecture patterns** (also called **architectural styles**).
 - **Step 2b, allocate components:** specify the individual components that make up the application, show how they fit into the overall framework, and assign them responsibilities.
 
 <BoxDiagram
@@ -108,12 +108,53 @@ The styles the lecture covers:
 - **Peer-to-peer**
 - **Pipe-and-filter**
 - **Messaging**
-- **Implicit invocation**, including publish-subscribe (e.g. Spotify) and event-based (e.g. the Eclipse IDE)
+- **Implicit invocation**, including publish-subscribe (for example, Spotify) and event-based (for example, the Eclipse IDE)
 - **Web services**
 - **Microservices**
 - also: traditional language-influenced styles (main program and subroutines; object-oriented/abstract data types) and **shared data**
 
 The next lessons cover [n-tier, client-server and peer-to-peer](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer), [pipe-and-filter and messaging](/courses/advanced-software-engineering/pipe-and-filter-and-messaging), and [all ten styles at a glance](/courses/advanced-software-engineering/ten-styles-at-a-glance).
+
+## The whole process on one small system
+
+The steps are easier to follow on a real case. A cafeteria wants an app so students can order lunch ahead and skip the queue.
+
+**Step 1: requirements.** The functional ones are simple: browse today's menu, order, pay, get a pickup number. Talking to the cafeteria manager turns up the ones that shape the architecture:
+
+| Requirement | Kind | Why it's architecturally significant |
+| --- | --- | --- |
+| Show the menu | functional | not by itself |
+| Between 12:00 and 12:15, 2,000 students order at once | quality (performance) | the system must survive a 15-minute spike, then sit almost idle |
+| An order must never be charged twice | quality (reliability) | payment needs a careful, retry-safe design |
+| The kitchen screen must keep working if the payment provider is slow | quality (availability) | kitchen and payment can't wait on each other |
+
+**Step 2a: choose styles.** A 3-tier client-server design fits the basic shape (phone app, application server, database). The kitchen requirement suggests adding messaging: once an order is paid, it's put on a queue, and the kitchen screen reads from the queue at its own pace.
+
+**Step 2b: allocate components.**
+
+<BoxDiagram
+  title="Lunch-ordering app after step 2"
+  width={640}
+  height={220}
+  nodes={[
+    { id: "app", label: "Phone app", x: 80, y: 60, w: 110, h: 40, tone: "sky" },
+    { id: "api", label: "Order service", x: 250, y: 60, w: 130, h: 40, tone: "violet" },
+    { id: "pay", label: "Payment\nprovider", x: 250, y: 165, w: 120, h: 46 },
+    { id: "db", label: "Orders DB", x: 430, y: 165, w: 110, h: 40, kind: "store" },
+    { id: "q", label: "Paid-orders\nqueue", x: 430, y: 60, w: 120, h: 46, tone: "mint" },
+    { id: "k", label: "Kitchen\nscreen", x: 585, y: 60, w: 100, h: 46, tone: "sky" },
+  ]}
+  edges={[
+    { from: "app", to: "api", label: "order" },
+    { from: "api", to: "pay", label: "charge" },
+    { from: "api", to: "db" },
+    { from: "api", to: "q", label: "paid" },
+    { from: "q", to: "k", dashed: true },
+  ]}
+  caption="Client-server for the order itself, a message queue between ordering and the kitchen."
+/>
+
+**Step 3: validation.** Walk the requirements through the design. "Payment provider is slow": the order service waits, but the kitchen keeps reading earlier orders from the queue, so that one passes. "2,000 orders in 15 minutes": one order service on one server may not keep up. That sends you **back to step 2** to run several copies of the order service behind a load balancer. That loop back is the "iterative" in the process: the first design is a draft that validation improves.
 
 <Callout tone="mint" label="Connection">
 Choosing a style is applying the [First Law](/courses/advanced-software-engineering/the-architects-role#the-laws-of-software-architecture): each style buys some qualities by giving up others. Recording why you chose it is the Second Law.
