@@ -35,12 +35,9 @@ const correctText = (prompt: string) => {
   const q = networkQuestions.find((x) => x.prompt === prompt)!;
   return q.options.find((o) => o.id === q.correctOptionId)!.text;
 };
-const wrongText = (prompt: string) => {
-  const g = generated(prompt);
-  if (g) return g.wrong;
-  const q = networkQuestions.find((x) => x.prompt === prompt)!;
-  return q.options.find((o) => o.id !== q.correctOptionId)!.text;
-};
+// An option's name is its number then its text ("1" + "62" reads "162"), so match the whole name:
+// a substring match would also pick "62" or "126" when the answer is "2".
+const option = (text: string) => new RegExp(`^\\d\\s?${escape(text)}$`);
 const currentPrompt = () => screen.getByRole("group").querySelector("p")!.textContent!;
 
 describe("course exam page", () => {
@@ -57,7 +54,7 @@ describe("course exam page", () => {
 
     for (let i = 0; i < 20; i++) {
       expect(screen.getByText(`Question ${i + 1} of 20`)).toBeTruthy();
-      fireEvent.click(screen.getByRole("radio", { name: new RegExp(escape(correctText(currentPrompt()))) }));
+      fireEvent.click(screen.getByRole("radio", { name: option(correctText(currentPrompt())) }));
       fireEvent.click(screen.getByRole("button", { name: i === 19 ? "Submit" : "Next →" }));
     }
 
@@ -74,7 +71,9 @@ describe("course exam page", () => {
     renderExam();
     fireEvent.click(await screen.findByRole("button", { name: "Start the exam" }));
     const prompt = currentPrompt();
-    fireEvent.click(screen.getByRole("radio", { name: new RegExp(escape(wrongText(prompt))) }));
+    // Any option but the right one: a generated question's distractors vary from attempt to attempt
+    const right = option(correctText(prompt));
+    fireEvent.click(screen.getAllByRole("radio").find((r) => !right.test(r.textContent!))!);
     fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0]);
     expect(screen.getByRole("alert").textContent).toMatch(/19 questions are unanswered/);
     fireEvent.click(screen.getAllByRole("button", { name: "Submit anyway" })[0]);
@@ -82,7 +81,7 @@ describe("course exam page", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("0/20");
     expect(screen.getByText("What you missed")).toBeTruthy();
     expect(screen.getAllByText("No answer")).toHaveLength(19);
-    expect(screen.getByText(correctText(prompt))).toBeTruthy();
+    expect(screen.getAllByText(correctText(prompt)).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/^Re-read: /).length).toBeGreaterThan(0);
   });
 
