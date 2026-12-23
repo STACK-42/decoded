@@ -1313,7 +1313,7 @@ export const courses: Course[] = [
       "The game loop and Unity's object model, Editor windows and transforms, C# scripting lifecycle (Update vs FixedUpdate), 2D physics, colliders vs triggers, Animator Controllers and parameters, Tags, Layers, LayerMask, OOP architecture, script debugging, and 3D fundamentals. Step through one live Rabbit and Coin platformer to see every concept run.",
     accent: "mint",
     status: "available",
-    rounds: 3,
+    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {

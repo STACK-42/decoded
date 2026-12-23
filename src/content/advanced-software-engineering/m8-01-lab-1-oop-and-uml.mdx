@@ -133,7 +133,7 @@ Read it top to bottom: the member asks the system to borrow; the system asks the
 
 ## How this lab connects to the course
 
-OOP taught you how to build classes and objects. This course goes one level up: how should the whole system be structured, which class should be responsible for what, and how should the parts interact? Those are the questions of [the SOLID principles](/courses/advanced-software-engineering/design-principles-and-srp) and of [architectural views](/courses/advanced-software-engineering/views-and-structures).
+OOP taught you how to build classes and objects (such as [Unity game scripts](/courses/game-development/tags-layers-and-oop#object-collaboration-and-oop-in-unity)). This course goes one level up: how should the whole system be structured, which class should be responsible for what, and how should the parts interact? Those are the questions of [the SOLID principles](/courses/advanced-software-engineering/design-principles-and-srp) and of [architectural views](/courses/advanced-software-engineering/views-and-structures).
 
 <Callout tone="orange" label="Common mistake">
 Choosing composition versus aggregation by how "close" two classes feel. The test is about **lifetime**: if the whole is deleted, does the part disappear too? An order's items do (composition); a department's professors don't (aggregation). A second slip is reading multiplicity from the wrong end: the number next to a class tells you how many of **that** class one object at the other end has.

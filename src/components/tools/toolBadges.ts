@@ -52,6 +52,8 @@ import {
   siDuckduckgo,
   siEslint,
   siHaskell,
+  siUnity,
+  siGodotengine,
 } from "simple-icons";
 import { Usb, Cpu, Hash, KeyRound, HardDrive, ShieldCheck } from "lucide-react";
 
@@ -184,6 +186,11 @@ export const TOOL_BADGES: Record<string, ToolBadge[]> = {
   "Images, screens and game graphics": [
     { label: "SVG", icon: siSvg, color: "#FFB13B" },
     { label: "OpenGL", icon: siOpengl, color: "#5586A4" },
+    { label: "WebGL", icon: siWebgl, color: "#990000" },
+  ],
+  "Unity and real-time game engines": [
+    { label: "Unity", icon: siUnity, color: "#000000" },
+    { label: "Godot", icon: siGodotengine, color: "#478CBF" },
     { label: "WebGL", icon: siWebgl, color: "#990000" },
   ],
   "USB and serial ports": [

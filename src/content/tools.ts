@@ -271,6 +271,16 @@ export const tools: Tool[] = [
     ],
   },
   {
+    name: "Unity and real-time game engines",
+    what: "How a 60 FPS game loop, fixed physics timesteps, state machines and C# components drive real-time games.",
+    lessons: [
+      { course: "game-development", lesson: "the-game-loop-and-unity-model", mentions: "Unity" },
+      { course: "game-development", lesson: "csharp-lifecycle-and-movement", mentions: "FixedUpdate" },
+      { course: "game-development", lesson: "physics-colliders-and-parenting", mentions: "Rigidbody2D" },
+      { course: "game-development", lesson: "animator-audio-and-camera", mentions: "Animator" },
+    ],
+  },
+  {
     name: "USB and serial ports",
     what: "How single-wire hardware interfaces turn streams of bits into bytes of data.",
     lessons: [

@@ -2,45 +2,47 @@ import { Callout, Quiz } from "@/components/mdx/MdxComponents";
 
 # Editor Windows, Transforms and Assets
 
-Opening a game engine for the first time feels like stepping into an airplane cockpit: half a dozen panels are open at once, and two of them look like lists of names while two others look like pictures of the same world. Knowing the exact job of each window saves hours of confusion in the editor and prevents easy mistakes on theory exams.
+Opening a game engine for the first time feels like stepping into an airplane cockpit: half a dozen panels are open at once, and two of them look like lists of names while two others look like pictures of the same world. Knowing the job of each window saves hours of guesswork when building a scene.
 
 ## The six Unity Editor windows
 
-Each panel in the Unity Editor owns one clear responsibility:
+Each panel in the Unity Editor has one job:
 
 | Window | Primary role | What trips people up |
 | --- | --- | --- |
-| **Hierarchy** | Lists every [GameObject](/courses/game-development/the-game-loop-and-unity-model#unitys-six-core-building-blocks) currently placed in the open scene. | It is not your folder of project files. A brand new scene starts with `Main Camera` (and `Directional Light` in 3D), never an object named `Transform`. |
-| **Project** | The main way to navigate, store, and create files and assets for the entire project (scenes, scripts, sprites, audio, prefabs). | You do not click **Add Component** here. |
-| **Inspector** | Displays and edits the properties and components of whatever object or asset is currently selected. Holds the **Add Component** button. | Edits made while Play Mode is running are discarded as soon as you stop Play Mode. |
+| **Hierarchy** | Lists every [GameObject](/courses/game-development/the-game-loop-and-unity-model#unitys-six-core-building-blocks) currently placed in the open scene. | It is separate from your project files on disk. A brand-new scene starts with `Main Camera` (and a [Directional Light](/courses/game-development/from-2d-to-3d#perspective-vs-orthographic-cameras-and-lighting) in 3D), never an object named `Transform`, because `Transform` is a component rather than a default object. |
+| **Project** | Shows and manages every project file (**asset**, defined below): scenes, scripts, sprites, audio, and prefabs. | You cannot attach components to scene objects from here. |
+| **Inspector** | Shows and edits the properties and components of whatever object or asset is selected. Holds the **Add Component** button. | Edits made while **Play Mode** (clicking Play to test the game live) is running vanish as soon as you stop Play Mode. |
 | **Scene View** | The visual workspace where you build the level and move, rotate, or scale objects. | Shows objects even when they sit outside the active camera's frame. |
-| **Game View** | Previews exactly what the player sees through the active camera during Play Mode, including UI elements. | Used for testing output, not for arranging scene geometry. |
-| **Console** | Displays **Errors** (stop compilation or execution), **Warnings** (possible problems), and **Logs** printed by `Debug.Log()`. | Always read the first error at the top; later errors often cascade from it. |
+| **Game View** | Previews what the player sees through the active camera during Play Mode, including UI elements. | Use it to test output; arrange scene objects in Scene View instead. |
+| **Console** | Displays **Errors** (stop compilation or running), **Warnings** (possible problems), and **Logs** printed by C# commands like `Debug.Log()`. | Always read the first error at the top; later errors often follow from it. |
 
 <Callout tone="orange" label="Inspector vs Project trap">
-To attach a new component to an existing GameObject, you select the object in the Hierarchy and click **Add Component** in the **Inspector** window, never in the Project window. The Project window only manages files on disk.
+Clicking a file in the Project window also displays its settings in the Inspector, so beginners often forget which object is selected and try to attach components to files on disk. To attach a component to a scene object, select that object in the **Hierarchy** first, then click **Add Component** in the **Inspector**.
 </Callout>
 
 ## Transform, Rect Transform and Scene tools
 
-Every GameObject carries a [Transform](/courses/game-development/the-game-loop-and-unity-model#unitys-six-core-building-blocks) component with three vector properties:
+Every GameObject carries a [Transform](/courses/game-development/the-game-loop-and-unity-model#unitys-six-core-building-blocks) component storing three **vectors** (groups of three numbers `(X, Y, Z)`):
 
-- **Position** locates the object in space: X for left and right, Y for up and down, and Z for forward and back.
-- **Rotation** controls orientation and is displayed in **degrees**.
-- **Scale** controls size relative to the original asset, with `(1, 1, 1)` as the default.
+- **Position** locates the object in Unity units (roughly meters, not pixels): X for left and right, Y for up and down, and Z for forward and back (kept at `0` for most 2D sprites).
+- **Rotation** sets orientation and is shown in **degrees**. Rotating a 2D sprite flat on screen spins it around the Z axis.
+- **Scale** sets size relative to the original asset, with `(1, 1, 1)` as the default. Setting `(2, 2, 1)` doubles width and height, while `(-1, 1, 1)` flips a 2D sprite horizontally.
 
-User interface elements (buttons, score labels, health bars) live inside a **Canvas**, the component that houses all UI elements. Instead of a regular Transform, UI objects use a **Rect Transform**, which adds rectangle dimensions and screen anchoring.
+For example, in our Rabbit platformer you can place the Rabbit GameObject at Position `(0, 2, 0)` with Scale `(1, 1, 1)`, place a Coin prefab at `(4, 2, 0)`, and press Play to watch Game View through `Main Camera`.
 
-In the Scene View toolbar, five tools handle editing: the **Hand (View) tool** pans the editor camera without changing any object's Transform, while the **Move**, **Rotate**, **Scale**, and **Rect** tools modify the selected object's Transform values directly.
+User interface elements (buttons, score labels, health bars) live as child GameObjects inside a GameObject carrying a **Canvas** component, which houses and renders all UI elements. UI objects inside a Canvas use a **Rect Transform** instead of a regular Transform; it adds rectangle dimensions and **screen anchoring** (pinning a UI edge or corner to the screen so a score label stays in the top-left corner at any window size).
+
+In the Scene View toolbar, five tools handle editing: the **Hand (View) tool** **pans** (slides) your editor workspace camera without changing `Main Camera` or any object's Transform, while the **Move**, **Rotate**, **Scale**, and **Rect** (for dragging and resizing UI rectangles) tools change the selected object's Transform values directly.
 
 ## Sprites, Sprite Renderer and Assets
 
-An **Asset** is any file available to your Unity project: 3D models, audio files, sprites, materials, animations, prefabs, and C# programming scripts are all assets. Related assets and their dependencies can be bundled into a `.unitypackage` **Asset Package** to share or reuse across projects.
+An **Asset** is any file available to your Unity project: 3D models, audio files, sprites, **materials** (surface color and shading definitions for 3D models), animations, prefabs, and C# scripts are all assets. Related assets and their **dependencies** (other files they rely on, such as a prefab's sprite) can be bundled into a `.unitypackage` **Asset Package** archive to share across projects.
 
-In 2D games, a **Sprite** is a 2D image used for characters, coins, platforms, or backgrounds. To make that image visible in the scene, the GameObject needs a **Sprite Renderer** component (which controls the sprite image, tint color, and sorting order). In 3D scenes, **Mesh Renderer** performs the equivalent job for 3D models.
+In 2D games, a **Sprite** is a [2D bitmap image](/courses/computer-graphics/pixels-and-the-image-grid#a-bitmap) used for characters, coins, platforms, or backgrounds. To make that image visible in the scene, the GameObject needs a **Sprite Renderer** component (which controls the sprite image, tint color, and **sorting order**, meaning which 2D sprite draws in front when two overlap). In 3D scenes, **Mesh Renderer** does the same job for 3D **meshes** (triangle surfaces forming 3D shapes).
 
 <Callout tone="orange" label="Sprite Renderer vs Rigidbody2D">
-A 2D object does not use `Rigidbody2D` to display a sprite. **Sprite Renderer** draws the image on screen; **Rigidbody2D** handles physics motion.
+Keep these two components separate: **Sprite Renderer** draws the 2D image on screen, while [Rigidbody2D](/courses/game-development/physics-colliders-and-parenting#rigidbody2d-vs-collider2d) handles 2D physics motion and gravity.
 </Callout>
 
 ## Quick check
@@ -52,27 +54,29 @@ A 2D object does not use `Rigidbody2D` to display a sprite. **Sprite Renderer** 
   questions={[
     {
       id: "gd-p-w1",
-      prompt: "Which component houses all other UI elements in Unity?",
+      prompt: "You press Play to enter Play Mode, drag the Rabbit's speed to 6 in the Inspector, and then stop Play Mode. What happens to that edit?",
       options: [
-        { id: "a", text: "Container" },
-        { id: "b", text: "UI Holder" },
-        { id: "c", text: "Canvas" },
-        { id: "d", text: "Project Window" },
+        { id: "a", text: "It saves automatically to the scene file" },
+        { id: "b", text: "It is discarded as soon as Play Mode stops" },
+        { id: "c", text: "It writes a new value into your C# script file" },
+        { id: "d", text: "It moves the Rabbit into the Project window" },
       ],
-      correctOptionId: "c",
-      explanation: "Canvas is the root UI component that holds and renders all UI elements such as TextMeshPro labels and buttons. Container and UI Holder are not Unity UI components, and Project Window is an editor panel.",
+      correctOptionId: "b",
+      explanation: "Edits made in the Inspector while Play Mode is running are temporary and vanish when Play Mode stops. They do not save to the scene, edit C# files, or move scene objects into the Project window.",
     },
     {
       id: "gd-p-w2",
-      prompt: "True or False: To add a new component to an existing GameObject, we click Add Component in the Project window.",
+      prompt: "Which Scene View tool lets you slide your editor workspace view without moving any GameObject in the scene?",
       options: [
-        { id: "a", text: "True" },
-        { id: "b", text: "False" },
+        { id: "a", text: "Hand (View) tool" },
+        { id: "b", text: "Move tool" },
+        { id: "c", text: "Rect tool" },
+        { id: "d", text: "Scale tool" },
       ],
-      correctOptionId: "b",
-      explanation: "False. You select the GameObject and click Add Component inside the Inspector window. The Project window displays project files and assets.",
+      correctOptionId: "a",
+      explanation: "The Hand (View) tool pans the editor camera without modifying any Transform. Move, Rect, and Scale all alter the selected object's Transform or Rect Transform values.",
     },
   ]}
 />
 
-Take the [Module 1 Quiz](/courses/game-development/foundations-quiz) next to lock in the game loop, object model, and editor windows before moving into C# scripting.
+Test these ideas in the [Module 0 Quiz](/courses/game-development/foundations-quiz) before moving into C# scripting.
