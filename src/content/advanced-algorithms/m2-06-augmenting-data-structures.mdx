@@ -26,7 +26,7 @@ $$
 size[x] = size[left[x]] + size[right[x]] + 1
 $$
 
-(NIL leaves have size 0.) Here's the lecture's example. The purple number under each key is its subtree size:
+(NIL leaves have size 0.) The purple number under each key below is its subtree size:
 
 <AugmentedTreeSearch kind="select" i={5} />
 
@@ -67,6 +67,13 @@ OS-RANK(T, x)
     return r
 ```
 
+**Example:** OS-RANK(T, H) in the tree above.
+
+- Start at $y = \text{H}$: $r = size(\text{NIL}) + 1 = 1$.
+- H is the right child of F, so add $size(\text{D}) + 1 = 2$: $r = 3$, move up to F.
+- F is the right child of C, so add $size(\text{A}) + 1 = 2$: $r = 5$, move up to C.
+- C is the left child of M, so add nothing, move up to M (the root) and stop. Return **5**.
+
 That's also $O(\lg n)$.
 
 ### Data structure maintenance
@@ -80,7 +87,7 @@ The modifying operations are INSERT and DELETE.
 **Strategy:** update the subtree sizes as you insert or delete.
 
 - **INSERT("K")**: on the way down the tree to K's position, add 1 to $size$ at every node you pass. The new node gets $size = 1$.
-- **DELETE**: on the way up from the removed node, subtract 1 at every node.
+- **DELETE**: on the way up from the **spliced-out** node (the predecessor or successor if the deleted node had two children), subtract 1 at every ancestor.
 
 Both touch $O(\lg n)$ nodes.
 
@@ -92,7 +99,8 @@ Don't forget that RB-INSERT and RB-DELETE may also change the tree to keep it ba
 - **Rotations** only change the subtrees of the **two** nodes being rotated. Fix their sizes in $O(1)$ time, *lower node first*:
 
 ```cpp
-// after leftRotate(x), where y was x's right child and is now its parent
+// after leftRotate(x), where y was x's right child and is now its parent;
+// helper size(p) returns p ? p->size : 0
 x->size = size(x->left) + size(x->right) + 1;
 y->size = size(y->left) + size(y->right) + 1;   // the same as x's old size
 ```
@@ -131,7 +139,7 @@ Two intervals $[a, b]$ and $[c, d]$ **overlap** unless one ends before the other
 **2. Determine the additional information.** Store in each node $x$:
 
 - the interval $int[x]$ that goes with the key, and
-- $m[x]$, the **largest high endpoint** of any interval in the subtree rooted at $x$:
+- $m[x]$, the **largest high endpoint** of any interval in the subtree rooted at $x$ (with $m[\text{NIL}] = -\infty$):
 
 $$
 m[x] = \max\big\{\, high[int[x]],\; m[left[x]],\; m[right[x]] \,\big\}
@@ -140,8 +148,8 @@ $$
 **3. Verify the information can be maintained.**
 
 - **INSERT:** fix the $m$'s on the way down. Each node you pass takes the max of its $m$ and the new interval's high endpoint.
-- **Rotations:** the fix-up takes $O(1)$ time per rotation. Recompute $m$ for the two rotated nodes from the formula above.
-- **DELETE** works the same way. So the total time is still $O(\lg n)$.
+- **Rotations:** the fix-up takes $O(1)$ time per rotation. Recompute $m$ for the two rotated nodes from the formula above, lower node first.
+- **DELETE:** removing a node can erase the interval that supplied an ancestor's maximum, so walk **bottom-up** from the spliced-out node back to the root, recomputing $m[y]$ from its two children and its own interval at each step. Total time stays $O(\lg n)$.
 
 **4. Develop new operations.**
 
@@ -160,7 +168,7 @@ At every node, if it doesn't overlap, look at $m[left[x]]$, the furthest any int
 
 ### Examples
 
-This is the lecture's interval tree. The purple label under each interval is $m$:
+In the interval tree below, the purple label under each interval is $m$:
 
 <AugmentedTreeSearch kind="interval" query={[14, 16]} />
 
@@ -206,7 +214,7 @@ Now suppose the search goes **left**, and assume that $\{\, i' \in L : i' \text{
 
 - Then the code means $low[i] \le m[left[x]] = high[j]$ for some $j \in L$.
 - Since $j \in L$, it **doesn't** overlap $i$. And $j$ doesn't end before $i$ starts, so it must start after $i$ ends: $high[i] < low[j]$.
-- But the binary-search-tree property means that for every $i' \in R$, we have $low[j] \le low[i']$.
+- But because $j$ is in $x$'s left subtree and $i'$ is in $x$'s right subtree, the BST ordering on low endpoints gives $low[j] \le low[int[x]] \le low[i']$.
 - So every $i' \in R$ starts after $i$ ends: $high[i] < low[j] \le low[i']$. That means $\{\, i' \in R : i' \text{ overlaps } i \,\} = \emptyset$. ∎
 
 <ApplicationsGrid>

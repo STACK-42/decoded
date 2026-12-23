@@ -19,7 +19,7 @@ A **graph** $G = (V, E)$ is
 
 In an **[undirected](/courses/discrete-mathematics/graphs#what-a-graph-is)** graph, $(u, v)$ and $(v, u)$ are the same edge. In a **directed** graph (digraph), they're different.
 
-In either case, $|E| = O(V^2)$, because there are at most $V^2$ ordered pairs of vertices. Moreover, if $G$ is connected, then $|E| \ge |V| - 1$. Together these give $\lg |E| = \Theta(\lg V)$: from $|E| \le V^2$ we get $\lg E \le 2 \lg V$, and from $|E| \ge V - 1$ we get $\lg E \ge \lg (V - 1)$. That fact matters later, when we compare $O(E \lg E)$ with $O(E \lg V)$. (We often write $V$ and $E$ for $|V|$ and $|E|$.)
+In either case, $|E| = O(V^2)$, because there are at most $V^2$ ordered pairs of vertices. Moreover, if $G$ is connected (for $|V| \ge 2$), then $|E| \ge |V| - 1$. Together these give $\lg |E| = \Theta(\lg V)$: from $|E| \le V^2$ we get $\lg E \le 2 \lg V$, and from $|E| \ge V - 1$ we get $\lg E \ge \lg (V - 1)$. That fact matters later, when we compare $O(E \lg E)$ with $O(E \lg V)$. (We often write $V$ and $E$ for $|V|$ and $|E|$.)
 
 ### Adjacency-matrix representation
 
@@ -84,7 +84,7 @@ Because there are far too many. The small graph used in this lesson already has 
 
 ## Optimal substructure
 
-Take an MST $T$ (the other edges of $G$ aren't shown). **Remove any edge $(u, v) \in T$.** Then $T$ splits into two subtrees, $T_1$ and $T_2$. (By fact 2 it really does split: $(u, v)$ was the only path between its two ends.)
+Take any MST $T$ of $G$ and **remove any edge $(u, v) \in T$**. Then $T$ splits into two subtrees, $T_1$ and $T_2$. (By fact 2 it really does split: $(u, v)$ was the only path between its two ends.)
 
 <Callout tone="violet" label="Theorem (optimal substructure)">
 The subtree $T_1$ is an MST of $G_1 = (V_1, E_1)$, the subgraph of $G$ **induced** by the vertices of $T_1$:
@@ -102,9 +102,9 @@ Similarly for $T_2$.
 
 Why is $T'$ a spanning tree? $T_1'$ connects all of $V_1$, $T_2$ connects all of $V_2$, and $(u, v)$ joins the two groups. That's $(|V_1| - 1) + (|V_2| - 1) + 1 = |V| - 1$ edges, connected, so by fact 1 it's a tree.
 
-**On the example below:** the MST has total 53 and contains $b$–$h$ (8). Remove it. One side is $\{e, h\}$ with the single edge $e$–$h$ (3). The other side is $\{a, b, c, d, f, g\}$ with $a$–$b$, $b$–$c$, $c$–$f$, $c$–$d$, $f$–$g$, which weigh $6 + 5 + 7 + 9 + 15 = 42$. And $42 + 8 + 3 = 53$. The theorem says 42 is the cheapest way to connect $a, b, c, d, f, g$ using only edges among them; if there were a cheaper way, we could paste it in and beat 53.
+For example, in the 8-vertex graph shown in the cut explorer below, the MST has total weight 53 and contains $b$–$h$ (8). Removing $b$–$h$ leaves $\{e, h\}$ with edge $e$–$h$ (3) on one side, and $\{a, b, c, d, f, g\}$ with $a$–$b$ (6), $b$–$c$ (5), $c$–$f$ (7), $c$–$d$ (9), $f$–$g$ (15) totaling 42 on the other ($42 + 8 + 3 = 53$). The theorem says 42 is the cheapest way to connect $\{a, b, c, d, f, g\}$ using edges among them; if there were a cheaper way, we could paste it in and beat 53.
 
-**Do we also have overlapping subproblems?** Yes. Great, then [dynamic programming](/courses/advanced-algorithms/dynamic-programming) may work! But MSTs have **another powerful property** that leads to an even more efficient algorithm: we don't have to try all the ways of splitting the tree, because we can tell in advance which edge is safe to commit to.
+**Do we also have overlapping subproblems?** Yes, so [dynamic programming](/courses/advanced-algorithms/dynamic-programming) could work. Yet MSTs have **another property** that gives an even faster algorithm: we don't have to try all ways of splitting the tree, because we can tell in advance which edge is safe to commit to.
 
 ## The hallmark of greedy algorithms
 
@@ -113,7 +113,7 @@ A **locally optimal** choice is **globally optimal**.
 </Callout>
 
 <Callout tone="violet" label="Theorem">
-Let $T$ be the MST of $G = (V, E)$, and let $A \subseteq V$. Suppose that $(u, v) \in E$ is the **least-weight edge connecting $A$ to $V - A$**. Then $(u, v) \in T$.
+Let $T$ be the MST of $G = (V, E)$, and let $S \subseteq V$. Suppose that $(u, v) \in E$ is the **least-weight edge connecting $S$ to $V - S$**. Then $(u, v) \in T$.
 </Callout>
 
 In words: split the vertices into any two groups you like. Of all the edges that go from one group to the other, the cheapest one is in the MST. You don't need to know anything else about the graph.
@@ -121,14 +121,14 @@ In words: split the vertices into any two groups you like. Of all the edges that
 **Proof.** Suppose $(u, v) \notin T$. **Cut and paste.**
 
 - $T$ is a spanning tree, so it contains a unique simple path from $u$ to $v$ (fact 2).
-- $u \in A$ and $v \in V - A$, so somewhere along that path an edge crosses from $A$ to $V - A$.
+- $u \in S$ and $v \in V - S$, so somewhere along that path an edge crosses from $S$ to $V - S$.
 - **Swap** $(u, v)$ with the first such edge on the path. By fact 3 the result $T'$ is still a spanning tree, and since $(u, v)$ is the *least-weight* edge crossing (and weights are distinct), $T'$ weighs **less** than $T$.
 - That contradicts $T$ being minimum. ∎
 
-**On the example.** Take $A = \{f\}$. The edges leaving $f$ are $f$–$c$ (7), $f$–$h$ (10) and $f$–$g$ (15). The theorem says $f$–$c$ is in the MST. Suppose someone hands you a tree $T$ that uses $f$–$h$ instead:
+On the 8-vertex graph below, take $S = \{f\}$. The edges leaving $f$ are $f$–$c$ (7), $f$–$h$ (10) and $f$–$g$ (15). The theorem says $f$–$c$ is in the MST. Suppose someone hands you a tree $T$ that uses $f$–$h$ instead:
 
 - $T$ = $e$–$h$, $b$–$c$, $a$–$b$, $b$–$h$, $c$–$d$, $f$–$g$, $f$–$h$, which weighs $3 + 5 + 6 + 8 + 9 + 15 + 10 = 56$.
-- The path in $T$ from $f$ to $c$ is $f$–$h$–$b$–$c$. Its first edge leaving $A = \{f\}$ is $f$–$h$.
+- The path in $T$ from $f$ to $c$ is $f$–$h$–$b$–$c$. Its first edge leaving $S = \{f\}$ is $f$–$h$.
 - Swap: remove $f$–$h$ (10), add $f$–$c$ (7). The result is still a spanning tree, and it weighs $56 - 10 + 7 = 53$.
 
 So $T$ wasn't minimum. Whatever tree avoids the cheapest crossing edge, the same swap improves it.
@@ -190,16 +190,18 @@ The only open question is how to find a safe edge quickly. Prim and Kruskal are 
 
 ## Prim's algorithm
 
-Prim's algorithm keeps the edges in $A$ as **one single tree**. The tree starts from any root you like and grows until it spans all the vertices. At each step it adds a **light edge** connecting the tree to a vertex not yet in it.
+Prim's algorithm keeps the edges in $A$ as **one single tree** spanning a growing vertex set $V_T \subseteq V$. The tree starts from any root vertex $s$ and grows until $V_T = V$. At each step it adds a **light edge** connecting $V_T$ to a vertex not yet in $V_T$.
 
-**Idea:** maintain $V - A$ as a **priority queue** $Q$. Key each vertex in $Q$ with the weight of the least-weight edge connecting it to a vertex in $A$.
+**Idea:** maintain the remaining vertices $V - V_T$ in a **priority queue** $Q$. Key each vertex in $Q$ with the weight of the least-weight edge connecting it to a vertex in $V_T$.
 
 So $key[v]$ answers "if $v$ joined the tree right now, what's the cheapest it could cost?", and $\pi[v]$ remembers which tree vertex that cheapest edge comes from. A vertex no tree edge reaches yet has key $\infty$.
 
 ```text
 Q ← V
-key[v] ← ∞ for all v ∈ V
-key[s] ← 0 for some arbitrary s ∈ V
+for each v ∈ V
+    key[v] ← ∞
+    π[v] ← NIL
+key[s] ← 0 for some arbitrary root s ∈ V
 while Q ≠ ∅
     do u ← EXTRACT-MIN(Q)
        for each v ∈ Adj[u]
@@ -208,11 +210,11 @@ while Q ≠ ∅
                     π[v] ← u
 ```
 
-At the end, $\{(v, \pi[v])\}$ forms the MST.
+At the end, $\{(v, \pi[v]) : v \in V - \{s\}\}$ forms the MST.
 
 When $u$ joins the tree, its edges are the only new ways into the tree, so only its neighbours' keys can drop. That's why the inner loop looks only at $Adj[u]$. And the vertex with the smallest key is, by definition, the end of the cheapest edge leaving the tree: exactly the light edge the corollary asks for.
 
-Here is the lecture's example graph, with its eight vertices named a to h. Prim starts at f (the vertex the lecture gives key 0). Each step adds the cheapest edge leaving the tree: f–c (7), c–b (5), b–a (6), b–h (8), h–e (3), c–d (9), and last f–g (15). The total is **53**.
+Run it on the 8-vertex graph (vertices `a` to `h`) starting at `f` with key `0`. Each step adds the cheapest edge leaving the tree: f–c (7), c–b (5), b–a (6), b–h (8), h–e (3), c–d (9), and last f–g (15). The total is **53**.
 
 <MstVisualizer algorithm="prim" nodes={[{ id: 0, x: 296, y: 152, label: "f" }, { id: 1, x: 173, y: 30, label: "a" }, { id: 2, x: 50, y: 91, label: "b" }, { id: 3, x: 296, y: 91, label: "c" }, { id: 4, x: 420, y: 91, label: "d" }, { id: 5, x: 50, y: 152, label: "e" }, { id: 6, x: 420, y: 152, label: "g" }, { id: 7, x: 173, y: 210, label: "h" }]} edges={[{ from: 1, to: 2, weight: 6 }, { from: 1, to: 3, weight: 12 }, { from: 2, to: 3, weight: 5 }, { from: 3, to: 4, weight: 9 }, { from: 2, to: 5, weight: 14 }, { from: 2, to: 7, weight: 8 }, { from: 5, to: 7, weight: 3 }, { from: 3, to: 0, weight: 7 }, { from: 0, to: 6, weight: 15 }, { from: 0, to: 7, weight: 10 }]} />
 
@@ -261,7 +263,7 @@ Where each total comes from:
 
 - **Array.** Keep $key$ in a plain array indexed by vertex. EXTRACT-MIN scans all of it, $O(V)$; changing a key is one assignment, $O(1)$. Total $V \cdot V + E \cdot 1 = O(V^2)$, since $E \le V^2$.
 - **Binary heap.** Both operations cost $O(\lg V)$, so the total is $(V + E) \lg V$. In a connected graph $E \ge V - 1$, so this is $O(E \lg V)$.
-- **Fibonacci heap.** EXTRACT-MIN is $O(\lg V)$ and DECREASE-KEY is $O(1)$, both amortized, giving $V \lg V + E$.
+- **Fibonacci heap.** EXTRACT-MIN is $O(\lg V)$ amortized and DECREASE-KEY is $O(1)$ amortized; summing those amortized bounds over the full run gives a worst-case total of $O(E + V \lg V)$.
 
 Which to use depends on how many edges there are. For a **dense** graph, $E \approx V^2$: the array gives $V^2$ but the binary heap gives $V^2 \lg V$, so the plain array wins. For a **sparse** graph, $E \approx V$: the array still costs $V^2$, but the heap costs only $V \lg V$.
 
@@ -322,7 +324,7 @@ Seven edges were taken, which is $|V| - 1$, so the forest has become one tree. E
 ### Analysis of Kruskal
 
 $$
-T(n) = \underbrace{O(1)}_{A = \emptyset} + \underbrace{O(V)}_{\text{MAKE-SET}} + \underbrace{O(E \lg E)}_{\text{sorting}} + \underbrace{O(E \lg V)}_{\text{FIND / UNION}}
+T(V, E) = \underbrace{O(1)}_{A = \emptyset} + \underbrace{O(V)}_{\text{MAKE-SET}} + \underbrace{O(E \lg E)}_{\text{sorting}} + \underbrace{O(E \lg V)}_{\text{FIND / UNION}}
 $$
 
 Term by term:

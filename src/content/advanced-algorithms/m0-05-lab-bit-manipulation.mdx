@@ -4,15 +4,7 @@ import { BitPlayground, CountOnes } from "@/components/mdx/AdvancedVisualizers";
 
 # Lab: Bit Manipulation and Binary Files
 
-Most of the time we think in bytes, or in types built from bytes like `int`, `float` and `double`. Sometimes we have to go one level deeper, to the individual **bits**.
-
-Bit operations are used in:
-
-- **data compression**: storing data in a smaller representation,
-- **XOR encryption**: a simple way to scramble data,
-- **encoding and decoding files**, which means reading data bit by bit.
-
-They're fast and close to the hardware, and they can make some algorithms noticeably quicker.
+Most of the time we think in bytes, or in types built from bytes like `int`, `float` and `double`. Tasks like **data compression** (packing values into fewer bits), **XOR encryption**, and **reading or writing binary files** work one level deeper, directly on individual **bits**. Bit operations are fast, close to the hardware, and can speed up an algorithm noticeably.
 
 These operators are the [logic gates](/courses/logic-design/logic-gates) applied to every bit of a number, written in [binary](/courses/logic-design/number-systems#binary-to-decimal).
 
@@ -34,7 +26,7 @@ Characters are stored as their ASCII codes, which are integers too, so they're b
 
 | Operator | Name | Rule for each bit position |
 | --- | --- | --- |
-| `~` | NOT | flips the bit: 0 becomes 1 and 1 becomes 0 (one's complement) |
+| `~` | NOT | flips the bit: 0 becomes 1 and 1 becomes 0 (known as **one's complement**, inverting all bits before adding 1) |
 | `&` | AND | 1 only if **both** bits are 1 |
 | `\|` | OR | 0 only if **both** bits are 0 |
 | `^` | XOR | 1 if the bits are **different**, 0 if they're the same |
@@ -55,7 +47,7 @@ The lab's examples use $A = 5 = (101)_2$ and $B = 3 = (011)_2$:
 - $A \,\&\, B = (001)_2 = 1$
 - $A \mid B = (111)_2 = 7$
 - $A \oplus B = (110)_2 = 6$
-- $\sim 5 = \sim(101)_2 = (010)_2 = 2$, looking at 3 bits only. In a real `int` all 32 bits flip.
+- $\sim 5 = \sim(101)_2 = (010)_2 = 2$ if you look at just the lowest 3 bits. On a signed 32-bit `int`, flipping all 32 bits gives `-6` in two's complement; the 8-bit playground below flips 8 bits, giving `250`.
 
 Shifts:
 
@@ -90,10 +82,14 @@ In C or C++, an `int` has 32 bits, so the "number of bits" is 32. Use `unsigned`
 
 ```cpp
 unsigned rightRotate(unsigned n, unsigned d) {
+    d %= 32;
+    if (d == 0) return n;
     return (n >> d) | (n << (32 - d));
 }
 
 unsigned leftRotate(unsigned n, unsigned d) {
+    d %= 32;
+    if (d == 0) return n;
     return (n << d) | (n >> (32 - d));
 }
 ```
@@ -114,7 +110,7 @@ bool isPowerOfTwo(int x) {
 }
 ```
 
-That takes $O(\log N)$ time. Bit manipulation does it in **one step**.
+That takes $O(\log x)$ time. Bit manipulation does it in **one step**.
 
 Look at $x - 1$ in binary. It has the same bits as $x$, except that the **rightmost 1** and every bit to its right are flipped:
 
@@ -130,8 +126,8 @@ A power of 2 has **exactly one** 1-bit. Remove it and you get 0. Any other posit
 
 ```cpp
 bool isPowerOfTwo(int x) {
-    // x != 0 rules out zero; !(x & (x - 1)) checks there is exactly one 1-bit
-    return x && !(x & (x - 1));
+    // x > 0 rules out zero and negatives; !(x & (x - 1)) checks there is one 1-bit
+    return x > 0 && !(x & (x - 1));
 }
 ```
 
@@ -196,7 +192,7 @@ They're also usually faster to read and write than text files. A record's bytes 
 
 ### Reading a file bit by bit
 
-You can't read a single bit from a file. The smallest unit is one byte (a `char`). So read bytes, and pull the bits out with shifts:
+You can't read a single bit from a file. The smallest unit is one byte (a `char`). In C++, open the file with `<fstream>` in binary mode (`ios::binary | ios::in`) and pull the bits out of each byte with shifts:
 
 ```cpp
 ifstream f(inFile, ios::binary | ios::in);
@@ -211,7 +207,7 @@ For `c = 'A' = 65`, this prints `01000001`.
 
 ### Records: `fwrite`, `fread` and `fseek`
 
-C thinks of a file as a long row of bytes. A **file pointer** marks the current position:
+The rest of this section switches from C++ streams to C's `<stdio.h>` record functions (`fopen`, `fread`, `fwrite`, `fseek`), since C treats a file as a flat row of bytes and makes fixed-size record jumps explicit. A **file pointer** marks the current position:
 
 - When you open the file, the pointer is at record 0.
 - A **read** reads the record the pointer is on, then moves the pointer to the next one.
@@ -225,7 +221,7 @@ struct rec { int x, y, z; };     /* any record layout works */
 
 int main() {
     FILE *f;
-    struct rec r;
+    struct rec r = {0, 0, 0};
     int i;
 
     /* create a file of 10 records */
@@ -289,14 +285,14 @@ The three new functions:
   - `SEEK_CUR`: count from the **current** position,
   - `SEEK_END`: count from the **end** (so use a negative offset).
 
-<Callout tone="orange" label="If you're comparing with the lab sheet">
-The code in this lesson fixes five slips in the printed version:
+<Callout tone="orange" label="Five common bugs in bit and binary-file code">
+Watch out for these slips when writing the functions above by hand:
 
-- **Right shift** fills with zeros on the **left** (the high end), not "at the end". The bits on the right fall off.
-- **`rightRotate` and `leftRotate`** have one `(` too many, and use a signed `int`. On a negative `int`, `>>` copies the sign bit, so the rotation goes wrong. Use `unsigned`.
-- **`count_one`** never sets `count = 0`, so it starts from whatever garbage is in memory.
-- **`check(int N)`** uses `i` without taking it as a parameter. It needs `check(int N, int i)`.
-- **`fopen("junk", "w")`** opens the file in text mode. On Windows, text mode changes byte 10 into bytes 13 10 on the way out, which breaks the record sizes. Binary files need `"wb"`, `"rb"` and `"r+b"`.
+- **Right shift direction:** `>>` shifts toward the right and fills with zeros on the **left** (for `unsigned`), dropping the low bits on the right.
+- **Rotating signed ints or shifting by 32:** `rightRotate` and `leftRotate` need `unsigned` (on a negative `int`, `>>` copies the sign bit) and a `d == 0` guard so `32 - d` doesn't shift by 32.
+- **Uninitialized counters:** `count_one` must start with `int count = 0;`, or it adds onto stack garbage.
+- **Missing bit index parameter:** `check(int N, int i)` needs both the value `N` and the bit position `i`.
+- **Opening binary files in text mode:** `fopen("junk", "w")` opens in text mode, which on Windows converts byte 10 (`\n`) into bytes 13 10 (`\r\n`) and breaks record offsets. Use `"wb"`, `"rb"` and `"r+b"`.
 </Callout>
 
 <ApplicationsGrid>

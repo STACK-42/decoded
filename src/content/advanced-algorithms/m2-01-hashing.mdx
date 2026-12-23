@@ -6,11 +6,11 @@ import { HashFunctions, DoublingCostChart } from "@/components/mdx/AdvancedVisua
 Recall the cost of searching:
 
 - In an unsorted **list**, a search takes $O(n)$.
-- In a balanced **binary search tree**, it takes $O(\log n)$.
+- In a balanced [binary search tree](/courses/data-structures/binary-search-trees#the-ordering-rule), it takes $O(\log n)$ (we'll build balanced trees later in this module).
 
 **Is it possible to search even faster?** Yes, with **hashing**.
 
-**Hashing** stores data using a special function, the **hash function**, which maps a key straight to the place where its value is kept. Instead of searching *for* the item, you compute *where it is*. How well this works depends on how good the hash function is.
+**Hashing** stores data in an array (a **hash table**) using a **hash function**, which maps a key straight to the slot where its value is kept. Instead of searching *for* the item, you compute *where it is*. How well this works depends on how good the hash function is.
 
 | Case | Search time |
 | --- | --- |
@@ -18,14 +18,14 @@ Recall the cost of searching:
 | Average | $O(1)$ |
 | Worst | $O(n)$ |
 
-This lesson covers the **hash functions** and the **amortized analysis** that explains why [hash tables](/courses/advanced-algorithms/lab-hashing) stay fast as they grow. The next lesson handles **collisions**: what to do when two keys want the same slot.
+This lesson covers **hash functions** and the **amortized analysis** that explains why [hash tables](/courses/advanced-algorithms/lab-hashing) stay fast as they grow. The next lesson handles **collisions**: what to do when two keys want the same slot.
 
 ## Direct hashing
 
 In **direct hashing**, the key *is* the address, without any calculation:
 
 $$
-h(K) = K
+h(k) = k
 $$
 
 Key 5 goes in slot 5, and key 1234 goes in slot 1234.
@@ -35,11 +35,13 @@ Key 5 goes in slot 5, and key 1234 goes in slot 1234.
 
 ## The division method
 
+To shrink the array down to $m$ slots, divide the key by the table size $m$ and keep the [remainder](/courses/computational-mathematics/modular-arithmetic#the-mod-operation):
+
 $$
-h(k) = k \bmod n
+h(k) = k \bmod m
 $$
 
-$h(k)$ is the [remainder](/courses/computational-mathematics/modular-arithmetic#the-mod-operation) when the key $k$ is divided by the table size $n$. It's best when $n$ is a **[prime number](/courses/computational-mathematics/primes-and-the-sieve#prime-and-composite)**, because that spreads the keys more evenly.
+It's best when $m$ is a **[prime number](/courses/computational-mathematics/primes-and-the-sieve#prime-and-composite)** not close to a power of 2, because that spreads patterned keys more evenly.
 
 ### Why prime? Collisions
 
@@ -51,7 +53,7 @@ With **mod 4**:
 | --- | --- | --- | --- | --- | --- |
 | $k \bmod 4$ | 2 | 0 | 2 | 0 | 2 |
 
-Of the four possible values (0, 1, 2, 3), only 0 and 2 are ever used. Every key collides with another. That's bad.
+Of the four possible values (0, 1, 2, 3), only 0 and 2 are ever used. Every key collides with another. That's bad. More generally, picking a power of 2 ($m = 2^p$) is risky because $k \bmod 2^p$ keeps only the lowest $p$ binary bits of $k$, ignoring all the upper bits: any keys that share the same ending bits collide.
 
 With the prime **7**:
 
@@ -63,16 +65,18 @@ No collisions at all. All the keys are multiples of 10, and 10 shares a factor w
 
 ## The multiplication method
 
+Another way to map keys into $m$ slots avoids integer division: multiply $k$ by a constant $A$ between 0 and 1, keep only the **fractional part** ("$\bmod 1$"), then multiply by $m$ and round down:
+
 $$
-h(k) = \big\lfloor n \cdot (kA \bmod 1) \big\rfloor
+h(k) = \big\lfloor m \cdot (kA \bmod 1) \big\rfloor
 $$
 
-$A$ is a constant between 0 and 1. Multiply $k$ by $A$, keep only the **fractional part** ("$\bmod 1$"), then multiply by $n$ and round down.
+A standard choice for $A$ (suggested by Knuth) is the golden ratio conjugate $(\sqrt{5} - 1)/2 \approx 0.618033$, which spreads consecutive keys cleanly across the unit interval.
 
-- **Advantage:** the value of $n$ isn't critical. It doesn't have to be prime.
-- **Disadvantage:** it's slower than the division method.
+- **Advantage:** the value of $m$ isn't critical. It works well with $m = 2^p$, which makes multiplying by $m$ a fast bit shift in binary.
+- **Disadvantage:** floating-point or fixed-point multiplication plus extracting the fractional part can be slightly slower than a single integer remainder on simple keys.
 
-**Examples** with $n = 100$ and $A = 0.618033$:
+**Examples** with $m = 100$ and $A = 0.618033$:
 
 $$
 \begin{aligned}
@@ -83,9 +87,9 @@ $$
 
 ## The mid-square method
 
-Square the key and take the **middle $r$ digits** as the hash value. Choose $r$ to match the table size $n$:
+Square the key and take the **middle $r$ digits** as the hash value. Choose $r$ to match the table size $m$:
 
-| $n$ | 10 | 100 | 1000 |
+| $m$ | 10 | 100 | 1000 |
 | --- | --- | --- | --- |
 | $r$ | 1 digit | 2 digits | 3 digits |
 
@@ -96,10 +100,10 @@ Square the key and take the **middle $r$ digits** as the hash value. Choose $r$ 
 
 ## The folding method
 
-Split the key $K$ into parts $K_1, K_2, \dots, K_n$, then **add the parts together**. The size of the parts depends on the address size:
+Split the key $k$ into $r$-digit parts $k_1, k_2, \dots, k_t$, then **add the parts together** and discard any carry past $r$ digits (take $\bmod 10^r$). The size of the parts matches the address length:
 
-- For the key 12345678 and an address of 3 digits, split it into 123, 456, 78.
-- For an address of 4 digits, split it into 1234, 5678.
+- For the key 12345678 and an address of 3 digits, split it into 123, 456, 78 ($123 + 456 + 78 = 657$).
+- For an address of 4 digits, split it into 1234, 5678 ($1234 + 5678 = 6912$).
 
 There are two kinds of folding. Take the key **12345678** and a 2-digit address (0–99), so the parts are 12, 34, 56, 78:
 
@@ -112,11 +116,11 @@ Try any key with every method at once:
 
 ## Amortized analysis
 
-**Amortized analysis** is for data structures where an *occasional* operation is very slow, but most operations are fast. Instead of looking at one operation, we analyze a whole **sequence** of operations. We then guarantee an *average worst-case cost per operation* that's lower than the cost of the single most expensive operation.
+A hash table can stay fast only if it grows when it fills up, and growing means copying every item into a bigger table. **Amortized analysis** handles data structures where an *occasional* operation is very slow, but most operations are fast. Instead of looking at one operation in isolation, we analyze a whole **sequence** of $n$ operations and bound the worst-case total cost, which gives a tight worst-case cost per operation on average over the sequence.
 
 The idea is that a data structure shouldn't be called "costly" just because of one rare, expensive operation.
 
-<Callout tone="sky" label="Not the same as average case">
+<Callout tone="orange" label="Not the same as average case">
 Average-case analysis assumes something about the *input*, such as "all orders are equally likely". Amortized analysis assumes **nothing**. It's a worst-case guarantee for the *total* cost of any sequence of $n$ operations, divided by $n$.
 </Callout>
 
@@ -130,17 +134,17 @@ There are three common ways to argue amortized cost:
 
 How big should a hash table be? There's a **trade-off**. A big table makes searching fast but uses lots of memory. A small table saves memory but fills up.
 
-The solution is a **dynamic array**: grow the table whenever it becomes full.
+The solution is to treat the backing array like a **dynamic array** and grow the table whenever it becomes full (for a hash table, moving items into a larger table also recomputes their hashes, called **rehashing**, covered in the next lesson):
 
 1. Allocate memory for a **larger** table, typically **twice** the old size.
-2. **Copy** the contents of the old table into the new one.
+2. **Copy** (or rehash) the contents of the old table into the new one.
 3. **Free** the old table.
 
 If there's space left, insert the new item into a free slot.
 
 **What is the time complexity of $n$ insertions?**
 
-A quick analysis says one insertion can cost $O(n)$, because of the copy. So $n$ insertions cost $n \cdot O(n) = O(n^2)$. **But that's far too pessimistic.** The expensive copies are rare.
+A quick analysis says any single insertion can cost $O(n)$ when it triggers a copy. Multiplying $n$ insertions by $O(n)$ each gives $O(n^2)$. **But that's far too pessimistic.** The expensive copies are rare.
 
 ### The aggregate method
 
@@ -161,13 +165,13 @@ $$
 | table size | 1 | 2 | 4 | 4 | 8 | 8 | 8 | 8 | 16 | 16 |
 | $c_i$ | 1 | 2 | 3 | 1 | 5 | 1 | 1 | 1 | 9 | 1 |
 
-So the total cost of $n$ insertions is
+For $n \ge 2$, the total cost of $n$ insertions is (and for $n = 1$ the cost is just $1 \le 3 \cdot 1$):
 
 $$
-\sum_{i=1}^{n} c_i \;\le\; n + \sum_{j=0}^{\lfloor \lg(n-1) \rfloor} 2^j \;\le\; n + 2n = 3n
+\sum_{i=1}^{n} c_i \;\le\; n + \sum_{j=0}^{\lfloor \lg(n-1) \rfloor} 2^j \;=\; n + \left(2^{\lfloor \lg(n-1) \rfloor + 1} - 1\right) \;<\; n + 2n = 3n
 $$
 
-The copies form a **geometric series** $1 + 2 + 4 + \dots$, which adds up to less than $2n$. So the total is $O(3n) = O(n)$, and **the cost of $n$ insertions is $O(n)$: an amortized $O(1)$ each.**
+The copies form a **geometric series** $1 + 2 + 4 + \dots$ whose largest term is at most $n - 1$, so the sum is less than $2n$. Since the total cost is under $3n = O(n)$, **the cost of $n$ insertions is $O(n)$: an amortized $O(1)$ each.**
 
 <DoublingCostChart initialN={17} />
 
@@ -180,7 +184,7 @@ The copies form a **geometric series** $1 + 2 + 4 + \dots$, which adds up to les
 - \$1 pays for writing the new item right now.
 - \$2 goes into the **bank**, stored "on" the new item.
 
-When the table doubles from size $m$ to $2m$, the $m/2$ items inserted since the last doubling have each saved \$2. That's \$$m$, exactly enough to copy all $m$ items.
+When the table doubles from size $m$ to $2m$ (for $m \ge 2$), the $m/2$ items inserted since the last doubling have each saved \$2. That's \$$m$, exactly enough to copy all $m$ items. (For the very first doubling at $m = 1$, that 1 item saved \$2, which pays the \$1 copy with \$1 to spare.)
 
 **Key invariant:** the bank balance **never drops below 0**. So the sum of the amortized costs ($3n$) is an upper bound on the sum of the true costs. The green bars in the chart above show the balance.
 
@@ -197,7 +201,7 @@ The amortized cost of an operation is its **real cost plus the change in $\Phi$*
 - **Cheap** (there's a free slot): the real cost is 1. One more item raises $\Phi$ by 2. Amortized cost $= 1 + 2 = 3$.
 - **Expensive** (the table is full, with $m$ items in $m$ slots): the real cost is $m + 1$, copying $m$ items and writing the new one. Before, $\Phi = 2m - m = m$. After, there are $m + 1$ items in $2m$ slots, so $\Phi = 2(m + 1) - 2m = 2$. The change is $2 - m$. Amortized cost $= (m + 1) + (2 - m) = 3$.
 
-So every insertion costs 3, just like the accounting method. The potential that built up during the cheap insertions is exactly what pays for the copy. (Right after a doubling the table is half full, so $\Phi \ge 0$ from then on. That is what makes the total amortized cost an upper bound on the real cost.)
+So every insertion costs 3, just like the accounting method. The potential that built up during the cheap insertions is exactly what pays for the copy. (Starting from an empty table of size 1, $\Phi_0 = -1$; from the first insertion onward the table is at least half full, so $\Phi_n \ge 0 \ge \Phi_0$, which makes the total amortized cost an upper bound on the real cost.)
 
 <Callout tone="orange" label="The usual slip">
 Growing the table by a **fixed amount**, say 10 more slots each time, instead of doubling it. Then a copy happens every 10 insertions, and the copies cost $10 + 20 + 30 + \dots$ up to $n$, which is about $\frac{n^2}{20}$: $\Theta(n^2)$ in total, $\Theta(n)$ per insertion. It's the **growth factor** that makes the copies rare enough, not the copying itself.

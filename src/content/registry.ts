@@ -492,7 +492,7 @@ export const courses: Course[] = [
       "The second algorithms course, decoded. Asymptotic notation and recurrences, divide and conquer, randomized quicksort and linear-time sorting, hashing, balanced and red-black trees, skip lists, dynamic programming, greedy algorithms, shortest paths, and the P vs NP question. Every lesson follows the lectures and labs, in plain language, with step-through animations.",
     accent: "violet",
     status: "available",
-    rounds: 7,
+    rounds: 8,
     authors: [asmaaFarouq],
     modules: [
       {

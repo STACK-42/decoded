@@ -46,7 +46,7 @@ $$
 C(0) = C(1) = 1, \qquad C(n) = 1 + C(n-1) + C(n-2)
 $$
 
-This grows just like the Fibonacci numbers themselves. In fact $C(n) = 2f(n+1) - 1$: for $n = 6$, that's $2 \cdot 13 - 1 = 25$ calls. The Fibonacci numbers grow by a factor of about $1.618$ each step, so the running time is **exponential**, about $\Theta(1.618^n)$.
+This grows just like the Fibonacci numbers themselves. In fact $C(n) = 2f(n+1) - 1$: for $n = 6$, that's $2 \cdot 13 - 1 = 25$ calls. The Fibonacci numbers grow by the golden ratio $\varphi = \frac{1 + \sqrt{5}}{2} \approx 1.618$ at each step, so the running time is **exponential**, $\Theta(\varphi^n)$ (about $1.618^n$).
 
 | $n$ | 10 | 20 | 30 | 40 |
 | --- | ---: | ---: | ---: | ---: |
@@ -126,7 +126,7 @@ There's a row of $n$ coins whose values are positive integers $c_1, c_2, \dots, 
 
 **Example:** for `5, 1, 2, 10, 6, 2`, the best selection is 5, 10, 2, giving the maximum amount of **17**.
 
-**Why not try every selection?** The allowed selections of $n$ coins (no two neighbours) are counted by Fibonacci numbers again: there are $f(n+2)$ of them. Six coins allow 21 selections, which is easy, but 60 coins allow over 4 trillion. We need something smarter.
+**Why not try every selection?** The allowed selections of $n$ coins (no two neighbours) are counted by Fibonacci numbers again: each valid subset from $n$ coins either skips $c_n$ (leaving $n - 1$ coins) or takes $c_n$ and skips $c_{n-1}$ (leaving $n - 2$ coins), so the count follows the Fibonacci rule shifted by 2, giving $f(n+2)$ choices. Six coins allow 21 selections, which is easy, but 60 coins allow over 4 trillion. We need something smarter.
 
 ### The DP solution
 
@@ -223,7 +223,7 @@ Binomial(n, k)
     return C[n, k]
 ```
 
-**In-class exercise:** compute $C(6, 3)$ with the DP algorithm. Do it on paper first, then step through:
+Compute $C(6, 3)$ on paper with the DP algorithm, then step through:
 
 <DPVisualizer problem="binomial" n={6} k={3} />
 
@@ -247,7 +247,7 @@ $$
 A(n, k) = \sum_{i=1}^{k} (i - 1) + \sum_{i=k+1}^{n} k = \frac{(k-1)k}{2} + k(n - k) \in \Theta(nk)
 $$
 
-For $C(6, 3)$ that's $\frac{2 \cdot 3}{2} + 3 \cdot 3 = 3 + 9 = 12$ additions. **Space efficiency:** $\Theta(nk)$ for the table. Each row only reads the row above it, so one row of length $k + 1$, updated from right to left, is enough: $\Theta(k)$.
+For $C(6, 3)$ that's $\frac{2 \cdot 3}{2} + 3 \cdot 3 = 3 + 9 = 12$ additions. **Space efficiency:** $\Theta(nk)$ for the table. Each row only reads the row above it, so one row of length $k + 1$, updated from right to left (so `C[j - 1]` still holds the previous row's value when `C[j]` reads it), is enough: $\Theta(k)$.
 
 ## Coin collection by a robot
 
@@ -271,7 +271,7 @@ where $c_{ij} = 1$ if there's a coin in cell $(i, j)$ and 0 otherwise.
 
 A few cells by hand. Row 1 has one coin, at column 5, so row 1 reads $0, 0, 0, 0, 1, 1$: the robot can't go back up, so everything after the coin carries the 1 along. In row 2, cell $(2, 2)$ has a coin: $\max\{F(1,2), F(2,1)\} + 1 = \max\{0, 0\} + 1 = 1$. Cell $(2, 4)$ also has a coin: $\max\{F(1,4), F(2,3)\} + 1 = \max\{0, 1\} + 1 = 2$. Cell $(2, 5)$ has no coin, and it reads $\max\{F(1,5), F(2,4)\} = \max\{1, 2\} = 2$: the coin at $(1, 5)$ and the two coins in row 2 can't all be on one route.
 
-The bottom-right cell ends at **5 coins**. To find a route, backtrack from $(5, 6)$: at each cell, step to whichever neighbour (above or left) holds the larger value, because that's where the maximum came from.
+The bottom-right cell ends at **5 coins**. To find a route, backtrack from $(5, 6)$: at each cell, step to whichever neighbour (above or left) holds the larger value, because that's where the maximum came from (if both hold the same value, either direction gives an optimal route).
 
 **Time efficiency:** $\Theta(nm)$, one $\max$ per cell. **Space efficiency:** $\Theta(nm)$.
 
@@ -290,7 +290,7 @@ A **substring** must be consecutive; a **subsequence** need not be. "side" is a 
 </Callout>
 
 - "president" and "providence": the LCS is **priden**.
-- "algorithm" and "alignment": one LCS is **algm**. (There can be more than one. The backtrace below finds *algt*, which is just as long.)
+- "algorithm" and "alignment": one LCS is **algm**, and another equally long one is **algt**. (There can be more than one.)
 
 **Why not try every subsequence?** A string of length $m$ has $2^m$ subsequences, one for each choice of which letters to keep. Checking each one against the other string takes $O(n)$, so brute force is $O(n \cdot 2^m)$. For two 30-letter strings that's over 30 billion steps.
 
@@ -338,7 +338,7 @@ Some cells, worked out:
 4. B ≠ D. The cell to the left holds 1, the same value, so move left to row B, column B.
 5. B = B. Take **B**, move diagonally into row A, column 0. That's the edge: stop.
 
-The letters came out backwards: B, C, B. Reversed, the LCS is **BCB**, length 3. When both neighbours hold the same value, either way is correct, and the choice can give a different LCS of the same length. That's why the visualizer finds *algt* where the slides found *algm*.
+The letters came out backwards: B, C, B. Reversed, the LCS is **BCB**, length 3. When both neighbours hold the same value, either way is correct, and the choice can give a different LCS of the same length (for example, choosing between **algm** and **algt** on `"algorithm"` and `"alignment"`). Below, step through `"president"` and `"providence"` to see **priden** built in the table:
 
 <DPVisualizer problem="lcs" a="president" b="providence" />
 
@@ -401,7 +401,7 @@ How some of these cells were filled:
 - **$V[3, 5]$.** Leave: $V[2, 5] = 22$. Take: $20 + V[2, 2] = 20 + 12 = 32$. So 32, from items 1 and 3.
 - **$V[4, 5]$.** Leave item 4: $V[3, 5] = 32$. Take it: $15 + V[3, 3] = 15 + 22 = 37$. So **37**.
 
-The slides leave $V[4, 2]$ as a question. Item 4 fits ($2 - 2 = 0 \ge 0$), so $V[4, 2] = \max\{V[3, 2],\; 15 + V[3, 0]\} = \max\{12,\; 15\} = 15$. Taking item 4 alone beats the best of the first three items in capacity 2.
+Here $V[4, 2] = \max\{V[3, 2],\; 15 + V[3, 0]\} = \max\{12,\; 15\} = 15$, because item 4 fits ($2 - 2 = 0 \ge 0$) and taking item 4 alone beats the best of the first three items in capacity 2.
 
 **Backtracing** finds the actual optimal subset. Start from the last cell and compare each cell with the one **above** it. If they're equal, item $i$ was left out: go up a row, same $j$. If not, item $i$ was taken: go up a row to column $j - w_i$.
 
@@ -411,6 +411,8 @@ The slides leave $V[4, 2]$ as a question. Item 4 fits ($2 - 2 = 0 \ge 0$), so $V
 4. $V[1, 2] = 12$, above it $V[0, 2] = 0$. Different, so **item 1 is in**. Go to $V[0, 0]$: done.
 
 The best subset is items 1, 2 and 4: weight $2 + 1 + 2 = 5$, value \$12 + \$10 + \$15 = \$37.
+
+To automate backtracing, we can store a second table $P[1..n, 1..W]$ alongside $V$, where $P[i, j]$ records which column to step back to in row $i - 1$ ($j$ if item $i$ was skipped, or $j - w[i]$ if item $i$ was taken):
 
 ```text
 Algorithm DPKnapsack(w[1..n], v[1..n], W)
@@ -423,10 +425,10 @@ Algorithm DPKnapsack(w[1..n], v[1..n], W)
                 V[i, j] := v[i] + V[i−1, j−w[i]];  P[i, j] := j − w[i]
             else
                 V[i, j] := V[i−1, j];  P[i, j] := j
-    return V[n, W] and the optimal subset by backtracing
+    // backtrace using P from i = n, j = W down to 1:
+    // if P[i, j] < j then take item i; set j := P[i, j]
+    return V[n, W] and the taken items
 ```
-
-The second table, $P$, saves the backtracing comparisons: $P[i, j]$ is the column to go to in row $i - 1$. If $P[i, j] = j$, item $i$ was left out; otherwise it was taken.
 
 **Running time and space:** $O(nW)$, one cell per item and capacity.
 

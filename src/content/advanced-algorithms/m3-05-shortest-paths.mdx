@@ -65,7 +65,7 @@ If all the edge weights $w(u, v)$ are **non-negative**, all the shortest-path we
 **Idea: greedy.**
 
 1. Maintain a set $S$ of vertices whose shortest-path distances from $s$ are **known**.
-2. At each step, add to $S$ the vertex $v \in V - S$ whose **distance estimate** from $s$ is minimal.
+2. At each step, add to $S$ the vertex $v \in V - S$ whose **distance estimate** (the shortest path weight from $s$ found so far, written $d[v]$ below) is minimal.
 3. Update the distance estimates of the vertices adjacent to $v$.
 
 A picture that helps: pour water in at $s$, and let it spread along the edges at a steady speed, with each edge's weight as its length. Vertices get wet in order of their distance from $s$. The set $S$ is the wet vertices, and the next one to get wet is always the dry vertex closest to the water. Dijkstra simulates exactly that, one vertex at a time.
@@ -106,7 +106,7 @@ Dijkstra's greedy choice is the EXTRACT-MIN line: of all the vertices not yet fi
 
 ### Example
 
-The lecture's graph has non-negative edge weights. Its edges are $A \xrightarrow{10} B$, $A \xrightarrow{3} C$, $B \xrightarrow{1} C$, $C \xrightarrow{4} B$, $B \xrightarrow{2} D$, $C \xrightarrow{8} D$, $C \xrightarrow{2} E$, $D \xrightarrow{7} E$ and $E \xrightarrow{9} D$. Step through it:
+Consider this graph with non-negative edge weights: $A \xrightarrow{10} B$, $A \xrightarrow{3} C$, $B \xrightarrow{1} C$, $C \xrightarrow{4} B$, $B \xrightarrow{2} D$, $C \xrightarrow{8} D$, $C \xrightarrow{2} E$, $D \xrightarrow{7} E$ and $E \xrightarrow{9} D$. Step through it:
 
 1. **Initialize:** $d[A] = 0$, everything else $\infty$.
 2. **"A" ← EXTRACT-MIN(Q).** $S = \{A\}$. Relax all edges leaving A: $d[B] = 10$, $d[C] = 3$.
@@ -181,7 +181,7 @@ The final answer is the shortest-path tree, read from the $\pi$ row (the parent 
 ### Part I
 
 <Callout tone="sky" label="Lemma">
-Initializing $d[s] \leftarrow 0$ and $d[v] \leftarrow \infty$ for all $v \in V - \{s\}$ establishes $d[v] \ge \delta(s, v)$ for all $v \in V$, and this [invariant](/courses/discrete-mathematics/loop-invariants#what-a-loop-invariant-is) is maintained over **any** sequence of relaxation steps.
+Assuming no negative-weight cycle is reachable from $s$, initializing $d[s] \leftarrow 0$ and $d[v] \leftarrow \infty$ for all $v \in V - \{s\}$ establishes $d[v] \ge \delta(s, v)$ for all $v \in V$, and this [invariant](/courses/discrete-mathematics/loop-invariants#what-a-loop-invariant-is) is maintained over **any** sequence of relaxation steps.
 </Callout>
 
 The estimates are always **too high or exactly right**, never too low.
@@ -209,7 +209,7 @@ In plain words: every finite $d[v]$ is the length of some real path from $s$ to 
 Let $u$ be $v$'s predecessor on a shortest path from $s$ to $v$. If $d[u] = \delta(s, u)$ and the edge $(u, v)$ is relaxed, then $d[v] = \delta(s, v)$ after the relaxation.
 </Callout>
 
-**Proof.** Observe that $\delta(s, v) = \delta(s, u) + w(u, v)$, by [optimal substructure](/courses/advanced-algorithms/huffman-and-activity-selection#steps-in-designing-a-greedy-algorithm). Suppose $d[v] > \delta(s, v)$ before the relaxation (otherwise we're done). Then the test $d[v] > d[u] + w(u, v)$ succeeds, because
+**Proof.** Observe that $\delta(s, v) = \delta(s, u) + w(u, v)$, by [optimal substructure](/courses/advanced-algorithms/shortest-paths#optimal-substructure). Suppose $d[v] > \delta(s, v)$ before the relaxation (otherwise we're done). Then the test $d[v] > d[u] + w(u, v)$ succeeds, because
 
 $$
 d[v] > \delta(s, v) = \delta(s, u) + w(u, v) = d[u] + w(u, v)
@@ -290,7 +290,7 @@ while Q ≠ ∅
 
 **Analysis:** time $= O(V + E)$.
 
-**The lecture's example** is a *directed* graph on $a$ to $i$, with these edges:
+Now trace a *directed* graph on $a$ to $i$, with these edges:
 
 $a \to b,\ a \to d,\ b \to c,\ b \to e,\ d \to b,\ d \to e,\ e \to c,\ e \to g,\ e \to i,\ f \to d,\ f \to h,\ g \to f,\ g \to i,\ h \to g,\ i \to h$
 
@@ -310,7 +310,7 @@ Start at $a$ with $d[a] = 0$. Each vertex that comes off the queue gives distanc
 
 The vertices come out in the order `a b d c e g i f h`, with distances 0, 1, 1, 2, 2, 3, 3, 4, 4. The distances never go down, exactly as Dijkstra would take them. Note that $f$ is at distance 4 even though the edge $f \to d$ touches $d$: edges only count in their own direction.
 
-You met BFS in the first algorithms course, on undirected graphs. Here it runs on the lecture's directed graph. The arrows show each edge's direction, and the queue fills in exactly the order of the table:
+You met [BFS](/courses/algorithm-design-and-analysis/bfs-and-dfs#breadth-first-search-ripples-in-a-pond) in Algorithm Design and Analysis on undirected graphs. Here it runs on the directed graph above. The arrows show each edge's direction, and the queue fills in exactly the order of the table:
 
 <GraphTraversal algorithm="bfs" directed nodes={[{ id: 0, x: 40, y: 30, label: "a" }, { id: 1, x: 40, y: 135, label: "b" }, { id: 2, x: 40, y: 240, label: "c" }, { id: 3, x: 188, y: 80, label: "d" }, { id: 4, x: 188, y: 185, label: "e" }, { id: 5, x: 325, y: 30, label: "f" }, { id: 6, x: 325, y: 135, label: "g" }, { id: 7, x: 474, y: 30, label: "h" }, { id: 8, x: 474, y: 185, label: "i" }]} edges={[{ from: 0, to: 3 }, { from: 0, to: 1 }, { from: 3, to: 1 }, { from: 3, to: 4 }, { from: 1, to: 4 }, { from: 1, to: 2 }, { from: 4, to: 2 }, { from: 4, to: 6 }, { from: 4, to: 8 }, { from: 5, to: 3 }, { from: 5, to: 7 }, { from: 6, to: 5 }, { from: 6, to: 8 }, { from: 7, to: 6 }, { from: 8, to: 7 }]} />
 

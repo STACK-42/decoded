@@ -4,9 +4,9 @@ import { FastPowerVisualizer, FibonacciMatrix, StrassenCalculator, RecurrenceExp
 
 # Divide and Conquer
 
-**Divide and conquer** is a way of *designing* algorithms in three steps:
+Many problems look like they require scanning every pair of items or multiplying every combination, which quickly hits $\Theta(n^2)$ or $\Theta(n^3)$ time. Breaking a problem into smaller pieces of itself, solving the pieces, and stitching their answers back together can cut that exponent down. This design strategy is **divide and conquer**, and it runs in three steps:
 
-1. **Divide** the problem (instance) into subproblems.
+1. **Divide** the problem (instance) into smaller subproblems.
 2. **Conquer** the subproblems by solving them recursively.
 3. **Combine** the subproblem solutions into a solution for the whole.
 
@@ -48,7 +48,7 @@ Find an element in a **sorted** array.
 2. **Conquer:** recursively search **one** subarray.
 3. **Combine:** trivial. There's nothing to combine.
 
-The lecture's example is finding 9 in `3 5 7 8 9 12 15`:
+Try finding 9 in `3 5 7 8 9 12 15`:
 
 <SearchVisualizer algorithm="binary" array={[3, 5, 7, 8, 9, 12, 15]} target={9} />
 
@@ -69,8 +69,10 @@ The **naive** algorithm multiplies $a$ by itself $n - 1$ times: $\Theta(n)$.
 $$
 a^n =
 \begin{cases}
-a^{n/2} \cdot a^{n/2} & \text{if } n \text{ is even} \\
-a^{(n-1)/2} \cdot a^{(n-1)/2} \cdot a & \text{if } n \text{ is odd}
+1 & \text{if } n = 0 \\
+a & \text{if } n = 1 \\
+a^{n/2} \cdot a^{n/2} & \text{if } n \ge 2 \text{ is even} \\
+a^{(n-1)/2} \cdot a^{(n-1)/2} \cdot a & \text{if } n \ge 3 \text{ is odd}
 \end{cases}
 $$
 
@@ -84,7 +86,7 @@ $$
 Writing `power(a, n/2) * power(a, n/2)` computes the same half **twice**. That's two subproblems, $T(n) = 2T(n/2) + \Theta(1) = \Theta(n)$, and all the gain is gone. Compute it once, keep it in a variable, and square that.
 </Callout>
 
-You met this in the lab as `fastPower`, which squares the base first. It's the same idea, organised slightly differently. Cryptography does it modulo a number, reading the exponent's bits one by one, which is [square and multiply](/courses/computational-mathematics/fast-exponentiation#square-and-multiply):
+You met this in the lab as [`fastPower`](/courses/advanced-algorithms/lab-algorithm-analysis#part-i-analysis-and-recurrence-relations), which squares the base first. It's the same idea, organised slightly differently. Cryptography does it modulo a number, reading the exponent's bits one by one, which is [square and multiply](/courses/computational-mathematics/fast-exponentiation#square-and-multiply):
 
 <FastPowerVisualizer a={2} b={21} />
 
@@ -102,10 +104,10 @@ $$
 
 There are four ways to compute $F_n$, from worst to best:
 
-1. **Naive recursion.** This takes $\Omega(\varphi^n)$ time, which is exponential. Here $\varphi = \frac{1 + \sqrt 5}{2} \approx 1.618$ is the **golden ratio**.
+1. **Naive recursion.** This takes $\Omega(\varphi^n)$ time, which is exponential. Here $\varphi = \frac{1 + \sqrt 5}{2} \approx 1.618$ is the **golden ratio**, the positive root of $x^2 = x + 1$ (which mirrors $F_n = F_{n-1} + F_{n-2}$).
 2. **Bottom-up.** Compute $F_0, F_1, F_2, \dots, F_n$ in order, each one the sum of the previous two: $\Theta(n)$.
-3. **Naive recursive squaring.** $F_n = \varphi^n / \sqrt5$, rounded to the nearest integer. Computing $\varphi^n$ by recursive squaring takes $\Theta(\lg n)$ time. *But it's unreliable:* [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) arithmetic has round-off errors, and for large $n$ the answer comes out wrong.
-4. **Recursive squaring with matrices.** Exact, and $\Theta(\lg n)$.
+3. **Naive recursive squaring.** The closed form (Binet's formula) is $F_n = \frac{\varphi^n - (1 - \varphi)^n}{\sqrt{5}}$; since $|1 - \varphi| < 1$, $(1 - \varphi)^n / \sqrt{5}$ shrinks below $1/2$, so $F_n$ is $\varphi^n / \sqrt5$ rounded to the nearest integer. Computing $\varphi^n$ by recursive squaring takes $\Theta(\lg n)$ time. *But it's unreliable:* [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) arithmetic has round-off errors, and for large $n$ the answer comes out wrong.
+4. **Recursive squaring with matrices.** Exact, and $\Theta(\lg n)$ (using the [rule for multiplying matrices](/courses/computational-mathematics/multiplying-matrices#the-rule)).
 
 <Callout tone="violet" label="Theorem">
 $$
@@ -133,7 +135,7 @@ The first equals sign is just the Fibonacci rule (multiply it out: the top-left 
 
 ## Matrix multiplication
 
-**Input:** $A = [a_{ij}]$ and $B = [b_{ij}]$, for $i, j = 1, 2, \dots, n$. **Output:** $C = [c_{ij}] = A \cdot B$ (the [rule for multiplying matrices](/courses/computational-mathematics/multiplying-matrices#the-rule), stepped through), where
+**Input:** $A = [a_{ij}]$ and $B = [b_{ij}]$, for $i, j = 1, 2, \dots, n$. **Output:** $C = [c_{ij}] = A \cdot B$, where
 
 $$
 c_{ij} = \sum_{k=1}^{n} a_{ik} \cdot b_{kj}
@@ -153,7 +155,7 @@ There are three nested loops of $n$ steps each, so the running time is $\Theta(n
 
 ### Divide and conquer
 
-**Idea:** an $n \times n$ matrix is a $2 \times 2$ matrix of $(n/2) \times (n/2)$ **submatrices**.
+**Idea:** assuming $n$ is a power of 2 (any other size can be padded with rows and columns of zeros up to the next power of 2 without changing the growth rate), an $n \times n$ matrix is a $2 \times 2$ matrix of $(n/2) \times (n/2)$ **submatrices**.
 
 $$
 \underbrace{\begin{bmatrix} r & s \\ t & u \end{bmatrix}}_{C} = \underbrace{\begin{bmatrix} a & b \\ c & d \end{bmatrix}}_{A} \cdot \underbrace{\begin{bmatrix} e & f \\ g & h \end{bmatrix}}_{B}
@@ -166,7 +168,7 @@ u &= cf + dh
 \end{aligned}
 $$
 
-(Some copies of these slides have a frame showing $t = ce + dh$ and $u = cf + dg$. That's a leftover from the animation. Row $t$ uses $c$ and $d$ from the bottom row of $A$. So it pairs $c$ with $e$ and $d$ with $g$, which gives $t = ce + dg$.)
+To check $t$: row 2 of $A$ (`c`, `d`) pairs with column 1 of $B$ (`e`, `g`), giving $t = ce + dg$.
 
 That's **8 multiplications** of $(n/2) \times (n/2)$ submatrices, done recursively, plus **4 additions** of $(n/2) \times (n/2)$ submatrices. Adding two such matrices touches each of their $n^2/4$ entries once, so the additions cost $\Theta(n^2)$.
 
@@ -221,7 +223,7 @@ $$
 
 $n^{\log_b a} = n^{\log_2 7} \approx n^{2.81}$. That's Case 1, so $T(n) = \Theta(n^{\lg 7})$.
 
-2.81 might not look much smaller than 3, but the difference is in the **exponent**, so it matters a lot for large $n$. For $n = 1024 = 2^{10}$, splitting all the way down takes 10 levels. With 8 multiplications per split that's $8^{10} \approx 1.07$ billion multiplications of single numbers. With 7 it's $7^{10} \approx 282$ million, almost 4 times fewer. The gap grows with every extra level. In practice Strassen beats the ordinary algorithm for $n \ge 32$ or so. The best bound known today is about $\Theta(n^{2.376})$, but that algorithm is only of theoretical interest.
+2.81 might not look much smaller than 3, but the difference is in the **exponent**, so it matters a lot for large $n$. For $n = 1024 = 2^{10}$, splitting all the way down takes 10 levels. With 8 multiplications per split that's $8^{10} \approx 1.07$ billion multiplications of single numbers. With 7 it's $7^{10} \approx 282$ million, almost 4 times fewer. The gap grows with every extra level. In practice Strassen beats the ordinary algorithm for $n \ge 32$ or so. The best upper bound known today is around $O(n^{2.37155})$, though that algorithm has huge hidden constants and is only of theoretical interest.
 
 Compare the two recurrences with the "matrix D&C" and "Strassen" presets:
 
@@ -229,14 +231,14 @@ Compare the two recurrences with the "matrix D&C" and "Strassen" presets:
 
 ## VLSI layout
 
-**Problem:** embed a **[complete binary tree](/courses/discrete-mathematics/trees#rooted-trees)** with $n$ leaves in a grid, using as little area as possible. (VLSI means "very large scale integration": putting circuits onto a chip.)
+**Problem:** embed a **[complete binary tree](/courses/discrete-mathematics/trees#rooted-trees)** with $n$ leaves in a rectangular grid, where nodes sit at grid points and wires run along horizontal or vertical grid tracks without crossing, using as little area as possible. (VLSI means "very large scale integration": putting circuits onto a chip.)
 
 ### The obvious layout
 
-Put the root at the top and the two subtrees side by side underneath:
+Put the root at the top and lay out the two subtrees of $n/2$ leaves side by side underneath, connecting the root to both:
 
-- **Height:** one subtree's height plus a constant, so $H(n) = H(n/2) + \Theta(1) = \Theta(\lg n)$.
-- **Width:** two subtrees' widths plus a constant, so $W(n) = 2\,W(n/2) + \Theta(1) = \Theta(n)$.
+- **Height:** one subtree's height plus a constant number of tracks for the root's wires, so $H(n) = H(n/2) + \Theta(1) = \Theta(\lg n)$.
+- **Width:** two subtrees' widths plus a constant gap between them, so $W(n) = 2\,W(n/2) + \Theta(1) = \Theta(n)$.
 
 $$
 \text{Area} = H(n) \cdot W(n) = \Theta(n \lg n)
@@ -244,7 +246,7 @@ $$
 
 ### The H-tree
 
-Lay the tree out in the shape of a letter **H**, recursively. Each H has a smaller H at each of its four corners. The square has side length $L(n)$, which is made of two smaller squares of side $L(n/4)$ plus a constant gap between them. Each smaller square holds a quarter of the leaves:
+Lay the tree out in the shape of a letter **H**, recursively. Place the root at the center of the H, its two children at the midpoints of the left and right vertical bars, and their four subtrees (each holding $n/4$ leaves) at the four corners of the H. Because those four corners form a $2 \times 2$ square grid, each side of the big square spans **two** smaller squares of side $L(n/4)$ plus a constant gap between them for the central wires:
 
 $$
 L(n) = 2\,L(n/4) + \Theta(1) = \Theta(\sqrt n)
@@ -281,7 +283,7 @@ Compare the two layouts for the same number of leaves. Each green dot is a leaf;
 
 ### Part 1: Midterm questions
 
-**1.** *(Midterms 2019, 2020, and an undated one)* $F(n) = n$ for $0 \le n < 2$, and $F(n) = F(n-1) + F(n-2)$ for $n \ge 2$. Solve it in three different ways from the lectures, give each one's complexity, and compute $F(5)$ with each.
+**1.** *(Midterms 2019, 2020, and an undated one)* $F(n) = n$ for $0 \le n < 2$, and $F(n) = F(n-1) + F(n-2)$ for $n \ge 2$. Solve it in three different ways, give each one's complexity, and compute $F(5)$ with each.
 
 <ModelAnswer>
 **1. Plain recursion: exponential, $\Theta(\varphi^n)$** (more than $2^{n/2}$).
@@ -438,7 +440,7 @@ Trace, in the order found:
         { id: "d", text: "Linear search" },
       ],
       correctOptionId: "b",
-      explanation: "Merge sort's divide step is trivial and its combine (the merge) is Θ(n). Quicksort is the opposite: the work is in the partition (divide), and combining is trivial.",
+      explanation: "Merge sort's divide step is trivial and its combine (the merge) is Θ(n). Quicksort (covered in the Quicksort lesson) is the opposite: the work is in the partition (divide), and combining is trivial.",
     },
   ]}
 />

@@ -27,26 +27,17 @@ The two work as a pair. The greedy-choice property says the first move is safe: 
 | --- | --- |
 | The best choice is made at each step, **and then** the remaining subproblem is solved. | A choice is made at each step, but it usually **depends on the solutions to subproblems**. |
 | The choice may depend on the choices so far, but **never** on future choices or on solutions to subproblems. | Every subproblem is solved before the choice that uses it. |
-| Usually works **top-down**, making one greedy choice after another and shrinking the problem each time. | Usually solved **bottom-up**, from the smallest subproblems up. |
+| Usually works **top-down** (or merges smallest pieces **bottom-up**, as in Huffman coding) without revisiting past choices. | Usually solved **bottom-up**, from the smallest subproblems up. |
 
 Put simply: dynamic programming tries every first move and keeps the best, so it has to know the answers to all the subproblems first. A greedy algorithm already knows which first move is right, so it only ever solves one subproblem. That's where the speed comes from, and it's also why a greedy algorithm needs a proof: without one, you don't know that the move you picked is right.
 
-## Steps in designing a greedy algorithm
+## How a greedy proof is built
 
-1. Determine the **optimal substructure** of the problem.
-2. Develop a **recursive** solution.
-3. Prove that at any stage of the recursion, **one of the optimal choices is the greedy choice**. So it's always safe to make the greedy choice.
-4. Show that all but one of the subproblems left by the greedy choice are **empty**.
-5. Develop a **recursive algorithm** that implements the greedy strategy.
-6. Convert it to an **iterative** algorithm.
+To prove a greedy algorithm works for an [optimization problem](/courses/advanced-algorithms/greedy-algorithms#optimization-problems):
 
-### The shortcut
-
-1. Set up the [optimization problem](/courses/advanced-algorithms/greedy-algorithms#optimization-problems) so that after one choice is made, there's **only one subproblem** left to solve.
-2. Prove there's always an optimal solution to the original problem that **makes the greedy choice**, so the greedy choice is always safe.
-3. Show that once the greedy choice is made, what's left is a smaller subproblem. Then show that an optimal solution to that subproblem, plus the greedy choice, gives an **optimal solution** to the original problem.
-
-Step 2 is almost always proved the same way, by an **exchange argument**: take any optimal solution that doesn't make the greedy choice, swap one of its parts for the greedy choice, and show the result is no worse. You'll see that move three times in this lesson.
+1. Show **optimal substructure**: after the greedy choice, what remains is a smaller subproblem (often just **one** subproblem rather than two), and combining an optimal solution to that subproblem with the greedy choice gives an optimal solution overall.
+2. Prove the **greedy-choice property**: show there is always an optimal solution that starts with the greedy choice. This is almost always proved by an **exchange argument**: take any optimal solution that makes a different choice, swap one of its parts for the greedy choice, and show the result is no worse.
+3. Implement the step recursively or as a simple loop.
 
 MSTs were the first example (previous lesson). Here are two more.
 
@@ -104,7 +95,7 @@ Decoding is then a walk down the tree: follow the bits until you hit a leaf, out
 
 <PrefixDecoder />
 
-**Optimality:** an optimal code yields a file with the **minimum number of bits**. If $d_T(c)$ is the depth of character $c$ in the code's tree (which equals the length of its codeword), the cost of the tree $T$ is
+**Optimality:** an optimal code yields a file with the **minimum number of bits**. If $f(c)$ (also written $f[c]$) is the frequency of character $c$ and $d_T(c)$ is its depth in the code's tree (which equals the length of its codeword), the cost of the tree $T$ is
 
 $$
 B(T) = \sum_{c \in C} f(c)\, d_T(c)
@@ -119,14 +110,14 @@ An optimal code for a file is always represented by a **full binary tree**, in w
 For example, the fixed-length code is **not** a full tree. No codeword starts with 11, so the node for the prefix 1 has only one child, the node for 10. Remove that wasted step and E and F get the 2-bit codewords 10 and 11 instead of 100 and 101, saving bits. So the fixed-length code can't be optimal here.
 
 <Callout tone="mint" label="Claim">
-If $C$ is the alphabet and all the frequencies are positive, the tree for an optimal prefix code has exactly $|C|$ leaves, one for each letter, and exactly $|C| - 1$ internal nodes.
+Every full binary tree with $n \ge 1$ leaves has exactly $n - 1$ internal nodes. Since an optimal prefix tree for alphabet $C$ (with positive frequencies) is a full binary tree with $|C|$ leaves, it has $|C| - 1$ internal nodes.
 </Callout>
 
-**Proof by [induction](/courses/discrete-mathematics/induction#the-domino-idea).**
+**Proof by [induction](/courses/discrete-mathematics/induction#the-domino-idea) on $n$.**
 
-- **$|C| = 1$:** one letter needs 1 leaf node and 0 internal nodes. ✓
-- **Hypothesis:** for $|C| < n$, the full binary tree for an optimal prefix code has $|C|$ leaves and $|C| - 1$ internal nodes.
-- **Step:** take a full binary tree $T$ for $|C|$ letters and add another leaf $L$. There are two ways. Either add a **new root** $R$ with $L$ and the old root as its children. Or replace a leaf $N$ by an **internal node** with $L$ and $N$ as its children. Either way the tree now has $|C| + 1$ leaves and $|C|$ internal nodes. ✓
+- **Base ($n = 1$):** one leaf node has $0$ internal nodes ($1 - 1 = 0$). ✓
+- **Hypothesis:** every full binary tree with $k$ leaves has $k - 1$ internal nodes.
+- **Step ($k + 1$):** take a full binary tree with $k$ leaves and add one more leaf $L$. Either add a **new root** $R$ with $L$ and the old root as its children, or replace a leaf $N$ by an **internal node** with $L$ and $N$ as its children. Either way the tree stays full and gains 1 leaf ($k + 1$) and 1 internal node ($k$). ✓
 
 This count is why Huffman's loop below runs exactly $n - 1$ times: each pass creates one internal node.
 
@@ -222,7 +213,7 @@ $$
 
 So $B(T) = B(T') + f[x] + f[y]$, or equivalently $B(T') = B(T) - f[x] - f[y]$. (In the example: the five-character tree costs $224 - 14 = 210$.)
 
-**Now by [contradiction](/courses/discrete-mathematics/direct-and-indirect-proof#proof-by-contradiction).** Suppose $T$ is *not* optimal for $C$. Then there's a tree $T''$ with $B(T'') < B(T)$. By the previous lemma, we can assume without loss of generality that $x$ and $y$ are siblings in $T''$. Let $T'''$ be $T''$ with the common parent of $x$ and $y$ replaced by a leaf $z$ with $f[z] = f[x] + f[y]$. Then
+**Now by [contradiction](/courses/discrete-mathematics/direct-and-indirect-proof#proof-by-contradiction).** Suppose $T$ is *not* optimal for $C$. Then there's a tree $T''$ with $B(T'') < B(T)$. By the previous lemma, if $x$ and $y$ aren't yet siblings at the bottom of $T''$, we can swap them into a deepest sibling pair without increasing $B(T'')$, so assume $x$ and $y$ are already siblings in $T''$. Let $T'''$ be $T''$ with the common parent of $x$ and $y$ replaced by a leaf $z$ with $f[z] = f[x] + f[y]$. Then
 
 $$
 B(T''') = B(T'') - f[x] - f[y] < B(T) - f[x] - f[y] = B(T')
@@ -313,7 +304,7 @@ RECURSIVE-ACTIVITY-SELECTOR(s, f, i, n)
         else return ∅
 ```
 
-The first call is RECURSIVE-ACTIVITY-SELECTOR$(s, f, 0, n)$, using the fake $a_0$ with $f_0 = 0$. Since the activities are sorted by finish time, the first one found that starts after $f[i]$ is the one that finishes first among those left, which is the greedy choice.
+The first call is RECURSIVE-ACTIVITY-SELECTOR$(s, f, 0, n)$, using the fake $a_0$ with $f_0 = 0$. Since the activities are sorted by finish time, every activity with index $\le i$ finishes by $f[i]$ and cannot start at or after $f[i]$, so the scan starts at $m = i + 1$. The first activity found with $s[m] \ge f[i]$ (starting at or after $f[i]$) is the one that finishes first among those left, which is the greedy choice.
 
 ```text
 GREEDY-ACTIVITY-SELECTOR(s, f)      ⊳ activities already sorted by finish time
@@ -355,7 +346,7 @@ Step through the textbook's 11 activities:
 - A greedy algorithm needs two proofs: the **greedy choice is safe** (an exchange argument), and **what's left is a smaller copy of the problem** (optimal substructure).
 - **Huffman:** merge the two lightest trees, $n - 1$ times, $O(n \lg n)$. The cost $B(T)$ equals the sum of the merged weights.
 - **Prefix codes** are trees with characters at the leaves, so decoding never needs to look ahead.
-- **Activity selection:** sort by finish time, then take every activity that starts after the last one taken. $O(n \lg n)$ for the sort, $\Theta(n)$ for the scan.
+- **Activity selection:** sort by finish time, then take every activity that starts at or after the last one finishes. $O(n \lg n)$ for the sort, $\Theta(n)$ for the scan.
 - "Shortest first" and "earliest start" look reasonable and fail. Only the rule with a proof can be trusted.
 </Callout>
 
@@ -425,7 +416,7 @@ Codes: **A = 00, F = 01, B = 11, C = 101, D = 1000, E = 1001**. Total bits: $20 
   questions={[
     {
       id: "f1",
-      prompt: "(Finals, several years) What is the Huffman code for a, b, c, d, e with probabilities 1/2, 1/4, 1/8, 1/16, 1/32?",
+      prompt: "(Finals, several years) What is the Huffman code for a, b, c, d, e with weights 1/2, 1/4, 1/8, 1/16, 1/32? (Notice the weights sum to 31/32; the merge order is the same as if the last weight were 1/16.)",
       options: [
         { id: "a", text: "0, 10, 110, 1110, 1111" },
         { id: "b", text: "10, 011, 11, 001, 010" },
@@ -433,7 +424,7 @@ Codes: **A = 00, F = 01, B = 11, C = 101, D = 1000, E = 1001**. Total bits: $20 
         { id: "d", text: "100, 110, 001, 000, 010" },
       ],
       correctOptionId: "a",
-      explanation: "Merging the two smallest each time builds a chain: e and d first, then c, then b, then a. Each character's code is one bit longer than the one before. Options B to D aren't even prefix codes, or give the most common letter a long code.",
+      explanation: "Merging the two smallest each time builds a chain: e and d first (3/32), then c (7/32), then b (15/32), then a. The first three step down one bit at a time (0, 10, 110), and d and e share depth 4 as siblings (1110, 1111). Options B to D aren't even prefix codes (10 is a prefix of 100/1010, and 01 is a prefix of 010/011), or give the most common letter a long code.",
     },
     {
       id: "f2",

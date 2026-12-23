@@ -14,7 +14,7 @@ You'll meet five tools again and again:
 
 - **Sets.** A [set](/courses/discrete-mathematics/sets#what-a-set-is) is a collection of distinguishable members, or elements. $\Theta(n^2)$, for example, is a *set* of functions.
 - **Logarithms.** $\log_b n = x$ means $b^x = n$. In this course, $\lg n$ means $\log_2 n$: how many times you can halve $n$ before reaching 1.
-- **Summations.** Above all the [arithmetic series](/courses/discrete-mathematics/induction#a-first-proof) $1 + 2 + \dots + n = \frac{n(n+1)}{2}$ and the geometric series $1 + r + r^2 + \dots$
+- **Summations.** Above all the [arithmetic series](/courses/discrete-mathematics/induction#a-first-proof) $1 + 2 + \dots + n = \frac{n(n+1)}{2}$, the finite geometric series $1 + r + r^2 + \dots + r^k = \frac{r^{k+1}-1}{r-1}$ ($r \ne 1$), and the infinite geometric series $1 + r + r^2 + \dots = \frac{1}{1-r}$ when $|r| < 1$.
 - **Recursion.** An algorithm is recursive if it calls itself to do part of its work. Classic examples are computing $n!$ and the Towers of Hanoi puzzle.
 - **Mathematical proof.** There are three templates, shown below.
 
@@ -22,12 +22,12 @@ You'll meet five tools again and again:
 
 A proof by [induction](/courses/discrete-mathematics/induction#the-domino-idea) has two parts:
 
-1. **Base case.** Show the statement is true for a small value.
-2. **Inductive step.** *Assume* it's true for all cases up to some $k$ (the **inductive hypothesis**). Using that assumption, show it's true for $k + 1$.
+1. **Base case.** Show the statement is true for a small starting value (or two starting values if the step looks two terms back).
+2. **Inductive step.** *Assume* it's true for all cases up to some $k - 1$ (the **inductive hypothesis**). Using that assumption, show it's true for $k$.
 
 **Example.** The Fibonacci numbers $F_0 = 1, F_1 = 1, F_2 = 2, \dots, F_i = F_{i-1} + F_{i-2}$ satisfy $F_i < (5/3)^i$ for $i \ge 1$.
 
-This proof starts the sequence at $F_0 = 1$, one step ahead of the $F_0 = 0$ used in [Counting the Basic Operation](/courses/advanced-algorithms/counting-the-basic-operation#fibonacci-the-same-problem-two-very-different-algorithms). Both are common. Here $F_{11} = 144$; with $F_0 = 0$ the same number is called $F_{12}$.
+This proof starts the sequence at $F_0 = 1$, one step ahead of the $F_0 = 0$ used in [Counting the Basic Operation](/courses/advanced-algorithms/counting-the-basic-operation#fibonacci-the-same-problem-two-very-different-algorithms). Both are common. Here $F_{11} = 144$; with $F_0 = 0$ the same number is called $F_{12}$. Note also that $F_0 = 1 = (5/3)^0$, so the strict inequality starts at $i = 1$, and we check two base cases ($F_1$ and $F_2$) because the step uses both $F_{k-1}$ and $F_{k-2}$.
 
 - **Base cases:** $F_1 = 1 < 5/3$, and $F_2 = 2 < 25/9 = (5/3)^2$.
 - **Hypothesis:** assume $F_i < (5/3)^i$ for $i = 1, 2, \dots, k-1$. We must prove $F_k < (5/3)^k$.
@@ -54,7 +54,7 @@ Assume the theorem is false, then show that leads to something impossible, a [co
 **Theorem:** there is no largest integer.
 
 1. **Assume the opposite:** there is a largest integer, $B$.
-2. **Find the contradiction:** let $C = B + 1$. $C$ is an integer, because it's the sum of two integers, and $C > B$. So $B$ isn't the largest integer after all. Contradiction! The theorem is true.
+2. **Find the contradiction:** let $C = B + 1$. $C$ is an integer, because it's the sum of two integers, and $C > B$. So $B$ isn't the largest integer after all, a contradiction. The theorem is true.
 
 ## Part 2: Algorithm complexity
 
@@ -112,7 +112,7 @@ If the fundamental operation is the assignment `←`, count every assignment:
 | `Sum ← x[i] + Sum`, once per pass | $n$ |
 | **total** | $2n + 2$ |
 
-The notes write $T(n) = 1 + (n + 1 + 1) + n = 2n + 3$, because they count the `for` line as $n + 2$ steps rather than $n + 1$. That is one more way of counting the same loop, and the next section shows why the difference doesn't matter.
+Some textbooks count the `for` header as $n + 2$ steps (adding one final exit check) rather than $n + 1$ assignments, giving $T(n) = 1 + (n + 1 + 1) + n = 2n + 3$. That is one more way of counting the same loop, and the next section shows why the difference doesn't matter.
 
 If instead the fundamental operation is `+`, there are two additions per pass, `x[i] + Sum` and `i + 1`, so $T(n) = 2n$. Count only the additions on the data and you get $T(n) = n$.
 
@@ -124,11 +124,7 @@ Since we only want a rough estimate, can we simplify $T(n) = 4n^2 + 100$ to just
 
 <TermContribution initialN={1} />
 
-**Experiment 1:** as $n$ grows, the share of $3n^2$ climbs towards 100% while the shares of $8n$ and $10$ fall towards 0%. At $n = 100$, $3n^2$ is already 97.37% of the total. So we can drop the lower-order terms: $T(n) \approx 3n^2$.
-
-**Experiment 2:** what about the coefficient 3? Switch the toggle to drop it. $n^2$ *still* dominates as $n$ grows: 92.51% at $n = 100$. So we can drop the coefficient too: $T(n) \approx n^2$.
-
-**Experiment 3:** from what size does the approximation work? If you plot the approximate $T(n) = n^2$ divided by the exact $T(n) = 3n^2 + 8n + 10$, the ratio settles down to about $0.33$ ($= 1/3$) from around $n = 25$ onwards. Beyond that point, the two grow **at the same rate**.
+Toggle the leading coefficient off to see both parts of the simplification. First, as $n$ grows, $3n^2$ climbs toward 100% of the total while $8n$ and $10$ fall toward 0%, so dropping lower-order terms leaves $T(n) \approx 3n^2$. Second, with the coefficient 3 dropped, $n^2$ still captures 92.51% of $n^2 + 8n + 10$ at $n = 100$, and the ratio $n^2 / (3n^2 + 8n + 10)$ approaches $1/3 \approx 0.333$ (already $0.30$ at $n = 25$), showing that $n^2$ and $3n^2 + 8n + 10$ grow at the same rate up to a constant factor.
 
 ## Rate of growth
 
@@ -142,7 +138,7 @@ Mathematicians group functions by their **rate of growth**. This field is called
 
 **Big-O** is an upper bound on how fast a function grows: $f(n) \in O(g(n))$ says that, once $n$ is large enough, $f(n)$ never exceeds some constant multiple of $g(n)$. Formally:
 
-<Callout tone="violet" label="Definition">
+<Callout tone="sky" label="Definition">
 $f(n) \in O(g(n))$ if and only if there exist positive constants $c$ and $n_0$ such that
 
 $$
@@ -162,7 +158,7 @@ We use Big-O for the **worst-case** time. Saying "the worst-case time of algorit
 Big-O is only an **upper** bound. $3n + 2 \le 5n^2$ for every $n \ge 1$, so $3n + 2$ is also $O(n^2)$, and $O(n^3)$, and $O(2^n)$. All true, just not tight. So "this algorithm is $O(n^2)$" does **not** mean it takes about $n^2$ steps; it means no more than that. When you want to say "grows exactly like", the word is $\Theta$, below.
 </Callout>
 
-Try other values. Shrink $c$ until the proof breaks, then raise $n_0$ to rescue it:
+Try other values. Shrink $c$ slightly (for example to $3.5$ or $4$) until the proof breaks at small $n$, then raise $n_0$ to rescue it (going down to $c \le 3$ cannot be rescued at any $n_0$):
 
 <BigOWitness />
 
@@ -180,7 +176,7 @@ One multiplication per element, so it's $O(n)$.
 
 ### Big-O rules
 
-**Rule 1, the sum rule.** $O(f(n)) + O(g(n)) = O(f(n) + g(n))$. When two algorithms run **one after the other**, add their costs.
+**Rule 1, the sum rule.** $O(f(n)) + O(g(n)) = O(f(n) + g(n)) = O(\max(f(n), g(n)))$ (meaning any sum of a function in $O(f)$ and one in $O(g)$ belongs to $O(\max(f, g))$). When two algorithms run **one after the other**, add their costs and keep the bigger term.
 
 *Example:* reading an array is $O(n)$ and sorting it with two nested loops is $O(n^2)$. Reading *then* sorting costs $O(n + n^2) = O(n^2)$.
 
@@ -202,12 +198,12 @@ One pass of the loop body costs $O(n + n^2 + n) = O(n^2)$. It runs $m$ times, so
 
 ```cpp
 sum = 0;
-for (k = 1; k <= n; k *= 2)     // k doubles: runs log n times
+for (k = 1; k <= n; k *= 2)     // k doubles: runs ⌊lg n⌋ + 1 times
     for (j = 1; j <= n; j++)    // runs n times
         sum++;
 ```
 
-The outer loop runs $\log n$ times and the inner loop runs $n$ times for each, so it's **$O(n \log n)$**.
+The outer loop runs $\lfloor \lg n \rfloor + 1$ times and the inner loop runs $n$ times for each, so it's **$O(n \log n)$**.
 
 ## The functions you'll meet
 
@@ -223,13 +219,13 @@ The outer loop runs $\log n$ times and the inner loop runs $n$ times for each, s
 
 | $n$ | $1$ | $\log n$ | $n$ | $n \log n$ | $n^2$ | $n^3$ | $2^n$ |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 5 | 1 | 3 | 5 | 15 | 25 | 125 | 32 |
+| 5 | 1 | 3 | 5 | 12 | 25 | 125 | 32 |
 | 10 | 1 | 4 | 10 | 33 | 100 | $10^3$ | $10^3$ |
 | 100 | 1 | 7 | 100 | 664 | $10^4$ | $10^6$ | $10^{30}$ |
 | 1000 | 1 | 10 | 1000 | $10^4$ | $10^6$ | $10^9$ | $10^{301}$ |
 | 10000 | 1 | 13 | 10000 | $10^5$ | $10^8$ | $10^{12}$ | $10^{3010}$ |
 
-The values are approximate: $\log n$ is shown as a whole number, and the large entries as the nearest power of 10. ($2^{1000} \approx 1.07 \times 10^{301}$, and some copies of this table round it to $10^{300}$.)
+The values are rounded: $\log_2 n$ is rounded up to a whole number, $n \log_2 n$ is rounded to the nearest integer, and the large entries are rounded to the nearest power of 10 ($2^{1000} \approx 1.07 \times 10^{301}$).
 
 <GrowthTable initialN={1000} />
 
@@ -255,22 +251,32 @@ Same problem, same answer, three completely different growth rates. Choosing the
 Big-O gives an **upper bound**. The other two notations complete the picture.
 
 <Callout tone="sky" label="Omega: lower bound">
-$f(n) \in \Omega(g(n))$ if there are positive constants $c$ and $N$ such that $f(n) \ge c\,g(n)$ for all $n \ge N$.
+$f(n) \in \Omega(g(n))$ if there are positive constants $c$ and $n_0$ such that $f(n) \ge c\,g(n)$ for all $n \ge n_0$.
 
 Equivalently, $f(n)$ is $\Omega(g(n))$ **if and only if** $g(n)$ is $O(f(n))$.
 </Callout>
 
-<Callout tone="mint" label="Theta: tight bound">
+<Callout tone="sky" label="Theta: tight bound">
 $f(n) \in \Theta(g(n))$ if it is **both** $\Omega(g(n))$ **and** $O(g(n))$.
 
 So $f$ is squeezed between $c_1 g(n)$ and $c_2 g(n)$ for all large $n$: it grows at *exactly* the rate of $g$, up to constants.
 </Callout>
 
-The two Ω examples in the widget above show this. For instance, $5n^2 + 100n \ge 5n^2$, so it's $\Omega(n^2)$. It's also $O(n^2)$, since $5n^2 + 100n \le 105n^2$ for $n \ge 1$. So it's $\Theta(n^2)$.
+The Big-O witness tool earlier lets you test upper-bound constants, and the same witness idea works in reverse for $\Omega$. For instance, $5n^2 + 100n \ge 5n^2$ for all $n \ge 1$, so it's $\Omega(n^2)$. It's also $O(n^2)$, since $5n^2 + 100n \le 105n^2$ for $n \ge 1$. So it's $\Theta(n^2)$.
 
 ## Try it
 
-**Exercise.** Find the time complexity of finding the $k$-th smallest integer in an unordered array of integers, taking comparison as the [basic operation](/courses/advanced-algorithms/counting-the-basic-operation). (Hint: one simple way is to find and remove the minimum $k$ times. How many comparisons is that? We'll see a much faster method in the Order Statistics lesson.)
+**Exercise.** Find the time complexity of finding the $k$-th smallest integer in an unordered array of integers, taking comparison as the [basic operation](/courses/advanced-algorithms/counting-the-basic-operation). (Hint: one simple way is to find and remove the minimum $k$ times. How many comparisons is that? We'll see a much faster method in the [Order Statistics](/courses/advanced-algorithms/order-statistics) lesson.)
+
+<ModelAnswer>
+Finding the minimum of $n$ items takes $n - 1$ comparisons; after removing it, finding the next takes $n - 2$, and so on $k$ times:
+
+$$
+(n - 1) + (n - 2) + \dots + (n - k) = kn - \frac{k(k+1)}{2} = \Theta(kn)
+$$
+
+When $k = 1$, that is $\Theta(n)$; when $k = n/2$ (the median), it is $\Theta(n^2)$.
+</ModelAnswer>
 
 ## Practice from past exams
 
@@ -300,10 +306,10 @@ $2^{2n} = 4^n$, which beats $2^n$. And $n!$ beats $4^n$: each new factor of $n!$
 
 ```cpp
 for (i = 1; i <= n; i++) {
-    j = n;                 // one paper starts at j = n * n
+    j = n;                 // variant: j = n * n
     while (j >= 1) {
         // body: Θ(1)
-        j = j / 2;         // other papers divide by 3 or by 4
+        j = j / 2;         // variants: j = j / 3 or j = j / 4
     }
 }
 ```
@@ -315,7 +321,7 @@ $$
 T(n) = n(\lg n + 1) = \Theta(n \lg n)
 $$
 
-Dividing by 3 or by 4 gives $\log_3 n + 1$ or $\log_4 n + 1$ inner steps. That's still $\Theta(n \log n)$, because logs to different bases differ only by a constant. Starting at $j = n^2$ gives $\lg n^2 + 1 = 2\lg n + 1$ steps, also $\Theta(n \lg n)$.
+Dividing by 3 or by 4 gives $\log_3 n + 1$ or $\log_4 n + 1$ inner steps. That's still $\Theta(n \log n)$, because by change of base $\log_b n = \frac{\lg n}{\lg b}$, and $\frac{1}{\lg b}$ is just a constant. Starting at $j = n^2$ gives $\lg n^2 + 1 = 2\lg n + 1$ steps, also $\Theta(n \lg n)$.
 </ModelAnswer>
 
 **4.** *(Midterm 2025)* Compute the sum $1 + 2 + \dots + n$ in two different ways, and give the time complexity of each.
@@ -324,7 +330,7 @@ Dividing by 3 or by 4 gives $\log_3 n + 1$ or $\log_4 n + 1$ inner steps. That's
 - **A loop:** `sum = 0; for (i = 1; i <= n; i++) sum += i;` does $n$ additions: $\Theta(n)$.
 - **The formula:** `sum = n * (n + 1) / 2;` does a fixed number of operations whatever $n$ is: $\Theta(1)$.
 
-(A third way from the lecture, two nested loops adding 1, takes $\frac{n(n+1)}{2}$ steps: $\Theta(n^2)$.)
+(A third way, two nested loops adding 1, takes $\frac{n(n+1)}{2}$ steps: $\Theta(n^2)$.)
 </ModelAnswer>
 
 **5.** *(Midterm 2022, true or false)* $n^{2.1} = O(n^2 \log n)$.

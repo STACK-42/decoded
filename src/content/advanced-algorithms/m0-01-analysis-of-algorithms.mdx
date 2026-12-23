@@ -1,15 +1,13 @@
-import { Callout, PracticalApplication, ApplicationsGrid, Quiz, ModelAnswer } from "@/components/mdx/MdxComponents";
+import { Callout, Epigraph, PracticalApplication, ApplicationsGrid, Quiz, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { SortVisualizer, MergeSortTree } from "@/components/mdx/AlgoVisualizers";
 
 # What Is Analysis of Algorithms?
 
-**Analysis of algorithms** is the theoretical study of how fast a program runs and how much memory it uses. "Theoretical" means we work it out on paper, before running anything.
+<Epigraph quote="People who analyze algorithms have double happiness. First of all they experience the sheer beauty of elegant mathematical patterns that surround elegant computational procedures. Then they receive a practical payoff when their theories make it possible to get other jobs done more quickly and more economically." by="Donald Knuth" source="Foreword to An Introduction to the Analysis of Algorithms, 1995" />
 
-Speed isn't the only thing that matters in software. A program also has to be:
+Two programs can solve the exact same problem and give the exact same answer, yet one finishes in a second on a million items while the other takes days. **Analysis of algorithms** is the study of how fast a program runs and how much memory it uses, worked out on paper before you ever run a line of code.
 
-- **correct**, **reliable** and **robust**: it gives the right answer and doesn't crash on strange input,
-- **simple**, **modular** and **maintainable**: other people can read it and change it,
-- **user-friendly** and **functional**: it does what people need.
+Speed isn't the only quality that matters in software: a program also has to be **correct** and **reliable** (giving the right answer without crashing on strange inputs), **simple** and **maintainable** so other people can read and change it, and **functional** so it solves what users actually need.
 
 So why spend a whole course on performance?
 
@@ -17,7 +15,7 @@ So why spend a whole course on performance?
 
 - **It tells you whether a program will scale.** Code that's fine on 100 items can be useless on 10 million.
 - **It's often the line between possible and impossible.** Some problems can only be solved at all because someone found a fast algorithm.
-- **It gives us a language.** "This is $\Theta(n^2)$" (say "theta of n squared": the running time grows like $n^2$) says a lot in a few characters. The notation is explained properly below.
+- **It gives us a language.** "This is $\Theta(n^2)$" (say "theta of n squared": the running time grows like $n^2$) says a lot in a few characters. We'll use that shorthand here, then build the formal definitions in [Asymptotic Notation](/courses/advanced-algorithms/asymptotic-notation#big-o).
 - **Performance is the currency of computing.** You can "spend" speed to buy other things, like nicer features or simpler code. You can only spend what you have.
 - **The ideas carry over** to other resources: memory, network traffic, battery.
 
@@ -33,7 +31,7 @@ For example, `8 2 4 9 3 6` becomes `2 3 4 6 8 9`.
 
 [Insertion sort](/courses/algorithm-design-and-analysis/insertion-sort#the-idea) works the way most people sort playing cards in their hand. The left part of the array is already sorted. Take the next number (the **key**), slide every bigger number one place to the right, and drop the key into the gap.
 
-In the textbook's pseudocode (arrays start at index 1):
+In 1-based pseudocode (where arrays start at index 1, `←` means assignment, and `⊳` starts a comment):
 
 ```text
 INSERTION-SORT(A, n)        ⊳ sorts A[1 . . n]
@@ -46,7 +44,7 @@ INSERTION-SORT(A, n)        ⊳ sorts A[1 . . n]
       A[i + 1] ← key
 ```
 
-Step through it on the lecture's example. Watch the sky-coloured "sorted" part on the left grow by one each round:
+Step through it on `[8, 2, 4, 9, 3, 6]`. Watch the sky-coloured "sorted" part on the left grow by one each round:
 
 <SortVisualizer algorithm="insertion" initial={[8, 2, 4, 9, 3, 6]} />
 
@@ -76,9 +74,9 @@ We usually want an **upper bound**, because everyone likes a guarantee: "this wi
 | --- | --- | --- |
 | **Worst case** | the maximum time on *any* input of size $n$ | usually |
 | **Average case** | the expected time over *all* inputs of size $n$ | sometimes; needs an assumption about how inputs are distributed |
-| **Best case** | the minimum time on some input | almost never (it's "bogus") |
+| **Best case** | the minimum time on some input | almost never (it's misleading) |
 
-Why is best case bogus? You can cheat with it. Take a terribly slow algorithm, add a check that answers instantly on one special input, and its best case looks amazing. That tells you nothing about how it behaves in real use.
+Why is best case misleading? You can cheat with it. Take a terribly slow algorithm, add a check that answers instantly on one special input, and its best case looks amazing. That tells you nothing about how it behaves in real use.
 
 ## Machine-independent time
 
@@ -95,7 +93,7 @@ Seconds are useless for comparing *algorithms*.
 This is called **asymptotic analysis**: studying behaviour as the input gets very large.
 </Callout>
 
-The tool for this is **$\Theta$-notation** (theta). The full definition is in the next lessons. For now, the engineering version is enough:
+The tool for this is **$\Theta$-notation** (theta). The full set-based definition is in [Asymptotic Notation](/courses/advanced-algorithms/asymptotic-notation#rate-of-growth), where `=` below means "belongs to the class $\Theta(n^3)$". For now, the engineering rule is enough:
 
 > **Drop the low-order terms and ignore the leading constant.**
 
@@ -109,22 +107,22 @@ When $n$ is big enough, the $n^3$ term is so much bigger than the others that th
 Keep **only** the fastest-growing term, and drop its constant too: $3n^3 + 90n^2 = \Theta(n^3)$. Writing $\Theta(3n^3)$ or $\Theta(n^3 + n^2)$ isn't wrong, but it says nothing extra, and in an exam it shows you haven't simplified. "Fastest-growing" is not "biggest coefficient": in $5000n + 0.001n^2$, the $n^2$ term wins, so it's $\Theta(n^2)$.
 </Callout>
 
-That doesn't mean we throw slower algorithms away. In real projects, a "slower" algorithm can still be the right choice for small inputs or simpler code. Asymptotic analysis is a tool to **organise your thinking**, not a rule that replaces it.
+That doesn't mean we throw slower algorithms away. In real projects, a "slower" algorithm can still be the right choice for small inputs or simpler code. Asymptotic analysis helps you pick the right algorithm before you benchmark.
 
 ## Insertion sort analysis
 
-**Worst case: the input is in reverse order.** Then every key has to travel all the way to the front. Inserting the $j$-th element costs about $j$ steps:
+**Worst case: the input is in reverse order.** Then every key has to travel all the way to the front. Inserting the $j$-th element takes $c \cdot j$ steps for some constant $c$:
 
 $$
-T(n) = \sum_{j=2}^{n} \Theta(j) = \Theta(n^2) \qquad \text{(an arithmetic series)}
+T(n) = \sum_{j=2}^{n} c\,j = \Theta(n^2) \qquad \text{(an arithmetic series)}
 $$
 
-Why $n^2$? Add up the steps: $2 + 3 + \dots + n = \frac{n(n+1)}{2} - 1$. For $n = 1000$ that's 500,499, about half of $1000^2$. The half is a constant, and $\Theta$ ignores constants.
+Why $n^2$? Start from $1 + 2 + \dots + n = \frac{n(n+1)}{2}$ and subtract the missing $1$: $2 + 3 + \dots + n = \frac{n(n+1)}{2} - 1$ (equivalently, counting only the element shifts gives $1 + 2 + \dots + (n - 1) = \frac{(n-1)n}{2}$). For $n = 1000$ that's 500,499, about half of $1000^2$. The half is a constant, and $\Theta$ ignores constants.
 
-**Average case: every order is equally likely.** On average a key only travels halfway, so each insertion costs about $j/2$:
+**Average case: every order is equally likely.** On average a key only travels halfway, so each insertion costs about $c\,j/2$:
 
 $$
-T(n) = \sum_{j=2}^{n} \Theta(j/2) = \Theta(n^2)
+T(n) = \sum_{j=2}^{n} c\,\frac{j}{2} = \Theta(n^2)
 $$
 
 Half the work is still $n^2$, because constants don't change the growth.
@@ -142,7 +140,7 @@ MERGE-SORT(A[1 . . n])
   3. "Merge" the two sorted lists.
 ```
 
-The key helper step (a **subroutine**) is **MERGE**. Picture two sorted piles of cards, smallest on top. Compare the two top cards, take the smaller one, and repeat. In the lecture's example the piles are `2 7 13 20` and `1 9 11 12`. The output is `1 2 7 9 11 12 13 20`.
+The key helper step (a **subroutine**) is **MERGE**. Picture two sorted piles of cards, smallest on top. Compare the two top cards, take the smaller one, and repeat. For example, merging `2 7 13 20` and `1 9 11 12` gives `1 2 7 9 11 12 13 20`.
 
 Each comparison places exactly one element, so merging $n$ elements in total takes $\Theta(n)$ time: **linear time**.
 
@@ -182,7 +180,7 @@ Write the recurrence as $T(n) = 2T(n/2) + cn$, with $c$ a positive constant, and
 - Each of those does $cn/2$ work. Two of them: $cn$ in total for that level.
 - The next level has four calls of size $n/4$, each doing $cn/4$: again $cn$ in total.
 
-**Every level costs $cn$.** How many levels are there? You halve $n$ until you reach 1, which takes $\lg n$ halvings ($\lg$ means $\log_2$). So the height is $h = \lg n$, and at the bottom there are $n$ leaves costing $\Theta(n)$ altogether.
+**Every level costs $cn$.** How many levels are there? Assuming $n$ is a power of 2, you halve $n$ until you reach 1, which takes $\lg n$ halvings ($\lg$ means $\log_2$; for other $n$, it takes $\lfloor \lg n \rfloor$ halvings). So the height is $h = \lg n$, and at the bottom there are $n$ leaves costing $\Theta(n)$ altogether.
 
 $$
 \text{Total} = \underbrace{cn}_{\text{per level}} \times \underbrace{\lg n}_{\text{levels}} + \Theta(n) = \Theta(n \lg n)
@@ -195,11 +193,10 @@ The notation gets its full definitions in [asymptotic notation](/courses/advance
 - $\Theta(n \lg n)$ grows more slowly than $\Theta(n^2)$.
 - So merge sort **asymptotically beats** insertion sort in the worst case.
 - In practice, merge sort beats insertion sort for $n > 30$ or so. Below that, insertion sort's simplicity wins.
-- Go test it out for yourself!
 
 <ApplicationsGrid>
   <PracticalApplication title="Hybrid sorts in real libraries" tool="STD::SORT · TIMSORT">
-    Because insertion sort wins on tiny inputs, real sorting functions switch to it once a piece is small (around 16–32 items). C++'s `std::sort` and Python's TimSort both do this.
+    Because insertion sort wins on tiny inputs, real sorting functions switch to it once a piece is small (around 16 to 32 items). C++'s `std::sort` and Python's TimSort both do this.
   </PracticalApplication>
   <PracticalApplication title="Capacity planning" tool="BACK-OF-ENVELOPE">
     Engineers estimate "will this still work with 100× more users?" from the growth rate alone, long before any benchmark exists.
@@ -215,9 +212,9 @@ The notation gets its full definitions in [asymptotic notation](/courses/advance
 <ModelAnswer>
 Insertion sort is faster when $8n^2 < 64\,n \lg n$. Divide both sides by $8n$: $n < 8 \lg n$.
 
-Try values near the crossover. At $n = 43$, $8 \lg 43 \approx 43.4$, so $43 < 43.4$ holds. At $n = 44$, $8 \lg 44 \approx 43.7$, so $44 < 43.7$ fails.
+Bracket the crossover using powers of 2: at $n = 32$, $32 < 8 \lg 32 = 40$ (insertion sort wins); at $n = 64$, $64 > 8 \lg 64 = 48$ (merge sort wins). So the crossover lies between 32 and 64. Testing values there: at $n = 43$, $8 \lg 43 \approx 43.4$, so $43 < 43.4$ holds. At $n = 44$, $8 \lg 44 \approx 43.7$, so $44 < 43.7$ fails.
 
-**Insertion sort wins for $2 \le n \le 43$.** From $n = 44$ on, merge sort wins. Use $\lg = \log_2$; taking base 10 gives a wrong crossover.
+**Insertion sort wins for $2 \le n \le 43$.** (At $n = 1$, $64 \cdot 1 \cdot \lg 1 = 0 < 8$, though in practice a 1-element array needs no sorting.) From $n = 44$ on, merge sort wins. Use $\lg = \log_2$; taking base 10 gives a wrong crossover.
 </ModelAnswer>
 
 **2.** *(Midterm 2020)* Use a recursion tree to prove that **every** case of merge sort is $\Theta(n \lg n)$.
@@ -303,7 +300,7 @@ Nothing in the tree depends on the input order. That's the difference from inser
     },
     {
       id: "f6",
-      prompt: "(Final, true or false) For two algorithms A and B with O(A) = n¹⁰⁰ and O(B) = 10ⁿ, algorithm A is the better choice.",
+      prompt: "(Final, true or false) Two algorithms A and B take O(n¹⁰⁰) and O(10ⁿ) time respectively, so algorithm A is the better choice for large inputs.",
       options: [
         { id: "a", text: "True" },
         { id: "b", text: "False" },

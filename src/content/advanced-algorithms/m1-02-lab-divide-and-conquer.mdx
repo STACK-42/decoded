@@ -4,7 +4,7 @@ import { RecursionTreeDiagram, GaussMultiply, RecurrenceExplorer } from "@/compo
 
 # Lab: Recursion Trees and Gauss Multiplication
 
-This lab has two parts. Part I practises **recursion trees**, including [recurrences](/courses/advanced-algorithms/solving-recurrences) the [master method](/courses/advanced-algorithms/solving-recurrences#four-methods-for-solving-recurrences) can't handle. Part II uses [divide and conquer](/courses/advanced-algorithms/divide-and-conquer) to multiply big numbers faster than the method from school, and the lab work is to implement it.
+This lab has two main parts: Part I practises **recursion trees**, including [recurrences](/courses/advanced-algorithms/solving-recurrences) the [master method](/courses/advanced-algorithms/solving-recurrences#four-methods-for-solving-recurrences) can't handle, and Part II uses [divide and conquer](/courses/advanced-algorithms/divide-and-conquer) to multiply big numbers faster than the method from school. Implementation, extra exercises and past-exam questions follow.
 
 ## Part I: Analysis with recursion trees
 
@@ -24,24 +24,26 @@ $$
 T(n) = cn^2 + \frac{3}{16}cn^2 + \left(\frac{3}{16}\right)^2 cn^2 + \dots = cn^2 \sum_{i=0}^{\log_4 n} \left(\frac{3}{16}\right)^i
 $$
 
-That's a **geometric series**. To find a formula for $S_n = 1 + r + r^2 + \dots + r^n$, compute $rS_n - S_n$:
+That's a **geometric series**. To find a formula for $S_k = 1 + r + r^2 + \dots + r^k$, compute $rS_k - S_k$:
 
 $$
 \begin{array}{rcl}
-rS_n &=& r + r^2 + \dots + r^n + r^{n+1} \\
-S_n &=& 1 + r + r^2 + \dots + r^n \\
+rS_k &=& r + r^2 + \dots + r^k + r^{k+1} \\
+S_k &=& 1 + r + r^2 + \dots + r^k \\
 \hline
-rS_n - S_n &=& r^{n+1} - 1
+rS_k - S_k &=& r^{k+1} - 1
 \end{array}
 \qquad\Longrightarrow\qquad
-S_n = \frac{r^{n+1} - 1}{r - 1}
+S_k = \frac{r^{k+1} - 1}{r - 1}
 $$
 
-So, exactly:
+Assuming the leaf base case is $T(1) = c$, setting $k = \log_4 n$ gives:
 
 $$
 T(n) = cn^2 \cdot \frac{(3/16)^{\log_4 n + 1} - 1}{3/16 - 1}
 $$
+
+(For any other constant leaf cost $T(1)$, the leaves add $\Theta(n^{\log_4 3}) \approx \Theta(n^{0.79})$, which is still much smaller than $n^2$.)
 
 To get rid of the awkward $\log_4 n$, sum to **infinity** instead. That only adds positive terms, so it gives an upper bound. An infinite geometric series with first term $a$ and ratio $|r| < 1$ adds up to $\frac{a}{1-r}$:
 
@@ -49,7 +51,7 @@ $$
 T(n) \le cn^2 \sum_{i=0}^{\infty}\left(\frac{3}{16}\right)^i = cn^2 \cdot \frac{1}{1 - 3/16} = \frac{16}{13}\,cn^2 \le dn^2 \text{ for some constant } d
 $$
 
-So $T(n) = O(n^2)$. The root's cost dominates: the levels shrink so fast that all of them together add only $\frac{3}{13}$ more.
+So $T(n) = O(n^2)$. The root's cost dominates: the levels shrink so fast that all of them together add only $\frac{3}{13}$ of the root's cost more.
 
 ### Problem 2: $T(n) = T(n/3) + T(2n/3) + cn$
 
@@ -160,7 +162,7 @@ $$
 That's the product of $a$ and $b$, as before, but with three recursive multiplications instead of four:
 
 $$
-T(n) = 3T(n/2) + O(n) \quad\Longrightarrow\quad T(n) = O(n^{\log_2 3}) \approx O(n^{1.59})
+T(n) = 3T(n/2) + O(n) \quad\Longrightarrow\quad T(n) = O(n^{\log_2 3}) \approx O(n^{1.585})
 $$
 
 **Worked example: $1234 \times 5678$.** Here $n = 4$, so split into halves of 2 digits: $a_L = 12$, $a_R = 34$, $b_L = 56$, $b_R = 78$.
@@ -186,7 +188,7 @@ Three multiplications of 2-digit numbers instead of four, and the answer matches
 
 ## Part III: Lab work
 
-**Task 1:** implement the Gauss algorithm for multiplying two numbers. (The lab sheet says "two real numbers", but splitting into halves of digits only works on **integers**. A number with a decimal point can be scaled to an integer first: 1.25 × 3.5 = 125 × 35 / 1000.)
+**Task 1:** implement the Gauss algorithm for multiplying two integers. (Splitting into halves of digits works on **integers**; a number with a decimal point can be scaled to an integer first: $1.25 \times 3.5 = (125 \times 35) / 1000$.)
 
 *Hint:* get the left and right halves with division and mod (`a / p` and `a % p`, where `p` is $10^{\text{half}}$). If you split in binary instead of decimal, use shift operators instead.
 
@@ -260,9 +262,21 @@ Sort first with [merge sort](/courses/advanced-algorithms/analysis-of-algorithms
 
 **3.** You're given an $n \times n$ grid of distinct numbers. A number is a **local minimum** if it's smaller than all its neighbours. (A neighbour is the number directly above, below, left or right. Most numbers have four neighbours. Numbers on the edge have three, and the four corners have two.) Use divide and conquer to find a local minimum with only $O(n)$ comparisons.
 
-*Note:* there are $n^2$ numbers, so you can't even afford to look at all of them!
+*Note:* there are $n^2$ numbers, so you can't afford to look at all of them.
 
 *Hint:* think about which recurrence would give you $O(n)$. For example, $T(n) = T(n/2) + O(n)$ does.
+
+<details>
+<summary>Show the answer</summary>
+
+Inspect the **middle row**, the **middle column**, and the outer border in $O(n)$ time (at most $3n$ elements total) to find the minimum value $m$ among those boundary/cross elements.
+
+- If $m$ has no smaller neighbour among its up to 4 grid neighbours, $m$ itself is a local minimum: return it.
+- Otherwise, one of $m$'s neighbours is smaller than $m$, and it sits strictly inside one of the four $(n/2) \times (n/2)$ quadrants. Because every value on the quadrant's boundary is $\ge m$ while that neighbour is $< m$, walking strictly downhill inside that quadrant can never cross the boundary, so a local minimum must exist inside it. Recurse on that single quadrant.
+
+Each step cuts the side length in half after $O(n)$ work: $T(n) = T(n/2) + O(n) = O(n)$.
+
+</details>
 
 <LeetCodeProblems
   note="solve them in C++"
