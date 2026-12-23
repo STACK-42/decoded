@@ -51,7 +51,7 @@ import {
   siGoogle,
   siDuckduckgo,
 } from "simple-icons";
-import { Usb, Cpu, Hash, KeyRound } from "lucide-react";
+import { Usb, Cpu, Hash, KeyRound, HardDrive } from "lucide-react";
 
 export type ToolBadge = {
   label: string;
@@ -200,5 +200,9 @@ export const TOOL_BADGES: Record<string, ToolBadge[]> = {
   "RAM chips and memory expansion": [
     { label: "Broadcom", icon: siBroadcom, color: "#CC092F" },
     { label: "Intel", icon: siIntel, color: "#0071C5" },
+  ],
+  "Drive health and TRIM (smartctl, fstrim)": [
+    { label: "smartctl", lucideIcon: HardDrive, color: "#38BDF8" },
+    { label: "fstrim", icon: siLinux, color: "#FCC624" },
   ],
 };

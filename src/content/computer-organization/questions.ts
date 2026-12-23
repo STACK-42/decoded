@@ -8,6 +8,7 @@ export const questions: Question[] = [
     id: "computer-organization/final-quiz/q1",
     quiz: "final-quiz",
     lesson: "inside-the-cpu",
+    section: "inside-the-cpu",
     prompt: "What makes up the CPU?",
     options: [
       { id: "a", text: "The control unit, ALU and registers" },
@@ -16,7 +17,7 @@ export const questions: Question[] = [
       { id: "d", text: "RAM and ROM" },
     ],
     correctOptionId: "a",
-    explanation: "The control unit directs, the ALU calculates and registers hold what's being worked on.",
+    explanation: "The control unit directs, the ALU calculates, and registers hold what is being worked on inside the chip. Main memory, RAM, ROM, disks, and I/O units sit outside the CPU and connect to it over external buses.",
   },
   {
     id: "computer-organization/final-quiz/q2",
@@ -31,7 +32,7 @@ export const questions: Question[] = [
       { id: "d", text: "Programs can't be changed once loaded" },
     ],
     correctOptionId: "b",
-    explanation: "That's what lets the same hardware run any software.",
+    explanation: "Keeping instructions as numbers in the same main memory as data lets one piece of hardware run any software when new numbers are loaded. Saving files to a hard disk is non-volatile storage, not the stored-program rule.",
   },
   {
     id: "computer-organization/final-quiz/q3",
@@ -46,12 +47,13 @@ export const questions: Question[] = [
       { id: "d", text: "The number of instructions executed" },
     ],
     correctOptionId: "b",
-    explanation: "The instruction running now is in the IR, and results go in the AC.",
+    explanation: "The PC (program counter) holds the memory address of the next instruction. The instruction running now sits in the IR, and calculation results go in the AC; PC does not count total instructions executed.",
   },
   {
     id: "computer-organization/final-quiz/q4",
     quiz: "final-quiz",
     lesson: "machine-cycle",
+    section: "the-machine-cycle",
     prompt: "What's the correct order of the machine cycle?",
     options: [
       { id: "a", text: "Decode, fetch, execute, store" },
@@ -60,7 +62,7 @@ export const questions: Question[] = [
       { id: "d", text: "Execute, store, fetch, decode" },
     ],
     correctOptionId: "c",
-    explanation: "The CPU can't decode what it hasn't fetched, or execute what it hasn't decoded.",
+    explanation: "The CPU must fetch an instruction from memory before it can decode what opcode it is, decode it before executing the operation, and execute before storing the result.",
   },
   {
     id: "computer-organization/final-quiz/q5",
@@ -75,12 +77,13 @@ export const questions: Question[] = [
       { id: "d", text: "1 MB" },
     ],
     correctOptionId: "b",
-    explanation: "2²⁴ = 16,777,216 bytes, which is 16 MB.",
+    explanation: "Each address line doubles the locations you can name, so 24 lines reach $2^{24} = 16{,}777{,}216$ bytes = 16 MiB (commonly written 16 MB). 24 MB confuses line count with megabytes; 1 MB is $2^{20}$ (20 lines) and 4 GB is $2^{32}$ (32 lines).",
   },
   {
     id: "computer-organization/final-quiz/q6",
     quiz: "final-quiz",
     lesson: "buses",
+    section: "buses-the-computers-roads",
     prompt: "Which bus carries values in both directions?",
     options: [
       { id: "a", text: "The address bus" },
@@ -89,7 +92,7 @@ export const questions: Question[] = [
       { id: "d", text: "All of them equally" },
     ],
     correctOptionId: "b",
-    explanation: "The CPU both reads and writes data, while it alone normally puts addresses on the address bus.",
+    explanation: "The CPU reads values from memory and writes values back to memory over the data bus, making it bidirectional. In normal CPU-to-memory transfers, only the CPU drives addresses onto the address bus.",
   },
   {
     id: "computer-organization/final-quiz/q7",
@@ -104,7 +107,7 @@ export const questions: Question[] = [
       { id: "d", text: "DRAM is faster, so it is saved for large memories" },
     ],
     correctOptionId: "a",
-    explanation: "SRAM is also volatile. The choice comes down to speed against cost.",
+    explanation: "SRAM uses around six transistors per bit, making it fast enough for cache without refreshing, while DRAM uses one transistor and one capacitor so gigabytes fit cheaply in main memory. Both SRAM and DRAM are volatile and lose data when power is cut.",
   },
   {
     id: "computer-organization/final-quiz/q8",
@@ -119,7 +122,7 @@ export const questions: Question[] = [
       { id: "d", text: "Parallelism" },
     ],
     correctOptionId: "b",
-    explanation: "It reuses the same loop instructions (temporal) and reads neighbouring elements (spatial).",
+    explanation: "Locality of reference makes cache work: the loop counter and instructions are reused soon (temporal locality), and neighboring array elements sit together in the same cache line (spatial locality). Volatility means losing data at power-off, and random access means equal access time to any address.",
   },
   {
     id: "computer-organization/final-quiz/q9",
@@ -134,7 +137,7 @@ export const questions: Question[] = [
       { id: "d", text: "2,048,000 bytes" },
     ],
     correctOptionId: "b",
-    explanation: "1000 × 4 × 100 × 512 = 204,800,000 bytes.",
+    explanation: "Multiply all four values: $1000 \\times 4 \\times 100 \\times 512 = 204{,}800{,}000$ bytes. 400,000 leaves out the 512 bytes per sector (counting sectors rather than bytes), and 20,480,000 or 2,048,000 drop powers of 10.",
   },
   {
     id: "computer-organization/final-quiz/q10",
@@ -149,7 +152,51 @@ export const questions: Question[] = [
       { id: "d", text: "It stores data magnetically" },
     ],
     correctOptionId: "c",
-    explanation: "405 nm against 780 nm. Smaller pits mean more of them in the same area.",
+    explanation: "Blu-ray uses a 405 nm blue-violet laser instead of a CD's 780 nm infrared laser, focusing a smaller spot so more pits fit on the same 120 mm disc. Spin speed changes data rate rather than capacity, and optical discs use laser light, not magnetism.",
+  },
+  {
+    id: "computer-organization/final-quiz/q11",
+    quiz: "final-quiz",
+    lesson: "bits-and-bytes",
+    section: "how-much-is-a-lot",
+    prompt: "At a steady 80 Mbps download speed, how long does it take to download a 50 MB file?",
+    options: [
+      { id: "a", text: "0.625 seconds" },
+      { id: "b", text: "5 seconds" },
+      { id: "c", text: "40 seconds" },
+      { id: "d", text: "1.6 seconds" },
+    ],
+    correctOptionId: "b",
+    explanation: "80 Mbps (megabits per second) equals $80 \\div 8 = 10$ MB/s (megabytes per second). Dividing 50 MB by 10 MB/s gives 5 seconds. 0.625 seconds divides 50 MB by 80 Mbps directly without converting bytes to bits.",
+  },
+  {
+    id: "computer-organization/final-quiz/q12",
+    quiz: "final-quiz",
+    lesson: "memory-hierarchy",
+    section: "cache-the-desk-next-to-the-cpu",
+    prompt: "An L1 cache takes 1 ns and hits 90% of the time; main RAM takes an extra 100 ns on a miss. What is the average access time?",
+    options: [
+      { id: "a", text: "11.0 ns" },
+      { id: "b", text: "1.0 ns" },
+      { id: "c", text: "50.5 ns" },
+      { id: "d", text: "90.1 ns" },
+    ],
+    correctOptionId: "a",
+    explanation: "90% of lookups finish in 1 ns ($0.90 \\times 1 = 0.9$ ns), and the remaining 10% check L1 then wait 100 ns in RAM ($0.10 \\times 101 = 10.1$ ns), totaling $0.9 + 10.1 = 11.0$ ns. 50.5 ns averages 1 ns and 100 ns evenly (50% hit rate), while 90.1 ns swaps the hit and miss weights.",
+  },
+  {
+    id: "computer-organization/whats-inside/memory-vs-storage",
+    lesson: "whats-inside",
+    section: "the-five-units",
+    prompt: "A laptop has 8 GB of RAM and a 512 GB SSD, and slows down when 40 browser tabs are open. Which resource ran short?",
+    options: [
+      { id: "a", text: "Secondary storage on the SSD" },
+      { id: "b", text: "Main memory (RAM), which holds active running programs" },
+      { id: "c", text: "The ALU inside the CPU" },
+      { id: "d", text: "The output unit" },
+    ],
+    correctOptionId: "b",
+    explanation: "Open tabs and running apps live in main memory (RAM) while powered on, so 8 GB fills up before the 512 GB SSD does. Storage holds saved files, the ALU runs math operations, and the output unit only displays pixels or audio.",
   },
   {
     id: "computer-organization/whats-inside/five-units",

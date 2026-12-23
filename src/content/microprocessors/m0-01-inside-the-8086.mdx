@@ -21,7 +21,7 @@ Before the 8086, 8-bit processors like the Intel 8085 handled one byte at a time
 
 The **word size** is the number of bits a processor manipulates in parallel during one operation. On the 8086, the word size is 16 bits (two bytes). That width applies throughout the core: the internal registers store 16-bit values, and the **ALU** (arithmetic logic unit), which is the internal combinational circuit that computes arithmetic and logic operations, processes 16 bits in a single step.
 
-Communication with memory uses two dedicated sets of wires:
+Communication with memory uses two dedicated [buses](/courses/computer-organization/buses):
 
 - The **data bus** consists of 16 bidirectional lines ($D_{15}$ through $D_0$). It transfers data words or instruction bytes between the processor and external memory or I/O chips.
 - The **address bus** consists of 20 unidirectional output lines ($A_{19}$ through $A_0$). It carries the physical location the processor wants to access.

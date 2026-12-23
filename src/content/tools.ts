@@ -177,6 +177,7 @@ export const tools: Tool[] = [
     name: "Task Manager and top",
     what: "The list of everything your computer is running, and how it decides which one gets the CPU.",
     lessons: [
+      { course: "computer-organization", lesson: "whats-inside", mentions: "Task Manager" },
       { course: "operating-systems", lesson: "processes", mentions: "Task Manager" },
       { course: "operating-systems", lesson: "cpu-scheduling-basics", mentions: "Task Manager" },
       { course: "operating-systems", lesson: "os-design-and-structure", mentions: "`top`" },
@@ -298,6 +299,14 @@ export const tools: Tool[] = [
     lessons: [
       { course: "logic-design", lesson: "memory-unit", mentions: "SRAM" },
       { course: "computer-organization", lesson: "ram-and-rom", mentions: "DRAM" },
+    ],
+  },
+  {
+    name: "Drive health and TRIM (smartctl, fstrim)",
+    what: "How operating systems keep SSDs fast with TRIM and monitor spinning disks for early mechanical wear.",
+    lessons: [
+      { course: "computer-organization", lesson: "hard-disks", mentions: "smartctl" },
+      { course: "computer-organization", lesson: "ssds-and-optical", mentions: "TRIM" },
     ],
   },
 ];

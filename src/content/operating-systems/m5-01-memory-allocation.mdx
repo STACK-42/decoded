@@ -109,7 +109,7 @@ A process can be **swapped** temporarily **out of memory** to a **backing store*
 
 If the next process to run isn't in memory, we must swap a process **out** and swap the target process **in**. The [context switch](/courses/operating-systems/processes#context-switch) can then take a **very** long time:
 
-- a **100 MB** process swapping to a hard disk with a transfer rate of **50 MB/sec**,
+- a **100 MB** process swapping to a [hard disk](/courses/computer-organization/hard-disks) with a transfer rate of **50 MB/sec**,
 - swap out time: **2000 ms**,
 - plus swapping in a same-sized process,
 - total context-switch swapping time: **4000 ms**.
