@@ -94,6 +94,7 @@ export const tools: Tool[] = [
       { course: "computer-networks", lesson: "layers-and-packets", mentions: "Wireshark" },
       { course: "computer-networks", lesson: "delay-and-throughput", mentions: "ping" },
       { course: "computer-networks", lesson: "routing", mentions: "traceroute" },
+      { course: "computer-networks", lesson: "tcp-reliable-delivery", mentions: "Wireshark" },
     ],
   },
   {
@@ -213,6 +214,7 @@ export const tools: Tool[] = [
     lessons: [
       { course: "advanced-software-engineering", lesson: "the-architects-role", mentions: "Docker" },
       { course: "advanced-software-engineering", lesson: "ten-styles-at-a-glance", mentions: "Netflix" },
+      { course: "computer-networks", lesson: "ip-addresses-and-subnets", mentions: "Kubernetes" },
     ],
   },
   {

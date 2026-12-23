@@ -3,22 +3,34 @@ import { ForwardingTableLab, LinkStateDemo } from "@/components/mdx/NetworkVisua
 
 # Routing
 
-A packet from your laptop to a server abroad passes through 10 to 20 routers. None of them knows the whole route. Each one only decides "which of my links should this packet leave on?", millions of times a second, and somehow the packet arrives. That split, a fast local decision in every router plus a slower process that keeps those decisions sensible, is how the internet routes.
+A packet from your laptop to a server abroad passes through 10 to 20 routers. None of them stores the entire path from your desk to the server. Each router answers one fast question, millions of times a second: "which outgoing link should this packet take next?" Splitting that fast per-packet lookup from the slower background work that keeps router tables accurate is how the internet scales.
 
 ## Forwarding and routing
 
-Two different jobs, often confused:
+These two jobs have different speeds and live in different parts of a router:
 
-- **Forwarding** is what a router does with each packet: look up the destination address in its **forwarding table** and send the packet out of the matching link. It takes nanoseconds and happens in hardware.
-- **Routing** is how those tables get filled in: routers exchange information and compute good paths. It takes seconds to minutes and happens in software.
+- **Forwarding** (the **data plane**) is what a router does to each arriving packet: look up the destination IP address in its **forwarding table** and push the packet onto the matching outgoing link. This runs in hardware in nanoseconds.
+- **Routing** (the **control plane**) is how routers build and update those tables: routers talk to one another, learn the network layout, and compute good paths. This runs in software over seconds to minutes.
 
 ## Longest-prefix match
 
-A forwarding table lists [subnets](/courses/computer-networks/ip-addresses-and-subnets#network-part-and-host-part) and where to send packets for each. An address often matches several entries: a broad one for a whole organisation, a narrower one for a building, a narrower one still for a lab. The rule is **the most specific match wins**: the matching entry with the **longest prefix**. The entry `0.0.0.0/0` matches everything and acts as the **default route**: "if nothing better matches, send it upstream".
+A forwarding table lists [subnets](/courses/computer-networks/ip-addresses-and-subnets#network-part-and-host-part) and the next hop for each one. One destination address often falls inside several entries at once: a broad entry for a whole company, a narrower entry for one building, and a tighter entry for one lab. The router applies **longest-prefix match**: among all rows that contain the destination address, **the most specific prefix wins**. The catch-all entry `0.0.0.0/0` (zero network bits) matches every IPv4 address and serves as the **default route**, sending anything unmatched upstream to an **ISP** (Internet Service Provider).
+
+Trace `10.1.2.77` against the interactive table below (which also includes a `192.168.0.0/16` VPN route):
+
+1. `0.0.0.0/0` matches (0 bits checked).
+2. `10.0.0.0/8` matches (`10` matches the first 8 bits).
+3. `10.1.0.0/16` matches (`10.1` matches the first 16 bits).
+4. `10.1.2.0/24` matches (`10.1.2` matches the first 24 bits).
+5. All four match, and `/24` is the longest prefix, so the packet leaves via `lab 2 switch`. For `10.1.40.3`, the `/24` no longer matches, so `/16` (`science building`) wins.
 
 <ForwardingTableLab />
 
-Routers do this lookup with a [binary trie](/courses/data-structures/tries#where-youll-meet-this) of address bits, or with special hardware (TCAM) that compares an address against every entry at once.
+<Callout tone="orange" label="Order in the table does not matter">
+Firewall rules usually stop at the first matching rule from top to bottom. A router's forwarding table does not: even if `0.0.0.0/0` sits at row 1, `10.1.2.0/24` still beats it because 24 matched bits beat 0.
+</Callout>
+
+In software, a router looks up longest prefixes using a [binary trie](/courses/data-structures/tries#where-youll-meet-this) of address bits. High-speed hardware routers use **TCAM** (ternary content-addressable memory), specialized memory that compares a destination address against every stored prefix in a single clock cycle, treating the host bits as wildcards.
 
 ```python
 import ipaddress
@@ -43,49 +55,49 @@ print(next_hop("8.8.8.8"))  # ISP uplink
 
 ## Link-state routing
 
-How does a router learn which link leads where cheapest? In **link-state** routing, every router tells every other router about its own links and their costs (it **floods** them). Soon each router has the same map of the whole network, and runs [Dijkstra's algorithm](/courses/advanced-algorithms/shortest-paths#dijkstras-algorithm) on it to find the cheapest path to every destination. The forwarding table only needs the **first hop** of each path.
+Inside one organization's network, routers need a way to discover which paths cost the least. Each link has a configured **cost** (often based on inverse bandwidth or latency, so faster links cost less than slow ones). In **link-state routing**, every router broadcasts its own directly connected links and their costs to every other router in the network (a process called **flooding**). Once every router holds the same map, each runs [Dijkstra's algorithm](/courses/advanced-algorithms/shortest-paths#dijkstras-algorithm) from itself as the source to find the shortest path to every destination. Its forwarding table only needs to record the **first hop** of each shortest path.
 
-Step through it, then switch which router is computing:
+Step through the algorithm, then switch which router is running it:
 
 <LinkStateDemo />
 
-From A, every destination goes via B, even C, which A has a direct link to: A → B → C costs 3, cheaper than the direct link's 5. **OSPF**, the protocol most companies run inside their networks, works exactly this way.
+From router `A`, reaching `C` through `B` (`A → B → C`) costs `2 + 1 = 3`, which is cheaper than the direct link `A → C` (cost `5`), so `A`'s forwarding table sends packets bound for `C` to next hop `B`. **OSPF** (Open Shortest Path First), the standard routing protocol inside enterprise and campus networks, works this way.
 
-The alternative is **distance-vector** routing (the old RIP protocol): each router only tells its neighbours its current best cost to every destination, and they update their own estimates from that. It needs no global map, but bad news can spread slowly.
+An older family, **distance-vector** routing (used by **RIP**), skips the global map. Each router only tells its immediate neighbours its current best distance to every destination, and neighbours update their tables from those reports. That keeps messages small, but when a link breaks, bad news spreads slowly: two neighbours can keep bouncing stale routes back and forth with rising costs, a failure mode called **count-to-infinity**.
 
 ## Between networks: BGP
 
-The internet is a network of about 75,000 independently run networks, called **autonomous systems** (ASes): ISPs, cloud providers, universities, large companies. Inside one, the owner runs whatever routing it likes, typically OSPF. **Between** them runs **BGP**, the Border Gateway Protocol.
+The global internet connects around 75,000 independently operated networks called **autonomous systems (ASes)**: ISPs, cloud providers, universities, and large companies. Flooding every internal link change across all 75,000 networks would overwhelm the planet's routers, and commercial networks refuse to carry another company's traffic for free just because a path happens to be shortest.
 
-BGP doesn't look for the cheapest path. Each AS announces which address blocks it can reach and through which chain of ASes, and every AS chooses routes by **policy**: business agreements about who pays whom. That makes BGP the internet's most powerful protocol and its most fragile. A wrong announcement can pull traffic for an address block to the wrong place.
+Instead, **BGP** (Border Gateway Protocol) runs **between** autonomous systems. Each AS announces which CIDR prefix blocks it can reach and the chain of ASes along the way, and each AS picks routes by **policy**: business agreements with paying customers, partner networks (**peers**) that swap traffic directly, and upstream **transit providers** paid to reach the rest of the internet. Because BGP relies heavily on trust between networks, a bad announcement can divert traffic across the globe.
 
 <Callout tone="orange" label="When BGP goes wrong">
-In October 2021, a configuration change withdrew the BGP routes to Facebook's DNS servers. The rest of the internet could no longer find them, and Facebook, Instagram and WhatsApp were unreachable for about six hours. The servers were running the whole time; the routes to them had disappeared.
+In October 2021, a configuration change withdrew the BGP routes to Facebook's DNS servers. The rest of the internet had no route to reach them, and Facebook, Instagram, and WhatsApp vanished for roughly six hours even though the servers themselves were still running.
 </Callout>
 
 ## TTL and traceroute
 
-What if a mistake makes routers send a packet round in a circle? Every IP packet carries a **time to live (TTL)**, typically starting at 64. Each router decrements it, and when it reaches 0 the router drops the packet and sends an error back to the sender. Loops waste a little capacity, but no packet circulates forever.
+What happens if a temporary routing error sends a packet in a circle between two routers? Every IP packet carries a **time to live (TTL)** counter (commonly starting at `64` or `128`). Each router subtracts `1` before forwarding the packet. If TTL hits `0`, the router drops the packet and sends an **ICMP** (Internet Control Message Protocol) "Time Exceeded" error back to the sender, so loops waste a little bandwidth instead of looping forever.
 
-**traceroute** turns this into a tool: it sends packets with TTL 1, then 2, then 3, and each router that drops one reveals itself in the error it sends back. The result is a list of the routers along the path, with the round-trip time to each.
+**traceroute** turns that safety brake into a diagnostic tool. It sends probes starting with `TTL = 1`, then `TTL = 2`, then `TTL = 3`, and records which router sends back the Time Exceeded error at each step along with its round-trip time. Some routers drop probes or rate-limit ICMP replies, which shows up as `* * *` in `traceroute` output even when normal traffic passes fine.
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="traceroute / tracert" tool="Network debugging">
-Shows each hop on the path and where delay is added, using the TTL trick above.
+Lists every router hop on the path and the round-trip time to each by stepping TTL up from 1.
 </PracticalApplication>
 <PracticalApplication title="Cloud route tables" tool="AWS, Azure, GCP">
-A cloud subnet's route table is a forwarding table: 10.0.0.0/16 → local, 0.0.0.0/0 → internet gateway, longest prefix wins.
+A cloud VPC route table is a forwarding table: local traffic stays inside `10.0.0.0/16`, and `0.0.0.0/0` goes to an internet gateway by longest-prefix match.
 </PracticalApplication>
 <PracticalApplication title="Anycast" tool="1.1.1.1, 8.8.8.8, CDNs">
-Many servers worldwide announce the same address block with BGP, and each user's packets go to the nearest one. That's how one IP address can be served from hundreds of cities.
+Dozens of data centres worldwide announce the exact same IP prefix over BGP, so BGP sends each user's packets to the nearest data centre along the shortest AS path.
 </PracticalApplication>
 <PracticalApplication title="Map routing" tool="Google Maps, OSRM">
-Road routing uses the same shortest-path algorithms on a [graph](/courses/discrete-mathematics/graphs#what-a-graph-is) of intersections, with travel times as link costs.
+Road navigation runs shortest-path algorithms on a [graph](/courses/discrete-mathematics/graphs#what-a-graph-is) of intersections, using travel time as the link cost.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-Forwarding versus routing, longest-prefix match, link-state routing with Dijkstra, BGP's policy routing between networks, and TTL. The [quiz](/courses/computer-networks/network-quiz) covers the module.
+How forwarding (per-packet hardware lookup) differs from routing (building the tables), why longest-prefix match picks the most specific subnet, how OSPF and BGP route inside and between networks, and how TTL stops routing loops. The [quiz](/courses/computer-networks/network-quiz) tests the module.
 </Callout>

@@ -1,52 +1,69 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, Epigraph, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
 import { EncapsulationDemo } from "@/components/mdx/NetworkVisualizers";
 
 # Layers and Packets
 
-When you open a web page, your request crosses Wi-Fi, maybe a cable under the sea, a dozen routers owned by companies you've never heard of, and arrives intact, in order, at a machine thousands of kilometres away. No single program knows how to do all of that. The internet works because the job is split into **layers**, each solving one problem and trusting the layer below it with the rest.
+<Epigraph quote="TCP implementations should follow a general principle of robustness: be conservative in what you do, be liberal in what you accept from others." by="Jon Postel" source="Transmission Control Protocol (RFC 761), 1980" />
+
+When you open a web page, your request crosses Wi-Fi, maybe a cable under the sea, and a dozen **routers** (specialized network computers that pass traffic from one network toward the next) owned by companies you have never heard of, yet it arrives intact and in order at a machine thousands of kilometres away. No single program knows how to handle every physical wire and every application rule at once. The internet works because that job is split into **layers**, each solving one problem and trusting the layer below it with the rest.
 
 ## Packets, not phone lines
 
-The old telephone network reserved a whole circuit for each call. If you paused, the line sat idle. The internet does **packet switching** instead: data is cut into **packets** of at most a few kilobytes, each labelled with where it's going, and every link is shared by everyone's packets at once.
+The old telephone network reserved a dedicated path, called a **circuit**, for each call. While you paused to think, that wire sat idle and nobody else could use it. The internet uses **packet switching** instead: data is sliced into small chunks called **packets** (usually up to 1,500 [bytes](/courses/computer-organization/bits-and-bytes#the-byte) each on **Ethernet**, the standard wired local network technology, known as the **maximum transmission unit**, or **MTU**), labelled with where they are going, and sent onto links shared by everyone's traffic at once.
 
-That sharing is why the internet is cheap and robust: no reservation, and if a router fails, packets go around it. It's also why it's unpredictable: packets can be **delayed** when links are busy, **dropped** when a router's queue overflows, and **reordered** when they take different paths. Much of this course is about how the layers above cope with that.
+Keeping packets small avoids two traps. One huge file cannot hog a wire for minutes while everyone else waits, and if electrical noise corrupts one bit, the network only has to resend one small packet instead of the whole file.
+
+Sharing links makes the internet cheap and resilient: there is no reservation step, and if one router fails, packets take another route. The trade-off is unpredictability: packets can be **delayed** when links are busy, **dropped** when a router's **buffer** (its waiting memory queue) fills up, and **reordered** when different packets take different paths. Much of this course is about how the layers above turn that unreliable delivery into reliable software.
 
 ## The four layers
 
-The internet's design (the TCP/IP model) has four layers. Each one talks only to the layer directly above and below it, and to its peer layer on the other machine.
+A **protocol** is a shared set of rules for formatting and timing messages so two machines agree on what the bytes mean. The internet's design (the **TCP/IP model**, named after its two core protocols, Transmission Control Protocol and Internet Protocol) stacks protocols into four layers. Each layer talks only to the layer directly above and below it, and to its matching peer layer on the other machine.
 
 | Layer | Job | Unit | Address | Examples |
 |---|---|---|---|---|
-| **Application** | what the program wants to say | message | names like `csdecod.ing` | HTTP, DNS, SMTP, SSH |
-| **Transport** | get it to the right **program**, reliably if asked | segment | **port** numbers | TCP, UDP, QUIC |
-| **Network** | get it to the right **machine**, across many networks | packet | **IP address** | IP (v4 and v6) |
-| **Link** | get it across **one** physical hop | frame | **MAC address** | Ethernet, Wi-Fi |
+| **Application** | what the program wants to say | **message** | names like `csdecod.ing` | HTTP (web), DNS (names), SMTP (email), SSH (remote login) |
+| **Transport** | get data to the right **program**, reliably if asked | **segment** (or datagram) | [port](/courses/computer-networks/udp-and-ports#ports) numbers | TCP, UDP, QUIC |
+| **Network** | get data to the right **machine**, across many networks | **packet** | [IP address](/courses/computer-networks/ip-addresses-and-subnets#an-ipv4-address-is-32-bits) | IP (v4 and v6) |
+| **Link** | get data across **one** physical hop | **frame** | **MAC address** (Media Access Control, a hardware address burned into the network card) | Ethernet, Wi-Fi |
 
-You'll also hear of the 7-layer **OSI model**. It splits the top layer into three and the bottom into two; it's a vocabulary more than a real protocol stack. When someone says "a layer 2 switch" or "a layer 7 load balancer" they're using OSI numbers: link and application.
+You will also hear of the 7-layer **OSI model** (Open Systems Interconnection), a reference diagram used in classrooms and network certifications. It splits the application layer into three (Application, Presentation, Session) and names the physical wire (Physical) separately below Data Link. When an engineer calls something a "layer 2 **switch**" (a local network box that forwards frames by MAC address) or a "layer 7 **load balancer**" (a front-end server that reads HTTP web requests and spreads them across backend servers), they are using OSI layer numbers.
 
 <Callout tone="violet" label="Why layering wins">
-Wi-Fi didn't exist when TCP was designed, yet TCP runs over it unchanged, because TCP only relies on "the layer below delivers packets, sometimes". Each layer can be replaced without touching the others. That's the same idea as an interface in programming, applied to a planet-sized system.
+Wi-Fi did not exist when TCP was designed in the 1970s, yet TCP runs over Wi-Fi unchanged because TCP only asks the network layer to try to deliver packets. Each layer can be swapped out without rewriting the others, just like changing the tires on a car without rebuilding the engine.
 </Callout>
 
 ## Encapsulation
 
-Going down the stack on the sender, each layer **wraps** what it got from above in its own **header**, a few bytes of information for its peer layer on the other end. Going up the stack on the receiver, each layer reads its header, strips it, and passes the rest up. Step through a 500-byte web request:
+As data moves down the stack on the sender, each layer **wraps** what it received from the layer above in its own **header**, a small block of control bytes for its peer layer on the receiver. The link layer also adds a short **trailer** at the end (called a **frame check sequence**, or **FCS**) to catch bit errors on the wire. This wrapping process is called **encapsulation**. On the receiver, each layer reads its own header, strips it off, and hands the inner **payload** (the data carried inside) up to the next layer.
+
+Trace a 500-byte HTTP web request step by step:
+
+1. **Application layer:** creates the 500-byte HTTP message.
+2. **Transport layer:** adds a 20-byte TCP header (ports, byte tracking numbers, and control flags, covered in the [TCP lesson](/courses/computer-networks/tcp-reliable-delivery)), producing a 520-byte segment.
+3. **Network layer:** adds a 20-byte IP header (source and destination IP addresses plus a hop counter called time to live, or TTL), producing a 540-byte packet.
+4. **Link layer:** adds a 14-byte Ethernet header (source and destination MAC addresses) and a 4-byte FCS trailer, producing a 558-byte frame ready for the wire.
+
+Step through that trip in both directions:
 
 <EncapsulationDemo />
 
-The routers in between only open the packet as far as they need to. A router reads the link header and the IP header to decide where to send the packet next, but never looks inside the TCP segment. That's why the internet's core can stay simple and fast while new applications appear at the edges, an idea called the **end-to-end principle**.
+Routers in the middle of the internet only unwrap a frame as far as they need to. A router reads the Ethernet header to accept the frame from the wire, reads the IP header to choose the next hop, strips the old Ethernet header and trailer, and wraps the IP packet in a fresh Ethernet frame for the next link. It never looks inside the TCP segment or HTTP message. Keeping intelligence at the endpoints while keeping the core simple is called the **end-to-end principle**.
 
-You can build and read headers yourself. Here's the 20-byte IPv4 header packed exactly as it goes on the wire:
+<Callout tone="orange" label="Encapsulation is not encryption, and MACs change per hop">
+Wrapping data in a header does not hide it. Any router or Wi-Fi access point on the path can read plain HTTP inside a packet unless you encrypt it with [TLS](/courses/computer-networks/http-and-https#https-and-tls). Also, do not confuse IP and MAC addresses: a packet's destination IP stays the same across the internet, while its Ethernet MAC addresses are replaced at every single router hop.
+</Callout>
+
+You can pack an IPv4 header yourself in Python. Here is the exact 20-byte header as it goes onto the wire (`B` packs a 1-byte unsigned integer, `H` packs a 2-byte unsigned integer, and `4s` packs 4 raw bytes):
 
 ```python
 import struct, ipaddress
 
 def ipv4_header(src, dst, payload_len, ttl=64, proto=6):          # proto 6 = TCP
     return struct.pack("!BBHHHBBH4s4s",
-        (4 << 4) | 5,          # version 4, header length 5 words = 20 bytes
-        0, 20 + payload_len,   # type of service, total length
-        0, 0,                  # identification, flags and fragment offset
-        ttl, proto, 0,         # time to live, protocol, checksum (left 0 here)
+        (4 << 4) | 5,          # pack two 4-bit fields into 1 byte: version 4 (left-shifted 4 bits) + header length 5 words (20 bytes)
+        0, 20 + payload_len,   # service flags (0), total packet length (header + payload)
+        0, 0,                  # packet ID and fragmentation fields (0 = unfragmented demo)
+        ttl, proto, 0,         # hop limit (ttl), upper protocol number, header checksum (left 0 here)
         ipaddress.ip_address(src).packed, ipaddress.ip_address(dst).packed)
 
 h = ipv4_header("192.168.1.20", "203.0.113.10", payload_len=520)
@@ -56,25 +73,25 @@ print(h[8], h[9])  # 64 6
 print(ipaddress.ip_address(h[16:20]))  # 203.0.113.10
 ```
 
-`4500021c` decodes as: version **4**, header length **5** words, and total length 0x021c = **540** bytes (520 of payload plus the 20-byte header). The `!` in the format string means "network byte order", which is big-endian: the most significant byte goes first on the wire, whatever the CPU prefers.
+Read the first four bytes, `4500021c`, piece by piece: `4` is IPv4, `5` means the header is five 32-bit words long ($5 \times 4 = 20$ bytes), `00` is the service byte, and `021c` in [hexadecimal](/courses/logic-design/number-systems#why-programmers-love-hex) is $2 \times 256 + 1 \times 16 + 12 = 540$ total bytes (the 520-byte TCP segment plus the 20-byte IP header). The `!` in the format string selects **network byte order** (big-endian), placing the most significant byte first on the wire so every CPU reads the same number regardless of its internal byte order.
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Wireshark" tool="Packet capture">
-Wireshark shows every captured frame as nested layers, Ethernet → IP → TCP → HTTP, exactly as in the demo above.
+Wireshark captures frames off your network card and displays them as expandable layers (Ethernet, IP, TCP, HTTP), matching the encapsulation demo above.
 </PracticalApplication>
 <PracticalApplication title="Load balancers" tool="Layer 4 vs layer 7">
-A layer 4 balancer routes by IP and port without reading the request. A layer 7 one, like nginx, reads the HTTP headers and can route by URL.
+A layer 4 load balancer routes traffic by IP address and port without reading the HTTP data. A layer 7 balancer such as nginx unwraps the HTTP headers and can route by URL path or browser session token (a cookie).
 </PracticalApplication>
-<PracticalApplication title="VPNs and tunnels" tool="WireGuard, VPNs">
-A VPN takes a whole IP packet and encapsulates it inside another packet's payload: one more layer of wrapping.
+<PracticalApplication title="VPNs and tunnels" tool="WireGuard, IPsec">
+A virtual private network (VPN) takes an entire IP packet, encrypts it, and wraps it as the payload of another UDP or IP packet so it can cross an untrusted network safely.
 </PracticalApplication>
 <PracticalApplication title="Firewalls" tool="iptables, cloud security groups">
-Firewall rules match on header fields at specific layers: source IP, destination port, protocol.
+Packet-filtering firewalls (such as Linux `iptables`) inspect fields at layers 3 and 4: source IP, destination port, and protocol number.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-Why data travels as packets, the four layers and what each one addresses, and how headers wrap and unwrap a message. The [next lesson](/courses/computer-networks/delay-and-throughput) measures how long the trip takes.
+Why the internet splits data into packets, how the four TCP/IP layers divide the work, and how headers wrap and unwrap a message at each step. The [next lesson](/courses/computer-networks/delay-and-throughput) measures how long that trip takes.
 </Callout>

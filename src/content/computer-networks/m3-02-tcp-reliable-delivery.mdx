@@ -3,11 +3,11 @@ import { TcpTimeline } from "@/components/mdx/NetworkVisualizers";
 
 # TCP: Reliable Delivery
 
-The network underneath loses packets, duplicates them and delivers them out of order. Yet when you download a file, every byte arrives, once, in order. TCP, the Transmission Control Protocol, builds that guarantee out of an unreliable network with three ideas: number everything, acknowledge what arrived, and resend what didn't.
+The IP network underneath drops packets, duplicates them, and delivers them out of order. Yet when you download a file over the web, every byte arrives once and in the exact order it was sent. **TCP** (Transmission Control Protocol) builds that guarantee out of unreliable packets using three ideas: number every byte, acknowledge what has arrived safely, and resend anything missing.
 
 ## A reliable byte stream
 
-TCP gives two programs a **connection**: a two-way stream of bytes that arrives complete and in order, or the connection reports an error. It doesn't preserve message boundaries. Two `send` calls of 5 and 6 bytes may be read as one 11-byte chunk, or as three pieces. Protocols built on TCP, like HTTP, mark where each message ends themselves.
+TCP gives two programs a **full-duplex** **connection**: both sides can send bytes at the same time, and each direction acts as a continuous, ordered stream of bytes. TCP does **not** preserve boundaries between individual `send` calls. Two writes of 5 bytes and 6 bytes might arrive at the receiver in one 11-byte `recv`, or split across three smaller reads. Protocols layered on top of TCP, such as HTTP, must mark where one message stops and the next begins.
 
 ```python
 import socket
@@ -18,10 +18,10 @@ conn, _ = server.accept()
 
 client.sendall(b"hello")
 client.sendall(b" world")
-client.shutdown(socket.SHUT_WR)                          # send FIN: no more data from us
+client.shutdown(socket.SHUT_WR)                          # close our write half (sends a FIN control flag)
 
 received = b""
-while chunk := conn.recv(4):                             # read in small pieces until FIN
+while chunk := conn.recv(4):                             # read in small pieces until EOF
     received += chunk
 print(received)  # b'hello world'
 print(len(received))  # 11
@@ -30,69 +30,76 @@ for s in (conn, client, server):
     s.close()
 ```
 
-The receiver had no idea there were two sends. It saw a stream of 11 bytes, and an empty read (end of file) once the sender closed its side.
+Notice the `while` loop on the server. Calling `recv(1024)` once on a TCP socket is a classic beginner bug: TCP is free to return fewer bytes than you asked for if only part of a message has arrived so far, and only an empty byte string (`b""`) tells you the sender closed its write half.
 
 ## Sequence numbers and acknowledgements
 
-Every byte in each direction has a **sequence number**. A segment carries the number of its first byte. The receiver replies with an **acknowledgement number**: the number of the **next byte it expects**, which also says "I have everything before this". That's a **cumulative ACK**.
+Every byte sent in each direction gets a **sequence number** (`seq`), and each TCP segment's header (at least 20 bytes) carries the sequence number of its first payload byte. When the receiver replies, it sends an **acknowledgement number** (`ack`), which names the **next byte it expects** and promises that every byte before that number has arrived. This is a **cumulative ACK**.
+
+Trace a concrete example:
+
+1. Suppose the client starts its data at `seq = 101` and sends `"HEL"` (`101..103`), `"LO "` (`104..106`), `"WOR"` (`107..109`), and `"LD!"` (`110..112`).
+2. Segment 1 (`101..103`) arrives. The receiver replies `ack = 104` ("I have everything up to 103; send byte 104 next").
+3. Segment 2 (`104..106`) is dropped, while `"WOR"` (`107..109`) and `"LD!"` (`110..112`) arrive. Because bytes `104..106` are still missing, the receiver buffers the later segments in memory and keeps repeating `ack = 104`, not `113`.
+4. Once Segment 2 (`104..106`) is resent and arrives, the gap closes. The receiver delivers `"HELLO WORLD!"` to the application and sends a single `ack = 113`, acknowledging all four segments together.
 
 ## The three-way handshake
 
-Before any data, the two sides agree on starting sequence numbers:
+Before sending application bytes, both machines must agree on each other's random **initial sequence numbers (ISNs)**. They exchange three control segments using the **SYN** (synchronize) and **ACK** flags (the `SYN` flag itself consumes one sequence number, even with zero payload bytes, so `ack` advances by `1`):
 
-1. Client → server: **SYN**, "my bytes start at x".
-2. Server → client: **SYN-ACK**, "my bytes start at y, and I expect your x + 1 next".
-3. Client → server: **ACK**, "I expect your y + 1 next".
+1. **SYN** (client to server): "I want to connect, and my sequence starts at `x`."
+2. **SYN-ACK** (server to client): "I heard your `x`, I expect `x + 1` next, and my sequence starts at `y`."
+3. **ACK** (client to server): "I heard your `y`, and I expect `y + 1` next."
 
-Each side picks a random starting number, so segments from an old connection, or forged ones, are unlikely to fit. The handshake costs one round trip before the first byte of data, which over long distances is a cost you [feel](/courses/computer-networks/delay-and-throughput#latency-round-trips-and-throughput).
+Why three steps instead of two? Without the third ACK, the server would have no proof that the client received `y`, and a stale `SYN` packet delayed from an earlier connection could trick the server into reserving memory for a phantom client. Picking random starting numbers keeps leftover packets from earlier connections or forged guesses from fitting the window. This handshake costs one [round trip](/courses/computer-networks/delay-and-throughput#latency-round-trips-and-throughput) before the first byte of application data can leave.
 
 ## Retransmission
 
-If a segment is lost, its bytes are never acknowledged. TCP notices in two ways:
+When a segment vanishes in transit, its sequence numbers never get acknowledged. TCP detects loss in two ways:
 
-- **Timeout.** The sender starts a timer for unacknowledged data, set a little above the measured round-trip time. If it expires, the data is resent.
-- **Fast retransmit.** If later segments arrive but one is missing, the receiver keeps sending the same ACK number, "I still need byte 104". Three **duplicate ACKs** tell the sender exactly which segment to resend, without waiting for the timer.
+- **Timeout (RTO):** After sending data, the sender runs a retransmission timer tuned continuously to the measured round-trip time plus a safety margin for RTT swings. If the timer expires before an ACK moves past those bytes, TCP resends them.
+- **Fast retransmit:** Waiting for a timeout can stall a connection for hundreds of milliseconds. When later segments arrive behind a lost one, the receiver keeps repeating the same ACK number ("I still need byte 104"). Under standard TCP, receiving **three duplicate ACKs** (four ACKs in total for the missing byte) tells the sender that later packets are getting through while one specific segment went missing, so it resends the missing segment at once without waiting for the timer. Waiting for multiple duplicates instead of one avoids false alarms when packets simply arrive slightly out of order.
 
-The receiver holds the out-of-order bytes and delivers everything to the application only once the gap is filled. Step through a connection, with and without a lost segment:
+Step through a short connection below, first cleanly and then with segment `seq=104` dropped:
 
 <TcpTimeline />
 
 ## Sliding windows
 
-Waiting for an acknowledgement after every segment would waste most of a long link, as the [bandwidth-delay product](/courses/computer-networks/delay-and-throughput#latency-round-trips-and-throughput) showed. Instead the sender keeps a **window** of segments in flight: it may have that many bytes sent but not yet acknowledged. As ACKs arrive, the window **slides** forward and more can be sent.
+Waiting for an ACK after every single segment would leave a fast long-distance pipe sitting nearly empty, as the [bandwidth-delay product](/courses/computer-networks/delay-and-throughput#latency-round-trips-and-throughput) showed. Instead, TCP lets the sender keep a **sliding window** of unacknowledged bytes in flight at once. As cumulative ACKs arrive for earlier bytes, the window slides forward and the sender transmits new segments.
 
-Two limits set the window's size:
+Two separate limits cap how much data the sender may keep in flight:
 
-- **Flow control**: the receiver advertises how much buffer space it has left, the **receive window**, so a fast sender can't swamp a slow receiver.
-- **Congestion control**: the sender also limits itself so it doesn't swamp the **network**. That's the [next lesson](/courses/computer-networks/congestion-control).
+- **Flow control (`rwnd`):** The receiver writes its free buffer space, the **receive window**, into every ACK header so a fast server cannot overflow a slow or busy client. If `rwnd` hits `0`, the sender pauses and sends tiny 1-byte probes now and then until the receiver frees buffer space.
+- **Congestion control (`cwnd`):** The sender maintains its own **congestion window** so it does not overflow router queues inside the network, covered in the [next lesson](/courses/computer-networks/congestion-control).
 
-The sender uses whichever is smaller.
+At every moment, the sender caps bytes in flight at the smaller of the two: `min(cwnd, rwnd)`. For instance, if `rwnd = 64 KB` and `cwnd = 16 KB`, the sender keeps at most `16 KB` unacknowledged.
 
 ## Closing
 
-Each direction closes separately: a **FIN** says "no more data from me", and is acknowledged like data. A side that has sent its FIN can still receive until the other side sends its own. That's what `shutdown(SHUT_WR)` did in the example above.
+Because TCP is two-way, each side closes its own direction with a **FIN** ("no more bytes from me") and waits for an **ACK**, taking up to four messages (`FIN`, `ACK`, `FIN`, `ACK`). In the Python snippet above, `shutdown(SHUT_WR)` sent the client's `FIN` while still letting the client read any final bytes from the server. After sending the last `ACK`, the side that closed first waits briefly in a **TIME-WAIT** state so delayed duplicate packets from the old connection cannot wander into a brand-new connection on the same ports.
 
 <Callout tone="orange" label="A RST isn't a FIN">
-A **RST** (reset) aborts a connection immediately, for example when a packet arrives for a port nobody's listening on. "Connection refused" and "connection reset by peer" errors are RSTs, not normal closes.
+A **RST** (reset) tears down a connection immediately with no clean finish, such as when a packet hits a port where no server is listening or a process crashes. Errors like "Connection refused" and "Connection reset by peer" come from `RST` packets, not normal `FIN` closes.
 </Callout>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Almost everything" tool="HTTP/1.1, HTTP/2, SSH, SMTP, databases">
-Web pages (before HTTP/3), remote shells, email and database connections all run over TCP.
+Web pages before HTTP/3, remote shells, email delivery, and database clients all rely on TCP's ordered byte stream.
 </PracticalApplication>
 <PracticalApplication title="Connection pools" tool="Database drivers, HTTP clients">
-Opening a TCP connection costs a round trip (and more for TLS), so clients keep connections open and reuse them.
+Because a new TCP handshake costs a full round trip (plus another round trip if encrypted with [TLS](/courses/computer-networks/http-and-https#https-and-tls)), applications keep pools of open TCP connections and reuse them across requests.
 </PracticalApplication>
 <PracticalApplication title="Head-of-line blocking" tool="HTTP/2 vs HTTP/3">
-Because TCP delivers bytes in order, one lost segment stalls everything behind it, including unrelated requests sharing the connection. QUIC avoids this by keeping each stream separate.
+Because TCP delivers every byte strictly in order, one dropped segment pauses every separate request sharing that connection until the gap is filled, a bottleneck called **head-of-line blocking**. HTTP/3 avoids this by running independent streams over UDP using [QUIC](/courses/computer-networks/udp-and-ports#why-use-an-unreliable-protocol).
 </PracticalApplication>
 <PracticalApplication title="Debugging" tool="Wireshark, tcpdump">
-Retransmissions and duplicate ACKs in a packet capture are the first sign of a lossy link.
+Clusters of `[TCP Dup ACK]` and `[TCP Retransmission]` lines in Wireshark point straight to packet loss on the path.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-TCP's byte stream, sequence numbers and cumulative ACKs, the handshake, timeouts and fast retransmit, sliding windows and flow control, and closing. Next: how TCP decides how fast to send, [congestion control](/courses/computer-networks/congestion-control).
+TCP's byte stream, sequence numbers and cumulative ACKs, why the handshake takes three steps, timeouts versus fast retransmit, sliding windows for flow and congestion control, and clean vs reset closes. Next: how TCP decides how fast to send, [congestion control](/courses/computer-networks/congestion-control).
 </Callout>

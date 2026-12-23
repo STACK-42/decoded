@@ -1207,6 +1207,7 @@ export const courses: Course[] = [
       "Layers and packets, delay and bandwidth, IP addresses and subnets, routing, UDP and TCP, congestion control, DNS and HTTPS. Wrap a request in its headers, split a subnet bit by bit, watch Dijkstra fill a router's table, lose a TCP segment and see it come back, and run real sockets in Python.",
     accent: "orange",
     status: "available",
+    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {

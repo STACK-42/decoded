@@ -237,7 +237,7 @@ The first container is gone, yet the second reads the file. The same works for a
 
 Good practice is **one process per container**: the web app in one, the database in another, the cache in a third, so each can be updated, restarted or scaled on its own. That's [separation of concerns](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer) applied to deployment.
 
-**Networks.** Containers on the same user-created network can reach each other **by name**, through Docker's built-in DNS, without knowing IP addresses (which change every time a container is recreated).
+**Networks.** Containers on the same user-created network can reach each other **by name**, through Docker's built-in [DNS](/courses/computer-networks/dns), without knowing [IP addresses](/courses/computer-networks/ip-addresses-and-subnets#an-ipv4-address-is-32-bits) (which change every time a container is recreated).
 
 ```bash
 docker network create labnet

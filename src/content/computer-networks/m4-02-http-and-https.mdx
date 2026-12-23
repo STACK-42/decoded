@@ -2,7 +2,7 @@ import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/md
 
 # HTTP and HTTPS
 
-Everything in this course comes together when you load a page. The browser [looks up the name](/courses/computer-networks/dns), opens a [TCP connection](/courses/computer-networks/tcp-reliable-delivery) or a QUIC one, sets up encryption, and then speaks HTTP: a simple, text-based conversation of requests and responses. This lesson covers that conversation and the encryption that protects it.
+Every layer in this course comes together when you load a web page. Your browser [looks up the domain name](/courses/computer-networks/dns), opens a [TCP connection](/courses/computer-networks/tcp-reliable-delivery) and negotiates encryption (or uses QUIC, which sets up both together), and then speaks **HTTP** (Hypertext Transfer Protocol), a structured exchange of requests and responses. This lesson walks through that conversation and the encryption protecting it.
 
 ## Requests and responses
 
@@ -14,7 +14,7 @@ Host: csdecod.ing
 Accept: text/html
 ```
 
-and the server sends back a response:
+The server replies with a response:
 
 ```text
 HTTP/1.1 200 OK
@@ -24,23 +24,25 @@ Content-Length: 5120
 <!doctype html>…
 ```
 
-A request has a **method**, a **path**, **headers** and sometimes a **body**. A response has a **status code**, headers and usually a body. Because [TCP is a byte stream](/courses/computer-networks/tcp-reliable-delivery#a-reliable-byte-stream), HTTP/1.1 marks where each message ends with a blank line after the headers and a `Content-Length` (or chunked encoding) for the body.
+Every request specifies a **method** (`GET`), a **path** (`/courses?level=intro`), **headers** (`Host`, `Accept`), and an optional **body** (for uploads or form submissions). Every response carries a **status code** (`200`), headers, and usually a body. Because [TCP is a byte stream](/courses/computer-networks/tcp-reliable-delivery#a-reliable-byte-stream) with no built-in message boundaries, HTTP/1.1 marks the end of headers with a blank line (`\r\n\r\n`, two carriage-return line-feed pairs) and uses `Content-Length` (or **chunked transfer encoding**, where each chunk starts with its hex byte size and ends with a `0`-length marker when the total size isn't known upfront) to mark where the body ends.
 
-| Method | Meaning | Safe to repeat? |
-|---|---|---|
-| GET | fetch a resource | yes |
-| POST | submit data, create something | no |
-| PUT | replace a resource | yes (same result each time) |
-| DELETE | remove a resource | yes |
+A **safe** HTTP method (like `GET`) only reads data without changing server state, whereas an **idempotent** method (`GET`, `PUT`, `DELETE`) produces the same final server state if called once or repeated after a timeout (`DELETE` changes state on the first call, so it is idempotent even though it is not safe):
+
+| Method | Meaning | Safe (read-only)? | Idempotent (same result if repeated)? |
+|---|---|---|---|
+| `GET` | fetch a resource | yes | yes |
+| `POST` | submit data, trigger an action or create a record | no | no (retrying can charge twice) |
+| `PUT` | store or replace a resource at this exact path | no | yes |
+| `DELETE` | remove a resource | no | yes |
 
 | Status | Meaning |
 |---|---|
-| 2xx | success: **200** OK, **201** Created, **204** No Content |
-| 3xx | go elsewhere: **301** moved permanently, **304** not modified (use your cache) |
-| 4xx | the client got it wrong: **400** bad request, **401** not signed in, **403** forbidden, **404** not found, **429** too many requests |
-| 5xx | the server failed: **500** internal error, **502** bad gateway, **503** unavailable |
+| `2xx` | success: **200** OK, **201** Created, **204** No Content |
+| `3xx` | redirect or cache hit: **301** moved permanently, **304** not modified (use your cached copy) |
+| `4xx` | client error: **400** bad request, **401** not authenticated (who are you?), **403** forbidden (known user, no permission), **404** not found, **429** too many requests |
+| `5xx` | server error: **500** internal error, **502** bad gateway (an upstream server behind a proxy failed), **503** service unavailable |
 
-Here's a real exchange with a tiny server on your own machine:
+Run a complete HTTP request and response locally in Python:
 
 ```python
 import http.client, http.server, threading
@@ -57,7 +59,7 @@ class Hello(http.server.BaseHTTPRequestHandler):
         pass
 
 server = http.server.HTTPServer(("127.0.0.1", 0), Hello)
-threading.Thread(target=server.serve_forever, daemon=True).start()
+threading.Thread(target=server.serve_forever, daemon=True).start()  # daemon=True stops thread on exit
 
 conn = http.client.HTTPConnection("127.0.0.1", server.server_port)
 conn.request("GET", "/courses?level=intro")
@@ -72,52 +74,52 @@ server.shutdown()
 
 ## Stateless, with cookies
 
-Each HTTP request stands alone: the server isn't required to remember anything between them. That makes servers easy to scale, since any machine can answer any request. To keep you signed in, the server sends a **cookie** (`Set-Cookie: session=…`), and the browser sends it back with every later request to that site (`Cookie: session=…`).
+HTTP is **stateless**: each request carries everything the server needs to answer it, and the server is not required to remember earlier requests. That makes **horizontal scaling** (adding more servers side by side behind a **load balancer**, a front-end machine that spreads incoming requests across them) straightforward, because any backend server can answer your next click. To keep you signed in across requests, the server sets a **cookie** (`Set-Cookie: session=...`, usually an opaque random token) in a response header, and the browser automatically sends that token back (`Cookie: session=...`) on later requests to the same site.
 
 ## Three versions
 
-- **HTTP/1.1** (1997) is text, one request at a time per TCP connection. Browsers open about six connections per site to fetch things in parallel.
-- **HTTP/2** (2015) is binary and **multiplexes** many requests over one TCP connection. But one lost TCP segment stalls all of them: [head-of-line blocking](/courses/computer-networks/tcp-reliable-delivery#where-youll-meet-this).
-- **HTTP/3** (2022) runs over **QUIC** on [UDP](/courses/computer-networks/udp-and-ports#why-use-an-unreliable-protocol), which keeps streams independent and combines the connection and encryption handshakes into one round trip.
+- **HTTP/1.1** (1997) uses plain text and processes one request at a time on a TCP connection (so a slow response blocks later requests behind it, known as HTTP **head-of-line blocking**). Browsers work around this by opening roughly six parallel TCP connections per domain.
+- **HTTP/2** (2015) packs messages into binary chunks (also called HTTP frames, distinct from link-layer frames) and **multiplexes** many streams over one TCP connection, ending HTTP-level blocking. Even so, a single lost TCP packet stalls every stream sharing that connection while TCP waits to fill the gap: TCP [head-of-line blocking](/courses/computer-networks/tcp-reliable-delivery#where-youll-meet-this).
+- **HTTP/3** (2022) replaces TCP with **QUIC** over [UDP](/courses/computer-networks/udp-and-ports#why-use-an-unreliable-protocol). Each stream is independent, so dropping one packet stalls only the stream that carried it, and QUIC merges transport and TLS setup into one round trip.
 
-The requests and responses mean the same in all three. Only how they're carried changed.
+Across all three versions, methods, URLs, headers, and status codes work the same way; only the framing on the wire changed.
 
 ## HTTPS and TLS
 
-Plain HTTP crosses every router on the path readable and changeable. **HTTPS** is HTTP inside **TLS** (Transport Layer Security), which gives three guarantees:
+Plain HTTP travels across every router and Wi-Fi network in readable text. **HTTPS** runs HTTP inside **TLS** (Transport Layer Security), providing three guarantees:
 
-1. **Confidentiality**: the content is encrypted.
-2. **Integrity**: any change in transit is detected.
-3. **Authentication**: you're really talking to `csdecod.ing`, not an impostor.
+1. **Confidentiality:** eavesdroppers on the path cannot read the data, using fast [symmetric](/courses/computational-mathematics/what-is-cryptography#two-kinds-of-system) [encryption](/courses/computational-mathematics/what-is-cryptography#the-vocabulary) such as **AES** (Advanced Encryption Standard).
+2. **Integrity:** each encrypted record carries a short cryptographic **authentication tag** computed with the shared key, so any tampering in transit fails verification and is rejected.
+3. **Authentication:** the browser verifies it is speaking to `csdecod.ing`, not an impostor.
 
-The handshake does two things before any HTTP is sent:
+Before sending any HTTP bytes, the TLS handshake completes two steps:
 
-- **Key exchange.** Client and server agree on a shared secret key over the open network using **Diffie-Hellman key exchange**, whose security rests on [discrete logarithms](/courses/computational-mathematics/discrete-logarithms#a-one-way-street) being hard to compute (modern TLS uses an elliptic-curve version of the same idea). Everything after that is encrypted with fast symmetric ciphers such as AES.
-- **Certificate check.** The server sends a **certificate**: its public key and name, signed by a **certificate authority** the browser already trusts. The browser checks the signature, the name and the expiry date. That's what the padlock means.
+- **Key exchange:** Client and server agree on a fresh shared secret key over the open network using ephemeral **Elliptic-Curve Diffie-Hellman (ECDHE)**, whose security rests on [discrete logarithms](/courses/computational-mathematics/discrete-logarithms#a-one-way-street). Because each connection creates temporary keys and discards them afterward (**forward secrecy**), even stealing a server's long-term private key later cannot unlock past recorded traffic.
+- **Certificate check:** Using **asymmetric** (public/private key) cryptography, the server sends a **certificate** binding its domain name to its public key, digitally signed by a **certificate authority (CA)** whose root certificate your browser or OS trusts. Only the matching private key can create a valid signature, while anyone holding the public key can verify it; the server signs part of the handshake with its private key to prove ownership, and the browser checks the signature chain, domain name, and expiry date.
 
-TLS 1.3 needs one round trip for this on a new connection, so a fresh HTTPS request over TCP costs DNS + TCP handshake + TLS handshake before the first byte of the page: why reusing connections, and HTTP/3's combined handshake, matter so much.
+TLS 1.3 finishes both key exchange and certificate verification in **one round trip**. Combined with TCP's three-way handshake, a brand-new HTTPS-over-TCP connection spends two round trips before sending `GET /` (plus DNS if uncached). Switching to HTTP/3 cuts that setup delay in half (down to 1 round trip), while reusing an already open connection eliminates the handshake completely (0 round trips).
 
-<Callout tone="orange" label="The padlock doesn't mean the site is safe">
-HTTPS proves you're connected to the domain in the address bar, privately. It says nothing about whether that domain is honest. Phishing sites have valid certificates too: check the name, not just the padlock.
+<Callout tone="orange" label="The padlock proves identity, not honesty">
+HTTPS proves that your traffic is encrypted and that you are talking to the domain shown in the address bar. It says nothing about whether the owner of that domain is trustworthy. Phishing sites routinely obtain valid certificates for lookalike domains, so always check the domain name itself, not just the padlock icon.
 </Callout>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Browser dev tools" tool="Network tab">
-The Network tab shows every request: method, status, headers, and a timing breakdown into DNS, connect, TLS and waiting.
+The Network tab logs every HTTP request's method, status code, headers, protocol (`h2` or `h3`), and exact timing breakdown across DNS, TCP connect, TLS, and server wait.
 </PracticalApplication>
 <PracticalApplication title="APIs" tool="REST, JSON, curl">
-Web APIs are HTTP: `curl -i https://api.github.com` shows the status line and headers, then the JSON body.
+Web APIs are HTTP conversations: `curl -i https://api.github.com` prints the status line, response headers, and JSON body directly.
 </PracticalApplication>
 <PracticalApplication title="Certificates" tool="Let's Encrypt">
-Let's Encrypt issues free certificates automatically, which is a large part of why most web traffic is now encrypted.
+Let's Encrypt automated free TLS certificates in 2015, helping move the vast majority of web traffic from plain HTTP to HTTPS.
 </PracticalApplication>
 <PracticalApplication title="Caching" tool="CDNs, ETag, Cache-Control">
-`Cache-Control` and `ETag` headers let browsers and CDNs reuse responses, and a 304 response says "your copy is still good".
+`Cache-Control` tells browsers how long to reuse a response, and `ETag` lets a server reply `304 Not Modified` with no body when your cached file is still current.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-HTTP's requests, responses, methods and status codes, statelessness with cookies, how HTTP/1.1, 2 and 3 differ, and what TLS adds. With DNS, TCP and IP, that's the whole path of a page load. The [final quiz](/courses/computer-networks/final-quiz) follows it end to end.
+HTTP requests, responses, methods, status codes, statelessness with cookies, how HTTP/1.1, 2, and 3 carry traffic, and how TLS secures the channel. Together with DNS, TCP, and IP, that covers every step of loading a web page. The [final quiz](/courses/computer-networks/final-quiz) follows one load from start to finish.
 </Callout>
