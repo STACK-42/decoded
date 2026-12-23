@@ -1,38 +1,47 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { HeapLab } from "@/components/mdx/DataStructureVisualizers";
 
 # Heaps and Priority Queues
 
-An emergency room doesn't treat patients in arrival order; it treats the most urgent first. A route planner always expands the closest unvisited place next. An operating system runs the [highest-priority task](/courses/operating-systems/cpu-scheduling-basics#priority-scheduling). Each needs a **priority queue**: insert items in any order, and always get the smallest (or largest) one out quickly. The structure that does it is the **binary heap**, and it fits inside a plain array.
+An emergency room treats the most urgent patient first instead of serving arrival order. Route planners and operating-system [priority schedulers](/courses/operating-systems/cpu-scheduling-basics#priority-scheduling) work the same way: items arrive in any order, and you always want the smallest (or largest) item out quickly. The structure that delivers this is a **priority queue**, usually built with a **binary heap** inside a plain array with zero pointers.
 
 ## The interface
 
-A **priority queue** supports:
+A **priority queue** supports three core operations:
 
-- **push(x)**: add an item. O(log n).
-- **peek()**: look at the smallest item. O(1).
-- **pop()**: remove and return the smallest item. O(log n).
+- **push(x)**: add an item in O(log n) time.
+- **peek()**: inspect the smallest item in O(1) time.
+- **pop()**: remove and return the smallest item in O(log n) time.
 
-A sorted array would make pop O(1) but push O(n). An unsorted one makes push O(1) but pop O(n). A heap makes both O(log n).
+A sorted array makes `pop` O(1) while `push` costs O(n). An unsorted array makes `push` O(1) while `pop` costs O(n). A binary heap makes both O(log n).
 
 ## The heap rule
 
-A **binary min-heap** is a binary tree with two properties:
+A **binary min-heap** is a binary tree with two rules:
 
-1. **Shape**: it's **[complete](/courses/discrete-mathematics/trees#rooted-trees)**: every level is full except possibly the last, which fills from the left.
+1. **Shape**: it is **[complete](/courses/discrete-mathematics/trees#rooted-trees)**: every level is full except possibly the last, which fills strictly from left to right.
 2. **Order**: every parent is **≤ its children**.
 
-That's much weaker than a [search tree's](/courses/data-structures/binary-search-trees#the-ordering-rule) rule. Siblings can be in any order, and the tree isn't sorted. But the smallest item is always at the root.
+That order rule is much looser than a [binary search tree's](/courses/data-structures/binary-search-trees#the-ordering-rule) rule. Siblings can sit in either order, and the whole tree is not sorted, yet the smallest item is guaranteed to sit at the root.
 
-Because the tree is complete, it needs no pointers at all. Number the nodes level by level and store them in an array: the children of index $i$ are at $2i + 1$ and $2i + 2$, and its parent is at $\lfloor (i - 1) / 2 \rfloor$ (the [floor](/courses/discrete-mathematics/functions#two-functions-youll-see-everywhere) of $(i - 1)/2$).
+Because the tree is complete, you can store it in a flat array without pointers by numbering nodes level by level from index `0`:
+- The **left child** of index $i$ sits at $2i + 1$, and its **right child** sits at $2i + 2$.
+- The **parent** of index $i$ sits at $\lfloor (i - 1) / 2 \rfloor$ (the [floor](/courses/discrete-mathematics/functions#two-functions-youll-see-everywhere) of $(i - 1)/2$).
+
+For example, in the heap array `[1, 4, 2, 9, 7, 8]` (indices `0` to `5`): index `1` (`4`) has children at `2(1) + 1 = 3` (`9`) and `2(1) + 2 = 4` (`7`), and parent $\lfloor (1 - 1) / 2 \rfloor = 0$ (`1`).
 
 ## Push and pop
 
-**Push** puts the new item in the next free array slot, which keeps the shape, then **sifts it up**: while it's smaller than its parent, swap them.
+**Push** appends the new item to the next free slot at the end of the array (keeping the complete shape), then **sifts it up**: while it is smaller than its parent, swap it with that parent. Pushing `0` onto `[1, 4, 2, 9, 7, 8]`:
+1. Append `0` at index `6`: `[1, 4, 2, 9, 7, 8, 0]`.
+2. Index `6`'s parent is $\lfloor (6 - 1) / 2 \rfloor = 2$ (`2`). Since `0 < 2`, swap them: `[1, 4, 0, 9, 7, 8, 2]`.
+3. Index `2`'s parent is $\lfloor (2 - 1) / 2 \rfloor = 0$ (`1`). Since `0 < 1`, swap them: `[0, 4, 1, 9, 7, 8, 2]`.
 
-**Pop** takes the root, moves the **last** item into the root's place (again keeping the shape), then **sifts it down**: while it's bigger than its smaller child, swap with that child. Always the smaller child, so the one that moves up is ≤ the other.
+**Pop** saves the root (`0`), moves the **last** item (`2` at index `6`) into slot `0` (preserving the complete shape), then **sifts it down**: while a node has at least one child and is larger than its smaller child, swap it with that smaller child (checking first whether a right child at `2i + 2` exists before comparing). Swapping with the *smaller* child is essential: promoting the larger child above the smaller one would break the parent `≤` child rule right away. For `[2, 4, 1, 9, 7, 8]`, `2`'s children are `4` and `1`; `1` is smaller, so `2` swaps with `1` to give `[1, 4, 2, 9, 7, 8]`. Now `2` sits at index `2`, which has only a left child at index `5` (`8`) and no right child; since `2 <= 8`, sift-down stops.
 
-Each sift moves one level per swap, and a complete tree has height $\lfloor \log_2 n \rfloor$ (the [height bound](/courses/discrete-mathematics/trees#height)), so both are **O(log n)**. Push a few values, including a new minimum, and pop a few:
+Each swap moves one level up or down, and a complete tree of $n$ nodes has height $\lfloor \log_2 n \rfloor$ (the [height bound](/courses/discrete-mathematics/trees#height)), so both `push` and `pop` take **O(log n)** time.
+
+Push a few values below, including a new minimum, and pop a few:
 
 <HeapLab />
 
@@ -42,7 +51,7 @@ Each sift moves one level per swap, and a complete tree has height $\lfloor \log
 import heapq
 
 tasks = []
-heapq.heappush(tasks, (3, "write tests"))       # (priority, task): smaller is sooner
+heapq.heappush(tasks, (3, "write tests"))       # (priority, task): smaller runs sooner
 heapq.heappush(tasks, (1, "fix the outage"))
 heapq.heappush(tasks, (2, "review PR"))
 print(tasks[0])  # (1, 'fix the outage')
@@ -102,32 +111,48 @@ int main() {
 </CodeTabs>
 
 <Callout tone="orange" label="Min or max depends on the language">
-Python's `heapq` and Java's `PriorityQueue` are **min**-heaps. C++'s `priority_queue` is a **max**-heap. Porting code between them without flipping the comparison is a classic bug. In Python, a common trick for a max-heap is to push negated priorities.
+Python's `heapq` and Java's `PriorityQueue` are **min**-heaps, returning the smallest item first. C++'s `std::priority_queue` is a **max**-heap, returning the largest item first. Porting code between them without flipping the comparator is a common bug. In Python, negating numeric priorities turns a min-heap into a max-heap.
 </Callout>
 
 ## Building a heap in O(n)
 
-Pushing $n$ items one at a time costs O(n log n). But `heapify` turns an existing array into a heap in **O(n)**: sift down every non-leaf node, starting from the last one and working back to the root. Half the nodes are leaves and need no work, a quarter need at most one swap, an eighth at most two, and the total, $\sum k \cdot n/2^{k+1}$, is under $n$.
+Pushing $n$ items one at a time takes O(n log n) work. Instead, `heapify` turns an existing array into a valid heap in **O(n)** time: start at the last non-leaf node (index $\lfloor n/2 \rfloor - 1$, the parent of the last slot $n - 1$; every index after it has no children) and sift each node down, working backward to index `0`.
 
-Heapify, then pop $n$ times, and you've sorted the array: that's **heapsort**, O(n log n) in the worst case using no extra memory, which matches the [lower bound](/courses/advanced-algorithms/sorting-lower-bounds#the-lower-bound) for comparison sorting.
+Most nodes sit near the bottom: half the nodes are leaves that need zero swaps, a quarter sit one level up and need at most 1 swap, an eighth need at most 2, and the finite sum across the tree's levels is strictly less than $n$.
+
+To sort an array in place, build a **max-heap** with `heapify`, then repeatedly pop the maximum by swapping the root into the freed slot at the shrinking end of the array and sifting down. That algorithm is **heapsort**, O(n log n) in the worst case with O(1) extra memory, matching the [lower bound](/courses/advanced-algorithms/sorting-lower-bounds#the-lower-bound) for comparison sorting.
+
+## Practice
+
+<ModelAnswer prompt="In the zero-indexed min-heap array `[2, 5, 3, 9, 8, 6, 4]`, what are the parent and children of the value `3`?">
+1. The value `3` sits at index `2`.
+2. Its parent is at $\lfloor (2 - 1) / 2 \rfloor = 0$ (value `2`).
+3. Its children are at `2(2) + 1 = 5` (value `6`) and `2(2) + 2 = 6` (value `4`). Both are `>= 3`, matching the min-heap rule.
+</ModelAnswer>
+
+<ModelAnswer prompt="Starting from the min-heap `[2, 5, 3, 9, 8, 6, 4]`, call `pop()` once. Show the array after moving the last item to the root and after each sift-down swap.">
+1. Save `2` as the return value, and move the last item (`4`, at index `6`) to index `0`: `[4, 5, 3, 9, 8, 6]`.
+2. Index `0`'s children are index `1` (`5`) and index `2` (`3`). The smaller child is `3` at index `2`. Since `4 > 3`, swap them: `[3, 5, 4, 9, 8, 6]`.
+3. Now `4` is at index `2`, with only one child left at index `5` (`6`). Since `4 <= 6`, stop. Final heap: `[3, 5, 4, 9, 8, 6]`.
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Shortest paths" tool="Google Maps, network routing">
-[Dijkstra's algorithm](/courses/advanced-algorithms/shortest-paths) keeps unvisited places in a priority queue keyed by distance and always expands the nearest one.
+[Dijkstra's algorithm](/courses/advanced-algorithms/shortest-paths) keeps unvisited vertices in a priority queue keyed by distance and expands the closest one next.
 </PracticalApplication>
 <PracticalApplication title="Schedulers and timers" tool="OS kernels, event loops">
-Timer queues in Node.js, Go and operating systems keep the next deadline at the top of a heap.
+Timer queues in Node.js, Go, and operating systems keep the earliest deadline at the root of a min-heap.
 </PracticalApplication>
 <PracticalApplication title="Top-k" tool="Search ranking, monitoring">
-Keep the 10 largest of a billion values with a min-heap of size 10: each new value only needs comparing with the smallest of the current top 10.
+Track the 10 largest items in a billion-item stream using a min-heap of size 10: compare each incoming value only against the root (the smallest of the current top 10).
 </PracticalApplication>
 <PracticalApplication title="Compression" tool="Huffman coding, zip">
-[Huffman coding](/courses/advanced-algorithms/huffman-and-activity-selection) repeatedly merges the two least frequent symbols, pulled from a priority queue.
+[Huffman coding](/courses/advanced-algorithms/huffman-and-activity-selection) repeatedly pulls and merges the two least frequent symbols from a min-heap.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-The priority queue interface, the heap's shape and order rules, the array layout with no pointers, sift up and sift down in O(log n), heapify in O(n), and heapsort for free. The [next lesson](/courses/data-structures/tries) is a tree built from the letters of the keys.
+The priority queue interface, the binary heap's shape and order rules, array-index math, O(log n) sift up and sift down, and O(n) heapify. The [next lesson](/courses/data-structures/tries) builds a tree directly from the characters of string keys.
 </Callout>

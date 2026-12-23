@@ -1,25 +1,27 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { TrieLab } from "@/components/mdx/DataStructureVisualizers";
 
 # Tries
 
-Type "car" into a search box and it suggests "card", "care" and "cart" before you've finished. A hash map can tell you whether "car" is a stored word, but not which stored words **start** with it, short of checking every one. A trie is built for exactly that question, and its speed depends on the length of what you type, not on how many words it holds.
+Type `"car"` into a search bar and it suggests `"card"`, `"care"`, and `"cart"` before you finish typing. A hash map can tell you whether `"car"` is in the dictionary, not list every word that **starts** with `"car"` without scanning every stored word. A trie is designed for prefix lookup, and its search speed depends only on the length of the query string, not on how many words are stored.
 
 ## A tree of letters
 
-A **trie** (from re*trie*val, usually said "try") stores strings by their characters. Each edge is one character, and the path from the root to a node spells a **prefix**. A node is marked when the path to it spells a whole stored word.
+A **trie** (from re*trie*val, usually pronounced "try") is a tree that stores strings character by character. Each step down follows one character from parent to child, so the path from the root down to any node spells a **prefix** (a leading substring). A boolean flag on the node (`end`) marks whether that path forms a complete stored word.
 
-Words that share a beginning share the nodes for it: "card", "care" and "cart" all go through c → a → r. Type a prefix below, or insert words of your own.
+Words that share a beginning share the same upper path: `"car"`, `"card"`, `"care"`, `"cart"`, and `"cat"` all follow `c -> a`, and the first four continue through `r` before branching. Only the nodes at the ends of `"car"`, `"card"`, `"care"`, `"cart"`, and `"cat"` have `end = True`; the node for `"ca"` exists on the path with `end = False`, so searching for `"ca"` returns `False` while prefix-completing `"ca"` collects all five words below it.
+
+Type a prefix below, or insert words of your own:
 
 <TrieLab />
 
 ## Operations
 
-- **Insert** a word of length $L$: walk down letter by letter, creating any missing nodes, and mark the last one. O(L).
-- **Search** for a word: walk down; it's there if the walk succeeds and ends on a marked node. O(L).
-- **Prefix query**: walk down to the prefix's node (O(L)), then collect every marked node below it.
+- **Insert** a word of length $L$: walk down character by character, creating missing child nodes along the way, and set `end = True` on the final node. Cost: **O(L)**.
+- **Search** for a word of length $L$: walk down character by character. The word is stored only if every character exists and the final node has `end == True`. Cost: **O(L)**.
+- **Prefix query**: walk down to the prefix node in **O(L)** steps, then traverse the subtree below it to collect every marked word (`O(total characters in matches)`).
 
-None of these depend on $n$, the number of stored words. Looking up a 5-letter word costs 5 steps whether the trie holds a hundred words or a million.
+None of these walk times depend on $n$, the number of stored words. Checking a 5-letter word takes 5 steps whether the trie holds 100 words or 10 million.
 
 <CodeTabs>
 
@@ -32,8 +34,17 @@ class Trie:
     def insert(self, word):
         node = self
         for ch in word:
+            # setdefault returns node.children[ch] if present, or creates and stores Trie()
             node = node.children.setdefault(ch, Trie())
         node.end = True
+
+    def search(self, word):
+        node = self
+        for ch in word:
+            if ch not in node.children:
+                return False
+            node = node.children[ch]
+        return node.end
 
     def complete(self, prefix):
         node = self
@@ -53,6 +64,8 @@ class Trie:
 t = Trie()
 for w in ["car", "card", "care", "cart", "cat", "dog"]:
     t.insert(w)
+print(t.search("ca"))  # False
+print(t.search("car"))  # True
 print(t.complete("car"))  # ['car', 'card', 'care', 'cart']
 print(t.complete("ca"))  # ['car', 'card', 'care', 'cart', 'cat']
 print(t.complete("x"))  # []
@@ -72,6 +85,15 @@ public class Main {
             Trie node = this;
             for (char c : word.toCharArray()) node = node.children.computeIfAbsent(c, k -> new Trie());
             node.end = true;
+        }
+
+        boolean search(String word) {
+            Trie node = this;
+            for (char c : word.toCharArray()) {
+                node = node.children.get(c);
+                if (node == null) return false;
+            }
+            return node.end;
         }
 
         List<String> complete(String prefix) {
@@ -94,6 +116,8 @@ public class Main {
     public static void main(String[] args) {
         Trie t = new Trie();
         for (String w : new String[]{"car", "card", "care", "cart", "cat", "dog"}) t.insert(w);
+        System.out.println(t.search("ca"));  // false
+        System.out.println(t.search("car"));  // true
         System.out.println(t.complete("car"));  // [car, card, care, cart]
         System.out.println(t.complete("x"));  // []
     }
@@ -121,6 +145,16 @@ struct Trie {
         node->end = true;
     }
 
+    bool search(const std::string& word) const {
+        const Trie* node = this;
+        for (char c : word) {
+            auto it = node->children.find(c);
+            if (it == node->children.end()) return false;
+            node = it->second.get();
+        }
+        return node->end;
+    }
+
     void collect(const std::string& acc, std::vector<std::string>& out) const {
         if (end) out.push_back(acc);
         for (const auto& [c, child] : children) child->collect(acc + c, out);
@@ -142,6 +176,7 @@ struct Trie {
 int main() {
     Trie t;
     for (std::string w : {"car", "card", "care", "cart", "cat", "dog"}) t.insert(w);
+    std::cout << std::boolalpha << t.search("ca") << " " << t.search("car") << "\n";  // false true
     auto words = t.complete("car");
     std::cout << words.size() << " " << words.front() << " " << words.back() << "\n";  // 4 car cart
     std::cout << t.complete("x").size() << "\n";  // 0
@@ -150,8 +185,8 @@ int main() {
 
 </CodeTabs>
 
-<Callout tone="orange" label="Tries can use a lot of memory">
-Every node needs a map (or an array of 26, or 256) for its children, and most of those slots are empty. A trie of English words can take several times the memory of the words themselves. **Compressed tries** (radix trees) fix this by merging chains of single-child nodes into one edge labelled with a whole substring.
+<Callout tone="orange" label="Two trie traps: missing the end flag and memory overhead">
+First, reaching a non-null node at the end of a search does not mean the word is stored: `"ca"` exists in a trie containing `"cat"`, so you must check `node.end`. Second, every node allocates a map (or an array of 26 or 256 pointers) for its children, and most slots remain empty. A plain trie of English words can take several times more RAM than the words themselves. **Compressed tries** (also called **radix trees**) cut that waste by merging chains of single-child nodes into one edge labeled with a multi-character substring.
 </Callout>
 
 ## Trie or hash set?
@@ -159,28 +194,41 @@ Every node needs a map (or an array of 26, or 256) for its children, and most of
 | Question | Hash set | Trie |
 |---|---|---|
 | Is this exact word stored? | O(L) to hash, then O(1) | O(L) |
-| Which words start with this prefix? | must check every word | walk to the prefix, then list |
-| Words in alphabetical order | must sort | a preorder walk |
-| Longest stored prefix of this input | try every prefix | one walk down |
-| Memory | compact | larger, unless compressed |
+| Which words start with this prefix? | Must check every word | Walk to prefix in O(L), then list below |
+| Words in alphabetical order | Must sort | A preorder walk (with sorted children) |
+| Longest stored prefix of an input | Must try every prefix | One walk down from root |
+| Memory | Compact | Larger, unless compressed |
+
+## Practice
+
+<ModelAnswer prompt='You insert `"apple"` and `"app"` into an empty trie (in that order). How many nodes exist besides the root, and which nodes have `end == True`?'>
+1. `"apple"` creates 5 nodes along `a -> p -> p -> l -> e`, with `end = True` on the `'e'` node.
+2. `"app"` walks the existing `a -> p -> p` nodes (creating zero new nodes) and sets `end = True` on the second `'p'` node.
+3. Total non-root nodes: `5`. Marked nodes: the second `'p'` (`"app"`) and `'e'` (`"apple"`). Nodes `'a'` and `'l'` still have `end = False`.
+</ModelAnswer>
+
+<ModelAnswer prompt='In a trie holding `"dog"` and `"door"`, what happens when you call `search("do")` vs `complete("do")`?'>
+- `search("do")` walks `d -> o` in 2 steps, sees `end == False` on `'o'`, and returns `False`.
+- `complete("do")` walks `d -> o` in 2 steps, then collects every marked descendant below `'o'`, returning `["dog", "door"]`.
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Autocomplete" tool="Search boxes, IDEs, phone keyboards">
-Suggestions are a prefix query, usually with each node also storing its most popular completions.
+Suggestions are a prefix query, often with each node caching its top-ranked completions.
 </PracticalApplication>
 <PracticalApplication title="IP routing" tool="Routers, longest-prefix match">
-A router sends a packet using the [longest stored address prefix](/courses/computer-networks/routing#longest-prefix-match) that matches its destination, found by walking a binary trie of address bits.
+A router picks the [longest stored address prefix](/courses/computer-networks/routing#longest-prefix-match) matching a packet's destination IP by walking a binary trie of address bits.
 </PracticalApplication>
 <PracticalApplication title="Spell checkers and word games" tool="Boggle solvers, Scrabble">
-Search can stop a branch the moment no word has that prefix, which prunes most of the possibilities.
+Search stops exploring a board path as soon as the current prefix has no child in the trie, pruning almost every dead end early.
 </PracticalApplication>
 <PracticalApplication title="Radix trees in systems" tool="Linux page cache, Redis streams">
-Compressed tries index everything from the Linux kernel's cached file pages to Ethereum's account state.
+Compressed tries index everything from the Linux kernel's cached file pages to Redis stream IDs.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-A tree whose paths spell prefixes, operations that cost the length of the key rather than the number of keys, and prefix queries a hash set can't answer. The [quiz](/courses/data-structures/trees-quiz) covers the four kinds of tree in this module.
+A character-by-character tree whose operations scale with key length rather than dictionary size, plus prefix queries a hash set cannot answer cleanly. The [quiz](/courses/data-structures/trees-quiz) covers all four trees in Module 3.
 </Callout>

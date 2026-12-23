@@ -223,7 +223,7 @@ where $\text{choice}(n)$ is the cost of making one choice among $n$ objects. Oft
 
 - **Counting money:** each step finds the largest usable coin among $k$ sizes, where $k$ is a constant. That's $O(k) = O(1)$, so handing out $n$ coins is $\Theta(n)$.
 - **Huffman:** must sort the $n$ values (or keep them in a heap) before making $n$ choices. That's $O(n \log n) + O(n) = O(n \log n)$.
-- **Minimum spanning tree:** Prim's algorithm on a graph with $|V|$ vertices and $|E|$ edges keeps candidate vertices in a priority queue and updates neighbours across edges, taking $O(E \log V)$ with a binary heap (or $O(V^2)$ with an array).
+- **Minimum spanning tree:** Prim's algorithm on a graph with $|V|$ vertices and $|E|$ edges keeps candidate vertices in a [priority queue](/courses/data-structures/heaps#the-interface) and updates neighbours across edges, taking $O(E \log V)$ with a binary heap (or $O(V^2)$ with an array).
 - **Dijkstra's shortest paths:** suppose a graph has $n$ nodes and each has about $k$ neighbours. It marks $n$ nodes as known, one at a time. Each time, it takes the node with the smallest distance estimate from a priority queue and updates its $k$ neighbours, each update costing $O(\log n)$ in the queue. That's $O(nk \log n)$ in total.
 
 ## Other greedy algorithms

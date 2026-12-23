@@ -1,49 +1,49 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { DynamicArrayDemo } from "@/components/mdx/DataStructureVisualizers";
 
 # Dynamic Arrays
 
-An [array](/courses/data-structures/arrays-and-memory#memory-is-one-long-array) has a fixed size: the block of memory is reserved up front, and the slot after the last one may already belong to something else. Yet `list.append` in Python, `ArrayList.add` in Java and `vector::push_back` in C++ never run out of room. They're **dynamic arrays**, and the trick that makes them fast is worth understanding exactly, because it's the most-used data structure in programming.
+An [array](/courses/data-structures/arrays-and-memory#memory-is-one-long-array) has a fixed size: its memory block is reserved up front, and the byte right after it may already belong to something else. Yet `list.append` in Python, `ArrayList.add` in Java, and `vector::push_back` in C++ keep accepting new items without running out of room. They are **dynamic arrays**, the most common data structure in everyday programming.
 
 ## The idea: leave room, and grow by a lot
 
-A dynamic array keeps two numbers: its **size** (how many items it holds) and its **capacity** (how many slots it has reserved). While size < capacity, appending just writes into the next free slot: O(1).
+A dynamic array tracks two counts: its **size** (how many items it currently holds) and its **capacity** (how many slots it has reserved). While `size < capacity`, appending writes into the next free slot in O(1) time.
 
-When it's full, it can't extend the block in place. It allocates a **bigger** block, **copies** every item across, and frees the old one. That copy costs O(n). The question is how much bigger to make the new block.
+When the array is full (`size == capacity`), it cannot extend its block in place. It **allocates** (requests) a bigger block, **copies** every existing item into it, and **frees** (returns) the old block. That copy costs O(n). How much bigger should the new block be?
 
 Step through it below, then switch the growth rule.
 
 <DynamicArrayDemo />
 
-With **doubling**, 17 appends cause copies of 1, 2, 4, 8 and 16 items: 31 copies in all, under 2 per append. With **grow by 1**, every append past the first is a full copy: 136 copies for 17 items, and about $n^2/2$ for $n$.
+With **doubling**, appending 17 items forces copies when the array fills at capacities `1`, `2`, `4`, `8`, and `16`: `1 + 2 + 4 + 8 + 16 = 31` copies in total, under 2 copies per append. With **grow by 1**, every append past the first copies every item already there: `1 + 2 + 3 + ... + 16 = 136` copies for 17 items, and roughly $n^2 / 2$ for $n$ items.
 
 ## Why doubling is O(1) per append
 
-Suppose we append $n$ items and the capacity doubles each time it fills. The copies happen at sizes $1, 2, 4, \dots$ up to the last power of two below $n$, so the total is
+Suppose we append $n$ items, starting from capacity 1 and doubling each time the array fills. Copies happen at sizes $1, 2, 4, \dots, 2^k$, where $2^k$ is the last power of two strictly below $n$. Their sum is:
 
 $$
-1 + 2 + 4 + \cdots + 2^k < 2^{k+1} \le 2n,
+1 + 2 + 4 + \cdots + 2^k = 2^{k+1} - 1 < 2n
 $$
 
-using the [sum of powers of two](/courses/discrete-mathematics/induction#a-second-proof-all-ones-in-binary). Add the $n$ writes themselves and the whole run costs under $3n$ steps: on average **O(1) per append**, even though a single append is occasionally O(n).
+using the [sum of powers of two](/courses/discrete-mathematics/induction#a-second-proof-all-ones-in-binary). Add the $n$ writes themselves, and all $n$ appends together take fewer than $3n$ steps. For $n = 17$, that is `31` copies plus `17` writes, or `48 < 51` steps. Divided across $n$ appends, each append costs **O(1) on average**, even though an occasional resize takes O(n).
 
-That "on average over a sequence" cost is called **amortized** cost. The [hashing lesson](/courses/advanced-algorithms/hashing#amortized-analysis) works through the same growing-table argument three formal ways.
+That "average cost per operation over a long sequence" is **amortized** cost. The [hashing lesson](/courses/advanced-algorithms/hashing#amortized-analysis) proves the same bound three formal ways.
 
 <Callout tone="orange" label="Growing by a fixed amount doesn't fix it">
-Growing by 1,000 slots instead of 1 still copies about $n^2 / 2000$ items in total: O(n²), just with a smaller constant. Only growing by a **constant factor** (×2, ×1.5, even ×1.125) makes appends amortized O(1).
+Adding 1,000 slots each time instead of 1 still copies about $n^2 / 2000$ items in total, which is O(n²), just with a smaller constant. Only multiplying the capacity by a **constant factor** (×2, ×1.5, or even ×1.125) keeps appends amortized O(1).
 </Callout>
 
 ## What real libraries do
 
-Each language picks a factor, trading wasted space against copying:
+Each language picks a growth factor, trading unused memory against fewer copies:
 
 <CodeTabs>
 
 ```python
 import sys
 
-# CPython over-allocates by about 1/8 plus a little, so the
-# reserved size (in bytes) only jumps now and then
+# CPython over-allocates by about 1/8 plus a small constant, so the
+# list's internal pointer array (measured by sys.getsizeof) only grows occasionally
 a = []
 sizes = []
 for i in range(20):
@@ -58,7 +58,8 @@ print(len(a))  # 20
 import java.util.ArrayList;
 
 public class Main {
-    // ArrayList grows its backing array to old + old/2 (×1.5) when full
+    // ArrayList grows its backing array to old + old/2 (×1.5) when full;
+    // capacity >> 1 shifts bits right by 1, dividing by 2 and rounding down
     static int next(int capacity) {
         return capacity + (capacity >> 1);
     }
@@ -103,33 +104,48 @@ int main() {
 
 </CodeTabs>
 
-The C++ output is from GCC's library, which doubles. Microsoft's grows by 1.5. Both are correct; the standard only requires amortized O(1).
+The C++ output comes from GCC's standard library, which doubles capacity. Microsoft's C++ library grows by 1.5. Both are valid because the C++ standard only requires amortized O(1) `push_back`.
 
 <Callout tone="sky" label="Reserve when you know the size">
-If you know you'll add a million items, `vector::reserve(1000000)`, `new ArrayList<>(1000000)` or a pre-sized NumPy array skip every reallocation. The result is the same; the copying disappears.
+If you know you will add a million items, `vector::reserve(1000000)`, `new ArrayList<>(1000000)`, or a pre-sized NumPy array skips every intermediate copy. The final array is the same, and the wasted work disappears.
 </Callout>
 
 ## Shrinking
 
-Removing from the end is O(1): just decrease size. Some implementations also shrink the capacity when the array gets mostly empty, but they wait until it's **a quarter** full before halving, not half. Halving at exactly half full would let an alternating add, remove, add, remove at the boundary trigger a full copy every time.
+Removing an item from the end takes O(1): decrease `size` by 1 without freeing memory. Some dynamic arrays also shrink when they become mostly empty, yet they wait until the array is **a quarter** full before halving the capacity, rather than halving at half full.
+
+To see why, imagine a capacity-16 array holding 8 items (`half full`). If it halved to capacity 8 right away, appending 1 item (`size = 9`) would double it back to 16, and removing 1 item (`size = 8`) would halve it back to 8. Repeating append and remove at that boundary would copy 8 items on every single operation, turning O(1) into O(n). Halving at `size = 4` (from capacity 16 down to 8) leaves 4 empty slots before it fills again and 2 removals before it shrinks again at `size = 2`.
+
+## Practice
+
+<ModelAnswer prompt="A dynamic array starts with capacity 1 and doubles whenever full. How many total copies happen if you append 33 items, and what is the final capacity?">
+1. Resizes happen when the array is full at sizes `1`, `2`, `4`, `8`, `16`, and `32`.
+2. Total copies: `1 + 2 + 4 + 8 + 16 + 32 = 63` copies (still under `2 × 33 = 66`).
+3. The resize at size `32` doubles capacity from `32` to `64`, so item `33` fits with capacity `64`.
+</ModelAnswer>
+
+<ModelAnswer prompt="Suppose a library grows a dynamic array by adding 500 slots each time instead of multiplying. How many copies happen in total when appending 2,500 items starting from capacity 500?">
+1. It fills and copies at sizes `500`, `1000`, `1500`, and `2000`.
+2. Total copies: `500 + 1000 + 1500 + 2000 = 5,000`. As $n$ keeps growing, this sum grows with $n^2$, so appends are O(n) amortized, not O(1).
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Every list type" tool="list, ArrayList, vector, Vec">
-Python's list, Java's ArrayList, C++'s vector, Rust's Vec, Go's slices and JavaScript arrays are all dynamic arrays.
+Python's `list`, Java's `ArrayList`, C++'s `vector`, Rust's `Vec`, Go's slices, and JavaScript arrays are all dynamic arrays.
 </PracticalApplication>
 <PracticalApplication title="String builders" tool="StringBuilder, io.StringIO">
-Building a long string piece by piece uses a growable buffer for the same reason: one copy per doubling, not one per piece.
+Building a long string piece by piece uses a growable buffer for the same reason: one copy per doubling instead of one copy per piece.
 </PracticalApplication>
 <PracticalApplication title="Hash tables" tool="dict, HashMap">
-When a hash table gets too full it doubles its bucket array and re-inserts everything: the same amortized argument.
+When a hash table gets too full, it doubles its bucket array and re-inserts every entry, using the same amortized bound.
 </PracticalApplication>
 <PracticalApplication title="Latency spikes" tool="Games, trading systems">
-The occasional O(n) resize can cause a visible pause. Systems that can't afford one reserve capacity in advance.
+An occasional O(n) resize can stall a frame or a request. Latency-sensitive code reserves capacity ahead of time.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-A growable array with O(1) amortized appends, the doubling argument that proves it, and how real libraries tune it. The [next lesson](/courses/data-structures/linked-lists) gives up indexing in exchange for O(1) inserts anywhere.
+A growable array with O(1) amortized appends, the doubling sum that proves it, the quarter-full rule for shrinking, and how real libraries tune growth. The [next lesson](/courses/data-structures/linked-lists) gives up O(1) indexing in exchange for O(1) inserts and removals at a known position.
 </Callout>

@@ -134,7 +134,7 @@ There are three common ways to argue amortized cost:
 
 How big should a hash table be? There's a **trade-off**. A big table makes searching fast but uses lots of memory. A small table saves memory but fills up.
 
-The solution is to treat the backing array like a **dynamic array** and grow the table whenever it becomes full (for a hash table, moving items into a larger table also recomputes their hashes, called **rehashing**, covered in the next lesson):
+The solution is to treat the backing array like a **[dynamic array](/courses/data-structures/dynamic-arrays#the-idea-leave-room-and-grow-by-a-lot)** and grow the table whenever it becomes full (for a hash table, moving items into a larger table also recomputes their hashes, called **rehashing**, covered in the next lesson):
 
 1. Allocate memory for a **larger** table, typically **twice** the old size.
 2. **Copy** (or rehash) the contents of the old table into the new one.

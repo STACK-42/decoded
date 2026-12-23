@@ -53,7 +53,11 @@ export const tools: Tool[] = [
   {
     name: "Redis",
     what: "The data structure behind its sorted sets.",
-    lessons: [{ course: "advanced-algorithms", lesson: "skip-lists", mentions: "Redis" }],
+    lessons: [
+      { course: "advanced-algorithms", lesson: "skip-lists", mentions: "Redis" },
+      { course: "data-structures", lesson: "linked-lists", mentions: "Redis" },
+      { course: "data-structures", lesson: "tries", mentions: "Redis" },
+    ],
   },
   {
     name: "File compression",
@@ -118,6 +122,8 @@ export const tools: Tool[] = [
     lessons: [
       { course: "advanced-algorithms", lesson: "shortest-paths", mentions: "OSPF" },
       { course: "computer-networks", lesson: "routing", mentions: "Dijkstra" },
+      { course: "data-structures", lesson: "heaps", mentions: "Google Maps" },
+      { course: "data-structures", lesson: "tries", mentions: "router" },
     ],
   },
   {
@@ -176,6 +182,7 @@ export const tools: Tool[] = [
       { course: "computer-organization", lesson: "memory-hierarchy", mentions: "cache" },
       { course: "computer-architecture", lesson: "cache-mapping", mentions: "cache" },
       { course: "computer-architecture", lesson: "cache-policies", mentions: "cache" },
+      { course: "data-structures", lesson: "arrays-and-memory", mentions: "cache" },
     ],
   },
   {

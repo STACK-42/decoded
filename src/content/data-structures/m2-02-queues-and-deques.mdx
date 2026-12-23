@@ -1,39 +1,55 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { RingQueueLab } from "@/components/mdx/DataStructureVisualizers";
 
 # Queues and Deques
 
-Print jobs, web requests waiting for a server, [messages between services](/courses/advanced-software-engineering/pipe-and-filter-and-messaging#messaging), the processes waiting for the CPU: all of them are served in the order they arrived. That's a queue, the fair opposite of a stack. It's also the first structure in this course where the obvious implementation is quietly slow.
+Print jobs, web requests waiting for a server, [messages between services](/courses/advanced-software-engineering/pipe-and-filter-and-messaging#messaging), and processes waiting for the CPU are all served in arrival order. That is a queue, the fair counterpart to a stack. It is also the first structure in this course where the obvious array implementation hides an O(n) bottleneck.
 
 ## The interface
 
-A **queue** lets you add at one end and remove from the other:
+A **queue** adds items at one end and removes them from the other:
 
-- **enqueue(x)**: add x at the **back** (the tail).
-- **dequeue()**: remove and return the item at the **front** (the head).
-- **peek()** and **is_empty()**.
+- **enqueue(x)**: add `x` at the **back**.
+- **dequeue()**: remove and return the item at the **front**.
+- **peek()**: read the front item without removing it.
+- **is_empty()**: report whether the queue holds zero items.
 
-The rule is **FIFO**: first in, first out. All operations should be O(1).
+The rule is **FIFO**: first in, first out. Every operation should take O(1) time.
 
 ## The slow way
 
-The tempting implementation is a list: append at the end, remove from index 0. But removing index 0 of an [array](/courses/data-structures/arrays-and-memory#what-arrays-are-good-and-bad-at) shifts every remaining item down one slot: O(n) per dequeue. A queue of a million waiting requests would do a million moves to serve one.
+The tempting implementation uses a regular dynamic array: append at the end, remove from index `0`. Removing index `0` of an [array](/courses/data-structures/arrays-and-memory#what-arrays-are-good-and-bad-at) shifts every remaining item down one slot, costing O(n) per dequeue. A queue of a million waiting requests would do a million moves just to serve one request.
 
-You could use a [linked list](/courses/data-structures/linked-lists) with head and tail pointers instead: O(1) at both ends. But there's a way to keep the array and lose the shifting.
+You could use a [linked list](/courses/data-structures/linked-lists) with head and tail pointers for O(1) at both ends. There is a way to keep the cache-friendly array and still remove the shifting.
 
 ## The ring buffer
 
-Don't move the items; move the **front**. Keep an array of fixed capacity plus two numbers, **head** (where the front item is) and **size**. The back is at `(head + size) mod capacity`. When either end runs off the end of the array, it **wraps around** to slot 0, as if the array were bent into a ring.
+Instead of moving the items, move the **front** index. Keep an array of fixed `capacity` alongside two integers: **head** (the index of the front item) and **size** (how many items are currently stored). The next free slot at the back is always:
 
-Enqueue and dequeue a few items, and keep going until the tail wraps:
+$$
+\text{tail} = (\text{head} + \text{size}) \bmod \text{capacity}
+$$
+
+When either end reaches `capacity`, modulo arithmetic wraps it back to slot `0`, treating the array like a closed ring.
+
+Walk through a 5-slot ring (`capacity = 5`) with `head = 3` and `size = 3`:
+1. The 3 items sit at slots `3`, `4`, and `(3 + 2) mod 5 = 0`.
+2. `enqueue("d")` computes `tail = (3 + 3) mod 5 = 1`, writes `"d"` into slot `1`, and increments `size` to `4`.
+3. `dequeue()` reads slot `3`, sets `head = (3 + 1) mod 5 = 4`, and decrements `size` to `3`.
+
+Enqueue and dequeue a few items below, and keep going until the tail wraps:
 
 <RingQueueLab />
 
-Nothing ever shifts, so both operations are O(1). When the ring is full, a growable version allocates a bigger array and copies the items over in order, the same doubling trick as the [dynamic array](/courses/data-structures/dynamic-arrays#why-doubling-is-o1-per-append), so it's still O(1) amortized. The same ring is how operating systems solve the [producer-consumer problem](/courses/operating-systems/interprocess-communication#the-producer-consumer-problem), passing data between processes through a shared buffer.
+Nothing shifts, so both enqueue and dequeue run in O(1) time. When the ring fills up, a growable ring allocates a larger array and copies items in order starting from `head`, the same doubling rule as the [dynamic array](/courses/data-structures/dynamic-arrays#why-doubling-is-o1-per-append), keeping enqueue O(1) amortized. Operating systems use the same fixed ring to solve the [producer-consumer problem](/courses/operating-systems/interprocess-communication#the-producer-consumer-problem), passing bytes between processes through a shared buffer.
+
+<Callout tone="orange" label="Watch out for list.pop(0) and full vs. empty">
+Two mistakes show up often with queues. First, calling `list.pop(0)` in Python or `ArrayList.remove(0)` in Java looks innocent in small tests, yet dequeuing $n$ items shifts remaining elements on every call ($n \times O(n)$), turning into O(n²) work. Second, in a ring buffer that tracks `head` and `tail` indexes without `size`, `head == tail` happens both when the buffer is empty and when it is completely full; tracking `size` (or leaving one slot unused so `(tail + 1) mod capacity == head` means full) avoids overwriting unread items.
+</Callout>
 
 ## Deques
 
-A **deque** ("deck", double-ended queue) allows push and pop at **both** ends, all O(1). A ring buffer gives you this for free: move head backwards to push at the front. A deque can act as a stack, a queue, or both at once, which is why it's usually the right tool whenever you need either.
+A **deque** (pronounced "deck", short for double-ended queue) supports O(1) push and pop at **both** ends. A ring buffer gives you this automatically: move `head` one slot backward (`(head - 1 + capacity) mod capacity`) to push at the front. Because a deque works as a stack, a queue, or both at once, it is the standard library's general-purpose choice.
 
 <CodeTabs>
 
@@ -50,7 +66,7 @@ print(q[0])  # job2
 q.appendleft("urgent")   # a deque can push at the front too
 print(list(q))  # ['urgent', 'job2', 'job3']
 
-# don't do this for a queue: list.pop(0) shifts every item, O(n)
+# avoid this for a queue: list.pop(0) shifts every item, O(n)
 slow = ["a", "b", "c"]
 print(slow.pop(0))  # a
 ```
@@ -81,7 +97,7 @@ public class Main {
 #include <string>
 
 int main() {
-    std::queue<std::string> q;           // a std::deque underneath
+    std::queue<std::string> q;           // wraps std::deque by default
     q.push("job1");
     q.push("job2");
     q.push("job3");
@@ -98,26 +114,39 @@ int main() {
 </CodeTabs>
 
 <Callout tone="sky" label="Queues are how BFS spreads out">
-[Breadth-first search](/courses/algorithm-design-and-analysis/bfs-and-dfs#breadth-first-search-ripples-in-a-pond) keeps a queue of places to visit next. Swap the queue for a stack and the same code does depth-first search instead. The data structure decides the order of exploration.
+[Breadth-first search](/courses/algorithm-design-and-analysis/bfs-and-dfs#breadth-first-search-ripples-in-a-pond) keeps a queue of places to visit next. Swap the queue for a stack and the same loop becomes depth-first search instead. The data structure dictates the traversal order.
 </Callout>
+
+## Practice
+
+<ModelAnswer prompt="A ring buffer has `capacity = 8`, `head = 5`, and `size = 5`. Which slots currently hold items, and where does the next `enqueue` write?">
+1. The 5 items occupy slots `5`, `6`, `7`, `(5 + 3) mod 8 = 0`, and `(5 + 4) mod 8 = 1`.
+2. The next `enqueue` writes at `tail = (head + size) mod capacity = (5 + 5) mod 8 = 2`, and `size` becomes `6`.
+</ModelAnswer>
+
+<ModelAnswer prompt="Using the same ring buffer after that `enqueue` (`capacity = 8`, `head = 5`, `size = 6`), you call `dequeue()` three times. What are `head`, `size`, and `tail` afterward?">
+1. Three dequeues advance `head` by 3 modulo 8: `(5 + 3) mod 8 = 0`.
+2. `size` drops from `6` to `3` (items now sit in slots `0`, `1`, `2`).
+3. `tail = (0 + 3) mod 8 = 3`.
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Message queues" tool="RabbitMQ, Kafka, SQS">
-Services hand work to each other through queues, so a burst of requests waits its turn instead of overwhelming the receiver.
+Services pass jobs through queues so a sudden traffic burst waits in order instead of crashing the receiver.
 </PracticalApplication>
 <PracticalApplication title="Scheduling" tool="OS ready queue, print spoolers">
 The [round-robin scheduler](/courses/operating-systems/round-robin-and-beyond#round-robin-rr) keeps runnable processes in a FIFO queue.
 </PracticalApplication>
 <PracticalApplication title="Streaming buffers" tool="Audio, video, network cards">
-Audio and network drivers use ring buffers: the producer writes ahead while the consumer reads behind, with no allocation at all.
+Audio and network drivers use ring buffers: the producer writes ahead while the consumer reads behind without allocating memory.
 </PracticalApplication>
 <PracticalApplication title="Sliding windows" tool="Rate limiters, interview problems">
-A deque holding the last k items, or the useful ones among them, answers "maximum over the last k values" in O(1) per step.
+A deque holding candidates from the last $k$ steps that could still be the maximum answers "maximum over the last $k$ items" in O(1) amortized time per step.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-First-in-first-out queues, why `list.pop(0)` is the wrong way to build one, the ring buffer that makes both ends O(1), and the deque that does stack and queue at once. Next: the structure that finds anything in O(1), the [hash map](/courses/data-structures/hash-maps).
+First-in-first-out queues, why `list.pop(0)` shifts on every dequeue, the ring buffer that wraps in O(1), and the deque that handles both ends. Next: the structure that finds keys in O(1), the [hash map](/courses/data-structures/hash-maps).
 </Callout>

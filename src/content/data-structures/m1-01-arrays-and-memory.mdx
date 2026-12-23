@@ -1,38 +1,40 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Epigraph, Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 
 # Arrays and Memory
 
-Every data structure in this course is built from two things: arrays and pointers. Arrays come first because they're what memory actually looks like. Once you see why reading `a[1000000]` takes the same time as reading `a[0]`, and why inserting at the front of a big array is slow, you can predict the cost of most of the code you'll ever write.
+<Epigraph quote="Show me your flowcharts and conceal your tables, and I shall continue to be mystified. Show me your tables, and I won't usually need your flowcharts; they'll be obvious." by="Fred Brooks" source="The Mythical Man-Month, 1975" />
+
+Every data structure in this course is built from two things: arrays and [pointers](/courses/data-structures/linked-lists#nodes-and-pointers) (variables that store memory addresses). Arrays come first because they match what computer memory looks like. Once you see why reading `a[1000000]` takes the same time as reading `a[0]`, and why inserting at the front of a large array is slow, you can predict the cost of most code you write.
 
 ## Memory is one long array
 
-Main memory is a long row of numbered bytes. The number of each byte is its **address**. The CPU can read any address directly, in about the same time, which is why it's called **random-access memory**: there's no rewinding or searching, just "give me byte 4,096" (the [RAM lesson](/courses/computer-organization/ram-and-rom) has the hardware side).
+Main memory is a long row of numbered bytes. Each byte's number is its **address**. The CPU can read any address directly in about the same time, which is why it is called **random-access memory**: there is no rewinding or searching, just "give me byte 4,096" (the [RAM lesson](/courses/computer-organization/ram-and-rom) covers the hardware side).
 
-An **array** is a block of equal-sized slots sitting next to each other in that row. If an array of 4-byte integers starts at address 1000, then:
+An **array** is a **contiguous** block of equal-sized slots, meaning the slots sit side by side in memory with no gaps between them. Suppose an array of 4-byte integers starts at address 1000:
 
 | index | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
 | address | 1000 | 1004 | 1008 | 1012 |
 
-So the address of element $i$ is one multiplication and one addition away:
+To find element $i$, the CPU runs one multiplication and one addition:
 
 $$
 \text{address}(i) = \text{start} + i \times \text{size of one element}
 $$
 
-That's why **indexing an array is O(1)**: reading `a[3]` and `a[3000000]` are the same amount of work. It's also why array indexes start at 0 in most languages: the index is the distance from the start.
+For `a[2]` in the table above, that is $1000 + 2 \times 4 = 1008$. Reading `a[3]` and reading `a[3000000]` do the exact same arithmetic, so **indexing an array is [O(1)](/courses/algorithm-design-and-analysis/counting-steps#the-three-notations)** (constant time). Array indexes start at `0` in most languages for this reason: the index is the offset from the start.
 
 ## What arrays are good and bad at
 
 | Operation | Cost | Why |
 |---|---|---|
-| Read or write `a[i]` | O(1) | one address calculation |
-| Find a value (unsorted) | O(n) | check every slot ([linear search](/courses/algorithm-design-and-analysis/linear-and-binary-search#linear-search-check-everything)) |
-| Find a value (sorted) | O(log n) | [binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half) |
-| Insert or delete at the end | O(1) | nothing else moves |
-| Insert or delete at the front or middle | O(n) | every later item shifts one slot |
+| Read or write `a[i]` | O(1) (constant) | One address calculation |
+| Find a value (unsorted) | O(n) (linear, grows with length) | Must check slots one by one ([linear search](/courses/algorithm-design-and-analysis/linear-and-binary-search#linear-search-check-everything)) |
+| Find a value (sorted) | O(log n) (logarithmic, halves remaining items each step) | Can split the range in half ([binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half)) |
+| Insert or delete at the end | O(1) | No other item moves |
+| Insert or delete at the front or middle | O(n) | Every later item shifts one slot |
 
-The last row is the price of being contiguous. To insert at index 0, every existing item has to move up one slot to make room. In a list of a million items, that's a million moves.
+That last row is the price of keeping elements side by side. To insert `5` at index `0` of `[10, 20, 30, 40]`, `40` must move to index `4`, `30` to `3`, `20` to `2`, and `10` to `1` before `5` can go into slot `0`. In an array of a million items, inserting at the front shifts all million items. In the examples below, Python's `list` grows automatically (covered in the [next lesson](/courses/data-structures/dynamic-arrays)), while Java and C++ arrays stay fixed at the size you allocate.
 
 <CodeTabs>
 
@@ -47,6 +49,7 @@ print(a)  # [5, 10, 20, 30, 40]
 # array.array stores raw numbers side by side, like C does
 nums = array.array("i", [10, 20, 30, 40])
 print(nums.itemsize)  # 4
+# buffer_info() returns (address, length), so [1] is the item count
 print(nums.buffer_info()[1])  # 4
 ```
 
@@ -76,8 +79,9 @@ int main() {
     std::cout << a[2] << "\n";  // 30
     std::cout << sizeof(int) << "\n";  // 4
 
-    // a[i] is literally *(a + i): start address plus i elements
+    // a[i] means *(a + i): start address plus i elements
     std::cout << *(a + 3) << "\n";  // 40
+    // subtracting two pointers counts elements between them, not bytes
     std::cout << (&a[3] - &a[0]) << "\n";  // 3
 }
 ```
@@ -85,38 +89,57 @@ int main() {
 </CodeTabs>
 
 <Callout tone="orange" label="A Python list is an array of references">
-A Python `list` doesn't store the numbers themselves next to each other. It stores **references** (addresses) to number objects that live elsewhere. Indexing is still O(1), but the numbers are scattered, which costs memory and speed. That's why NumPy, `array.array` and Java's `int[]` exist: they store raw values side by side.
+A Python `list` stores **references** (memory addresses, like pointers) pointing to number objects elsewhere, rather than packing the raw numbers side by side. Indexing is still O(1), because the addresses sit side by side, yet following each address costs extra memory and extra reads compared with packed numbers. That is why NumPy, `array.array`, and Java's `int[]` exist: they pack raw values directly in one block.
 </Callout>
 
 ## Why contiguous is fast in practice
 
-[Big-O](/courses/algorithm-design-and-analysis/counting-steps#the-three-notations) says an array and a linked list both take O(n) to sum. On real hardware the array is often 10 times faster or more. The reason is the [cache](/courses/computer-organization/memory-hierarchy#cache-the-desk-next-to-the-cpu): when the CPU reads one address, it pulls in the whole surrounding block, typically 64 bytes. Walking an array uses every byte of every block it fetches. Walking a linked list jumps to a new, unpredictable address at each step, and often waits on main memory each time.
+Big-O says an array and a [linked list](/courses/data-structures/linked-lists) (a chain of separate nodes linked by pointers) both take O(n) steps to sum $n$ numbers. On real hardware, the array is often 10 times faster or more. The reason is the [CPU cache](/courses/computer-organization/memory-hierarchy#cache-the-desk-next-to-the-cpu): when the CPU reads one address, it pulls in a whole surrounding block of bytes (typically 64 bytes, called a cache line). Walking an array uses every byte of every block fetched. Walking a linked list jumps from one node's address to another elsewhere in memory at each step, waiting on main memory each time.
 
-This is called **locality of reference**, and it's why the fastest code in the world, from game engines to databases to NumPy, keeps its data in arrays.
+This pattern is called **locality of reference**, and it is why performance-heavy software, from game engines to databases, keeps its data in arrays.
 
 ## Two-dimensional arrays
 
-In C, C++ and NumPy, a grid is stored as one long array in **row-major** order: row 0 comes first, then row 1, and so on. Element `[r][c]` of a grid with `C` columns sits at index `r × C + c`. Java's `int[][]` is slightly different, an array of separate row arrays, but each row is still contiguous.
+In C, C++, and NumPy, a 2D grid is stored in memory as one flat array in **row-major** order: row `0` comes first, then row `1`, and so on. Element `g[r][c]` of a grid with `C` columns sits at flat index:
 
-Either way, looping row by row walks memory in order and is cache-friendly. Looping column by column jumps a whole row's width at every step, and on large grids can be several times slower, for exactly the same arithmetic.
+$$
+\text{flat index} = r \times C + c
+$$
+
+For example, take a 3-row, 4-column grid of 4-byte integers (`C = 4`) starting at address `1000`. Element `g[2][1]` skips two full rows of 4 elements (`2 × 4 = 8`) plus `1` column, landing at flat index `9`. Multiply by 4 bytes per integer (`9 × 4 = 36`) and add the start address: `1000 + 36 = 1036`.
+
+Java's `int[][]` is an array of separate row arrays, so two rows do not have to touch in memory, yet each row is still contiguous. Either way, looping row by row walks memory in order and hits the cache. Looping column by column either jumps a full row's width on every step (in C, C++, and NumPy) or jumps to a different row object on every step (in Java), running several times slower on large grids for the exact same math.
+
+## Practice
+
+<ModelAnswer prompt="An array of 8-byte doubles starts at address 4000. What is the address of `a[15]`?">
+1. Multiply the index by the size of one element: $15 \times 8 = 120$ bytes.
+2. Add the starting address: $4000 + 120 = 4120$.
+</ModelAnswer>
+
+<ModelAnswer prompt="A 4-row by 6-column grid of 4-byte `int` values starts at address 2000 in row-major order. What are the flat index and memory address of `g[3][2]`?">
+1. Each row has `C = 6` columns, so `flat index = 3 × 6 + 2 = 20`.
+2. Each `int` takes `4` bytes, so the byte offset is `20 × 4 = 80`.
+3. Add the starting address: `2000 + 80 = 2080`. (Using `r × rows` instead of `r × columns` is the common trap and gives `3 × 4 + 2 = 14`, which lands inside row `2`.)
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="NumPy and pandas" tool="Data science">
-A NumPy array is one contiguous block of raw numbers. That's why `a.sum()` is about 100 times faster than summing a Python list in a loop.
+A NumPy array is one contiguous block of raw numbers, which is why `a.sum()` runs about 100 times faster than summing a Python list in a loop.
 </PracticalApplication>
 <PracticalApplication title="Images and video" tool="Every pixel buffer">
-A 1920 × 1080 image is an array of about 2 million pixels in row-major order. Image filters are loops over it.
+A [1920 × 1080 image](/courses/computer-graphics/pixels-and-the-image-grid) is an array of about 2 million pixels in row-major order. Image filters loop across it row by row.
 </PracticalApplication>
 <PracticalApplication title="Strings" tool="Every language">
-A string is an array of characters, which is why `s[i]` is fast and why building a string by repeated `+` in a loop can be slow: each step may copy the whole thing.
+A string is an array of characters, so `s[i]` is fast while building a string with repeated `+` in a loop can copy the entire string on every step.
 </PracticalApplication>
 <PracticalApplication title="GPU programming" tool="CUDA, shaders">
-GPUs run thousands of threads that each read neighbouring array elements at once. Their whole design assumes contiguous data.
+GPUs run thousands of threads that read neighboring array elements at once, a design built around contiguous blocks.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-Why indexing is O(1), why inserting in the middle is O(n), and why arrays beat their Big-O rivals on real machines. The [next lesson](/courses/data-structures/dynamic-arrays) solves the array's other problem: a fixed size.
+Why indexing is O(1), why inserting in the middle is O(n), how 2D row-major indexing maps `(r, c)` to a flat address, and why arrays beat their Big-O rivals on real hardware. The [next lesson](/courses/data-structures/dynamic-arrays) solves the array's fixed-size limit.
 </Callout>

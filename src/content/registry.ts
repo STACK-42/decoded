@@ -1155,6 +1155,7 @@ export const courses: Course[] = [
       "Arrays, linked lists, stacks, queues, hash maps, trees, heaps, tries and union-find, each built step by step and taken apart in interactive visualizers. Code comes in Python, with Java and C++ one click away, and every structure is tied to where it runs in real software: list.append, HashMap, the call stack, database indexes, autocomplete.",
     accent: "violet",
     status: "available",
+    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {

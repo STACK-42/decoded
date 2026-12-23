@@ -1,35 +1,41 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 
 # Choosing a Data Structure
 
-Most performance problems in real code aren't clever algorithms gone wrong. They're a list used where a set belonged, or a search inside a loop that turned O(n) into O(n²). This lesson puts every structure from the course side by side, then walks through how to pick one.
+Most performance bugs in real programs come from picking the wrong container: using a list where a set belongs, or placing a linear search inside a loop so O(n) quietly becomes O(n²). This lesson places every data structure from the course side by side and walks through how to pick the right one.
 
 ## The cheat sheet
 
-Costs are for the usual implementation in Python, Java and C++. "Amortized" means on average over many operations; "average" means assuming a decent hash.
+Costs below assume standard implementations in Python, Java, and C++. **Amortized** means averaged over many operations; **average** assumes a well-spread hash function.
 
 | Structure | Access by position | Search by value | Insert / delete | Min or max | Ordered? |
 |---|---|---|---|---|---|
 | [Dynamic array](/courses/data-structures/dynamic-arrays) | **O(1)** | O(n) | end O(1) amortized, middle O(n) | O(n) | insertion order |
 | Sorted array | O(1) | **O(log n)** | O(n) | **O(1)** | sorted |
 | [Linked list](/courses/data-structures/linked-lists) | O(n) | O(n) | O(1) at a known node | O(n) | insertion order |
-| [Stack](/courses/data-structures/stacks) / [queue / deque](/courses/data-structures/queues-and-deques) | ends only | — | **O(1)** at the ends | — | LIFO / FIFO |
-| [Hash map / set](/courses/data-structures/hash-maps) | — | **O(1)** average | **O(1)** average | O(n) | no |
-| [Balanced search tree](/courses/data-structures/binary-search-trees) | O(log n) with extra data | **O(log n)** | **O(log n)** | O(log n) | **sorted** |
-| [Binary heap](/courses/data-structures/heaps) | — | O(n) | push O(log n), pop-min O(log n) | **O(1)** peek | no |
-| [Trie](/courses/data-structures/tries) | — | O(L) per word | O(L) | — | alphabetical |
-| [Union-find](/courses/data-structures/union-find) | — | find ≈ O(1) | union ≈ O(1) | — | — |
+| [Stack](/courses/data-structures/stacks) / [queue / deque](/courses/data-structures/queues-and-deques) | ends only | n/a | **O(1)** at the ends | n/a | LIFO / FIFO |
+| [Hash map / set](/courses/data-structures/hash-maps) | n/a | **O(1)** average | **O(1)** average | O(n) | no |
+| [Balanced search tree](/courses/data-structures/binary-search-trees) | O(log n) with subtree sizes | **O(log n)** | **O(log n)** | O(log n) | **sorted** |
+| [Binary heap](/courses/data-structures/heaps) | n/a | O(n) | push O(log n), pop-min O(log n) | **O(1)** peek | no |
+| [Trie](/courses/data-structures/tries) | n/a | O(L) for word of length $L$ | O(L) | n/a | alphabetical |
+| [Union-find](/courses/data-structures/union-find) | n/a | find ≈ O(1) (group test) | union ≈ O(1) (merges only) | n/a | n/a |
+
+(A balanced tree can find the $k$-th item or a key's rank in O(log n) when each node stores its **subtree size**, the total number of nodes below it.)
 
 ## Four questions to ask
 
-1. **What will I do most?** Count the operations in the hot loop, not the ones that run once. A structure is chosen for its most frequent operation.
-2. **Do I look things up by key, by position, or by "smallest"?** Key → hash map. Position → array. Smallest or most urgent → heap. Next or range → tree.
-3. **Does order matter?** Insertion order → array or deque. Sorted → tree. Neither → hash map.
-4. **How big will it get?** For 20 items, a plain array beats everything thanks to the [cache](/courses/data-structures/arrays-and-memory#why-contiguous-is-fast-in-practice). Big-O starts to matter in the thousands, and dominates in the millions.
+1. **What operation runs in the inner loop?** Count the operations inside the repeated inner loop, not one-time setup. Pick a structure for what it does thousands or millions of times.
+2. **How do you query items?** Looking up by exact key calls for a hash map. Looking up by numeric index calls for an array. Repeatedly pulling the smallest or most urgent item calls for a heap. Asking for the next key or a range calls for a balanced search tree.
+3. **Does order matter?** Insertion order fits an array or deque; sorted order fits a balanced tree; unordered exact lookup fits a hash map.
+4. **How large is $n$?** For 20 items, scanning a contiguous array beats trees and hash maps because of the [CPU cache](/courses/data-structures/arrays-and-memory#why-contiguous-is-fast-in-practice). Big-O differences start dominating in the thousands and millions.
+
+<Callout tone="orange" label="Big-O ignores cache and small sizes">
+Two mistakes show up when picking containers. First, picking a tree or hash map for a tiny list of 10 items often slows code down because chasing pointers misses the cache while a flat array scan fits in a single cache line. Second, putting an O(n) membership check (`x in list`) inside a loop over $m$ items creates O(n × m) work even though each line looks innocent on its own.
+</Callout>
 
 ## The most common fix: a set instead of a list
 
-Checking membership in a list scans it: O(n). Do that inside a loop over another list and the whole thing is O(n × m). Turning one side into a hash set makes each check O(1):
+Checking whether a value is inside a list scans from index `0` onward: O(n). Doing that inside a loop over $m$ items costs O(n × m). Converting the lookup list into a hash set once costs O(n), and then each membership test takes O(1) average time, bringing the whole task down to O(n + m):
 
 <CodeTabs>
 
@@ -92,44 +98,55 @@ int main() {
 
 </CodeTabs>
 
-The slow version above only checks 200 signups. Run it on all 10,000 and it does about 97 million string comparisons; the set version does about 20,000 operations in all.
+In the Python example, the slow loop only slices the first 200 signups. Running it across all 10,000 signups against 10,000 banned names checks roughly `97 million` comparisons (the first 5,000 signups are absent and scan all 10,000 names for 50 million checks; the other 5,000 match near the end of `banned`, averaging ~9,400 checks each); the set version does `10,000` insertions plus `10,000` lookups, about `20,000` operations in total.
 
 ## Worked choices
 
 | Problem | Structure | Why |
 |---|---|---|
-| Undo history in an editor | Stack | the last change is undone first |
-| Requests waiting for a worker | Queue | first come, first served |
-| Count how often each word appears | Hash map | lookup by key, no order needed |
-| Leaderboard: top 10, and "who's just above me?" | Balanced tree | sorted order and neighbours |
-| Always run the most urgent job next | Heap | repeated "give me the minimum" |
-| Suggest completions as someone types | Trie | prefix queries |
-| Are these two accounts linked through friends? (links only added) | Union-find | merging groups, asking "same group?" |
-| LRU cache | Hash map + doubly linked list | O(1) lookup and O(1) move-to-front |
+| Undo history in an editor | Stack | The most recent edit is undone first |
+| Requests waiting for a worker | Queue | Served strictly in arrival order |
+| Count how often each word appears | Hash map | Exact lookup by word, order not needed |
+| Leaderboard with neighbors above and below | Balanced tree | Keys stay sorted and neighbor queries are O(log n) |
+| Always run the highest-priority job next | Heap | Repeated O(log n) pop-min and O(1) peek |
+| Suggest completions as someone types | Trie | Prefix queries walk only the typed characters |
+| Are two accounts linked by friendships (links only added)? | Union-find | Merges groups and tests connectivity in ≈ O(1) |
+| LRU cache | Hash map + doubly linked list | O(1) key lookup plus O(1) move-to-front |
 
-The last row is a reminder that real systems often **combine** structures, each covering the other's weak spot.
+That final row shows a common pattern in systems software: **combining** two structures so each covers the other's weakness.
 
-<Callout tone="sky" label="Measure before you optimise">
-Big-O tells you how things grow, not what's fast at your size. When it matters, time it: Python's `timeit`, Java's JMH, or Google Benchmark in C++. The cheat sheet tells you where to look; a measurement tells you whether you've found it.
-</Callout>
+## Measure before you optimize
+
+Big-O predicts how cost scales as $n$ grows, not which constant factor wins at your exact input size. Profile before rewriting: use `timeit` in Python, JMH in Java, or Google Benchmark in C++. The cheat sheet tells you where to suspect a bottleneck, and a benchmark confirms it.
+
+## Practice
+
+<ModelAnswer prompt="You receive a live stream of timestamps and user IDs, and must frequently answer: 'How many logins happened between 14:00 and 14:15?' Why is a balanced search tree better here than a hash map?">
+A hash map scatters timestamps across buckets with no ordering, so answering a time-window query forces scanning every entry (`O(n)`). A balanced search tree keeps timestamps sorted, so it jumps to `14:00` in `O(log n)` and walks only the matching entries up to `14:15`.
+</ModelAnswer>
+
+<ModelAnswer prompt="You have `100,000` blocked IP addresses and `50,000` incoming requests. Roughly how many operations does checking every request take with a list vs. a hash set?">
+- **List**: each lookup scans up to `100,000` entries, so `50,000` requests take on the order of `50,000 × 100,000 = 5 × 10^9` comparisons (`O(n × m)`).
+- **Hash set**: building the set takes ~`100,000` inserts and checking all requests takes ~`50,000` `O(1)` lookups, around `150,000` operations (`O(n + m)`).
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Code review" tool="Everyday engineering">
-"Why is this a list?" is one of the most useful review comments there is. A membership check inside a loop is the first thing to look for.
+"Why is this a list?" is one of the highest-value review comments you can leave when spotting a membership test inside a loop.
 </PracticalApplication>
 <PracticalApplication title="Interviews" tool="LeetCode, system design">
-Most interview problems are "pick the right structure": a hash map for two-sum, a heap for top-k, a deque for sliding-window maximum.
+Most interview problems reduce to picking the right container: a hash map for two-sum, a heap for top-$k$, or a deque for sliding-window maximum.
 </PracticalApplication>
 <PracticalApplication title="Databases" tool="Indexes and query plans">
-Choosing between a hash index and a B-tree index, or reading `EXPLAIN` output, is this lesson's table applied to tables on disk.
+Choosing between a hash index and a B-tree index, or reading `EXPLAIN` output, applies this table to data on disk.
 </PracticalApplication>
 <PracticalApplication title="Profilers" tool="py-spy, perf, VisualVM">
-When a profiler shows most time inside `list.__contains__` or `ArrayList.indexOf`, the fix is usually in this lesson.
+When a profiler flags most CPU time inside `list.__contains__` or `ArrayList.indexOf`, switching to a set usually fixes it.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-Every structure in the course on one table, four questions that narrow the choice, and the single most common fix in real code. The [final quiz](/courses/data-structures/final-quiz) puts it to work.
+Every structure in the course compared in one table, four decision questions, the `list` to `set` fix, and how structures combine in real systems. The [final quiz](/courses/data-structures/final-quiz) tests the whole course.
 </Callout>
