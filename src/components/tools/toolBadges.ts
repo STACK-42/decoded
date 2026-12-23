@@ -50,8 +50,10 @@ import {
   siBroadcom,
   siGoogle,
   siDuckduckgo,
+  siEslint,
+  siHaskell,
 } from "simple-icons";
-import { Usb, Cpu, Hash, KeyRound, HardDrive } from "lucide-react";
+import { Usb, Cpu, Hash, KeyRound, HardDrive, ShieldCheck } from "lucide-react";
 
 export type ToolBadge = {
   label: string;
@@ -204,5 +206,15 @@ export const TOOL_BADGES: Record<string, ToolBadge[]> = {
   "Drive health and TRIM (smartctl, fstrim)": [
     { label: "smartctl", lucideIcon: HardDrive, color: "#38BDF8" },
     { label: "fstrim", icon: siLinux, color: "#FCC624" },
+  ],
+  "SAT solvers": [
+    { label: "Conda", icon: siCondaforge, color: "#000000" },
+    { label: "ESLint", icon: siEslint, color: "#4B32C3" },
+    { label: "Chip verification", lucideIcon: Cpu, color: "#38BDF8" },
+  ],
+  "Property testing and proof assistants": [
+    { label: "Hypothesis", icon: siPython, color: "#3776AB" },
+    { label: "QuickCheck", icon: siHaskell, color: "#5D4F85" },
+    { label: "Lean / Dafny", lucideIcon: ShieldCheck, color: "#10B981" },
   ],
 };

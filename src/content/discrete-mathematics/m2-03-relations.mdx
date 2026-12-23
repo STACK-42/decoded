@@ -1,86 +1,180 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
 import { RelationGrid } from "@/components/mdx/DiscreteVisualizers";
 
 # Relations, Equivalence and Order
 
-"Follows" on a social network, "depends on" in a package manager, "is less than" on numbers, "has the same remainder as" in [modular arithmetic](/courses/computational-mathematics/modular-arithmetic). Each one connects some elements to others. A relation is the general idea, and a handful of properties decide what you can do with one: group things into classes, put them in order, or neither.
+Suppose you are building three features: grouping users into friend circles, scheduling build tasks so every dependency runs first, and checking whether one Git commit is an ancestor of another. A [function](/courses/discrete-mathematics/functions#what-a-function-is) cannot model any of these, because one user can follow many people or nobody at all, and one package can depend on several others. You need a structure that allows any number of links between elements, and a way to tell when those links group things into classes or put them in order.
 
 ## What a relation is
 
-A **relation** $R$ from $A$ to $B$ is any subset of $A \times B$, the [Cartesian product](/courses/discrete-mathematics/sets#cartesian-products). If $(a, b) \in R$ we say $a$ is related to $b$ and write $a \mathrel{R} b$. A relation from a set $A$ to itself is called a relation **on** $A$.
+A **relation** $R$ from set $A$ to set $B$ is any subset of the [Cartesian product](/courses/discrete-mathematics/sets#cartesian-products) $A \times B$. When the pair $(a, b)$ is in $R$, we say $a$ is related to $b$ and write $a \mathrel{R} b$; when $(a, b) \notin R$, we write $a \not\mathrel{R} b$. A relation from a set $A$ to itself (a subset of $A \times A$) is called a relation **on** $A$.
 
-Unlike a [function](/courses/discrete-mathematics/functions#what-a-function-is), a relation has no rules: an element can be related to nothing, to one thing or to many. Every function is a relation, but not the other way round.
+For example, take $A = \{1, 2, 3\}$ and $B = \{2, 4\}$, and define $R$ by "$a < b$." Checking all $3 \cdot 2 = 6$ pairs in $A \times B$ leaves four pairs where $a < b$: $R = \{(1, 2), (1, 4), (2, 4), (3, 4)\}$. So $1 \mathrel{R} 2$ is true while $2 \mathrel{R} 2$ is false.
 
-There are three standard pictures of a relation on a small set:
+Unlike a function, a relation puts no limit on how many pairs each element appears in: an element can be related to nothing, to one thing, or to many. Every function $f: A \to B$ is a relation (the subset $\{(a, f(a)) \mid a \in A\}$ where each $a \in A$ appears once as the first coordinate), but not every relation is a function. For instance, $\{(1, 2), (1, 3)\}$ on $\{1, 2, 3\}$ is a valid relation even though $1$ points to two elements and $2$ and $3$ point to none. Extending the idea from pairs to $n$-tuples gives an $n$-ary relation, which is what every SQL database table is (giving "relational database" its name).
+
+You can picture a relation on a small set in three ways:
 
 - a **list of pairs**: $\{(1,2), (2,3)\}$,
-- a [matrix](/courses/computational-mathematics/matrices-and-matlab#writing-a-matrix-down): row $a$, column $b$, a 1 where $a \mathrel{R} b$,
-- a **directed graph**: an arrow from $a$ to $b$ for each pair.
+- a [matrix](/courses/computational-mathematics/matrices-and-matlab#writing-a-matrix-down): a grid with row $a$, column $b$, a $1$ where $a \mathrel{R} b$ and $0$ otherwise,
+- a **[directed graph](/courses/discrete-mathematics/graphs#what-a-graph-is)**: a dot for each element and an arrow from $a$ to $b$ for each pair $(a, b) \in R$ (including a loop from $a$ to $a$ when $(a, a) \in R$).
 
-The lab below uses the matrix. Click any cell to switch a pair on or off.
+The lab in the next section uses this matrix view.
 
 ## The four properties
 
-Four properties sort almost every relation you'll meet, and each one can be read straight off the **relation matrix**, the grid with a 1 wherever $a$ is related to $b$. For a relation $R$ on a set $A$:
+You can read each of these properties straight off the **relation matrix**, the $n \times n$ grid whose rows and columns are indexed by the $n$ elements of $A$ (for $A = \{1, 2, \dots, n\}$, row $a$ and column $b$ hold a $1$ whenever $a \mathrel{R} b$). For a relation $R$ on a set $A$:
+
+- **Reflexive**: every element is related to itself. Formally, $\forall a \in A:\; a \mathrel{R} a$. In the matrix, the whole main diagonal $(1,1), (2,2), \dots, (n,n)$ is $1$.
+- **Symmetric**: whenever $a$ relates to $b$, $b$ relates back to $a$. Formally, $\forall a, b \in A:\; a \mathrel{R} b \to b \mathrel{R} a$. In the matrix, flipping across the main diagonal leaves it unchanged.
+- **Antisymmetric**: two *different* elements never point at each other in both directions. Formally, $\forall a, b \in A:\; (a \mathrel{R} b \land b \mathrel{R} a) \to a = b$. In the matrix, no off-diagonal pair $(a, b)$ and $(b, a)$ (with $a \ne b$) can both be $1$. Diagonal entries $(a, a)$ are allowed.
+- **Transitive**: whenever a two-step chain $a \to b \to c$ exists, the direct shortcut $a \to c$ is also in $R$. Formally, $\forall a, b, c \in A:\; (a \mathrel{R} b \land b \mathrel{R} c) \to a \mathrel{R} c$.
 
 | Property | Definition | In the matrix |
 |---|---|---|
-| **Reflexive** | $\forall a:\ a \mathrel{R} a$ | the whole diagonal is 1 |
-| **Symmetric** | $a \mathrel{R} b \to b \mathrel{R} a$ | the matrix mirrors across the diagonal |
-| **Antisymmetric** | $a \mathrel{R} b \land b \mathrel{R} a \to a = b$ | no off-diagonal pair is 1 both ways |
-| **Transitive** | $a \mathrel{R} b \land b \mathrel{R} c \to a \mathrel{R} c$ | every two-step path has a direct shortcut |
+| Reflexive | $\forall a \in A:\ a \mathrel{R} a$ | the whole diagonal is 1 |
+| Symmetric | $\forall a, b \in A:\ a \mathrel{R} b \to b \mathrel{R} a$ | the matrix mirrors across the diagonal |
+| Antisymmetric | $\forall a, b \in A:\ (a \mathrel{R} b \land b \mathrel{R} a) \to a = b$ | no off-diagonal pair is 1 both ways |
+| Transitive | $\forall a, b, c \in A:\ (a \mathrel{R} b \land b \mathrel{R} c) \to a \mathrel{R} c$ | every two-step path has a direct shortcut |
 
-When a property fails, the lab names the pair that breaks it and outlines the cells involved. Try each preset, then break one with a single click.
+Watch how vacuous truth affects these checks on $R = \{(1, 1), (2, 2), (3, 3), (1, 2)\}$ on $A = \{1, 2, 3\}$:
+
+1. *Reflexive?* $(1,1)$, $(2,2)$, and $(3,3)$ are all in $R$, so yes.
+2. *Symmetric?* $(1,2) \in R$, so symmetry requires $(2,1) \in R$, which is false. So not symmetric.
+3. *Antisymmetric?* Check every pair $(a, b)$ with $a \ne b$: only $(1, 2)$ is in $R$, and $(2, 1)$ is not. The "if $a \mathrel{R} b \land b \mathrel{R} a$" condition is never triggered for $a \ne b$, so antisymmetry holds vacuously.
+4. *Transitive?* Any two-step chain $a \to b \to c$ using $R$ is either $1 \to 1 \to 1$, $2 \to 2 \to 2$, $3 \to 3 \to 3$, $1 \to 1 \to 2$ (using $(1, 1)$ and $(1, 2)$), or $1 \to 2 \to 2$ (using $(1, 2)$ and $(2, 2)$). In every case, the shortcut $(a, c)$ is already in $R$, so transitivity holds.
+
+Click any cell in the lab below to toggle a pair on or off. When a property fails, the lab names the pair that breaks it. Try each preset, then break one with a single click.
 
 <RelationGrid />
 
 <Callout tone="orange" label="Antisymmetric is not the opposite of symmetric">
-A relation can be both: equality is. It can also be neither: $\{(1,2), (2,1), (1,3)\}$ isn't symmetric, because $1 \to 3$ has no reverse, and isn't antisymmetric, because 1 and 2 point at each other. Antisymmetric only forbids two *different* elements pointing at each other; "not symmetric" only means at least one arrow is missing its reverse.
+A relation can be *both* symmetric and antisymmetric: equality ($a = b$) is, because every $1$ sits on the diagonal, so it mirrors across the diagonal and has no off-diagonal pairs at all. A relation can also be *neither*: $\{(1,2), (2,1), (1,3)\}$ isn't symmetric, because $(1,3)$ has no reverse $(3,1)$, and isn't antisymmetric, because $1$ and $2$ point at each other while $1 \ne 2$. Antisymmetric only forbids two *different* elements pointing both ways; "not symmetric" only means at least one arrow is missing its reverse.
 </Callout>
 
 ## Equivalence relations
 
-A relation that is reflexive, symmetric and transitive is an **equivalence relation**. It says two things are "the same in some respect": the same remainder, the same colour, the same lowercase spelling.
+A relation that is reflexive, symmetric and transitive is an **equivalence relation**. It captures the idea that two things are "the same in some respect": the same remainder, the same colour, or the same lowercase spelling.
 
-An equivalence relation splits the set into **equivalence classes**: groups where everything is related to everything else in the group and to nothing outside it. The class of $a$ is written $[a] = \{x \mid x \mathrel{R} a\}$. Every element is in exactly one class, so the classes form a **partition**: non-overlapping pieces that cover the whole set.
+Check why congruence mod $3$ on $\{1, 2, 3, 4, 5, 6\}$ is an equivalence relation. Two integers are congruent mod $3$, written $a \equiv b \pmod 3$, when $3$ divides $a - b$ (written $3 \mid (a - b)$, meaning $a - b = 3k$ for some integer $k$), so $a$ and $b$ leave the same remainder when divided by $3$:
 
-Load **a ≡ b (mod 3)**. The matrix shows three blocks and the lab lists the classes $\{1, 4\}$, $\{2, 5\}$, $\{3, 6\}$: the numbers with remainder 1, 2 and 0. This is [congruence](/courses/computational-mathematics/modular-arithmetic#congruence), and the reason modular arithmetic works is that you can calculate with a whole class at once by picking any member.
+- *Reflexive:* for every $a$, $a - a = 0 = 3 \cdot 0$, so $3 \mid (a - a)$ and $a \equiv a \pmod 3$.
+- *Symmetric:* if $3 \mid (a - b)$, then $a - b = 3k$ for some integer $k$. Negating gives $b - a = 3(-k)$, so $3 \mid (b - a)$.
+- *Transitive:* if $a - b = 3k$ and $b - c = 3m$, adding the two equations gives $a - c = 3(k + m)$, so $3 \mid (a - c)$.
+
+An equivalence relation splits the set $A$ into **equivalence classes**: groups where everything is related to everything else in its group and to nothing outside it. The equivalence class of $a \in A$ is the set of all elements related to $a$:
+
+$$
+[a] = \{\, x \in A \mid x \mathrel{R} a \,\}
+$$
+
+For $a \equiv b \pmod 3$ on $\{1, \dots, 6\}$, test each element:
+
+- $[1] = \{1, 4\}$ (and $[4] = \{1, 4\} = [1]$: any member of a class names the same set),
+- $[2] = [5] = \{2, 5\}$,
+- $[3] = [6] = \{3, 6\}$.
+
+Notice that those three sets have no elements in common and together cover $\{1, \dots, 6\}$. A collection of non-empty subsets of $A$ that are pairwise disjoint (no two share an element) and whose union equals all of $A$ is called a **partition** of $A$. Every equivalence relation partitions its set, for two reasons:
+
+1. Every element lands in a class, so no class is empty and all of $A$ is covered: by reflexivity, $a \mathrel{R} a$ for every $a \in A$, so $a \in [a]$.
+2. Classes cannot partially overlap: if two classes $[a]$ and $[b]$ share even one element $x$, then $x \mathrel{R} a$ and $x \mathrel{R} b$. By symmetry, $a \mathrel{R} x$, and by transitivity with $x \mathrel{R} b$, we get $a \mathrel{R} b$. Then for any $y \in [a]$ ($y \mathrel{R} a$), transitivity with $a \mathrel{R} b$ gives $y \mathrel{R} b$, so $[a] \subseteq [b]$; using $b \mathrel{R} a$ by symmetry gives $[b] \subseteq [a]$, so $[a] = [b]$.
+
+Load "a ≡ b (mod 3)" in the lab above to see the classes `{1, 4}`, `{2, 5}`, and `{3, 6}` listed below the properties. (If you reordered rows and columns by class, the matrix would form three solid square blocks along the diagonal.) This is [congruence](/courses/computational-mathematics/modular-arithmetic#congruence), and the reason modular arithmetic works is that you can compute with a whole class at once by picking any member. The [union-find](/courses/data-structures/union-find) data structure tracks equivalence classes as you merge pairs.
+
+<Callout tone="orange" label="Don't skip reflexive or transitive">
+Students often check symmetry and assume they have an equivalence relation, or skip reflexivity thinking it is automatic. Both mistakes fail on simple examples. "Shares a neighbor" or "knows" on people is symmetric (if everyone counts as knowing themselves, it is also reflexive), yet fails transitivity: Alice knows Bob and Bob knows Carol does not mean Alice knows Carol. Even trickier, $R = \{(1,1), (1,2), (2,1), (2,2)\}$ on $\{1, 2, 3\}$ is both symmetric and transitive, yet fails reflexivity because $(3, 3) \notin R$. Always check all three properties.
+</Callout>
 
 ## Partial orders
 
-A relation that is reflexive, **antisymmetric** and transitive is a **partial order**, often written $\preceq$. It describes "comes before or is the same as."
+A relation that is reflexive, *antisymmetric* and transitive is a **partial order**, often written $\preceq$. It captures "comes before or is the same as."
 
-- $\le$ on numbers is a partial order, and a **total** one too: any two numbers can be compared.
-- "[divides](/courses/computational-mathematics/divisibility-and-euclid#divisibility)" on $\{1, \dots, 6\}$ is a partial order but not total: neither $2 \mid 3$ nor $3 \mid 2$. Those two are **incomparable**.
-- $\subseteq$ on sets is a partial order. $\{a\}$ and $\{b\}$ are incomparable.
+Here are three common partial orders:
 
-"Partial" means some pairs have no order between them. That's exactly the situation with tasks that depend on each other: compile `utils` before `api`, but `parser` and `net` can go in either order. Turning a partial order into a full sequence that respects it is a [topological sort](/courses/discrete-mathematics/paths-and-dags#topological-sort).
+- $\le$ on numbers is a partial order, and a **total order** too: any two numbers can be compared ($\forall a, b:\ a \le b \text{ or } b \le a$).
+- "[divides](/courses/computational-mathematics/divisibility-and-euclid#divisibility)" ($a \mid b$, meaning $b = k \cdot a$ for some integer $k$) on $\{1, 2, 3, 4, 5, 6\}$ is a partial order. Every $a$ satisfies $a = 1 \cdot a$, giving reflexivity. On positive integers, if $a \mid b$ then $b = ka$ with $k \ge 1$ so $a \le b$; together with $b \mid a$ ($b \le a$), this forces $a = b$ (antisymmetry). And if $b = ka$ and $c = mb$ then $c = (mk)a$ (transitivity). It is not a total order, because neither $2 \mid 3$ nor $3 \mid 2$: $2$ and $3$ are **incomparable**.
+- $\subseteq$ on sets is a partial order, because $A \subseteq A$, $(A \subseteq B \land B \subseteq A) \to A = B$, and $(A \subseteq B \land B \subseteq C) \to A \subseteq C$. Sets $\{a\}$ and $\{b\}$ are incomparable.
 
-A partial order is usually drawn as a **Hasse diagram**: put smaller elements lower, draw a line only for direct steps, and leave out the loops and shortcuts that reflexivity and transitivity imply anyway.
+"Partial" means some pairs have no order between them. Build and package dependencies have this shape: you must compile `utils` before `api`, while `parser` and `net` have no dependency between them and can run in either order. Turning a partial order into one linear sequence that puts every prerequisite before the tasks that depend on it is a [topological sort](/courses/discrete-mathematics/paths-and-dags#topological-sort).
+
+You can draw a finite partial order as a **Hasse diagram**, which leaves out every edge implied by reflexivity and transitivity so only direct steps remain. To draw one for "divides" on $\{1, \dots, 6\}$:
+
+1. Place elements that come earlier in the order ($a \preceq b$ with $a \ne b$) lower than elements above them ($1$ goes at the bottom because $1$ divides everything).
+2. Leave out all self-loops ($a \preceq a$ is already guaranteed by reflexivity).
+3. Leave out transitive shortcuts: since $1 \mid 2$ and $2 \mid 4$, leave out the direct line from $1$ to $4$ (and from $1$ to $6$, which goes through $2$ or $3$).
+4. Draw an upward edge only for direct steps with nothing strictly in between: $1$ connects up to $2, 3, 5$; $2$ connects up to $4$ and $6$; $3$ connects up to $6$. Notice $2$ and $3$ sit side by side with no edge between them because they are incomparable.
+
+<Callout tone="orange" label="Partial orders include equality; strict orders don't">
+Because a partial order $\preceq$ is reflexive, $a \le a$ and $A \subseteq A$ qualify as partial orders, while strict "$<$" and "$\subset$" do not: $a < a$ is false, so $<$ fails reflexivity. (Strict orders are **irreflexive**, meaning no element relates to itself.) Also remember that "partial" does not exclude total orders: every total order is a partial order where zero pairs are incomparable.
+</Callout>
 
 ## Closures
 
-If a relation is missing a property, you can add the fewest pairs needed to give it that property. The result is a **closure**. The interesting one is the **transitive closure**: add $(a, c)$ whenever there's a path from $a$ to $c$.
+If a relation lacks reflexivity, symmetry, or transitivity, adding the fewest possible pairs needed to satisfy it produces a **closure** (antisymmetry has no closure, because adding pairs can only introduce two-way arrows rather than remove them):
 
-Load **b = a + 1** and press **Transitive closure**. "Is one more than" becomes "is less than": $1 \to 2 \to 3$ gains the shortcut $1 \to 3$, and so on. The lab uses Warshall's algorithm, which tries each element in turn as a stepping stone between every pair, $O(n^3)$ steps in all.
+- The **reflexive closure** adds $(a, a)$ for every $a \in A$ where it was missing.
+- The **symmetric closure** adds $(b, a)$ whenever $(a, b) \in R$ and $(b, a) \notin R$.
+- The **transitive closure** adds $(a, c)$ whenever there is a [directed path](/courses/discrete-mathematics/graphs#vocabulary) of two or more steps from $a$ to $c$.
+
+Trace a tiny transitive closure by hand: start with $R = \{(1, 2), (2, 3), (3, 4)\}$ on $\{1, 2, 3, 4\}$. Path $1 \to 2 \to 3$ forces adding $(1, 3)$, path $2 \to 3 \to 4$ forces adding $(2, 4)$, and then the new path $1 \to 3 \to 4$ forces adding $(1, 4)$. Once no more two-step shortcuts are missing, the transitive closure is $\{(1,2), (2,3), (3,4), (1,3), (2,4), (1,4)\}$, which is the relation $a < b$.
+
+Load "b = a + 1" in the lab above and press "Transitive closure". The relation "is one less than" ($b = a + 1$, like $(1, 2)$ and $(2, 3)$) becomes "is less than": $1 \to 2 \to 3$ gains the shortcut $1 \to 3$, and so on. The lab computes it with Warshall's algorithm, which tests each element $k \in \{1, \dots, n\}$ as an allowed intermediate stop. For every pair $(i, j)$, if $i \to k$ and $k \to j$ already exist, it adds the shortcut $i \to j$. Checking all $n^2$ pairs for each of the $n$ values of $k$ takes [$O(n^3)$](/courses/algorithm-design-and-analysis/counting-steps#the-three-notations) steps in all.
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Relational databases" tool="SQL">
-A table is a relation, which is where the name "relational database" comes from. A join combines two relations on a shared column.
+Queries join two tables by matching columns across relations, filtering and projecting the resulting tuples.
 </PracticalApplication>
 <PracticalApplication title="Union-find" tool="Kruskal's algorithm, image tools">
-The union-find structure maintains the classes of an equivalence relation as you add pairs. [Kruskal's algorithm](/courses/algorithm-design-and-analysis/greedy-and-mst) and "magic wand" selection in image editors use it.
+[Kruskal's algorithm](/courses/algorithm-design-and-analysis/greedy-and-mst) merges vertex equivalence classes to build minimum spanning trees, and image editors use union-find for "magic wand" flood selection.
 </PracticalApplication>
 <PracticalApplication title="Reachability" tool="Graph databases, git">
 "Can user A see user B's post through friends of friends?" and `git merge-base --is-ancestor` are transitive-closure questions.
 </PracticalApplication>
 <PracticalApplication title="Version ordering" tool="npm, semver">
-Version numbers are compared part by part, which is a total order. Dependencies between packages form a partial order, which is why installers must sort them first.
+Version numbers form a total order, while package dependencies form a partial order that installers sort before downloading.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+Work these out on paper before revealing the solutions.
+
+**1. Checking properties and transitive closure:** Let $A = \{1, 2, 3, 4\}$ and $R = \{(1, 1), (2, 2), (3, 3), (4, 4), (1, 2), (2, 3)\}$ on $A$.
+1. Determine whether $R$ is reflexive, symmetric, antisymmetric, and transitive. Give a counterexample for each property that fails.
+2. Find the transitive closure of $R$.
+
+<ModelAnswer>
+1. Check each property against the pairs in $R$:
+   - **Reflexive:** Yes. All four diagonal pairs $(1, 1), (2, 2), (3, 3), (4, 4)$ are in $R$.
+   - **Symmetric:** No. $(1, 2) \in R$ while $(2, 1) \notin R$ (likewise $(2, 3) \in R$ while $(3, 2) \notin R$).
+   - **Antisymmetric:** Yes. The only off-diagonal pairs in $R$ are $(1, 2)$ and $(2, 3)$, and neither $(2, 1)$ nor $(3, 2)$ is present, so no two distinct elements point at each other both ways.
+   - **Transitive:** No. $(1, 2) \in R$ and $(2, 3) \in R$, but $(1, 3) \notin R$.
+
+2. Add the missing shortcut $(1, 3)$ for the two-step path $1 \to 2 \to 3$. Checking all pairs again: no arrow leaves $3$ except $(3, 3)$, and no arrow enters $1$ except $(1, 1)$, so no further shortcuts are needed. The transitive closure is:
+   $$\{(1, 1), (2, 2), (3, 3), (4, 4), (1, 2), (2, 3), (1, 3)\}$$
+</ModelAnswer>
+
+**2. Equivalence relation vs. partial order:**
+1. Let $R_1$ be $a \equiv b \pmod 4$ on $\{1, 2, 3, 4, 5, 6, 7, 8\}$. Is $R_1$ an equivalence relation or a partial order? List its equivalence classes (or incomparable pairs).
+2. Let $R_2$ be the "divides" relation ($a \mid b$) on $\{1, 2, 3, 6, 12\}$. Is $R_2$ an equivalence relation or a partial order? List its equivalence classes (or incomparable pairs).
+
+<ModelAnswer>
+1. $R_1$ ($a \equiv b \pmod 4$) is an **equivalence relation**:
+   - *Reflexive:* $a - a = 0 = 4 \cdot 0$, so $4 \mid (a - a)$.
+   - *Symmetric:* if $a - b = 4k$, then $b - a = 4(-k)$, so $4 \mid (b - a)$.
+   - *Transitive:* if $a - b = 4k$ and $b - c = 4m$, then $a - c = 4(k + m)$, so $4 \mid (a - c)$.
+   It is not antisymmetric because $1 \equiv 5 \pmod 4$ and $5 \equiv 1 \pmod 4$ while $1 \ne 5$. Grouping elements by remainder modulo $4$ gives four equivalence classes:
+   $$\{1, 5\}, \quad \{2, 6\}, \quad \{3, 7\}, \quad \{4, 8\}$$
+
+2. $R_2$ (divides on $\{1, 2, 3, 6, 12\}$) is a **partial order**:
+   - *Reflexive:* $a = 1 \cdot a$, so $a \mid a$ for every $a$.
+   - *Antisymmetric:* for positive integers, $a \mid b$ means $b = ka$ with $k \ge 1$ so $a \le b$, and $b \mid a$ gives $b \le a$, forcing $a = b$.
+   - *Transitive:* if $b = ka$ and $c = mb$, then $c = (mk)a$, so $a \mid c$.
+   It is not symmetric because $2 \mid 6$ holds while $6 \mid 2$ does not. Checking all pairs: $1$ divides every element; $2$ divides $6$ and $12$; $3$ divides $6$ and $12$; $6$ divides $12$. The only pair where neither divides the other is the incomparable pair $\{2, 3\}$.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-Relations, their four properties, and the two combinations that matter most: equivalence relations, which group, and partial orders, which rank. The [quiz](/courses/discrete-mathematics/sets-quiz) covers the whole module.
+Relations, how to check their four properties on pairs and matrices, why equivalence relations partition a set into classes, how partial orders and Hasse diagrams model dependencies, and how closures complete missing links. The [quiz](/courses/discrete-mathematics/sets-quiz) covers the whole module.
 </Callout>

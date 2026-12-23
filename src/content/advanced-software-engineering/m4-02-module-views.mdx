@@ -37,7 +37,7 @@ The decomposition style breaks a system into units of implementation. A decompos
   - no loops are allowed in the decomposition graph;
   - a module can have only one parent.
 
-Those two constraints make every decomposition a **tree**.
+Those two constraints make every decomposition a [**tree**](/courses/discrete-mathematics/trees#rooted-trees).
 
 <BoxDiagram
   title="A decomposition in UML package notation"
@@ -90,7 +90,7 @@ The uses view makes explicit which modules use which others to do their jobs.
 - **Relation:** uses (depends on)
 - **Elements:** modules
 - **What it's for:** planning **incremental development**. If A uses B, B has to work before A can be tested. So the uses graph tells you what to build first, and which parts of the system can be delivered on their own.
-- **Constraints:** what about loops? The notation allows loops in a uses graph, but they are a warning sign. If A uses B and B uses A, neither can be built or tested without the other. They become one big piece of work. Architects try to keep the uses graph loop-free.
+- **Constraints:** what about loops? The notation allows loops in a uses graph, but they are a warning sign. If A uses B and B uses A, neither can be built or tested without the other. They become one big piece of work. Architects try to keep the uses graph loop-free (a [directed acyclic graph](/courses/discrete-mathematics/paths-and-dags#directed-acyclic-graphs)).
 
 "Uses" is stronger than "calls": A can call B without *using* it (for example, it fires off a notification and doesn't care if it arrives), and A can use B without calling it directly.
 

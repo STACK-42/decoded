@@ -1,26 +1,40 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, Epigraph, ModelAnswer, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
 import { TruthTableLab } from "@/components/mdx/DiscreteVisualizers";
 
 # Propositions and Connectives
 
-Every `if` statement you've written is a small piece of logic. `if (user.isAdmin || post.authorId === user.id)` decides who may edit a post, and if that condition is wrong, the wrong people can. Logic is the study of conditions like that one: how to build them, how to evaluate them and how to tell when two of them mean the same thing.
+<Epigraph quote="That language is an instrument of human reason, and not merely a medium for the expression of thought, is a truth generally admitted." by="George Boole" source="An Investigation of the Laws of Thought, 1854" />
+
+Every `if` statement you have written is a small piece of logic. Say you want a post to be editable by admins, or by post authors who are not banned, and you write `if (isAdmin || isAuthor && !isBanned)`. If you guess wrong about which operator runs first, or what "or" means when both sides are true, the wrong people get edit access. Logic studies conditions like that one: how to build them, check every case, and tell when two expressions mean the same thing.
 
 ## Propositions
 
-A **proposition** is a statement that is either true or false, never both and never neither.
+A **proposition** is a statement that is either true or false, never both and never neither. Its **truth value** is $T$ (true) or $F$ (false), written `1` and `0` in code and hardware.
 
-- "7 is prime." True.
-- "Paris is in Spain." False, but still a proposition.
-- "x > 3." Not a proposition yet. Its truth depends on $x$, which the [lesson on quantifiers](/courses/discrete-mathematics/predicates-and-quantifiers) deals with.
+- "7 is prime." True, so its truth value is $T$.
+- "Paris is in Spain." False, so its truth value is $F$, and it is still a proposition.
+- "$x > 3$." Not a proposition yet. Its truth depends on $x$, which the [lesson on quantifiers](/courses/discrete-mathematics/predicates-and-quantifiers) covers.
 - "Close the door." Not a proposition. A command is neither true nor false.
+- "Is it raining?" Not a proposition. A question has no truth value.
+- "This sentence is false." Not a proposition. If it is true then it is false, and if it is false then it is true, so neither $T$ nor $F$ works.
 
-We name propositions with letters, usually $p$, $q$ and $r$, the way code names a boolean with a variable. Then we combine them with **connectives**, the operators of logic.
+Letters like $p$, $q$, and $r$ stand for propositions, just like boolean variables in code. Each letter is a **propositional variable**. You combine them using logical operators (called **connectives**, defined next) to build a **compound proposition**, also called a **formula**.
+
+<Callout tone="orange" label="False or unknown still counts">
+A false statement is still a proposition. "Paris is in Spain" is false ($F$), so it has a truth value. An unproven statement counts too. "Every even integer greater than 2 is the sum of two primes" is definitely true or false, even though nobody has proved which one yet, so it is still a proposition.
+</Callout>
 
 ## The five connectives
 
-A **connective** builds a new proposition from one or two others. There are five:
+A **connective** builds a compound proposition from one or two simpler ones. Five connectives cover propositional logic:
 
-| Name | Symbol | Read as | In code | True when |
+- **Negation** flips one proposition's truth value ($T$ becomes $F$, and $F$ becomes $T$). Written $\lnot p$ ("not $p$"), for example $\lnot(\text{"7 is prime"})$ is false.
+- **Conjunction** is true only when both propositions are true. Written $p \land q$ ("$p$ and $q$"), for example "7 is prime and 4 is even" is true, while "7 is prime and 4 is odd" is false.
+- **Disjunction** is true when at least one of the two propositions is true. Written $p \lor q$ ("$p$ or $q$"), for example "7 is prime or 4 is odd" is true.
+- **Implication** makes an "if ... then ..." promise: whenever the first part is true, the second part is true too. Written $p \to q$ ("if $p$ then $q$"), for example "if $n$ is a multiple of 4, then $n$ is even."
+- **Biconditional** is true when both propositions have the same truth value. Written $p \leftrightarrow q$ ("$p$ if and only if $q$"), for example "$n$ is even if and only if $n$ is divisible by 2."
+
+| Name | Symbol | Read as | In code (JS) | True when |
 |---|---|---|---|---|
 | Negation | $\lnot p$ | not $p$ | `!p` | $p$ is false |
 | Conjunction | $p \land q$ | $p$ and $q$ | `p && q` | both are true |
@@ -28,80 +42,185 @@ A **connective** builds a new proposition from one or two others. There are five
 | Implication | $p \to q$ | if $p$ then $q$ | `!p \|\| q` | $p$ is false, or $q$ is true |
 | Biconditional | $p \leftrightarrow q$ | $p$ if and only if $q$ | `p === q` | they have the same value |
 
-These are the same operations as the NOT, AND and OR [logic gates](/courses/logic-design/logic-gates) in hardware. A gate is a connective built out of transistors, and $1$ and $0$ play the parts of true and false.
+The biconditional $p \leftrightarrow q$ is true when both $p$ and $q$ are $T$, or both are $F$, and false when one is $T$ and the other is $F$. Think of it as an implication running both ways: $(p \to q) \land (q \to p)$. The implication section below explains why a false $p$ makes $p \to q$ (and `!p || q`) true.
+
+Negation, conjunction, and disjunction are the same operations as the NOT, AND and OR [logic gates](/courses/logic-design/logic-gates) in hardware. A gate is a connective built out of transistors, where $1$ and $0$ stand for true and false.
 
 <Callout tone="orange" label="Or means at least one">
-In everyday English, "tea or coffee?" usually means one but not both. In logic, $p \lor q$ is also true when both are true. The "one but not both" version has its own name, **exclusive or** (XOR), written $p \oplus q$.
+In everyday English, "tea or coffee?" usually means one, not both. In logic, $p \lor q$ is also true when both are true (inclusive or). The "one, not both" version has its own name, **exclusive or** (**XOR**), written $p \oplus q$. It is true when $p$ and $q$ differ (`p !== q` for booleans in JavaScript), and shows up in [parity checks](/courses/logic-design/codes-and-floating-point#parity-bits-for-error-detection) and [stream ciphers](/courses/computational-mathematics/stream-ciphers#how-it-works).
 </Callout>
 
 ## Truth tables
 
-A **truth table** lists every combination of values for the variables and the value of the formula on each one. With $n$ variables there are $2^n$ rows, because each variable doubles the number of cases.
+A **truth table** lists every combination of truth values for the variables and the truth value of the formula on each row. With $n$ variables there are $2^n$ rows: the first variable has 2 choices ($T$ or $F$), each choice pairs with 2 choices for the second variable to give 4, and each added variable doubles the count again.
 
-Type a formula below, or pick one of the examples. The columns build the formula up piece by piece, the way you'd evaluate it by hand, and the last column, marked with a bar, is the whole thing.
+Before using the interactive table, build one by hand for the edit-permission condition from the opening: `isAdmin || isAuthor && !isBanned`. Because `&&` binds tighter than `||` (just like $\land$ binds tighter than $\lor$, covered under [Precedence](#precedence) below), this groups as $a \lor (u \land \lnot b)$, where $a$ is `isAdmin`, $u$ is `isAuthor`, and $b$ is `isBanned`. With 3 variables, there are $2^3 = 8$ rows.
+
+1. List all 8 combinations of $a, u, b$ systematically (from `T, T, T` down to `F, F, F`, like counting down in binary) so no case is missed.
+2. Add a column for the innermost piece, $\lnot b$, by flipping $b$ on each row.
+3. Add a column for $u \land \lnot b$ using the $u$ and $\lnot b$ columns (true only when both are $T$).
+4. Combine $a$ and $u \land \lnot b$ with $\lor$ to get the final column.
+
+| $a$ | $u$ | $b$ | $\lnot b$ | $u \land \lnot b$ | $a \lor (u \land \lnot b)$ |
+|---|---|---|---|---|---|
+| T | T | T | F | F | T |
+| T | T | F | T | T | T |
+| T | F | T | F | F | T |
+| T | F | F | T | F | T |
+| F | T | T | F | F | F |
+| F | T | F | T | T | T |
+| F | F | T | F | F | F |
+| F | F | F | T | F | F |
+
+Look at row 1 (`T, T, T`) and row 3 (`T, F, T`): a banned admin still gets `T` because $a$ sits on the outer side of $\lor$, separate from $(u \land \lnot b)$. Row 5 (`F, T, T`) gives `F` for a banned non-admin author. The truth table shows that edge case right away, before the rule ships.
+
+<Callout tone="orange" label="Skipping rows or guessing left to right">
+With three or more variables, listing combinations out of order makes it easy to drop a row or repeat one. Count down in binary (`TTT` down to `FFF`), and always build one column per subformula from the inside out instead of evaluating a long expression in your head.
+</Callout>
+
+Type a formula below (using `!`, `&`, `|`, `->`, `<->`), or pick one of the presets. The final column on the right is the full formula.
 
 <TruthTableLab />
 
 ## Implication, the one that trips everyone up
 
-$p \to q$ makes a promise: *whenever $p$ is true, $q$ is true too.* It is false in exactly one case, when $p$ is true and $q$ is false, because that's the only case where the promise is broken.
+$p \to q$ makes a promise: *whenever $p$ is true, $q$ is true too.* It is false in exactly one case, when $p$ is true and $q$ is false, because that is the only case where the promise is broken.
 
-| $p$ | $q$ | $p \to q$ |
-|---|---|---|
-| T | T | T |
-| T | F | F |
-| F | T | T |
-| F | F | T |
+| $p$ | $q$ | $p \to q$ | `!p` | `!p \|\| q` |
+|---|---|---|---|---|
+| T | T | T | F | T |
+| T | F | F | F | F |
+| F | T | T | T | T |
+| F | F | T | T | T |
 
-The last two rows are the ones people argue with. Take the promise "if it rains, I'll bring an umbrella." On a dry day you might bring one or not. Either way you haven't broken your word, so the statement counts as true. An implication with a false $p$ is called **vacuously true**.
+That table also explains why `!p || q` matches $p \to q$ in code. An OR expression `!p || q` is false only when both sides are false: `!p` is false (so $p$ is true) and $q$ is false. On the other three rows, either $p$ is false (making `!p` true) or $q$ is true, so `!p || q` evaluates to true.
 
-You rely on this all the time without noticing. A test that says "every item in the list is positive" passes on an empty list, because there is no item that could break the promise.
+The last two rows are the ones people argue with. Take the promise "if it rains, I'll bring an umbrella." On a dry day you might bring one or not. Either way you haven't broken your promise, so the statement counts as true. An implication with a false $p$ is called **vacuously true**.
 
-In $p \to q$, $p$ is the **hypothesis** and $q$ the **conclusion**. Three related statements come up so often they have names:
+You rely on this all the time without noticing. A test that says "every item in the list is positive" really says "for every item $x$, if $x$ is in the list, then $x > 0$." On an empty list, "$x$ is in the list" is false for every $x$, so the implication is vacuously true and the test passes because no item breaks the promise.
+
+<Callout tone="orange" label="Causation and false hypotheses">
+Students often assume $p \to q$ means "$p$ causes $q$" or that a false $p$ makes the implication false or meaningless. In logic, truth depends only on the truth values of $p$ and $q$, never on whether the two topics are related. "If $2 + 2 = 5$, then Paris is in France" is true because its hypothesis is false.
+</Callout>
+
+In $p \to q$, $p$ is the **hypothesis** (also called the **antecedent**) and $q$ is the **conclusion** (also called the **consequent**). Three related statements come up so often they have names:
 
 - The **converse** is $q \to p$.
 - The **inverse** is $\lnot p \to \lnot q$.
 - The **contrapositive** is $\lnot q \to \lnot p$.
 
-Only the contrapositive always means the same as the original. "If it's a square, it has four sides" is true; its converse "if it has four sides, it's a square" is false (think of a rectangle). The [next lesson](/courses/discrete-mathematics/equivalence-and-laws#the-contrapositive) proves this with a truth table.
+Only the contrapositive always means the same as the original. "If it's a square, it has four sides" is true. Its converse "if it has four sides, it's a square" is false (take a rectangle), and its inverse "if it isn't a square, it doesn't have four sides" is false for the same rectangle. The [next lesson](/courses/discrete-mathematics/equivalence-and-laws#the-contrapositive) proves this with a truth table.
 
 <Callout tone="sky" label="Necessary and sufficient">
-$p \to q$ is also read "$p$ is **sufficient** for $q$" and "$q$ is **necessary** for $p$." Having a valid ticket is necessary to board a plane, but not sufficient: you also need ID. $p \leftrightarrow q$ says each is both necessary and sufficient for the other.
+$p \to q$ is also read "$p$ is **sufficient** for $q$" and "$q$ is **necessary** for $p$." Knowing $p$ is true is enough (sufficient) to guarantee $q$ is true, while $q$ must be true whenever $p$ is (necessary). Take "if you board the plane ($p$), you have a valid ticket ($q$)." Having a valid ticket is necessary to board, yet not sufficient: you also need ID. $p \leftrightarrow q$ says each is both necessary and sufficient for the other.
 </Callout>
 
 ## Precedence
 
-Like $\times$ before $+$ in arithmetic, connectives have an order: $\lnot$ binds tightest, then $\land$, then $\lor$, then $\to$, then $\leftrightarrow$. So
+Just like $\times$ runs before $+$ in arithmetic, connectives have **precedence** rules that decide which binds first when brackets are left out: $\lnot$ binds tightest, then $\land$, then $\lor$, then $\to$, then $\leftrightarrow$.
+
+Step through $\lnot p \land q \lor r$:
+
+1. $\lnot$ binds tightest, so it attaches only to $p$: $(\lnot p) \land q \lor r$.
+2. $\land$ binds tighter than $\lor$, so it joins $(\lnot p)$ and $q$: $((\lnot p) \land q) \lor r$.
+3. $\lor$ applies last, joining that result with $r$.
+
+So:
 
 $$
 \lnot p \land q \lor r \;\text{ means }\; ((\lnot p) \land q) \lor r.
 $$
 
-Implication groups to the right: $p \to q \to r$ means $p \to (q \to r)$. Most programming languages follow the same order for `!`, `&&` and `||`. When in doubt, add brackets. The reader of your code will thank you.
+Implication groups to the right: $p \to q \to r$ means $p \to (q \to r)$. That grouping changes the answer. When $p = F, q = F, r = F$:
+
+- $p \to (q \to r)$ is $F \to (F \to F)$, which is $F \to T = T$.
+- $(p \to q) \to r$ is $(F \to F) \to F$, which is $T \to F = F$.
+
+Most programming languages follow the same order for `!`, `&&` and `||`. When in doubt, add brackets so the grouping is clear.
+
+<Callout tone="orange" label="Negation binds tightest">
+A common slip is reading $\lnot p \land q$ as $\lnot(p \land q)$, the way some people read $-x + y$ as $-(x + y)$. They differ on $p = F, q = F$: $(\lnot p) \land q$ is $T \land F = F$, while $\lnot(p \land q)$ is $\lnot F = T$. If you want to negate the whole conjunction, you need brackets.
+</Callout>
 
 ## Tautologies and contradictions
 
-A formula that is true on every row is a **tautology**. $p \lor \lnot p$ is the simplest: whatever $p$ is, one side holds. A formula false on every row is a **contradiction**, like $p \land \lnot p$. Everything else is a **contingency**: its value depends on the inputs.
+A formula that is true on every row is a **tautology**. $p \lor \lnot p$ is the simplest: if $p$ is $T$ the left side is $T$, and if $p$ is $F$ then $\lnot p$ is $T$, so one side is always true.
 
-Try $(p \to q) \land p \to q$ in the table above. It's a tautology called *modus ponens*: if $p$ implies $q$, and $p$ is true, then $q$ is true. Every proof you'll read uses this step.
+A formula false on every row is a **contradiction**, like $p \land \lnot p$: whichever value $p$ has, one of $p$ and $\lnot p$ is $F$, so their conjunction is always $F$. Everything else is a **contingency**: its truth value depends on the inputs.
+
+A formula true on *at least one* row is called **satisfiable** (so every tautology and every contingency is satisfiable, while a contradiction is **unsatisfiable**). Finding values that satisfy a formula with thousands of variables is the core problem a [SAT](/courses/advanced-algorithms/p-and-np#the-sat-problem) solver tackles.
+
+Try $(p \to q) \land p \to q$ in the truth table above. Because $\land$ binds tighter than $\to$, it groups as $((p \to q) \land p) \to q$. Check all 4 rows step by step:
+
+| $p$ | $q$ | $p \to q$ | $(p \to q) \land p$ | $((p \to q) \land p) \to q$ |
+|---|---|---|---|---|
+| T | T | T | T | T |
+| T | F | F | F | T |
+| F | T | T | F | T |
+| F | F | T | F | T |
+
+On rows 3 and 4, $p$ is $F$, so $(p \to q) \land p$ is $F$ and the outer implication is vacuously $T$. On row 2, $p \to q$ is $F$, so $(p \to q) \land p$ is again $F$ and the outer implication is $T$. On row 1, both the hypothesis and $q$ are $T$. Every row ends in $T$, so it is a tautology. This rule is called *modus ponens*: if $p$ implies $q$, and $p$ is true, then $q$ is true. Most proofs rely on this step.
+
+<Callout tone="orange" label="False once is not a contradiction">
+A formula that is $F$ on some rows is not a contradiction; it only takes one $F$ row to rule out a tautology, and it takes *all* $F$ rows to make a contradiction. Similarly, "satisfiable" means at least one row makes the formula true, rather than every row.
+</Callout>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Feature flags and permissions" tool="Access control">
-Rules such as "admins, or authors of the post who are not banned" are formulas: $a \lor (u \land \lnot b)$. Writing the truth table is the fastest way to find the case you forgot.
+Rules such as "admins, or authors of the post who are not banned" are formulas: $a \lor (u \land \lnot b)$. Writing the truth table is the fastest way to find a case you missed.
 </PracticalApplication>
 <PracticalApplication title="SAT solvers" tool="Package managers, chip verification">
 A SAT solver searches for values that make a big formula true. Package managers such as Conda and pip's resolver, and the tools that check chip designs, turn their problem into a formula with thousands of variables and hand it to one.
 </PracticalApplication>
 <PracticalApplication title="Short-circuit evaluation" tool="Every language">
-`p && q` skips $q$ when $p$ is false, because the answer is already known. That's why `user && user.name` doesn't crash on a missing user.
+`p && q` skips $q$ when $p$ is false, because the result is already `false`. That is why `user && user.name` does not crash on a missing user.
 </PracticalApplication>
 <PracticalApplication title="Search filters" tool="Gmail, SQL">
 `from:alice -label:read` and `WHERE paid AND NOT refunded` are conjunctions and negations over each message or row.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+**1.** Build the full truth table for $((p \to q) \land \lnot q) \to \lnot p$ by hand, adding one column per subformula. Then classify the formula as a tautology, a contingency, or a contradiction.
+
+<ModelAnswer>
+With 2 variables ($p$ and $q$), there are $2^2 = 4$ rows. Work from the inside out: first $p \to q$ and $\lnot q$, then their conjunction $(p \to q) \land \lnot q$, then $\lnot p$, and finally the outer implication.
+
+| $p$ | $q$ | $p \to q$ | $\lnot q$ | $(p \to q) \land \lnot q$ | $\lnot p$ | $((p \to q) \land \lnot q) \to \lnot p$ |
+|---|---|---|---|---|---|---|
+| T | T | T | F | F | F | T |
+| T | F | F | T | F | F | T |
+| F | T | T | F | F | T | T |
+| F | F | T | T | T | T | T |
+
+Row by row for the outer implication:
+
+- Row 1 ($p = T, q = T$): $p \to q$ is $T$ and $\lnot q$ is $F$, so $(p \to q) \land \lnot q$ is $F$. Since the hypothesis is $F$, $F \to F$ is $T$.
+- Row 2 ($p = T, q = F$): $p \to q$ is $F$ and $\lnot q$ is $T$, so the conjunction is $F$. Again, $F \to F$ is $T$.
+- Row 3 ($p = F, q = T$): $p \to q$ is $T$ and $\lnot q$ is $F$, so the conjunction is $F$. Then $F \to T$ is $T$.
+- Row 4 ($p = F, q = F$): $p \to q$ is $T$ and $\lnot q$ is $T$, so $(p \to q) \land \lnot q$ is $T$, and $\lnot p$ is $T$. That gives $T \to T = T$.
+
+Every row in the final column is $T$, so the formula is a tautology. In proofs, this rule is called *modus tollens*: if $p$ implies $q$ and $q$ is false, then $p$ must be false.
+</ModelAnswer>
+
+**2.** Let $n$ be an integer, and consider the statement "If $n$ is divisible by $4$, then $n$ is even." Write its converse, inverse, and contrapositive. Decide whether each of the four statements is true or false, and give a counterexample for any false one.
+
+<ModelAnswer>
+Let $p$ be "$n$ is divisible by $4$" and $q$ be "$n$ is even."
+
+- **Original ($p \to q$):** "If $n$ is divisible by $4$, then $n$ is even."
+  **True.** If $n = 4k$ for some integer $k$, then $n = 2(2k)$, which is a multiple of $2$ and therefore even.
+- **Converse ($q \to p$):** "If $n$ is even, then $n$ is divisible by $4$."
+  **False.** Take $n = 6$: $6$ is even ($6 = 2 \times 3$), so the hypothesis is true, yet $6$ is not divisible by $4$.
+- **Inverse ($\lnot p \to \lnot q$):** "If $n$ is not divisible by $4$, then $n$ is not even."
+  **False.** The same counterexample $n = 6$ works: $6$ is not divisible by $4$, yet $6$ is still even.
+- **Contrapositive ($\lnot q \to \lnot p$):** "If $n$ is not even, then $n$ is not divisible by $4$."
+  **True.** Every multiple of $4$ is even, so an odd integer cannot be divisible by $4$.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-Five connectives, the truth table that defines each, and the one rule about implication that most people get wrong. The [next lesson](/courses/discrete-mathematics/equivalence-and-laws) uses them to rewrite formulas without changing what they mean.
+You now have propositions, the five connectives, step-by-step truth tables, precedence, tautologies and contradictions, and the rule for when an implication is false. The [next lesson](/courses/discrete-mathematics/equivalence-and-laws) uses them to rewrite formulas without changing what they mean.
 </Callout>

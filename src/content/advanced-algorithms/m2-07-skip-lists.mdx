@@ -21,7 +21,7 @@ import { SkipListVisualizer } from "@/components/mdx/AdvancedVisualizers";
 
 - Invented around 1990 by Bill Pugh.
 - A generalization of sorted linked lists, so they're **simple to implement**.
-- The **expected** search time is $O(\log n)$.
+- The **[expected](/courses/discrete-mathematics/probability-and-expectation#random-variables-and-expectation)** search time is $O(\log n)$.
 - They're a **randomized** data structure: random coin flips are used to build them.
 
 ## Perfect skip lists
@@ -71,7 +71,7 @@ Skip lists are a **randomized** data structure: the same sequence of inserts and
 
 - It allows for **some imbalance**, like the $+1$/$-1$ allowed in AVL trees.
 - The **expected** behaviour, over the random choices, stays the same as for perfect skip lists.
-- **Idea:** each node is **promoted** to the next higher level with probability $\frac12$.
+- **Idea:** each node is **promoted** to the next higher level with [probability](/courses/discrete-mathematics/probability-and-expectation#sample-spaces-and-events) $\frac12$.
   - Expect $\frac12$ of the nodes at level 1.
   - Expect $\frac14$ of the nodes at level 2.
   - … and so on.
@@ -101,7 +101,7 @@ Step through **insert 87** (watch the coin flips) and then **delete 87** on a ra
 
 - We expect a randomized skip list to perform about as well as a perfect skip list.
 - With some very small probability, the skip list ends up as just a linked list, or with every node on every level. These degenerate skip lists are **very unlikely**!
-- The level structure of a skip list is **independent of the keys** you insert.
+- The level structure of a skip list is **[independent](/courses/discrete-mathematics/probability-and-expectation#independence) of the keys** you insert.
 - Therefore there are **no "bad" key sequences** that lead to degenerate skip lists.
 
 Compare: inserting sorted keys into a plain BST *always* builds a chain. With a skip list, only bad luck with the coin can hurt you, never the input. That's the same advantage randomized [quicksort](/courses/advanced-algorithms/quicksort#divide-and-conquer) has over plain quicksort.

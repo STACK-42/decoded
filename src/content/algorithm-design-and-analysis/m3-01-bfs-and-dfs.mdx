@@ -34,7 +34,7 @@ Standard graph terminology:
 - The **degree** of a vertex is the count of edges connected to it, also described as edges **incident** with that vertex. In an undirected line graph A-B-C, vertex B has degree 2, while A and C each have degree 1. In a directed graph, this splits into **in-degree** (count of incoming edges) and **out-degree** (count of outgoing edges).
 - A **path** is an ordered sequence of vertices where each consecutive pair is adjacent. The **length** of a path is the number of edges it traverses. For example, the path A, B, C, D visits four vertices, crosses three edges, and has length 3. Because a path of $k$ vertices traverses $k - 1$ edges, path length is always $k - 1$. A path that visits no vertex more than once is a **simple path**.
 - A **cycle** is a path of length at least 1 that starts and finishes at the same vertex without repeating any other vertices. A graph containing no cycles is **[acyclic](/courses/discrete-mathematics/paths-and-dags#directed-acyclic-graphs)**.
-- An undirected graph is **connected** if a path exists between every pair of vertices. If some vertices cannot reach others, the graph divides into multiple isolated pieces called **connected components**.
+- An undirected graph is **connected** if a path exists between every pair of vertices. If some vertices cannot reach others, the graph divides into multiple isolated pieces called **[connected components](/courses/discrete-mathematics/paths-and-dags#connected-components)**.
 
 Course materials often categorize graphs into five structural forms: **undirected** (containing only undirected edges), **directed** (containing only directed edges), **cyclic graph** (containing at least one cycle), **acyclic** (containing no cycles), and **weighted**. Two details deserve attention:
 
@@ -43,7 +43,7 @@ Course materials often categorize graphs into five structural forms: **undirecte
 
 ## Storing a graph in Java
 
-The primary representation in algorithms is an **adjacency list**, which stores an explicit list of neighbors for every vertex. Numbering vertices from `0` to `n - 1`:
+The primary representation in algorithms is an **[adjacency list](/courses/discrete-mathematics/graphs#storing-a-graph)**, which stores an explicit list of neighbors for every vertex. Numbering vertices from `0` to `n - 1`:
 
 ```java
 int n = 7;
@@ -186,7 +186,7 @@ The lecture example analyzes a 7-vertex graph with vertices A through G and edge
 | 13 | B | Neighbors A, C, E are already visited: dead end, pop B | A |
 | 14 | A | Neighbors B, D, E are already visited: dead end, pop A | Empty |
 
-The resulting traversal order is **A B C E D F G**. The tree edges traversed to discover new vertices (A-B, B-C, C-E, E-D, E-F, and F-G) form a **DFS spanning tree**, connecting all 7 vertices using 6 edges with no cycles (a [tree](/courses/discrete-mathematics/trees#what-a-tree-is) on $V$ vertices). The remaining five edges connect vertices to ancestors already present in the search tree: A-D, A-E, B-E, C-F, and C-G. In graph theory, these non-tree edges are **back edges**. In an undirected graph, every non-tree edge is a back edge; cross edges between unrelated branches only occur in directed graphs.
+The resulting traversal order is **A B C E D F G**. The tree edges traversed to discover new vertices (A-B, B-C, C-E, E-D, E-F, and F-G) form a **DFS [spanning tree](/courses/discrete-mathematics/trees#spanning-trees)**, connecting all 7 vertices using 6 edges with no cycles (a [tree](/courses/discrete-mathematics/trees#what-a-tree-is) on $V$ vertices). The remaining five edges connect vertices to ancestors already present in the search tree: A-D, A-E, B-E, C-F, and C-G. In graph theory, these non-tree edges are **back edges**. In an undirected graph, every non-tree edge is a back edge; cross edges between unrelated branches only occur in directed graphs.
 
 A recursive implementation mirrors this behavior directly: each recursive invocation pushes a stack frame, and each method return pops that frame upon reaching a dead end. On deep graphs (such as a straight chain of 100,000 vertices), recursive DFS risks throwing a `StackOverflowError` if the recursion depth exceeds the Java Virtual Machine call stack limit. An iterative implementation using an explicit stack allocated on the heap avoids this limit.
 
@@ -202,7 +202,7 @@ Using an adjacency list, both BFS and DFS exhibit identical asymptotic performan
 The overall time complexity is **$\Theta(V + E)$**. Space complexity is $O(V)$, requiring an array of size $V$ for tracking visited states and either a queue (BFS) or a recursion stack (DFS) holding at most $V$ vertices.
 
 <Callout tone="orange" label="Common mistake: O(V × E)">
-Because the code contains a loop over vertices enclosing a loop over neighbors, students often mistakenly conclude that the running time is $O(V \times E)$. The inner loop does not iterate over all $E$ edges for every vertex; it scans only the edges incident to the current vertex. Summing vertex degrees over the entire graph evaluates each edge exactly twice, contributing $2E$ total operations. The loops distribute the edges across all vertices rather than multiplying them.
+Because the code contains a loop over vertices enclosing a loop over neighbors, students often mistakenly conclude that the running time is $O(V \times E)$. The inner loop does not iterate over all $E$ edges for every vertex; it scans only the edges incident to the current vertex. [Summing vertex degrees](/courses/discrete-mathematics/graphs#the-handshake-lemma) over the entire graph evaluates each edge exactly twice, contributing $2E$ total operations. The loops distribute the edges across all vertices rather than multiplying them.
 </Callout>
 
 When using an adjacency matrix, identifying the neighbors of any vertex requires scanning a row of length $V$. Across all $V$ vertices, this inspection requires $\Theta(V^2)$ time, reducing traversal efficiency on sparse graphs.
@@ -279,7 +279,7 @@ The Advanced Algorithms course expands on these concepts, generalizing BFS from 
     Search engine spiders discover pages by running BFS across web hyperlinks: fetching a document, enqueueing newly discovered URLs, and tracking visited addresses to prevent duplicate indexing.
   </PracticalApplication>
   <PracticalApplication title="Build tools and package managers" tool="DFS">
-    Build engines such as Maven, Gradle, and npm order task and package dependencies using a DFS-based **topological sort** (sequencing tasks so every prerequisite runs before anything depending on it), detecting circular dependencies as graph cycles.
+    Build engines such as Maven, Gradle, and npm order task and package dependencies using a DFS-based **[topological sort](/courses/discrete-mathematics/paths-and-dags#topological-sort)** (sequencing tasks so every prerequisite runs before anything depending on it), detecting circular dependencies as graph cycles.
   </PracticalApplication>
   <PracticalApplication title="Flood fill and garbage collection" tool="DFS">
     Graphics paint-bucket operations execute DFS over adjacent matching [pixels](/courses/computer-graphics/pixels-and-the-image-grid). The Java Virtual Machine garbage collector traverses the reference graph of reachable objects from root variables, reclaiming unreachable objects.
@@ -632,7 +632,7 @@ Adjacency lists in alphabetical order:
    Consider a 4-vertex diamond graph with vertices $\{0, 1, 2, 3\}$ and edges $0-1, 0-2, 1-3, 2-3$, starting traversal at vertex 0.
    - Trace the queue contents step by step and demonstrate which vertex is enqueued multiple times.
    - Contrast this with the correct implementation.
-   - Explain why on dense or bipartite graphs, this bug causes queue memory to explode from $O(V)$ to $O(E)$, leading to runtime memory crashes or timeouts.
+   - Explain why on dense or [bipartite](/courses/discrete-mathematics/graphs#special-graphs) graphs, this bug causes queue memory to explode from $O(V)$ to $O(E)$, leading to runtime memory crashes or timeouts.
 2. An undirected graph has $V = 8$ vertices with edges defining two separate components: Component 1 with vertices $\{0, 1, 2\}$ and Component 2 with vertices $\{3, 4, 5, 6, 7\}$. If a programmer calls `bfs(adj, 0)`, which vertices will be visited? Provide the complete Java code required to traverse all vertices across any disconnected graph, and state its overall time complexity.
 
 <ModelAnswer>

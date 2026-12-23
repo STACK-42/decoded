@@ -97,7 +97,7 @@ Greedy only ever tried "ending with a 10". The table tries every ending:
 With $N$ denominations and a target $S$, the table has $S$ cells and each one tries $N$ coins: $O(S \cdot N)$ time. Greedy is faster, but only DP is correct for every coin system.
 
 <Callout tone="orange" label="The usual slip: trusting greedy because it worked on a few amounts">
-Greedy change-making works for 1, 7, 10 krons on 7, 10, 11, 17 and 20, and fails on 14 and 15. A handful of successful examples proves nothing. To trust a greedy rule you need a proof like the one for US coins; to reject it, one counterexample is enough.
+Greedy change-making works for 1, 7, 10 krons on 7, 10, 11, 17 and 20, and fails on 14 and 15. A handful of successful examples proves nothing. To trust a greedy rule you need a proof like the one for US coins; to reject it, one [counterexample](/courses/discrete-mathematics/direct-and-indirect-proof#disproof-by-counterexample) is enough.
 </Callout>
 
 ## A scheduling problem
@@ -185,7 +185,7 @@ A fixed-length code for 6 characters needs 3 bits each, because 2 bits can only 
 
 ## Minimum spanning tree
 
-A **minimum spanning tree** is a least-cost subset of the edges of a graph that **connects all the nodes**. Think of laying cable between towns: every town must be connected, and you pay for every kilometre. A greedy way to build one:
+A **minimum [spanning tree](/courses/discrete-mathematics/trees#spanning-trees)** is a least-cost subset of the edges of a graph that **connects all the nodes**. Think of laying cable between towns: every town must be connected, and you pay for every kilometre. A greedy way to build one:
 
 - Start by picking any node and adding it to the tree.
 - **Repeatedly:** pick any least-cost edge from a node *in* the tree to a node *not in* the tree. Add that edge and the new node to the tree.

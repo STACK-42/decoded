@@ -115,7 +115,7 @@ $$
 
 So $F_n$ is an entry of a matrix power, and we can compute matrix powers by recursive squaring, exactly like $a^n$. This takes $\Theta(\lg n)$ time and uses only integers, so there's no round-off.
 
-**Proof (induction on $n$).**
+**Proof ([induction](/courses/discrete-mathematics/induction#the-domino-idea) on $n$).**
 
 - **Base case ($n = 1$):** $\begin{bmatrix} F_2 & F_1 \\ F_1 & F_0 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}^1$. ✓
 - **Inductive step ($n \ge 2$):**
@@ -229,7 +229,7 @@ Compare the two recurrences with the "matrix D&C" and "Strassen" presets:
 
 ## VLSI layout
 
-**Problem:** embed a **complete binary tree** with $n$ leaves in a grid, using as little area as possible. (VLSI means "very large scale integration": putting circuits onto a chip.)
+**Problem:** embed a **[complete binary tree](/courses/discrete-mathematics/trees#rooted-trees)** with $n$ leaves in a grid, using as little area as possible. (VLSI means "very large scale integration": putting circuits onto a chip.)
 
 ### The obvious layout
 

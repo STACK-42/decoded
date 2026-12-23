@@ -289,7 +289,7 @@ The two-level hierarchical organization reduces page table memory footprint from
 
 <ModelAnswer title="Problem 2: Effective Memory Access Time (EMAT) with TLB and page faults">
 A computer system employs a two-level page table and an on-chip Translation Lookaside Buffer (TLB).
-The system timing and probability parameters are:
+The system timing and [probability](/courses/discrete-mathematics/probability-and-expectation#conditional-probability) parameters are:
 - TLB lookup time ($t_{\text{TLB}}$): 2 ns
 - Main memory access time ($t_{\text{mem}}$): 50 ns
 - Disk page fault service time ($t_{\text{disk}}$): 8 ms ($8{,}000{,}000\text{ ns}$)
@@ -617,7 +617,7 @@ The Clock algorithm maintains a circular linked list of the 3 frames with a sing
 
 **Part 4: Belady's Anomaly and Stack Algorithms:**
 - **Belady's Anomaly**: For non-stack replacement algorithms like FIFO, increasing physical page frames can paradoxically increase page fault counts for certain reference strings (such as $1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5$, which generates 9 faults on 3 frames but 10 faults on 4 frames).
-- **Stack Algorithms**: An algorithm is a stack algorithm if the set of pages in memory for $m$ frames is always a subset of the pages in memory for $m+1$ frames ($M(m) \subset M(m+1)$). LRU and Optimal are stack algorithms: adding physical frames cannot evict a page that would have been kept with fewer frames. Therefore, LRU and Optimal are mathematically immune to Belady's Anomaly.
+- **Stack Algorithms**: An algorithm is a stack algorithm if the set of pages in memory for $m$ frames is always a [subset](/courses/discrete-mathematics/sets#subsets) of the pages in memory for $m+1$ frames ($M(m) \subset M(m+1)$). LRU and Optimal are stack algorithms: adding physical frames cannot evict a page that would have been kept with fewer frames. Therefore, LRU and Optimal are mathematically immune to Belady's Anomaly.
 </ModelAnswer>
 
 ### Part 2: Multiple-Choice Practice

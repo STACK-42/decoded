@@ -130,14 +130,14 @@ The OS must provide mechanisms for **creating** and **terminating** processes.
 
 ### Process creation
 
-A **parent** process creates **child** processes, which can create their own, forming a **tree of processes**. Each process is identified and managed by its **process identifier (pid)**.
+A **parent** process creates **child** processes, which can create their own, forming a [**tree**](/courses/discrete-mathematics/trees#rooted-trees) of processes. Each process is identified and managed by its **process identifier (pid)**.
 
 <LinuxProcessTree />
 
 **Resource-sharing options:**
 
 - parent and children share **all** resources,
-- children share a **subset** of the parent's resources,
+- children share a [**subset**](/courses/discrete-mathematics/sets#subsets) of the parent's resources,
 - parent and child share **no** resources.
 
 **Execution options:**

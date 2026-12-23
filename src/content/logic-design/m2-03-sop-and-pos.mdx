@@ -70,7 +70,7 @@ $$
 
 ### Relationship between Minterms and Maxterms
 
-By De Morgan's theorem, each maxterm is the algebraic complement of its corresponding minterm:
+By [De Morgan's](/courses/discrete-mathematics/equivalence-and-laws#de-morgans-laws) theorem, each maxterm is the algebraic complement of its corresponding minterm:
 $$
 m_i' = M_i \qquad\text{and}\qquad M_i' = m_i
 $$
@@ -80,7 +80,7 @@ $$
 m_5' = (AB'C)' = A' + B'' + C' = A' + B + C' = M_5
 $$
 
-Because every truth table row produces either 0 or 1, the minterms of a function and its maxterms form disjoint partitions of the index set $\{0, 1, \dots, 2^n - 1\}$:
+Because every truth table row produces either 0 or 1, the minterms of a function and its maxterms form [disjoint](/courses/discrete-mathematics/sets#set-operations) [partitions](/courses/discrete-mathematics/relations#equivalence-relations) of the index set $\{0, 1, \dots, 2^n - 1\}$:
 $$
 F = \sum m(\text{list of 1-rows}) = \prod M(\text{list of 0-rows})
 $$

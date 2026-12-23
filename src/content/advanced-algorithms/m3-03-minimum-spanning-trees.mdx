@@ -15,9 +15,9 @@ That's the minimum spanning tree problem. This lesson proves that [greedy algori
 A **graph** $G = (V, E)$ is
 
 - a set $V$ of **vertices** (singular: vertex), and
-- a set $E \subseteq V \times V$ of **edges**.
+- a set $E \subseteq V \times V$ (the [Cartesian product](/courses/discrete-mathematics/sets#cartesian-products) of $V$ with itself) of **edges**.
 
-In an **undirected** graph, $(u, v)$ and $(v, u)$ are the same edge. In a **directed** graph (digraph), they're different.
+In an **[undirected](/courses/discrete-mathematics/graphs#what-a-graph-is)** graph, $(u, v)$ and $(v, u)$ are the same edge. In a **directed** graph (digraph), they're different.
 
 In either case, $|E| = O(V^2)$, because there are at most $V^2$ ordered pairs of vertices. Moreover, if $G$ is connected, then $|E| \ge |V| - 1$. Together these give $\lg |E| = \Theta(\lg V)$: from $|E| \le V^2$ we get $\lg E \le 2 \lg V$, and from $|E| \ge V - 1$ we get $\lg E \ge \lg (V - 1)$. That fact matters later, when we compare $O(E \lg E)$ with $O(E \lg V)$. (We often write $V$ and $E$ for $|V|$ and $|E|$.)
 
@@ -54,13 +54,13 @@ $$
 
 For undirected graphs, $|Adj[v]| = degree(v)$. For digraphs, $|Adj[v]| = \text{out-degree}(v)$.
 
-**Handshaking lemma:** $\sum_{v \in V} degree(v) = 2|E|$ for undirected graphs, since every edge is counted once from each end. So adjacency lists use $\Theta(V + E)$ storage, which makes them a **sparse** representation (good for most graphs in practice). The same lemma tells us that a loop over "every vertex, then every neighbour" does $\Theta(V + E)$ work in total, which is how both MST algorithms get analysed.
+**[Handshaking lemma](/courses/discrete-mathematics/graphs#the-handshake-lemma):** $\sum_{v \in V} degree(v) = 2|E|$ for undirected graphs, since every edge is counted once from each end. So adjacency lists use $\Theta(V + E)$ storage, which makes them a **sparse** representation (good for most graphs in practice). The same lemma tells us that a loop over "every vertex, then every neighbour" does $\Theta(V + E)$ work in total, which is how both MST algorithms get analysed.
 
 ## Minimum spanning trees
 
 **Input:** a connected, undirected graph $G = (V, E)$ with a weight function $w : E \to \mathbb{R}$. For simplicity, assume all edge weights are **distinct**. (The textbook covers the general case.)
 
-**Output:** a **spanning tree** $T$, a tree that connects all the vertices, of **minimum weight**:
+**Output:** a **[spanning tree](/courses/discrete-mathematics/trees#spanning-trees)** $T$, a tree that connects all the vertices, of **minimum weight**:
 
 $$
 w(T) = \sum_{(u, v) \in T} w(u, v)
@@ -72,7 +72,7 @@ Two words in that definition matter. **Spanning** means $T$ touches every vertex
 
 The proofs in this lesson use the same three facts again and again, so here they are once, with reasons.
 
-1. **A tree on $n$ vertices has exactly $n - 1$ edges.** Every tree with at least two vertices has a **leaf**, a vertex of degree 1: walk along the tree without going back, and since there's no cycle, you must get stuck at a vertex with no new neighbour. Remove that leaf and its one edge, and what's left is still a tree, with one vertex and one edge fewer. Keep going until one vertex is left, with no edges. You removed $n - 1$ vertices and $n - 1$ edges. So every MST of our 8-vertex example has 7 edges, and an MST algorithm can stop after it has picked $|V| - 1$ of them.
+1. **A tree on $n$ vertices has exactly [$n - 1$ edges](/courses/discrete-mathematics/trees#why-n--1-edges).** Every tree with at least two vertices has a **leaf**, a vertex of degree 1: walk along the tree without going back, and since there's no cycle, you must get stuck at a vertex with no new neighbour. Remove that leaf and its one edge, and what's left is still a tree, with one vertex and one edge fewer. Keep going until one vertex is left, with no edges. You removed $n - 1$ vertices and $n - 1$ edges. So every MST of our 8-vertex example has 7 edges, and an MST algorithm can stop after it has picked $|V| - 1$ of them.
 2. **Between any two vertices of a tree there is exactly one simple path.** There's at least one because the tree is connected. If there were two different ones, the place where they first split and the place where they meet again would close a cycle.
 3. **Adding one edge $(u, v)$ to a tree makes exactly one cycle, and removing any edge of that cycle gives a tree again.** The cycle is the new edge plus the unique path from fact 2. Removing an edge of the cycle can't disconnect anything, since the rest of the cycle still links its two ends. You're back to $n$ vertices and $n - 1$ edges, connected, so a tree.
 
@@ -80,7 +80,7 @@ Fact 3 is the "swap" move that every exchange proof below is built from: add an 
 
 ### Why not just try every tree?
 
-Because there are far too many. The small graph used in this lesson already has 30 different spanning trees. A complete graph on $n$ vertices has $n^{n - 2}$ of them, so 20 fully connected vertices already give $20^{18}$, about $2.6 \times 10^{23}$ trees. We need a way to build the best tree directly, one edge at a time, without ever comparing whole trees.
+Because there are far too many. The small graph used in this lesson already has 30 different spanning trees. A [complete graph](/courses/discrete-mathematics/graphs#special-graphs) on $n$ vertices has $n^{n - 2}$ of them, so 20 fully connected vertices already give $20^{18}$, about $2.6 \times 10^{23}$ trees. We need a way to build the best tree directly, one edge at a time, without ever comparing whole trees.
 
 ## Optimal substructure
 
@@ -179,7 +179,7 @@ GENERIC-MST(G, w)
     return A
 ```
 
-The invariant is "$A$ is a subset of some MST". It's true at the start ($\emptyset$ is a subset of every MST), and the safe-edge theorem keeps it true at each step. The loop runs exactly $|V| - 1$ times (fact 1), and at the end $A$ is a spanning tree inside some MST, so it **is** that MST.
+The [invariant](/courses/discrete-mathematics/loop-invariants#what-a-loop-invariant-is) is "$A$ is a subset of some MST". It's true at the start ($\emptyset$ is a subset of every MST), and the safe-edge theorem keeps it true at each step. The loop runs exactly $|V| - 1$ times (fact 1), and at the end $A$ is a spanning tree inside some MST, so it **is** that MST.
 
 The only open question is how to find a safe edge quickly. Prim and Kruskal are two answers:
 

@@ -260,7 +260,7 @@ $$
 \text{Fan-out} = \min\Big(\text{Fan-out (High)}, \text{Fan-out (Low)}\Big)
 $$
 
-The floor function $\lfloor \dots \rfloor$ truncates the division because physical gate inputs cannot be fractionally connected. Rounding up to the next integer, even if the division yields $16.9$, is prohibited: loading the output with 17 gates would demand more sinking or sourcing current than rated, pulling the output voltage into the forbidden indeterminate zone and destroying noise margins.
+The [floor function](/courses/discrete-mathematics/functions#two-functions-youll-see-everywhere) $\lfloor \dots \rfloor$ truncates the division because physical gate inputs cannot be fractionally connected. Rounding up to the next integer, even if the division yields $16.9$, is prohibited: loading the output with 17 gates would demand more sinking or sourcing current than rated, pulling the output voltage into the forbidden indeterminate zone and destroying noise margins.
 
 ### Floating inputs: TTL vs. CMOS behavior
 

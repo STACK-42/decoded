@@ -132,7 +132,7 @@ This distinction trips people up, so the lecture asks a series of questions:
 - **Unit of implementation or runtime entity?** Module = unit of implementation. Component = runtime entity.
 - **Where do source code, XML files, config files and parser grammar files fit?** They are implementation artifacts, so they belong to the module world.
 - **An executable binary?** It sits in between: it is produced from modules, and when it runs it becomes one or more components. Allocation views (the install style) describe exactly this mapping.
-- **"Every module becomes exactly one component at runtime, so who cares?"** **No.** The mapping isn't one-to-one:
+- **"Every module becomes exactly one component at runtime, so who cares?"** **No.** The mapping isn't [one-to-one](/courses/discrete-mathematics/functions#three-properties):
   - **one module can become many components.** One `Server` module can run as many server processes at once;
   - **many modules can become one component.** A dozen packages compile into a single running client.
 

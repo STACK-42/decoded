@@ -1,87 +1,184 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { EquivalenceChecker } from "@/components/mdx/DiscreteVisualizers";
 
 # Direct Proof, Contrapositive and Contradiction
 
-Tests check the cases you thought of. A proof covers every case at once, including the ones you didn't. You won't prove most of your code correct, but you'll read proofs in every algorithms book, and the habits they teach (state what you assume, justify each step, look for the counterexample) are the same habits that find bugs.
+You write a function that claims "if `n` is odd, `n * n` is odd," or you test a formula on 1,000 inputs and every one passes. Does that mean it holds for the 1,001st input, or for *every* integer? Tests check the finite cases you thought of. A proof covers every case at once, including the infinitely many you didn't. You won't prove most everyday code correct. Still, proof assistants like Lean and Coq verify compilers and kernels line by line, and proof habits like stating what you assume and hunting for counterexamples are the same habits that catch bugs.
 
 ## What a proof is
 
-A **proof** is a chain of statements, each one either an assumption, a definition, a fact proved earlier, or something that follows from earlier lines by a valid rule of logic. The last line is the thing you wanted to show.
+A **proof** is a chain of statements that shows a claim holds without any doubt. Each line is either an assumption, a definition, a fact proved earlier, or a step that follows from earlier lines by a valid rule of logic. The last line is the thing you wanted to show.
 
-Most claims you'll prove have the shape "for all $x$, if $P(x)$ then $Q(x)$." There are four standard ways in, and choosing the right one is most of the work.
+Most claims in computer science have the shape "for all $x$, if $P(x)$ then $Q(x)$," where $P(x)$ is the **hypothesis** (what you are given) and $Q(x)$ is the **conclusion** (what you must show). Three proof methods handle nearly every true claim of this form, a fourth method disproves false ones, and the structure of the claim tells you which to try first.
 
-The examples below use two definitions. An integer $n$ is **even** if $n = 2k$ for some integer $k$, and **odd** if $n = 2k + 1$ for some integer $k$.
+The first examples use even and odd integers. In plain words, an integer is even when it is a multiple of $2$, and odd when dividing it by $2$ leaves a remainder of $1$. More precisely, an integer $n$ is **even** if $n = 2k$ for some integer $k$, and **odd** if $n = 2k + 1$ for some integer $k$.
+
+- $6 = 2 \cdot 3$, $0 = 2 \cdot 0$, and $-4 = 2 \cdot (-2)$ are all even.
+- $7 = 2 \cdot 3 + 1$ and $-3 = 2 \cdot (-2) + 1$ are odd.
+- Notice $k$ must be an integer: $3 = 2 \cdot 1.5$ does not make $3$ even. Every integer is either even or odd, and never both.
 
 ## Direct proof
 
-Assume $P$. Use definitions and known facts to reach $Q$.
+A **direct proof** starts from what you are given and walks forward step by step until it reaches what you want to show. To prove an implication $P \to Q$ directly, assume the hypothesis $P$ is true, unpack it using definitions and known facts, and show $Q$ follows.
 
-**Claim.** The sum of two even integers is even.
+*Claim.* The sum of two even integers is even.
 
-**Proof.** Let $a$ and $b$ be even. By definition $a = 2j$ and $b = 2k$ for some integers $j$ and $k$. Then
+*Proof.* Let $a$ and $b$ be arbitrary even integers.
+
+1. By the definition of even, $a = 2j$ and $b = 2k$ for some integers $j$ and $k$. We use two different letters $j$ and $k$ because $a$ and $b$ do not have to be equal; writing $2k$ for both would wrongly assume $a = b$.
+2. Add $a$ and $b$, then factor out $2$:
 
 $$
 a + b = 2j + 2k = 2(j + k).
 $$
 
-Since $j + k$ is an integer, $a + b$ is even. $\blacksquare$
+3. Because $j$ and $k$ are integers, their sum $m = j + k$ is also an integer (adding two integers always gives an integer).
+4. So $a + b = 2m$ for an integer $m$, which matches the definition of an even integer. $\blacksquare$
 
-Notice the shape. The first line unpacks the hypothesis using the definition. The middle is algebra. The last line packs the result back into the definition of the conclusion. Most direct proofs look like this. The $\blacksquare$ marks the end of a proof (you'll also see "QED").
+Notice the three steps: unpack the hypothesis using a definition, do the algebra, then pack the result back into the definition of the conclusion. The symbol $\blacksquare$ marks the end of a proof (some books write "QED").
 
 <Callout tone="orange" label="Examples are not a proof">
-$2 + 4 = 6$, $10 + 12 = 22$ and $100 + 2 = 102$ are all even, but checking examples proves nothing about the infinitely many pairs you didn't check. Use the letters $j$ and $k$ so that the argument works for *every* pair at once.
+$2 + 4 = 6$, $10 + 12 = 22$ and $100 + 2 = 102$ are all even, yet checking examples proves nothing about the infinitely many pairs you didn't check. Keeping $j$ and $k$ as symbols forces the algebra to hold for *every* pair at once.
+</Callout>
+
+<Callout tone="orange" label="Don't assume what you want to prove">
+Never start a proof of $P \to Q$ by assuming $Q$, or by manipulating $Q$ until you reach $0 = 0$ or $1 = 1$. Starting from $-1 = 1$ and squaring both sides gives $1 = 1$, which is true, yet $-1 = 1$ is false. If you work backwards on scratch paper to find the steps, write the final proof forward from $P$ to $Q$ so every line follows from what came before.
 </Callout>
 
 ## Proof by contrapositive
 
-Sometimes $P \to Q$ is hard to prove head-on but its [contrapositive](/courses/discrete-mathematics/equivalence-and-laws#the-contrapositive) $\lnot Q \to \lnot P$ is easy. Since the two are equivalent, proving one proves the other.
+A **proof by contrapositive** proves "if $P$ then $Q$" indirectly by assuming $Q$ is false and showing that $P$ must also be false. In symbols, instead of $P \to Q$, you prove its [contrapositive](/courses/discrete-mathematics/equivalence-and-laws#the-contrapositive) $\lnot Q \to \lnot P$. Because an implication and its contrapositive always have the same truth value, proving one proves the other.
 
 <EquivalenceChecker left="p -> q" right="!q -> !p" />
 
-**Claim.** If $n^2$ is even, then $n$ is even.
+*Claim.* For any integer $n$, if $n^2$ is even, then $n$ is even.
 
-Going directly is awkward: from $n^2 = 2k$ you'd need a square root. So prove the contrapositive instead: *if $n$ is odd, then $n^2$ is odd.*
+A direct proof gets stuck on $n^2 = 2k$: taking a square root gives $n = \pm\sqrt{2k}$, which leaves no clear way to pull out a factor of $2$ or even show $\sqrt{2k}$ is an integer. So prove the contrapositive instead: *if $n$ is not even, then $n^2$ is not even.* Since every integer is either even or odd, that says: *if $n$ is odd, then $n^2$ is odd.*
 
-**Proof.** Suppose $n$ is odd, so $n = 2k + 1$. Then
+*Proof.* Let $n$ be an arbitrary integer, and suppose $n$ is odd.
+
+1. By the definition of odd, $n = 2k + 1$ for some integer $k$.
+2. Square $n$ and expand the product:
 
 $$
-n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1,
+n^2 = (2k + 1)^2 = (2k + 1)(2k + 1) = 4k^2 + 4k + 1.
 $$
 
-which is odd. So whenever $n$ is odd, $n^2$ is odd, which is the contrapositive of the claim. $\blacksquare$
+3. Factor $2$ out of the first two terms:
+
+$$
+n^2 = 2(2k^2 + 2k) + 1.
+$$
+
+4. Let $m = 2k^2 + 2k$. Since $k$ is an integer and products and sums of integers are integers, $m$ is an integer.
+5. So $n^2 = 2m + 1$, which matches the definition of an odd integer.
+
+We have proved that whenever $n$ is odd, $n^2$ is odd. That is the contrapositive of the original claim, so the original claim holds too. $\blacksquare$
+
+Type checkers in TypeScript and Rust rely on this same equivalence when narrowing types: "if `user` is `null`, the guard throws" is equivalent to "if execution reaches the line after the guard, `user` is not `null`."
+
+<Callout tone="orange" label="Don't prove the converse">
+The contrapositive of $P \to Q$ flips the arrow *and* negates both sides: $\lnot Q \to \lnot P$. A common mistake is proving the [converse](/courses/discrete-mathematics/equivalence-and-laws#the-contrapositive) $Q \to P$ instead ("if $n$ is even, then $n^2$ is even"). The converse is true here, yet it proves nothing about $P \to Q$: "if it rains, the grass is wet" does not mean "if the grass is wet, it rained."
+</Callout>
 
 ## Proof by contradiction
 
-Assume the claim is **false**, and show that this leads to something impossible, a statement of the form $R \land \lnot R$. Since a [contradiction](/courses/discrete-mathematics/propositions-and-connectives#tautologies-and-contradictions) can't be true, the assumption was wrong, and the claim holds.
+A **proof by contradiction** assumes the claim you want to prove is false, and reasons forward until two statements clash: some statement $R$ would have to be both true and false ($R \land \lnot R$). Because a [contradiction](/courses/discrete-mathematics/propositions-and-connectives#tautologies-and-contradictions) can never be true, the assumption that the claim was false had to be wrong, so the claim must be true.
 
-**Claim.** $\sqrt{2}$ is irrational: it can't be written as a fraction $a/b$ of integers.
+A real number is **rational** if it can be written as a fraction $a/b$ of two integers $a$ and $b$ with $b \ne 0$ (for example, $3/4$, $-5 = -5/1$, or $0.25 = 1/4$). A real number is **irrational** if it is not rational.
 
-**Proof.** Suppose it can. Write $\sqrt{2} = a/b$ in lowest terms, so $a$ and $b$ have no common factor. Squaring, $2 = a^2 / b^2$, so $a^2 = 2b^2$. That makes $a^2$ even, and by the claim we just proved, $a$ is even: $a = 2c$. Substituting, $4c^2 = 2b^2$, so $b^2 = 2c^2$, and $b$ is even too. Now $a$ and $b$ are both even, so they share the factor 2, which contradicts "lowest terms." So no such fraction exists. $\blacksquare$
+*Claim.* $\sqrt{2}$ is irrational.
 
-**Claim.** There are infinitely many primes.
+*Proof.* Suppose for contradiction that $\sqrt{2}$ is rational.
 
-**Proof.** Suppose there are only finitely many, $p_1, p_2, \dots, p_n$. Let $N = p_1 p_2 \cdots p_n + 1$. $N > 1$, so it has at least one prime factor $q$. But dividing $N$ by any $p_i$ leaves remainder 1, so $q$ isn't any of the $p_i$. That's a prime missing from a list that was supposed to contain every prime: a contradiction. $\blacksquare$
+1. By definition, $\sqrt{2} = a/b$ for some integers $a$ and $b$ with $b \ne 0$.
+2. Reduce the fraction to lowest terms by dividing $a$ and $b$ by any common factors greater than $1$. Now $a$ and $b$ share no common factor greater than $1$; in particular, they cannot both be divisible by $2$.
+3. Square both sides of $\sqrt{2} = a/b$ to get $2 = a^2 / b^2$, and multiply both sides by $b^2$:
 
-<Callout tone="orange" label="N itself needn't be prime">
-A common misreading of that proof says "$N$ is a new prime." Not necessarily: $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30031 = 59 \times 509$. The proof only needs $N$ to have *some* prime factor outside the list, and 59 and 509 both are.
+$$
+a^2 = 2b^2.
+$$
+
+4. Since $b$ is an integer, $b^2$ is an integer, so $a^2$ is even by definition.
+5. By the claim we proved by contrapositive above ("if $n^2$ is even, then $n$ is even"), $a$ itself must be even.
+6. Write $a = 2c$ for some integer $c$, and substitute into $a^2 = 2b^2$:
+
+$$
+(2c)^2 = 2b^2 \quad\text{so}\quad 4c^2 = 2b^2.
+$$
+
+7. Divide both sides by $2$:
+
+$$
+b^2 = 2c^2.
+$$
+
+8. Since $c^2$ is an integer, $b^2$ is even. Applying the same contrapositive claim again, $b$ must also be even.
+9. Now $a$ and $b$ are both even, so they share the factor $2$. That contradicts step 2, where $a$ and $b$ had no common factor greater than $1$ ($R \land \lnot R$).
+
+Because the assumption led to an impossibility, no such fraction $a/b$ exists, and $\sqrt{2}$ is irrational. $\blacksquare$
+
+An integer greater than $1$ is **prime** if its only positive divisors are $1$ and itself (such as $2, 3, 5, 7$). An integer greater than $1$ that is not prime is **composite** (such as $4 = 2 \cdot 2$ or $9 = 3 \cdot 3$). Every integer greater than $1$ has at least one prime factor: if it is prime, that factor is itself, and if it is composite, you can keep factoring it into smaller integers until a prime appears (proved in the [next lesson](/courses/discrete-mathematics/induction#strong-induction)).
+
+*Claim.* There are infinitely many primes (a classic proof due to Euclid).
+
+*Proof.* Suppose for contradiction that there are only finitely many primes.
+
+1. List every prime in existence as $p_1, p_2, \dots, p_n$. The list is not empty because $2$ is prime.
+2. Multiply all of them together and add $1$:
+
+$$
+N = p_1 p_2 \cdots p_n + 1.
+$$
+
+3. Because $2$ is in the list, the product $p_1 p_2 \cdots p_n \ge 2$, so $N \ge 3 > 1$. So $N$ has at least one prime factor $q$.
+4. Could $q$ be one of the primes $p_i$ in our list? Suppose $q = p_i$ for some $i$. Then $q$ divides $N$ ($N = qk$ for some integer $k$), and $q$ also divides the product $p_1 p_2 \cdots p_n$ (since $p_i$ is one of its factors, $p_1 p_2 \cdots p_n = qm$ for some integer $m$). Subtracting gives $N - p_1 p_2 \cdots p_n = q(k - m)$, so $q$ divides their difference:
+
+$$
+N - p_1 p_2 \cdots p_n = 1.
+$$
+
+5. No prime can divide $1$, because every prime is at least $2$. So $q$ cannot equal any $p_i$ in the list.
+
+That gives a prime $q$ missing from a list that was supposed to contain every prime: a contradiction. So there are infinitely many primes. $\blacksquare$
+
+<Callout tone="orange" label="N itself doesn't have to be prime">
+A common misreading of Euclid's proof says "$N$ is a new prime." Not necessarily: $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30031 = 59 \times 509$. The proof only needs $N$ to have *some* prime factor outside the list, and 59 and 509 both are.
 </Callout>
 
-Contradiction is the tool of choice for "there is no…" claims: no fraction equals $\sqrt{2}$, no [finite automaton](/courses/theory-of-computation/limits-of-finite-memory#proving-it-the-pumping-lemma) recognises $a^n b^n$, no comparison sort beats $n \log n$. To show something can't exist, assume it does and watch it break.
+<Callout tone="orange" label="Negate P → Q as P ∧ ¬Q">
+When proving an implication "if $P$ then $Q$" by contradiction, do not negate $P$. Remember that $\lnot(P \to Q) \equiv P \land \lnot Q$: you assume $P$ is true *and* $Q$ is false, then look for a clash. In greedy algorithm proofs (such as [Dijkstra's shortest path](/courses/advanced-algorithms/shortest-paths#dijkstras-algorithm)), you assume the algorithm made a greedy choice *and* a better solution exists, then reach a contradiction.
+</Callout>
+
+Contradiction works best for "there is no..." claims: assume the thing exists, then follow the consequences until they clash. That is how you prove no fraction equals $\sqrt{2}$, no [finite automaton](/courses/theory-of-computation/limits-of-finite-memory#proving-it-the-pumping-lemma) recognises $a^n b^n$, and no [comparison sort](/courses/advanced-algorithms/sorting-lower-bounds) beats $n \log n$ in the worst case.
 
 ## Disproof by counterexample
 
-To show a "for all" claim is **false**, one counterexample is enough, because $\lnot \forall x\, P(x) \equiv \exists x\, \lnot P(x)$ (the [quantifier negation](/courses/discrete-mathematics/predicates-and-quantifiers#negating-quantifiers) rule).
+A **counterexample** is a single concrete input that makes a general claim false. Because $\lnot \forall x\, P(x) \equiv \exists x\, \lnot P(x)$ by the [quantifier negation](/courses/discrete-mathematics/predicates-and-quantifiers#negating-quantifiers) rule, finding one input where $P(x)$ fails is enough to disprove a "for all" claim.
 
-**Claim (false).** $n^2 + n + 41$ is prime for every natural number $n$.
+*Claim (false).* $n^2 + n + 41$ is prime for every natural number $n \in \{0, 1, 2, \dots\}$.
 
-It holds for $n = 0, 1, 2, \dots, 39$, forty cases in a row. Then at $n = 40$:
+It holds for $n = 0, 1, 2, \dots, 39$, forty cases in a row ($41, 43, 47, 53, \dots$). Then at $n = 40$, factor out $41$:
 
 $$
-40^2 + 40 + 41 = 1681 = 41^2.
+40^2 + 40 + 41 = 40(40 + 1) + 41 = 40 \cdot 41 + 41 = 41(40 + 1) = 41^2 = 1681.
 $$
 
-Forty successes didn't make it true; one failure made it false. This is why the counterexample is the most useful thing a test can find.
+Since $1681 = 41 \times 41$, it is composite, so $n = 40$ is a counterexample. Forty prime results did not make the claim true, because one counterexample makes a "for all" claim false. Property-based testing tools like Python's Hypothesis and Haskell's QuickCheck work on this principle: they generate hundreds of inputs looking for a single counterexample, then shrink it to the smallest one that breaks your assertion.
+
+```python
+def is_prime(n):
+    if n < 2:
+        return False
+    return all(n % d != 0 for d in range(2, int(n**0.5) + 1))
+
+first_fail = next(n for n in range(100) if not is_prime(n * n + n + 41))
+print(first_fail)  # 40
+```
+
+<Callout tone="orange" label="A counterexample must fit the hypothesis">
+To disprove an implication $\forall x\,(P(x) \to Q(x))$, you need an $x$ where $P(x)$ is true *and* $Q(x)$ is false. You cannot disprove "every odd integer greater than $1$ is prime" by pointing to $4$ or $1$, because neither satisfies "odd integer greater than $1$." Use $9 = 3 \times 3$ instead.
+</Callout>
 
 ## Choosing a method
 
@@ -97,7 +194,7 @@ Forty successes didn't make it true; one failure made it false. This is why the 
 
 <ApplicationsGrid>
 <PracticalApplication title="Algorithm correctness" tool="Textbooks, interviews">
-"Why does Dijkstra's algorithm work?" and "why is this greedy choice safe?" are answered by proofs, usually by contradiction: assume a better solution exists and show it can't.
+Proofs answer questions like "why does Dijkstra's algorithm work?" and "why is this greedy choice safe?", usually by contradiction: assume a better solution exists and show it can't.
 </PracticalApplication>
 <PracticalApplication title="Proof assistants" tool="Lean, Coq, Isabelle">
 These tools check every step of a proof mechanically. They've verified the CompCert C compiler and the seL4 operating-system kernel.
@@ -110,6 +207,66 @@ These are automated counterexample hunters. They can't prove a property, but one
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+### Problem 1: Proof by contrapositive
+
+Let $n$ be an integer. Prove by contrapositive that if $3n + 2$ is odd, then $n$ is odd. State the contrapositive clearly before writing the proof.
+
+<ModelAnswer>
+1. **Why try the contrapositive:** A direct proof starts with $3n + 2 = 2k + 1$, which gives $3n = 2k - 1$. Dividing by $3$ produces a fraction instead of an integer expression $2m + 1$, so the direct route gets stuck.
+2. **State the contrapositive:** Flip and negate both sides: *if $n$ is not odd, then $3n + 2$ is not odd.* Since every integer is either even or odd, that is equivalent to: *if $n$ is even, then $3n + 2$ is even.*
+3. **Prove the contrapositive:** Let $n$ be an arbitrary even integer.
+   - By the definition of even, $n = 2k$ for some integer $k$.
+   - Substitute $n = 2k$ into $3n + 2$:
+
+$$
+3n + 2 = 3(2k) + 2 = 6k + 2 = 2(3k + 1).
+$$
+
+   - Let $m = 3k + 1$. Because $k$ is an integer and products and sums of integers are integers, $m$ is an integer.
+   - Therefore $3n + 2 = 2m$, which matches the definition of an even integer.
+4. **Conclude:** Because the contrapositive is true, the original statement "if $3n + 2$ is odd, then $n$ is odd" is also true. $\blacksquare$
+</ModelAnswer>
+
+### Problem 2: Counterexample and proof by contradiction
+
+1. Disprove the claim: "For every positive integer $n$, $n^2 - n + 11$ is prime."
+2. Prove by contradiction that $\sqrt{3}$ is irrational.
+
+<ModelAnswer>
+1. **Counterexample to "$n^2 - n + 11$ is prime":**
+   Testing small values gives primes for a while ($n = 1$ gives $11$, $n = 2$ gives $13$, $n = 3$ gives $17$, and up to $n = 10$ gives $101$). Now try $n = 11$, which makes every term divisible by $11$:
+
+$$
+11^2 - 11 + 11 = 121 = 11 \times 11.
+$$
+
+   Since $n = 11$ is a positive integer and $121$ has factors $11 \times 11$, $121$ is composite. So $n = 11$ is a counterexample, and the universal claim is false.
+
+2. **Proof by contradiction that $\sqrt{3}$ is irrational:**
+   Suppose for contradiction that $\sqrt{3}$ is rational.
+   - By definition, $\sqrt{3} = a / b$ for some integers $a$ and $b$ with $b \ne 0$.
+   - Divide $a$ and $b$ by any common factors greater than $1$ so the fraction is in lowest terms. Now $a$ and $b$ share no common factor greater than $1$; in particular, they cannot both be divisible by $3$.
+   - Square both sides of $\sqrt{3} = a / b$ and multiply by $b^2$:
+
+$$
+a^2 = 3b^2.
+$$
+
+   - Since $b^2$ is an integer, $a^2$ is a multiple of $3$.
+   - That forces $a$ itself to be a multiple of $3$. (Check by contrapositive: if $a$ is not a multiple of $3$, dividing $a$ by $3$ leaves remainder $1$ or $2$. If $a = 3q + 1$, then $a^2 = 9q^2 + 6q + 1 = 3(3q^2 + 2q) + 1$, which is not a multiple of $3$. If $a = 3q + 2$, then $a^2 = 9q^2 + 12q + 4 = 3(3q^2 + 4q + 1) + 1$, also not a multiple of $3$.)
+   - Write $a = 3c$ for some integer $c$, and substitute into $a^2 = 3b^2$:
+
+$$
+(3c)^2 = 3b^2, \quad\text{so}\quad 9c^2 = 3b^2, \quad\text{so}\quad b^2 = 3c^2.
+$$
+
+   - Thus $b^2$ is a multiple of $3$, so by the same reasoning $b$ must also be a multiple of $3$.
+   - Now $a$ and $b$ are both divisible by $3$, which contradicts the step where $a$ and $b$ shared no common factor greater than $1$.
+   - Because assuming $\sqrt{3}$ is rational leads to a contradiction, $\sqrt{3}$ must be irrational. $\blacksquare$
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-Four ways to prove or disprove a claim, and how to tell which one a claim is asking for. The next lesson adds the one built for statements about every natural number.
+Four ways to prove or disprove a claim, and how to tell which method fits a claim. The next lesson adds the one built for statements about every natural number.
 </Callout>

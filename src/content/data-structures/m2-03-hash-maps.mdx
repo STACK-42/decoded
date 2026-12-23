@@ -20,7 +20,7 @@ Two different keys can land in the same bucket: a **collision**. With more possi
 
 ## Load factor and resizing
 
-The **load factor** is $\alpha = n / m$: keys per bucket. With a decent hash, a lookup inspects about $1 + \alpha$ keys on average, so the map stays fast as long as $\alpha$ stays small. When it passes a threshold (0.75 in Java's `HashMap`, 1.0 in C++'s `unordered_map`, about 2/3 in Python's `dict`), the map **doubles** its buckets and **rehashes** every key into the new array.
+The **[load factor](/courses/discrete-mathematics/probability-and-expectation#linearity-of-expectation)** is $\alpha = n / m$: keys per bucket. With a decent hash, a lookup inspects about $1 + \alpha$ keys on average, so the map stays fast as long as $\alpha$ stays small. When it passes a threshold (0.75 in Java's `HashMap`, 1.0 in C++'s `unordered_map`, about 2/3 in Python's `dict`), the map **doubles** its buckets and **rehashes** every key into the new array.
 
 One resize is O(n), but it happens after the number of keys has doubled, so by the [same argument as the dynamic array](/courses/data-structures/dynamic-arrays#why-doubling-is-o1-per-append) inserts stay O(1) amortized.
 

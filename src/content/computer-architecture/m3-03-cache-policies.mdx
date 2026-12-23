@@ -29,7 +29,7 @@ The **Least Recently Used** (LRU) policy evicts the block that has remained unre
   - In a 2-way set-associative cache, LRU requires exactly 1 bit per set. Setting the bit to 0 or 1 indicates which of the two ways was accessed most recently.
   - In a 4-way set-associative cache, tracking true LRU order among 4 ways requires $\log_2(4!) = \log_2(24) \approx 5$ or 6 bits per set, or a $4 \times 4$ triangular bit matrix.
   - For 8-way and 16-way caches, exact LRU becomes too complex and consumes too much power and silicon area.
-- **Pseudo-LRU (Tree-PLRU)**: Modern high-associativity caches approximate LRU using a binary decision tree. For an 8-way cache, each set stores 7 tracking bits ($B_0 \dots B_6$) organized as a 3-level binary tree:
+- **Pseudo-LRU (Tree-PLRU)**: Modern high-associativity caches approximate LRU using a binary decision [tree](/courses/discrete-mathematics/trees#rooted-trees). For an 8-way cache, each set stores 7 tracking bits ($B_0 \dots B_6$) organized as a 3-level binary tree:
   - Root bit $B_0$ points to the left half (Ways 0 to 3) or right half (Ways 4 to 7).
   - Level-1 bits $B_1, B_2$ point to pairs of ways (Ways 0-1 vs 2-3, and Ways 4-5 vs 6-7).
   - Level-2 bits $B_3 \dots B_6$ point to individual ways.
@@ -534,7 +534,7 @@ Hardware architects must choose an inclusion policy between L1 and L2:
 **Solution:**
 
 **Part 1: Strictly Inclusive Cache Hierarchy:**
-- **Definition**: Every memory block present in the L1 cache *must* also be present in the L2 cache ($L1 \subset L2$).
+- **Definition**: Every memory block present in the L1 cache *must* also be present in the L2 cache ($L1$ is a [subset](/courses/discrete-mathematics/sets#subsets) of $L2$, written $L1 \subset L2$).
 - **Eviction behavior**: When an L2 set fills up and evicts a block, the L2 controller must send a **back-invalidation probe** to the L1 cache. If that block is present in L1, it is immediately evicted from L1, even if the CPU core is actively using it. If the L1 copy is dirty, it must first be written back through L2 to memory.
 
 **Part 2: Strictly Exclusive Cache Hierarchy:**

@@ -24,6 +24,7 @@ export const tools: Tool[] = [
       { course: "theory-of-computation", lesson: "pushdown-automata", mentions: "JSON" },
       { course: "theory-of-computation", lesson: "cfg-equals-pda", mentions: "parser" },
       { course: "microprocessors", lesson: "stack-and-procedures", mentions: "compiler" },
+      { course: "discrete-mathematics", lesson: "trees", mentions: "JSON" },
     ],
   },
   {
@@ -34,6 +35,7 @@ export const tools: Tool[] = [
       { course: "advanced-algorithms", lesson: "collision-resolution", mentions: "hash" },
       { course: "advanced-algorithms", lesson: "lab-hashing", mentions: "hash" },
       { course: "discrete-mathematics", lesson: "pigeonhole-principle", mentions: "hash table" },
+      { course: "discrete-mathematics", lesson: "probability-and-expectation", mentions: "load factor" },
       { course: "discrete-mathematics", lesson: "birthday-problem", mentions: "hash table" },
       { course: "data-structures", lesson: "hash-maps", mentions: "load factor" },
     ],
@@ -45,6 +47,7 @@ export const tools: Tool[] = [
       { course: "algorithm-design-and-analysis", lesson: "linear-and-binary-search", mentions: "index" },
       { course: "advanced-algorithms", lesson: "balanced-search-trees", mentions: "B-tree" },
       { course: "data-structures", lesson: "binary-search-trees", mentions: "B-tree" },
+      { course: "discrete-mathematics", lesson: "trees", mentions: "B-trees" },
     ],
   },
   {
@@ -102,6 +105,7 @@ export const tools: Tool[] = [
     name: "Package managers and build tools",
     what: "How npm, make and Airflow decide what runs first, and why they reject circular dependencies.",
     lessons: [
+      { course: "discrete-mathematics", lesson: "propositions-and-connectives", mentions: "conda" },
       { course: "discrete-mathematics", lesson: "relations", mentions: "partial order" },
       { course: "discrete-mathematics", lesson: "paths-and-dags", mentions: "npm" },
       { course: "advanced-algorithms", lesson: "p-and-np", mentions: "conda" },
@@ -307,6 +311,24 @@ export const tools: Tool[] = [
     lessons: [
       { course: "computer-organization", lesson: "hard-disks", mentions: "smartctl" },
       { course: "computer-organization", lesson: "ssds-and-optical", mentions: "TRIM" },
+    ],
+  },
+  {
+    name: "SAT solvers",
+    what: "How dependency resolvers, chip verifiers and linters solve huge boolean constraints at once.",
+    lessons: [
+      { course: "discrete-mathematics", lesson: "propositions-and-connectives", mentions: "SAT" },
+      { course: "discrete-mathematics", lesson: "equivalence-and-laws", mentions: "ESLint" },
+      { course: "advanced-algorithms", lesson: "p-and-np", mentions: "SAT" },
+    ],
+  },
+  {
+    name: "Property testing and proof assistants",
+    what: "Tools like Hypothesis, QuickCheck, Lean and Dafny that hunt for counterexamples or prove code correct.",
+    lessons: [
+      { course: "discrete-mathematics", lesson: "predicates-and-quantifiers", mentions: "Hypothesis" },
+      { course: "discrete-mathematics", lesson: "direct-and-indirect-proof", mentions: "Lean" },
+      { course: "discrete-mathematics", lesson: "loop-invariants", mentions: "Dafny" },
     ],
   },
 ];

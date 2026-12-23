@@ -1,73 +1,112 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { TopoSortLab } from "@/components/mdx/DiscreteVisualizers";
 
 # Paths, Cycles and DAGs
 
-When you run `npm install`, `make` or a CI pipeline, something has to decide what happens first. Libraries must be built before the code that uses them, and if two packages each require the other, there's no valid order at all. Behind every build tool is a question about paths and cycles in a directed graph, and one algorithm that answers it.
+Suppose a link breaks in a data centre and you need to know which servers can still talk to each other. Or suppose you run `npm install` or `make`: libraries must be built before the code that uses them, and if two packages each require the other, there is no valid order at all. Both problems are about reachability and cycles in graphs.
 
 ## Connected components
 
-In an undirected graph, say two vertices are linked if there's a path between them. That's an [equivalence relation](/courses/discrete-mathematics/relations#equivalence-relations): every vertex reaches itself, paths can be reversed, and paths can be joined end to end. Its equivalence classes are the **connected components**: the separate islands of the graph.
+In an [undirected graph](/courses/discrete-mathematics/graphs#what-a-graph-is), say two vertices $u$ and $v$ are linked if there is a path between them. That relation is an [equivalence relation](/courses/discrete-mathematics/relations#equivalence-relations):
 
-A single [BFS or DFS](/courses/algorithm-design-and-analysis/bfs-and-dfs) from one vertex finds its whole component. Start a new search from any vertex not yet visited and you find the next one. Counting components this way takes $O(n + m)$ time, and it's how image tools find separate shapes in a picture and how networks find which machines can still reach each other after a link fails.
+- Reflexive: every vertex reaches itself by a walk of length 0.
+- Symmetric: in an undirected graph, any path from $u$ to $v$ can be walked backwards from $v$ to $u$.
+- Transitive: if a path goes from $u$ to $v$ and another goes from $v$ to $w$, joining them end to end gives a walk from $u$ to $w$ (and dropping any repeated sub-walk inside it gives a simple path).
+
+The equivalence classes of this relation are the **connected components**: the maximal connected pieces, or separate islands, of the graph. For example, a graph on vertices $\{A, B, C, D, E, F\}$ with edges $\{A, B\}$, $\{B, C\}$, and $\{D, E\}$ has three connected components: $\{A, B, C\}$, $\{D, E\}$, and the isolated vertex $\{F\}$ on its own.
+
+A single [BFS or DFS](/courses/algorithm-design-and-analysis/bfs-and-dfs) from one vertex visits every vertex in its component. Loop through all vertices: whenever you hit an unvisited vertex, start a new search and add 1 to your component counter. Using an adjacency list, each vertex is visited once and each edge is inspected at most twice (once from each endpoint), so finding every component takes $O(n + m)$ time. Image editors use this to count separate shapes in a mask, and network monitors use it to see which machines split into isolated partitions after a router fails.
+
+Directed graphs behave differently: an arrow $u \to v$ does not give $v \to u$, so reachability is not symmetric. In a digraph, ignoring arrow directions gives **weakly connected components**, while requiring directed paths in both directions gives **strongly connected components**.
 
 ## Euler paths: every edge once
 
-Can you draw a figure without lifting your pen or tracing a line twice? That asks for an **Euler path**: a path that uses every edge exactly once. If it ends where it started, it's an **Euler circuit**.
+Can you trace a drawing without lifting your pen or going over any line twice? That asks for an **Euler path** (also called an **Euler walk** or **Euler trail**): a [walk](/courses/discrete-mathematics/graphs#vocabulary) that uses every *edge* in the graph exactly once. You can visit vertices more than once; only edges cannot repeat. If the walk ends at the same vertex where it started, it is an **Euler circuit** (or **Euler tour**).
 
-The answer depends only on degrees. For a connected graph:
+You do not have to search through routes to know whether one exists. Assume all edges lie in a single connected component (isolated vertices of degree 0 have no edges to cover):
 
-- An Euler circuit exists **if and only if** every vertex has even degree.
-- An Euler path exists **if and only if** exactly 0 or 2 vertices have odd degree. With 2, the path must start at one of them and end at the other.
+- An Euler circuit exists if and only if every vertex has even degree.
+- An Euler path exists if and only if exactly 0 or 2 vertices have odd degree. When there are 2 odd-degree vertices, the walk must start at one of them and end at the other.
 
-Why even degrees? Every time the path passes *through* a vertex, it uses one edge in and one edge out: two at a time. Only the start and end of a path can use an odd number. (The handshake lemma already told you the number of odd vertices is [always even](/courses/discrete-mathematics/graphs#the-handshake-lemma), so "exactly one" can never happen.)
+Why do degrees settle it? Every time the walk passes *through* a vertex (neither starting nor ending there), it arrives along one edge and leaves along another, which uses two edges at that vertex. So every middle visit pairs up edges by twos. Only the starting vertex (one edge out) and the ending vertex (one edge in) can have an unmatched edge. If start and end are the same vertex, those two unmatched ends pair up too, so every vertex has an even degree. If they differ, those two vertices have odd degree and every other vertex has even degree. (By the [handshake lemma](/courses/discrete-mathematics/graphs#the-handshake-lemma), the count of odd-degree vertices is always even, so "exactly 1 odd vertex" is impossible. Conversely, when a connected graph has 0 or 2 odd-degree vertices, tracing a walk and splicing in any leftover cycles always covers every edge.)
 
-This is a rare kind of question: it sounds like a search through every possible route, but a simple count settles it.
+Work through two examples step by step:
+
+1. A 4-vertex diamond with one diagonal: vertices $A, B, C, D$ with edges $\{A, B\}, \{A, C\}, \{B, C\}, \{B, D\}, \{C, D\}$.
+   - Count degrees: $\deg(A) = 2$, $\deg(B) = 3$, $\deg(C) = 3$, $\deg(D) = 2$.
+   - Exactly two vertices ($B$ and $C$) have odd degree, so an Euler path exists, starting at $B$ and ending at $C$ (or from $C$ to $B$), with no Euler circuit.
+   - Trace one: $B - A - C - B - D - C$. Count the edges used: $\{B, A\}, \{A, C\}, \{C, B\}, \{B, D\}, \{D, C\}$, all 5 edges, once each. Both $B$ and $C$ are visited twice, which is allowed.
+2. The Bridges of Königsberg: 4 landmasses joined by 7 bridges with degrees $3, 3, 3, 5$.
+   - All 4 vertices have odd degree. Since 4 is neither 0 nor 2, no Euler path exists.
 
 <Callout tone="orange" label="Every vertex once is a different problem">
-A **Hamiltonian path** visits every *vertex* once, not every edge. It sounds like a twin of the Euler path, but no fast test for it is known. Deciding whether one exists is NP-complete, in the same family as the [travelling salesman problem](/courses/advanced-algorithms/p-and-np#the-traveling-salesman-problem-tsp). One word changed and the problem went from easy to (probably) hard.
+There are two common traps here. First, an Euler path forbids repeating *edges*, not *vertices* (as $B$ and $C$ repeated above). Second, visiting every *vertex* once is a **Hamiltonian path** (or **Hamiltonian cycle** if it closes), not an Euler path. The two problems sound similar, yet no fast degree test is known for Hamiltonian paths: deciding whether one exists is [NP-complete](/courses/advanced-algorithms/p-and-np#np-complete), in the same family as the [travelling salesman problem](/courses/advanced-algorithms/p-and-np#the-traveling-salesman-problem-tsp).
 </Callout>
 
 ## Directed acyclic graphs
 
-A **directed acyclic graph**, or **DAG**, is a directed graph with no directed cycle: follow the arrows from anywhere and you can never get back to where you started.
+A **directed acyclic graph**, or **DAG**, is a directed graph with no directed cycles: follow the arrows from any vertex and you can never return to where you started (not even in one step via a self-loop, or two steps via $u \to v \to u$).
 
-DAGs are what dependencies look like. Draw an arrow from each task to the tasks that need it first done, and as long as nothing depends (directly or indirectly) on itself, the graph is a DAG. Other DAGs you've used:
+Dependency graphs are DAGs. We draw an arrow $u \to v$ to mean "$u$ must finish before $v$ can run" (prerequisite to dependent). As long as nothing depends directly or indirectly on itself, the graph is a DAG. Several tools you already use rely on DAGs:
 
-- the commit history of a Git repository, where each commit points to its parents,
-- a spreadsheet, where each cell's formula depends on other cells,
-- the layers of a neural network, where data flows forward only.
+- `npm`, `pip`, and `make`: each library or build target points to the targets that depend on it.
+- `git` commit history: each commit points to its parent commit(s); a merge commit has two parents, and no commit can be its own ancestor.
+- `Airflow` and `dbt`: data pipelines call their workflows DAGs, and pass tables from upstream tasks to downstream tasks.
+- Spreadsheets (`Excel`) and neural networks (`PyTorch` autograd): cell formulas and tensor operations flow forward without circular references.
 
-A DAG describes a [partial order](/courses/discrete-mathematics/relations#partial-orders): $u$ comes before $v$ when there's a path from $u$ to $v$. Some pairs, like two independent libraries, are left unordered.
+A DAG describes a [partial order](/courses/discrete-mathematics/relations#partial-orders) on its vertices: $u \preceq v$ when there is a directed path from $u$ to $v$. Reflexivity holds through length-0 paths, and transitivity holds by joining paths. Antisymmetry holds *because there are no directed cycles*: if $u \ne v$ and $u$ reaches $v$, then $v$ cannot reach $u$, because joining those two paths would form a cycle. Independent tasks, like two unrelated libraries, are incomparable in this order.
 
 ## Topological sort
 
-A **topological sort** lists the vertices of a DAG in an order where every arrow points forward: each vertex comes after everything it depends on. It turns a partial order into a sequence you can actually execute.
+A **topological sort** (or **topological ordering**) is a linear list $v_1, v_2, \dots, v_n$ of all vertices in a DAG such that for every directed edge $(u, v)$, $u$ appears before $v$ in the list. Every arrow points forward. That turns a partial order into a sequence you can run one step at a time.
 
-**Kahn's algorithm** does it by repeatedly taking a vertex that has nothing left to wait for:
+**Kahn's algorithm** builds a topological order by always picking a vertex that has no remaining prerequisites:
 
-1. Count each vertex's **in-degree**, the arrows coming in.
-2. Every vertex with in-degree 0 is ready.
-3. Take a ready vertex, append it to the order, and delete its outgoing arrows. Any vertex whose in-degree drops to 0 becomes ready.
-4. Repeat until nothing is ready.
+1. Compute each vertex's in-degree (the number of incoming arrows, meaning tasks it still waits on).
+2. Put every vertex with in-degree $0$ into a `ready` list or [queue](/courses/data-structures/queues-and-deques).
+3. Pop a vertex $v$ from `ready` and append it to `order`. For each outgoing arrow $(v, w)$, subtract $1$ from $w$'s in-degree (as if removing $v$ and its arrows). Whenever $w$'s in-degree drops to $0$, add $w$ to `ready`.
+4. Repeat step 3 until `ready` is empty.
 
-If every vertex made it into the order, you're done. If some are left over, each of them is still waiting on another leftover vertex. Walk backwards from any of them, from each vertex to one it waits on: there are only finitely many leftovers, so by the [pigeonhole principle](/courses/discrete-mathematics/pigeonhole-principle) the walk must repeat a vertex. That repeat is a cycle, and no valid order exists. (Not every leftover is on the cycle; some just depend on it.)
+Trace Kahn's algorithm step by step on a 5-step `Airflow` pipeline with edges `fetch -> clean`, `fetch -> features`, `clean -> train`, `features -> train`, and `train -> report`:
 
-Step through it on a small project below. The small number by each module is its current in-degree. Then switch to **Add api → net**, which makes `net` depend on `api` while `api` already depends on `net` through `db`.
+1. Initial in-degrees: `fetch`: 0, `clean`: 1, `features`: 1, `train`: 2, `report`: 1. Only `fetch` has in-degree 0, so `ready = [fetch]`, `order = []`.
+2. Pop `fetch`: append to `order = [fetch]`. Subtract 1 from its targets `clean` ($1 \to 0$) and `features` ($1 \to 0$). Both reach 0, so `ready = [clean, features]`.
+3. Pop `clean`: `order = [fetch, clean]`. Subtract 1 from `train` ($2 \to 1$). `train` is not 0 yet, so `ready = [features]`.
+4. Pop `features`: `order = [fetch, clean, features]`. Subtract 1 from `train` ($1 \to 0$). `train` hits 0, so `ready = [train]`.
+5. Pop `train`: `order = [fetch, clean, features, train]`. Subtract 1 from `report` ($1 \to 0$). `ready = [report]`.
+6. Pop `report`: `order = [fetch, clean, features, train, report]`. `ready` is now empty. All 5 vertices are ordered, and every arrow points forward.
+
+In step 3, `ready` held both `clean` and `features`. Popping `features` before `clean` gives `[fetch, features, clean, train, report]`, which is also valid.
+
+Try stepping through Kahn's algorithm on a small software build below. The number beside each module is its current in-degree. Then switch to "Add api → net", which makes `net` depend on `api` while `api` already depends on `net` through `db`.
 
 <TopoSortLab />
 
-Each vertex and each arrow is handled once, so Kahn's algorithm runs in $O(n + m)$. A DAG often has many valid orders: here `parser` and `net` can go either way round. Build tools use that freedom to run independent steps in parallel.
+Kahn's algorithm runs in [$O(n + m)$](/courses/algorithm-design-and-analysis/counting-steps#the-three-notations) time using an adjacency list. Computing the initial in-degrees scans each vertex and edge once. After that, each vertex enters and leaves `ready` at most once, and the algorithm checks each outgoing edge once when its start vertex is popped.
+
+<Callout tone="orange" label="Topological sort is rarely unique (and check arrow direction)">
+Watch for two common mistakes with topological sort. First, students often assume a DAG has only *one* valid topological order. Whenever two vertices are ready at the same time (like `clean` and `features`, or `parser` and `net`), either order works; a topological sort is unique only when a single directed path visits every vertex in order (meaning at most one vertex is ever ready at a time). Build tools like `make` and `Airflow` use that freedom to run ready tasks in parallel. Second, always check which way arrows point: if arrows go from *dependent* to *prerequisite* instead of *prerequisite* to *dependent*, run the order in reverse (or count out-degrees instead).
+</Callout>
 
 ## Detecting cycles
 
-Kahn's algorithm is also a cycle detector: a directed graph has a cycle exactly when the algorithm gets stuck before ordering everything. That's what's behind the error messages
+What if `ready` becomes empty before all $n$ vertices are in `order`?
 
-- `npm`/`pip`: circular dependency detected,
-- Excel: "There are one or more circular references,"
-- Terraform: `Error: Cycle: …`,
+Suppose `order` stopped with some vertices left over. Every vertex whose prerequisites were all already in `order` would have had its in-degree reduced to $0$ and entered `ready`. Since none of the leftover vertices reached $0$, each leftover vertex still has at least one incoming arrow from another leftover vertex.
 
-and the same check is how an operating system can detect [deadlock](/courses/operating-systems/semaphores-and-classic-problems#deadlock-and-starvation): processes waiting on resources held by other processes form a directed graph, and a cycle in it means none of them can ever proceed.
+Start at any leftover vertex and step backwards along an incoming arrow to a leftover prerequisite, then backwards again, and keep going. Since there are finitely many leftover vertices, the [pigeonhole principle](/courses/discrete-mathematics/pigeonhole-principle) guarantees your backward walk must repeat a vertex. Stop at the *first* repeated vertex $w$; reading the segment between the two visits to $w$ forward along the arrows gives a directed cycle with no other repeated vertices.
+
+Conversely, if the graph has a directed cycle, none of the vertices on that cycle can ever drop to in-degree $0$, because each waits on the previous one in the cycle. So a directed graph is a DAG if and only if Kahn's algorithm orders all $n$ vertices.
+
+Not every leftover vertex sits on the cycle itself. In the `Airflow` example, suppose someone adds a buggy dependency `train -> clean`. Then `fetch` runs first, and `features` also becomes ready and runs, while `clean` and `train` form a 2-cycle and stay stuck. The `report` task also stays stuck because it waits on `train`, even though `report` is downstream of the cycle and not inside it. (In the build lab above, `api -> net` traps `{net, db, api}` on the cycle and strands `app` downstream.)
+
+That check powers circular-dependency errors across software tools:
+
+- `npm` / `pip`: circular dependency detected
+- `Excel`: "There are one or more circular references"
+- `Terraform`: `Error: Cycle: …`
+
+The same check detects [deadlock](/courses/operating-systems/semaphores-and-classic-problems#deadlock-and-starvation) in an operating system: if processes waiting for resources held by other processes form a directed cycle, none of them can make progress.
 
 ## Where you'll meet this
 
@@ -76,16 +115,64 @@ and the same check is how an operating system can detect [deadlock](/courses/ope
 Targets and their prerequisites form a DAG. The tool topologically sorts it, then builds anything whose inputs are ready, in parallel.
 </PracticalApplication>
 <PracticalApplication title="Package managers" tool="npm, pip, apt">
-Install order is a topological sort of the dependency graph, and a cycle is reported as an error.
+Install order is a topological sort of the dependency graph, and the package manager reports a cycle as an error.
 </PracticalApplication>
 <PracticalApplication title="Data pipelines" tool="Airflow, dbt">
-Airflow calls its workflows DAGs outright. dbt sorts SQL models by the tables they read from.
+Airflow calls its workflows DAGs. dbt sorts SQL models by the tables they read from.
 </PracticalApplication>
 <PracticalApplication title="Spreadsheets and ML" tool="Excel, PyTorch">
 A spreadsheet recalculates cells in topological order. Autograd in PyTorch walks the computation DAG backwards to compute gradients.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+1. Three connected undirected graphs (parallel edges allowed) have the following vertex degree lists:
+   - **(a)** $(2, 2, 3, 3, 4)$
+   - **(b)** $(2, 4, 4, 2)$
+   - **(c)** $(1, 1, 3, 3)$
+
+   For each graph, decide whether it has an Euler circuit, an Euler path (without a circuit), or neither. State where any Euler path must start and end.
+
+<ModelAnswer>
+Count how many vertices have odd degree in each list (every list sums to an even number, so each is a valid degree sequence):
+
+- **(a)** $(2, 2, 3, 3, 4)$ has **2** odd-degree vertices (the two vertices of degree 3). It has an **Euler path** that must start at one degree-3 vertex and end at the other, and **no Euler circuit**.
+- **(b)** $(2, 4, 4, 2)$ has **0** odd-degree vertices (every vertex has even degree). It has an **Euler circuit**, which can start and end at any vertex (and every Euler circuit is also an Euler path).
+- **(c)** $(1, 1, 3, 3)$ has **4** odd-degree vertices (all four degrees are odd). Since $4$ is neither $0$ nor $2$, it has **neither** an Euler path nor an Euler circuit.
+</ModelAnswer>
+
+2. Consider a 5-vertex DAG with vertices $A, B, C, D, E$ and directed edges:
+   $$A \to C, \quad A \to D, \quad B \to D, \quad C \to E, \quad D \to E.$$
+   Run Kahn's algorithm step by step (showing the in-degrees and `ready` list at each step), and produce two different valid topological orders.
+
+<ModelAnswer>
+First compute the initial in-degrees:
+
+- $A: 0$, $B: 0$, $C: 1$ (from $A$), $D: 2$ (from $A, B$), $E: 2$ (from $C, D$).
+- Start with `ready = [A, B]` and `order = []`.
+
+**Trace 1 (pick alphabetically when `ready` has more than one vertex):**
+
+1. Pop $A$: `order = [A]`. Reduce $C$ ($1 \to 0$) and $D$ ($2 \to 1$). $C$ reaches $0$, so `ready = [B, C]`.
+2. Pop $B$: `order = [A, B]`. Reduce $D$ ($1 \to 0$). $D$ reaches $0$, so `ready = [C, D]`.
+3. Pop $C$: `order = [A, B, C]`. Reduce $E$ ($2 \to 1$). `ready = [D]`.
+4. Pop $D$: `order = [A, B, C, D]`. Reduce $E$ ($1 \to 0$). $E$ reaches $0$, so `ready = [E]`.
+5. Pop $E$: `order = [A, B, C, D, E]`. `ready` is empty, and all 5 vertices are placed.
+
+First valid topological order: `A, B, C, D, E`.
+
+**Trace 2 (pick $B$ before $A$ at the start, then $D$ before $C$):**
+
+1. Start with `ready = [A, B]`. Pop $B$: `order = [B]`. Reduce $D$ ($2 \to 1$). `ready = [A]`.
+2. Pop $A$: `order = [B, A]`. Reduce $C$ ($1 \to 0$) and $D$ ($1 \to 0$). Both reach $0$, so `ready = [C, D]`.
+3. Pop $D$: `order = [B, A, D]`. Reduce $E$ ($2 \to 1$). `ready = [C]`.
+4. Pop $C$: `order = [B, A, D, C]`. Reduce $E$ ($1 \to 0$). `ready = [E]`.
+5. Pop $E$: `order = [B, A, D, C, E]`. `ready` is empty.
+
+Second valid topological order: `B, A, D, C, E`. Checking all five edges ($A \to C$, $A \to D$, $B \to D$, $C \to E$, $D \to E$), every arrow points from left to right.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-Components as equivalence classes, the degree test for Euler paths, DAGs as dependency graphs, and Kahn's algorithm for ordering them or finding the cycle that makes ordering impossible.
+Connected components as equivalence classes, the degree test for Euler paths and circuits, DAGs as dependency partial orders, and Kahn's algorithm for ordering a DAG or catching the cycle that blocks it.
 </Callout>

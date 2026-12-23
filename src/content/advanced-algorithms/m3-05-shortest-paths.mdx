@@ -8,7 +8,7 @@ Every map app answers the same question millions of times a second: **what's the
 
 ## Paths in graphs
 
-Consider a **directed** graph $G = (V, E)$ with an edge-weight function $w : E \to \mathbb{R}$. The **weight** of a path $p = v_1 \to v_2 \to \dots \to v_k$ is the sum of its edge weights:
+Consider a **[directed graph](/courses/discrete-mathematics/graphs#what-a-graph-is)** $G = (V, E)$ with an edge-weight function $w : E \to \mathbb{R}$. The **weight** of a path $p = v_1 \to v_2 \to \dots \to v_k$ is the sum of its edge weights:
 
 $$
 w(p) = \sum_{i=1}^{k-1} w(v_i, v_{i+1})
@@ -181,7 +181,7 @@ The final answer is the shortest-path tree, read from the $\pi$ row (the parent 
 ### Part I
 
 <Callout tone="sky" label="Lemma">
-Initializing $d[s] \leftarrow 0$ and $d[v] \leftarrow \infty$ for all $v \in V - \{s\}$ establishes $d[v] \ge \delta(s, v)$ for all $v \in V$, and this invariant is maintained over **any** sequence of relaxation steps.
+Initializing $d[s] \leftarrow 0$ and $d[v] \leftarrow \infty$ for all $v \in V - \{s\}$ establishes $d[v] \ge \delta(s, v)$ for all $v \in V$, and this [invariant](/courses/discrete-mathematics/loop-invariants#what-a-loop-invariant-is) is maintained over **any** sequence of relaxation steps.
 </Callout>
 
 The estimates are always **too high or exactly right**, never too low.
@@ -237,7 +237,7 @@ $$
 d[y] = \delta(s, y) \le \delta(s, u) < d[u]
 $$
 
-But $u$ was chosen by EXTRACT-MIN, so $d[u] \le d[y]$. **Contradiction.** ∎
+But $u$ was chosen by EXTRACT-MIN, so $d[u] \le d[y]$. **[Contradiction](/courses/discrete-mathematics/direct-and-indirect-proof#proof-by-contradiction).** ∎
 
 (If $y = u$, the chain says $d[u] = \delta(s, u)$ directly, which already contradicts $d[u] > \delta(s, u)$.)
 

@@ -17,7 +17,8 @@ export const questions: Question[] = [
       { id: "d", text: "Whenever p and q differ" },
     ],
     correctOptionId: "b",
-    explanation: "An implication only breaks its promise when the hypothesis holds and the conclusion doesn't. With a false hypothesis it is vacuously true.",
+    explanation:
+      "An implication only breaks its promise when the hypothesis p is true and the conclusion q is false. When p is false (options a and c), the implication is vacuously true because the premise never triggered. Option d describes exclusive or (XOR), not implication.",
   },
   {
     id: "discrete-mathematics/logic-quiz/q2",
@@ -32,7 +33,8 @@ export const questions: Question[] = [
       { id: "d", text: "p ∧ ¬q" },
     ],
     correctOptionId: "c",
-    explanation: "That's the contrapositive. q → p is the converse and ¬p → ¬q the inverse; both differ from p → q on two rows. p ∧ ¬q is the negation.",
+    explanation:
+      "¬q → ¬p is the contrapositive, which matches p → q on every truth-table row. Option a (q → p) is the converse and option b (¬p → ¬q) is the inverse; both disagree with p → q whenever p is false and q is true (or vice versa). Option d (p ∧ ¬q) is the negation of p → q, which has the opposite truth value on every row.",
   },
   {
     id: "discrete-mathematics/logic-quiz/q3",
@@ -47,7 +49,8 @@ export const questions: Question[] = [
       { id: "d", text: "¬a ∨ b" },
     ],
     correctOptionId: "b",
-    explanation: "The negation moves inside and ∨ becomes ∧: neither a nor b.",
+    explanation:
+      "By De Morgan's law, negation moves inside and flips ∨ to ∧, giving ¬a ∧ ¬b (neither a nor b). Option a forgets to flip ∨ to ∧, which fails when a is true and b is false (¬(T ∨ F) = F, while ¬T ∨ ¬F = T). Option c drops both negations, and option d only negates a.",
   },
   {
     id: "discrete-mathematics/logic-quiz/q4",
@@ -62,7 +65,8 @@ export const questions: Question[] = [
       { id: "d", text: "120" },
     ],
     correctOptionId: "c",
-    explanation: "Each variable doubles the number of cases: 2⁵ = 32.",
+    explanation:
+      "Each variable has 2 choices (T or F), so 5 variables give 2⁵ = 32 rows. Option a (10 = 2 × 5) adds or multiplies by 2 instead of raising 2 to the 5th power; option b (25 = 5²) swaps base and exponent; option d (120 = 5!) counts orderings rather than binary assignments.",
   },
   {
     id: "discrete-mathematics/logic-quiz/q5",
@@ -77,7 +81,8 @@ export const questions: Question[] = [
       { id: "d", text: "p ∨ q" },
     ],
     correctOptionId: "b",
-    explanation: "If p ∧ q is true then p is true, so the implication never fails. p ∧ ¬p is a contradiction; the other two are false on some row.",
+    explanation:
+      "If p ∧ q is true then p must be true, so (p ∧ q) → p is true on every row. Option a fails when p is true (T → F = F); option c (p ∧ ¬p) is a contradiction, false on every row; option d fails when both p and q are false.",
   },
   {
     id: "discrete-mathematics/logic-quiz/q6",
@@ -92,7 +97,8 @@ export const questions: Question[] = [
       { id: "d", text: "Some test passed" },
     ],
     correctOptionId: "c",
-    explanation: "¬∀x P(x) ≡ ∃x ¬P(x). One failing test is enough to make \"every test passed\" false.",
+    explanation:
+      "¬∀x P(x) ≡ ∃x ¬P(x): one failing test is enough to disprove \"every test passed.\" Options a and b (which mean the same thing) are far stronger than needed: if 9 tests pass and 1 fails, \"every test passed\" is already false even though some tests passed. Option d can be true at the same time as \"every test passed.\"",
   },
   {
     id: "discrete-mathematics/logic-quiz/q7",
@@ -107,7 +113,8 @@ export const questions: Question[] = [
       { id: "d", text: "They are all equivalent" },
     ],
     correctOptionId: "a",
-    explanation: "∃y ∀x says one single person is known by everybody. That implies everybody knows somebody, but not the other way round.",
+    explanation:
+      "∃y ∀x Knows(x, y) says one single person y is known by everybody, which guarantees everybody knows at least that person (∀x ∃y Knows(x, y)), whereas ∀x ∃y allows everyone to know someone different. Option b only says one pair exists (weaker than ∀x ∃y); option c says everyone is known by at least one person, which doesn't force every x to know someone; option d ignores quantifier order.",
   },
   {
     id: "discrete-mathematics/sets-quiz/q1",
@@ -122,7 +129,8 @@ export const questions: Question[] = [
       { id: "d", text: "24" },
     ],
     correctOptionId: "c",
-    explanation: "Each of the 4 elements is either in a subset or not: 2⁴ = 16, counting ∅ and the whole set.",
+    explanation:
+      "Each of the 4 elements is independently either in a subset or out, giving 2⁴ = 16 subsets (counting ∅ and the whole set). Option a (4) only counts the 1-element subsets or |A|; option b (8 = 2³) is for a 3-element set; option d (24 = 4!) counts ordered arrangements of all 4 letters rather than subsets.",
   },
   {
     id: "discrete-mathematics/sets-quiz/q2",
@@ -137,7 +145,8 @@ export const questions: Question[] = [
       { id: "d", text: "A − B" },
     ],
     correctOptionId: "b",
-    explanation: "De Morgan's law for sets: outside the union means outside A and outside B.",
+    explanation:
+      "By De Morgan's law for sets, being outside A ∪ B means being outside A AND outside B: A' ∩ B'. Option a (A' ∪ B') equals (A ∩ B)', which keeps elements that belong to A alone or B alone. Option c is the overlap inside A ∪ B, and option d is only the elements in A outside B.",
   },
   {
     id: "discrete-mathematics/sets-quiz/q3",
@@ -152,7 +161,8 @@ export const questions: Question[] = [
       { id: "d", text: "29" },
     ],
     correctOptionId: "a",
-    explanation: "Inclusion–exclusion: 25 + 18 − 7 = 36. The 7 were counted twice.",
+    explanation:
+      "By inclusion-exclusion, |P ∪ J| = 25 + 18 − 7 = 36, because the 7 students taking both were counted in both 25 and 18. Option b (43 = 25 + 18) forgets to subtract the overlap; option c (50 = 25 + 18 + 7) adds the overlap instead of subtracting it; option d (29 = 43 − 14) subtracts the 7 twice.",
   },
   {
     id: "discrete-mathematics/sets-quiz/q4",
@@ -167,7 +177,8 @@ export const questions: Question[] = [
       { id: "d", text: "Neither" },
     ],
     correctOptionId: "a",
-    explanation: "Different x give different 2x, so it's injective. Odd numbers are never reached, so it isn't surjective onto ℤ.",
+    explanation:
+      "If 2a₁ = 2a₂ then a₁ = a₂, so different inputs always give different outputs (injective). However, every output 2x is even, so odd integers like 1 in the codomain ℤ are never hit (not surjective, and therefore not bijective). It would become bijective only if the codomain were restricted to the even integers or expanded with domain/codomain ℝ.",
   },
   {
     id: "discrete-mathematics/sets-quiz/q5",
@@ -182,7 +193,8 @@ export const questions: Question[] = [
       { id: "d", text: "It can be, with a good enough design" },
     ],
     correctOptionId: "b",
-    explanation: "Infinitely many inputs, 2⁶⁴ outputs: some outputs must be shared. Collisions are unavoidable; good hashes only make them hard to find.",
+    explanation:
+      "An injective function from A to B needs |A| ≤ |B|. There are infinitely many strings and only 2⁶⁴ 64-bit outputs, so by the pigeonhole principle some distinct strings must collide on the same output. It is still a valid function (one output per input), surjectivity does not forbid injectivity, and no hash design can fit infinite inputs uniquely into 64 bits.",
   },
   {
     id: "discrete-mathematics/sets-quiz/q6",
@@ -197,7 +209,8 @@ export const questions: Question[] = [
       { id: "d", text: "Reflexive and symmetric" },
     ],
     correctOptionId: "b",
-    explanation: "Reflexive, symmetric and transitive. Swap symmetric for antisymmetric and you get a partial order instead.",
+    explanation:
+      "An equivalence relation must be reflexive, symmetric, and transitive so it partitions the set into non-overlapping classes. Option a swaps symmetric for antisymmetric, which defines a partial order instead. Option c drops reflexivity (allowing an element not to be related to itself), and option d drops transitivity (breaking class grouping).",
   },
   {
     id: "discrete-mathematics/sets-quiz/q7",
@@ -212,7 +225,8 @@ export const questions: Question[] = [
       { id: "d", text: "Neither reflexive nor transitive" },
     ],
     correctOptionId: "c",
-    explanation: "It's reflexive, antisymmetric and transitive, so a partial order. 2 and 3 don't divide each other, so it isn't total.",
+    explanation:
+      "Divides is reflexive (a divides a), antisymmetric on positive integers (if a divides b and b divides a then a = b), and transitive, so it is a partial order. Because 2 does not divide 3 and 3 does not divide 2, they are incomparable, ruling out a total order (option b). It is not symmetric (2 divides 4, but 4 does not divide 2), ruling out option a.",
   },
   {
     id: "discrete-mathematics/proof-quiz/q1",
@@ -227,7 +241,8 @@ export const questions: Question[] = [
       { id: "d", text: "n² is odd and n is even" },
     ],
     correctOptionId: "b",
-    explanation: "The contrapositive of p → q is ¬q → ¬p. Here ¬q is \"n is even\" and ¬p is \"n² is even\". Option a is the converse.",
+    explanation:
+      "The contrapositive of p → q is ¬q → ¬p. Here ¬q is \"n is not odd\" (n is even) and ¬p is \"n² is not odd\" (n² is even). Option a is the converse (q → p); option c is the inverse (¬p → ¬q); option d is the negation (p ∧ ¬q) used to start a proof by contradiction, not contrapositive.",
   },
   {
     id: "discrete-mathematics/proof-quiz/q2",
@@ -242,7 +257,8 @@ export const questions: Question[] = [
       { id: "d", text: "There are infinitely many primes" },
     ],
     correctOptionId: "c",
-    explanation: "9 is odd, greater than 1 and not prime: one counterexample is enough to make a \"for all\" claim false.",
+    explanation:
+      "A counterexample to ∀x (P(x) → Q(x)) must satisfy P(x) and break Q(x): 9 is odd and greater than 1, yet 9 = 3 × 3 is composite. Option a (2) does not satisfy \"odd\"; option b gives supporting examples, which cannot prove or disprove a universal claim; option d does not rule out composite odd numbers.",
   },
   {
     id: "discrete-mathematics/proof-quiz/q3",
@@ -257,7 +273,8 @@ export const questions: Question[] = [
       { id: "d", text: "N is larger than every prime" },
     ],
     correctOptionId: "b",
-    explanation: "N leaves remainder 1 when divided by every listed prime, so its prime factors aren't in the list. N itself can be composite: 30031 = 59 × 509.",
+    explanation:
+      "N leaves remainder 1 when divided by any listed prime pᵢ, so no pᵢ divides N; therefore any prime factor q of N must lie outside the list. N itself does not have to be prime (option a: 2·3·5·7·11·13 + 1 = 30031 = 59 × 509 is composite). N is odd when 2 is in the list (ruling out c), and N isn't compared against unlisted primes (ruling out d).",
   },
   {
     id: "discrete-mathematics/proof-quiz/q4",
@@ -272,7 +289,8 @@ export const questions: Question[] = [
       { id: "d", text: "P(k + 1) implies P(k)" },
     ],
     correctOptionId: "c",
-    explanation: "The step proves an implication. Combined with the base case, it carries the truth along to every n.",
+    explanation:
+      "The inductive step proves the implication P(k) → P(k + 1) for an arbitrary k ≥ n₀. Combined with the base case (option a, P(1)), it carries truth forward to every n. Option b is the final goal of the whole proof (assuming it directly would be circular); option d proves the implication backwards, which fails to push truth forward from the base case.",
   },
   {
     id: "discrete-mathematics/proof-quiz/q5",
@@ -287,7 +305,8 @@ export const questions: Question[] = [
       { id: "d", text: "4950" },
     ],
     correctOptionId: "b",
-    explanation: "100 × 101 / 2 = 5050. 4950 is 1 + ⋯ + 99.",
+    explanation:
+      "Plugging n = 100 into n(n + 1)/2 gives 100 × 101 / 2 = 5,050. Option a (5,000 = 100²/2) drops the +1; option c (10,100 = 100 × 101) forgets to divide by 2; option d (4,950 = 99 × 100 / 2) stops at 99 instead of 100.",
   },
   {
     id: "discrete-mathematics/proof-quiz/q6",
@@ -302,7 +321,8 @@ export const questions: Question[] = [
       { id: "d", text: "None; the code is still correct" },
     ],
     correctOptionId: "c",
-    explanation: "Only too-small elements are dropped, so the invariant survives. But when lo = mid the window doesn't shrink, and the loop never ends.",
+    explanation:
+      "Only elements smaller than target are skipped, so Initialisation (option a) and Maintenance (option b) still hold. However, when lo = 4 and hi = 5, mid = ⌊9/2⌋ = 4, so lo = mid leaves lo = 4 unchanged and the loop hangs forever whenever a[4] < target (Halting breaks).",
   },
   {
     id: "discrete-mathematics/counting-quiz/q1",
@@ -317,7 +337,8 @@ export const questions: Question[] = [
       { id: "d", text: "17,576" },
     ],
     correctOptionId: "d",
-    explanation: "Product rule with repetition: 26³ = 17,576. 15,600 = 26 × 25 × 24 would forbid repeats.",
+    explanation:
+      "By the product rule with repeats allowed, each of the 3 positions has 26 choices: 26 × 26 × 26 = 26³ = 17,576. Option a (78 = 26 × 3) adds 26 + 26 + 26 instead of multiplying; option c (15,600 = 26 × 25 × 24) forbids repeats; option b (2,600 = 26 × 10 × 10) mixes letters with digits.",
   },
   {
     id: "discrete-mathematics/counting-quiz/q2",
@@ -332,7 +353,8 @@ export const questions: Question[] = [
       { id: "d", text: "6,561" },
     ],
     correctOptionId: "b",
-    explanation: "Count the complement: PINs with no 0 have 9 choices per digit, 9⁴ = 6,561. So 10,000 − 6,561 = 3,439.",
+    explanation:
+      "Count the complement: PINs with no 0 have 9 choices per digit (9⁴ = 6,561), so 10,000 − 6,561 = 3,439 contain at least one 0. Option d (6,561) forgets to subtract from 10,000; option c (4,000 = 4 × 10³) overcounts PINs with multiple zeros (like 0000); option a (1,000) counts only PINs with 0 in one fixed position.",
   },
   {
     id: "discrete-mathematics/counting-quiz/q3",
@@ -347,7 +369,8 @@ export const questions: Question[] = [
       { id: "d", text: "512" },
     ],
     correctOptionId: "c",
-    explanation: "Order matters, no repeats: P(8, 3) = 8 × 7 × 6 = 336. 56 = C(8, 3) would ignore who won which medal.",
+    explanation:
+      "Order matters and runners cannot repeat: P(8, 3) = 8 × 7 × 6 = 336. Option b (56 = C(8, 3)) ignores who won gold, silver, and bronze; option d (512 = 8³) allows the same runner to win multiple medals; option a (24 = 8 × 3) multiplies instead of taking falling choices.",
   },
   {
     id: "discrete-mathematics/counting-quiz/q4",
@@ -362,7 +385,8 @@ export const questions: Question[] = [
       { id: "d", text: "36" },
     ],
     correctOptionId: "b",
-    explanation: "Order doesn't matter: C(6, 2) = 6 × 5 / 2 = 15. The 30 ordered pairs count each choice twice.",
+    explanation:
+      "Order doesn't matter and toppings are distinct: C(6, 2) = (6 × 5) / 2 = 15. Option c (30 = 6 × 5) counts each pair twice in order; option d (36 = 6²) allows picking the same topping twice in order; option a (12 = 6 × 2) multiplies instead of computing C(6, 2).",
   },
   {
     id: "discrete-mathematics/counting-quiz/q5",
@@ -377,7 +401,8 @@ export const questions: Question[] = [
       { id: "d", text: "10! / 7!" },
     ],
     correctOptionId: "a",
-    explanation: "Choosing the 7 who are in is the same as choosing the 3 who are out: both are 120.",
+    explanation:
+      "By symmetry C(n, k) = C(n, n − k): choosing 7 items to include is the same as choosing 3 items to leave out, so C(10, 7) = C(10, 3) = 120. Option b (C(7, 3) = 35) drops the total from 10 to 7; option c (P(10, 7)) counts ordered arrangements; option d (10!/7! = 720) is P(10, 3), missing the division by 3!.",
   },
   {
     id: "discrete-mathematics/counting-quiz/q6",
@@ -392,7 +417,8 @@ export const questions: Question[] = [
       { id: "d", text: "No bucket is empty" },
     ],
     correctOptionId: "b",
-    explanation: "⌈2500 / 1000⌉ = 3. It says nothing about every bucket: a bad hash could put all 2,500 keys in one.",
+    explanation:
+      "By the generalised pigeonhole principle, some bucket holds at least ⌈2500 / 1000⌉ = ⌈2.5⌉ = 3 keys. The principle guarantees nothing about every bucket or minimum occupancy (options a and d) because a bad hash could put all 2,500 keys in bucket 0, and it gives a lower bound (at least 3), never an exact count (option c).",
   },
   {
     id: "discrete-mathematics/counting-quiz/q7",
@@ -407,7 +433,8 @@ export const questions: Question[] = [
       { id: "d", text: "It can, with a large enough dictionary" },
     ],
     correctOptionId: "b",
-    explanation: "There are 2¹⁰⁰⁰ files of 1,000 bits but only 2¹⁰⁰⁰ − 1 shorter ones. Two inputs would map to the same output, and decompression couldn't tell them apart.",
+    explanation:
+      "There are 2¹⁰⁰⁰ files of 1,000 bits, but only 2⁰ + 2¹ + ⋯ + 2⁹⁹⁹ = 2¹⁰⁰⁰ − 1 shorter files. By the pigeonhole principle, mapping all 2¹⁰⁰⁰ inputs into fewer outputs forces a collision, making lossless decompression impossible. Speed (a) and dictionary size (d) cannot beat that count, and random files lacking patterns (c) explains why practical files don't shrink, though the counting bound is what forbids shrinking every file.",
   },
   {
     id: "discrete-mathematics/graphs-quiz/q1",
@@ -422,7 +449,8 @@ export const questions: Question[] = [
       { id: "d", text: "45" },
     ],
     correctOptionId: "b",
-    explanation: "The handshake lemma: each edge adds 1 to the degree of both its ends, so the sum is 2 × 10.",
+    explanation:
+      "By the handshake lemma, Σ deg(v) = 2m = 2 × 10 = 20 because each undirected edge adds 1 to both endpoints. Option a (10) forgets that each edge touches two vertices (that sum is m only for directed in-degrees or out-degrees alone); option c misses that isolated vertices add 0; option d (45 = C(10, 2)) is the edge count of K₁₀.",
   },
   {
     id: "discrete-mathematics/graphs-quiz/q2",
@@ -437,7 +465,8 @@ export const questions: Question[] = [
       { id: "d", text: "Only if it isn't connected" },
     ],
     correctOptionId: "c",
-    explanation: "The degrees add up to an even number, 2m. The even degrees add to something even, so the odd ones must come in an even count.",
+    explanation:
+      "The total degree sum in an undirected graph is 2m, which is even. Because the even degrees sum to an even number, the odd degrees must also sum to an even number, forcing an even count of odd-degree vertices. Extra edges (a) or disconnected components (d) still sum to 2m, and directed graphs (b) split degrees into in-degree and out-degree rather than one undirected degree.",
   },
   {
     id: "discrete-mathematics/graphs-quiz/q3",
@@ -452,7 +481,8 @@ export const questions: Question[] = [
       { id: "d", text: "Neither can store it" },
     ],
     correctOptionId: "b",
-    explanation: "A matrix needs n² = 10¹⁸ cells. A list needs about n + 2m, roughly 2 × 10¹¹ entries. Sparse graphs want lists.",
+    explanation:
+      "A matrix needs n² = 10¹⁸ cells (almost all zeros), which cannot fit in memory despite O(1) edge checks (option a). An adjacency list uses O(n + m) space (about 2 × 10¹¹ entries here), far smaller than 10¹⁸ (ruling out options c and d).",
   },
   {
     id: "discrete-mathematics/graphs-quiz/q4",
@@ -467,7 +497,8 @@ export const questions: Question[] = [
       { id: "d", text: "No, because one vertex has degree 4" },
     ],
     correctOptionId: "b",
-    explanation: "Exactly two vertices have odd degree, so an Euler path exists and runs between them. A circuit would need every degree even.",
+    explanation:
+      "A connected graph has an Euler path iff it has 0 or 2 odd-degree vertices. Here exactly two vertices have odd degree (3 and 3), so an Euler path exists between those two vertices. An Euler circuit (a) requires 0 odd-degree vertices; having two odd vertices does not block a path (c), and even degrees like 4 are always fine (d).",
   },
   {
     id: "discrete-mathematics/graphs-quiz/q5",
@@ -482,7 +513,8 @@ export const questions: Question[] = [
       { id: "d", text: "The algorithm needs a second pass" },
     ],
     correctOptionId: "b",
-    explanation: "Every leftover vertex still waits on another leftover. Following those waits must eventually repeat a vertex, which is a cycle.",
+    explanation:
+      "Every leftover vertex still has an incoming edge from another leftover vertex, so walking backwards eventually repeats a vertex and reveals a directed cycle. A disconnected DAG (a) or one with multiple valid orders (c) still finishes ordering every vertex in one pass (ruling out d).",
   },
   {
     id: "discrete-mathematics/graphs-quiz/q6",
@@ -497,7 +529,8 @@ export const questions: Question[] = [
       { id: "d", text: "It depends on its shape" },
     ],
     correctOptionId: "a",
-    explanation: "Every tree with n vertices has n − 1 edges, whatever its shape.",
+    explanation:
+      "Every tree with n vertices has exactly n − 1 = 49 edges regardless of shape (a chain, a star, and a balanced tree all have 49 edges, ruling out d). Having 50 edges (b) or 51 edges (c) on 50 connected vertices creates at least one or two cycles, so the graph is no longer a tree.",
   },
   {
     id: "discrete-mathematics/graphs-quiz/q7",
@@ -512,7 +545,8 @@ export const questions: Question[] = [
       { id: "d", text: "50" },
     ],
     correctOptionId: "b",
-    explanation: "⌊log₂ 100⌋ = 6. Height 5 holds at most 2⁶ − 1 = 63 vertices, too few; height 6 holds up to 127.",
+    explanation:
+      "The minimum height is ⌊log₂ 100⌋ = 6. Under the edge-count convention, height 5 holds at most 2⁶ − 1 = 63 vertices (too few for 100, ruling out a), while height 6 holds up to 2⁷ − 1 = 127 vertices. Option c (7) counts nodes/levels instead of edges, and 50 is far larger than needed.",
   },
   {
     id: "discrete-mathematics/final-quiz/q1",
@@ -527,7 +561,8 @@ export const questions: Question[] = [
       { id: "d", text: "1/8" },
     ],
     correctOptionId: "c",
-    explanation: "(2,6), (3,5), (4,4), (5,3), (6,2): 5 of the 36 equally likely outcomes. The 11 possible sums aren't equally likely.",
+    explanation:
+      "There are 36 equally likely ordered pairs, and 5 sum to 8: (2,6), (3,5), (4,4), (5,3), (6,2), giving 5/36. Option a (1/11) wrongly treats the 11 sums (2 through 12) as equally likely; option b (6/36 = 1/6) is the chance of sum 7; option d (1/8) guesses 1 divided by the target sum.",
   },
   {
     id: "discrete-mathematics/final-quiz/q2",
@@ -542,7 +577,8 @@ export const questions: Question[] = [
       { id: "d", text: "1/8" },
     ],
     correctOptionId: "c",
-    explanation: "Count the complement: all tails has probability (1/2)³ = 1/8, so at least one head is 1 − 1/8 = 7/8.",
+    explanation:
+      "By the complement rule, the only outcome with no heads is TTT, which has probability (1/2)³ = 1/8 (option d). Subtracting from 1 gives 1 − 1/8 = 7/8. Option a (1/2) is for 1 flip, and option b (3/4) is for 2 flips.",
   },
   {
     id: "discrete-mathematics/final-quiz/q3",
@@ -557,7 +593,8 @@ export const questions: Question[] = [
       { id: "d", text: "Only for positive random variables" },
     ],
     correctOptionId: "c",
-    explanation: "Linearity of expectation needs no independence. That's what makes it so useful for breaking a count into simple pieces.",
+    explanation:
+      "Linearity of expectation holds for any two random variables on the same sample space, even when they depend on each other (unlike E[XY] = E[X]E[Y], which does require independence, option a). It also works regardless of values (b) or signs (d).",
   },
   {
     id: "discrete-mathematics/final-quiz/q4",
@@ -572,7 +609,8 @@ export const questions: Question[] = [
       { id: "d", text: "Never, with a good hash" },
     ],
     correctOptionId: "a",
-    explanation: "The square-root rule: about 1.18 × √(2³²) = 1.18 × 65,536 ≈ 77,000.",
+    explanation:
+      "By the square-root rule, the 50% collision threshold is about 1.18 × √(2³²) = 1.18 × 65,536 ≈ 77,000 items. Option b (≈ 2³¹) divides the space in half instead of taking the square root; option c (≈ 2³²) is the full space size; option d ignores the birthday bound (every 32-bit hash collides early).",
   },
   {
     id: "discrete-mathematics/final-quiz/q5",
@@ -587,7 +625,8 @@ export const questions: Question[] = [
       { id: "d", text: "It doesn't; it gives the full 128" },
     ],
     correctOptionId: "b",
-    explanation: "That's the birthday attack. Finding a match for one fixed hash still takes about 2¹²⁸ tries; finding any pair takes about 2⁶⁴.",
+    explanation:
+      "In a birthday attack, the attacker looks for any pair of matching digests rather than matching one fixed hash, cutting the exponent in half to √(2¹²⁸) = 2⁶⁴ tries. All 128 bits hold hash output (not padding, a), word size doesn't set security (c), and 128 bits of strength (d) only applies to matching a single fixed target hash (preimage resistance).",
   },
   {
     id: "discrete-mathematics/final-quiz/q6",
@@ -602,7 +641,8 @@ export const questions: Question[] = [
       { id: "d", text: "The cache is warm and the request is fast" },
     ],
     correctOptionId: "c",
-    explanation: "The contrapositive ¬q → ¬p is the only one equivalent to p → q. Options a and b are the converse and the inverse.",
+    explanation:
+      "Only the contrapositive ¬q → ¬p (\"if the request is slow, the cache is cold\") is equivalent to p → q. Option a is the converse (q → p) and option b is the inverse (¬p → ¬q); both fail if a cold cache can still produce a fast request. Option d claims both are always true.",
   },
   {
     id: "discrete-mathematics/final-quiz/q7",
@@ -617,7 +657,8 @@ export const questions: Question[] = [
       { id: "d", text: "343" },
     ],
     correctOptionId: "b",
-    explanation: "Order doesn't matter and there are no repeats: C(7, 3) = 7 × 6 × 5 / 6 = 35.",
+    explanation:
+      "Order doesn't matter and no server is picked twice: C(7, 3) = (7 × 6 × 5) / (3 × 2 × 1) = 35. Option c (210 = 7 × 6 × 5 = P(7, 3)) forgets to divide by 3! = 6; option a (21 = 7 × 3) multiplies instead of counting subsets; option d (343 = 7³) allows repeats and counts order.",
   },
   {
     id: "discrete-mathematics/final-quiz/q8",
@@ -632,7 +673,8 @@ export const questions: Question[] = [
       { id: "d", text: "A tree with n − 1 edges" },
     ],
     correctOptionId: "b",
-    explanation: "A topological sort exists exactly when the dependency graph is a DAG. A cycle means some package would have to come before itself.",
+    explanation:
+      "A topological sort exists if and only if the dependency graph is a DAG; a circular dependency is a directed cycle where packages wait on each other. An in-degree-0 vertex (a) is ready to install, disconnected components (c) can still be ordered, and a tree (d) has no cycles.",
   },
   {
     id: "discrete-mathematics/propositions-and-connectives/precedence",
@@ -646,7 +688,8 @@ export const questions: Question[] = [
       { id: "d", text: "¬(p ∧ q ∨ r)" },
     ],
     correctOptionId: "c",
-    explanation: "¬ binds tightest, then ∧, then ∨, like × before + in arithmetic. So ¬ applies to p alone, ∧ joins ¬p and q, and ∨ comes last. ¬p ∧ (q ∨ r) does the ∨ first, which the rule forbids.",
+    explanation:
+      "¬ binds tightest, then ∧, then ∨, like × before + in arithmetic. So ¬ applies to p alone, ∧ joins ¬p and q, and ∨ comes last. Options a and d wrongly pull ∧ or ∨ inside ¬, and option b evaluates ∨ before ∧, breaking precedence.",
   },
   {
     id: "discrete-mathematics/propositions-and-connectives/empty-list",
@@ -660,7 +703,8 @@ export const questions: Question[] = [
       { id: "d", text: "It depends on the programming language" },
     ],
     correctOptionId: "b",
-    explanation: "\"For every item, if it's in the list then it's positive\" is an implication with a false hypothesis for every possible item, so it's true. That's vacuous truth: nothing can break the promise. The same rule makes all() of an empty list true in Python.",
+    explanation:
+      "\"For every item, if it's in the list then it's positive\" is an implication with a false hypothesis for every possible item, so it is vacuously true. Nothing can break the promise, so option a confuses \"for all\" with \"there exists,\" option c wrongly treats a quantified claim as open, and option d misses that standard logic (and Python's all([])) always evaluates it to true.",
   },
   {
     id: "discrete-mathematics/equivalence-and-laws/converse",
@@ -674,7 +718,8 @@ export const questions: Question[] = [
       { id: "d", text: "If the tests didn't run, it didn't compile" },
     ],
     correctOptionId: "d",
-    explanation: "Only the contrapositive, ¬q → ¬p, always means the same as p → q. \"If the tests ran, it compiled\" is the converse and \"if it didn't compile, the tests didn't run\" is the inverse; both can be false while the original is true.",
+    explanation:
+      "Only the contrapositive, ¬q → ¬p, always means the same as p → q. Option a is the converse and option b is the inverse; both can be false if tests can still run on an old build when compilation fails. Option c adds the converse to the original.",
   },
   {
     id: "discrete-mathematics/equivalence-and-laws/absorption",
@@ -688,7 +733,8 @@ export const questions: Question[] = [
       { id: "d", text: "Domination" },
     ],
     correctOptionId: "a",
-    explanation: "Absorption: p ∧ (p ∨ q) ≡ p. If p is true both sides are true; if p is false the ∧ makes the left false. Distributive would expand it to (p ∧ p) ∨ (p ∧ q), a longer road to the same place.",
+    explanation:
+      "Absorption states p ∧ (p ∨ q) ≡ p: if p is true both sides are true, and if p is false the outer ∧ makes the left false. De Morgan (b) pushes negation inside brackets; distributive (c) expands p ∧ (p ∨ q) into (p ∧ p) ∨ (p ∧ q) instead of simplifying directly; domination (d) combines a variable with T or F.",
   },
   {
     id: "discrete-mathematics/predicates-and-quantifiers/negate-nested",
@@ -702,7 +748,8 @@ export const questions: Question[] = [
       { id: "d", text: "∃y ∀x L(x, y): someone is loved by everyone" },
     ],
     correctOptionId: "b",
-    explanation: "Flip each quantifier from the outside in and push the ¬ to the predicate: ∀ becomes ∃, ∃ becomes ∀. \"Nobody loves anyone\" is far stronger than what's needed; one person who loves nobody is enough to break \"everyone loves somebody\".",
+    explanation:
+      "Flip each quantifier from the outside in and push ¬ onto the predicate: ∀ becomes ∃ and ∃ becomes ∀, giving ∃x ∀y ¬L(x, y). Option a forgets to flip the quantifiers; option c (\"nobody loves anyone\") is far stronger than needed, since one person loving nobody already breaks \"everyone loves somebody\"; option d drops the negation and swaps quantifier order.",
   },
   {
     id: "discrete-mathematics/predicates-and-quantifiers/order-matters",
@@ -716,7 +763,8 @@ export const questions: Question[] = [
       { id: "d", text: "Neither is true" },
     ],
     correctOptionId: "c",
-    explanation: "For each x, pick y = x + 1, so ∀x ∃y (y > x) is true. ∃y ∀x needs one y bigger than every x, including y itself, which is impossible. Order matters: ∀∃ lets y depend on x, and ∃∀ doesn't.",
+    explanation:
+      "For each x, you can pick y = x + 1, so ∀x ∃y (y > x) is true. Option a (∃y ∀x) requires one fixed y larger than every x, including y itself (y > y is impossible). Option b ignores that swapping ∀ and ∃ changes whether y may depend on x, and option d misses that c holds.",
   },
   {
     id: "discrete-mathematics/sets/cartesian-size",
@@ -730,7 +778,8 @@ export const questions: Question[] = [
       { id: "d", text: "12" },
     ],
     correctOptionId: "d",
-    explanation: "A × B holds every ordered pair (a, b), so |A × B| = |A| · |B| = 3 × 4 = 12. 7 adds, which counts A ∪ B when they don't overlap; 64 is 4³, the number of functions from A to B.",
+    explanation:
+      "A × B holds every ordered pair (a, b), so |A × B| = |A| · |B| = 3 × 4 = 12. Option a (7 = 3 + 4) adds, which counts |A ∪ B| when disjoint; option b (64 = 4³) counts functions from A to B; option c (81 = 3⁴) counts functions from B to A.",
   },
   {
     id: "discrete-mathematics/functions/composition",
@@ -744,7 +793,8 @@ export const questions: Question[] = [
       { id: "d", text: "9" },
     ],
     correctOptionId: "b",
-    explanation: "g ∘ f means g after f: first f(3) = 4, then g(4) = 8. 7 is (f ∘ g)(3) = f(6), the other order, which is the usual mistake: the function written first is applied last.",
+    explanation:
+      "g ∘ f means g after f: first f(3) = 4, then g(4) = 8. Option a (7) computes (f ∘ g)(3) = f(6) = 7, applying the functions backwards left to right. Option c (6 = g(3)) skips f, and option d (9) adds incorrectly.",
   },
   {
     id: "discrete-mathematics/relations/partial-order",
@@ -758,7 +808,8 @@ export const questions: Question[] = [
       { id: "d", text: "Symmetric, antisymmetric and transitive" },
     ],
     correctOptionId: "b",
-    explanation: "A partial order is reflexive, antisymmetric and transitive, like ≤ or \"divides\". Reflexive, symmetric and transitive is an equivalence relation instead. A partial order needn't be total: 2 and 3 are incomparable under \"divides\".",
+    explanation:
+      "A partial order is reflexive, antisymmetric, and transitive, like ≤ or \"divides.\" Option a describes an equivalence relation instead; option c mixes strict-order irreflexivity with symmetry; option d forces a relation to be both symmetric and antisymmetric (leaving only subsets of equality) while dropping reflexivity.",
   },
   {
     id: "discrete-mathematics/direct-and-indirect-proof/sqrt2-setup",
@@ -772,7 +823,8 @@ export const questions: Question[] = [
       { id: "d", text: "It isn't needed; any fraction would do" },
     ],
     correctOptionId: "a",
-    explanation: "From a² = 2b² the proof shows a is even, then b is even. That clash only counts as a contradiction because we assumed a and b share no factor. Without \"lowest terms\" there'd be nothing to contradict.",
+    explanation:
+      "From a² = 2b² the proof shows a is even and then b is even. That only creates a contradiction because lowest terms guaranteed a and b share no common factor > 1. Without it (option d), a and b both being even wouldn't contradict anything; lowest terms is for the contradiction, not style (b), and doesn't make a and b prime (c, e.g., 4/9 is in lowest terms).",
   },
   {
     id: "discrete-mathematics/direct-and-indirect-proof/examples-not-proof",
@@ -786,7 +838,8 @@ export const questions: Question[] = [
       { id: "d", text: "That the claim is false" },
     ],
     correctOptionId: "c",
-    explanation: "No number of examples proves a claim about infinitely many numbers. The direct proof covers them all at once: a = 2j and b = 2k, so a + b = 2(j + k), which is even. One counterexample, though, is enough to disprove a claim.",
+    explanation:
+      "No finite number of examples proves a claim over infinitely many integers (ruling out a); a direct proof uses symbols a = 2j and b = 2k to cover all integers at once. It isn't a contradiction proof (b) since no false assumption was made, nor does passing 1,000 cases disprove the claim (d).",
   },
   {
     id: "discrete-mathematics/induction/skip-base",
@@ -800,7 +853,8 @@ export const questions: Question[] = [
       { id: "d", text: "There's no base case, and P(1), \"1 = 2\", is false" },
     ],
     correctOptionId: "d",
-    explanation: "The step really does hold, but it only pushes truth forward. Without a true first domino nothing falls. Checking the base case is what stops a false statement with a valid step from slipping through.",
+    explanation:
+      "The inductive step is algebraically valid (ruling out a), because assuming a false statement allows deriving another false statement. Without a true base case (P(1): \"1 = 2\" is false), no domino ever falls, preventing conclusion c. Induction works on equations just as well as inequalities (ruling out b).",
   },
   {
     id: "discrete-mathematics/induction/strong",
@@ -814,7 +868,8 @@ export const questions: Question[] = [
       { id: "d", text: "Because primes can't be handled by ordinary induction" },
     ],
     correctOptionId: "a",
-    explanation: "The step needs the claim for a and b, which can be anywhere from 2 to k, so the hypothesis must cover every j up to k. Strong induction proves exactly the same things as ordinary induction; it just reaches further back in one step.",
+    explanation:
+      "Factoring k + 1 = a · b produces factors between 2 and k (e.g., 12 = 3 × 4 uses 3 and 4, not 11), so the inductive hypothesis must cover all j from 2 up to k. Ordinary induction handles any starting value (not just 1, ruling out b), and both forms of induction prove the exact same statements (ruling out c and d).",
   },
   {
     id: "discrete-mathematics/loop-invariants/termination",
@@ -828,7 +883,8 @@ export const questions: Question[] = [
       { id: "d", text: "That the loop runs in O(n) time" },
     ],
     correctOptionId: "c",
-    explanation: "The three checks are initialisation (true at the start), maintenance (kept by each pass) and termination (when the loop ends, the invariant plus the exit condition give the answer). Showing that the loop does stop is a separate argument.",
+    explanation:
+      "Termination combines the invariant with the negated loop condition at exit to prove the final answer matches the specification. Option a is Initialisation, option b is Maintenance, and option d is time-complexity analysis rather than correctness.",
   },
   {
     id: "discrete-mathematics/sum-and-product-rules/plates",
@@ -842,7 +898,8 @@ export const questions: Question[] = [
       { id: "d", text: "26 × 2 + 10 × 3" },
     ],
     correctOptionId: "a",
-    explanation: "Each position is filled \"and then\" the next, so multiply: 26 × 26 × 10 × 10 × 10 = 676,000. 36⁵ lets every position be a letter or a digit. Adding is for \"or\": one kind of choice or another.",
+    explanation:
+      "Each position is chosen in sequence (\"and then\"), so multiply by the product rule: 26 × 26 × 10 × 10 × 10 = 676,000. Option b (36⁵) lets every slot be any letter or digit; option c (1,000 + 676) adds the two parts as if picking one or the other; option d adds choices instead of multiplying.",
   },
   {
     id: "discrete-mathematics/sum-and-product-rules/one-or-two",
@@ -856,7 +913,8 @@ export const questions: Question[] = [
       { id: "d", text: "110" },
     ],
     correctOptionId: "d",
-    explanation: "A 1-digit PIN or a 2-digit PIN: those don't overlap, so add. 10 one-digit PINs plus 10 × 10 = 100 two-digit ones is 110. 100 counts only the 2-digit ones; 20 adds 10 + 10.",
+    explanation:
+      "1-digit PINs (10) and 2-digit PINs (10 × 10 = 100) do not overlap, so the sum rule gives 10 + 100 = 110. Option a (100) counts only 2-digit PINs; option b (20 = 10 + 10) forgets the product rule for 2 digits; option c (1,000 = 10 × 100) multiplies \"or\" alternatives instead of adding.",
   },
   {
     id: "discrete-mathematics/permutations-and-combinations/binomial",
@@ -870,7 +928,8 @@ export const questions: Question[] = [
       { id: "d", text: "20" },
     ],
     correctOptionId: "c",
-    explanation: "Each term picks y from exactly 2 of the 5 brackets, and there are C(5, 2) = 10 ways to choose which. That's row 5 of Pascal's triangle: 1, 5, 10, 10, 5, 1.",
+    explanation:
+      "By the binomial theorem, the coefficient of x³y² is C(5, 2) = (5 × 4) / 2 = 10 (picking y from 2 of the 5 factors). Option a (5 = C(5, 1)) is for x⁴y; option b (6 = C(4, 2)) uses n = 4 instead of 5; option d (20 = P(5, 2)) forgets to divide by 2!.",
   },
   {
     id: "discrete-mathematics/permutations-and-combinations/pascal",
@@ -884,7 +943,8 @@ export const questions: Question[] = [
       { id: "d", text: "10" },
     ],
     correctOptionId: "a",
-    explanation: "C(n, k) = C(n − 1, k − 1) + C(n − 1, k), so C(6, 3) = C(5, 2) + C(5, 3) = 10 + 10 = 20. Each entry of the triangle is the sum of the two above it, not their product.",
+    explanation:
+      "Pascal's identity says C(n, k) = C(n − 1, k − 1) + C(n − 1, k), so C(6, 3) = C(5, 2) + C(5, 3) = 10 + 10 = 20. Option b (100 = 10 × 10) multiplies the two entries above instead of adding; option c (15 = C(6, 2)) shifts to the wrong column; option d keeps one entry unchanged.",
   },
   {
     id: "discrete-mathematics/pigeonhole-principle/months",
@@ -898,7 +958,8 @@ export const questions: Question[] = [
       { id: "d", text: "12" },
     ],
     correctOptionId: "b",
-    explanation: "50 items in 12 boxes: some box holds at least ⌈50/12⌉ = ⌈4.17⌉ = 5. If every month had 4 or fewer, there'd be at most 48 people. 4 forgets to round up.",
+    explanation:
+      "With 50 people in 12 months, the generalised pigeonhole principle guarantees at least ⌈50 / 12⌉ = ⌈4.17⌉ = 5 share a month. Option c (4 = ⌊50 / 12⌋) rounds down instead of up (48 people could fit 4 per month, leaving 2 extra); option a (2) is too weak; option d (12) is the number of months, not the guaranteed count per month.",
   },
   {
     id: "discrete-mathematics/pigeonhole-principle/remainders",
@@ -912,7 +973,8 @@ export const questions: Question[] = [
       { id: "d", text: "25" },
     ],
     correctOptionId: "c",
-    explanation: "There are 5 possible remainders (0 to 4), which are the boxes. With 5 integers they could all differ, but 6 integers in 5 boxes force two into one box.",
+    explanation:
+      "Dividing by 5 gives 5 possible remainders (0, 1, 2, 3, 4), which act as 5 boxes. Five integers (option a) can hit all 5 distinct remainders (0, 1, 2, 3, 4), so 6 is the smallest count that forces a repeat. Options b (10) and d (25) guarantee repeats too, but are larger than the smallest needed.",
   },
   {
     id: "discrete-mathematics/graphs/complete-graph",
@@ -926,7 +988,8 @@ export const questions: Question[] = [
       { id: "d", text: "21" },
     ],
     correctOptionId: "d",
-    explanation: "Every pair of vertices has one edge, so count the pairs: C(7, 2) = 7 × 6 / 2 = 21. 42 counts each edge twice, once from each end; 49 includes loops and both directions.",
+    explanation:
+      "Every pair of the 7 vertices has one edge, so K₇ has C(7, 2) = (7 × 6) / 2 = 21 edges. Option a (42 = 7 × 6) is the degree sum 2m, counting every edge twice; option b (7) is the number of vertices; option c (49 = 7²) counts ordered pairs including self-loops.",
   },
   {
     id: "discrete-mathematics/paths-and-dags/euler-circuit",
@@ -940,7 +1003,8 @@ export const questions: Question[] = [
       { id: "d", text: "You can't tell without trying every route" },
     ],
     correctOptionId: "a",
-    explanation: "A connected graph has an Euler circuit exactly when every vertex has even degree, so this one does. An Euler path without a circuit needs exactly 2 odd vertices. The degrees settle it; no search is needed.",
+    explanation:
+      "A connected undirected graph has an Euler circuit if and only if every vertex has even degree (0 odd vertices), which holds for 2, 4, 4, 2. An Euler path without a circuit (b) occurs only when there are exactly 2 odd-degree vertices; no Euler path (c) requires 4 or more odd vertices; degree counts settle existence immediately without brute-force search (d).",
   },
   {
     id: "discrete-mathematics/paths-and-dags/hamiltonian",
@@ -954,7 +1018,8 @@ export const questions: Question[] = [
       { id: "d", text: "A spanning tree, found greedily" },
     ],
     correctOptionId: "c",
-    explanation: "Every vertex once is a Hamiltonian path; every edge once is an Euler path. They sound like twins, but only the Euler question has a simple degree test. Deciding whether a Hamiltonian path exists is NP-complete.",
+    explanation:
+      "Visiting every vertex once is a Hamiltonian path, which is NP-complete with no known fast test. Option a confuses vertices with edges (Euler path visits every edge once); option b applies to dependency DAGs rather than visiting towns once along road edges; option d produces a branching tree rather than a single route.",
   },
   {
     id: "discrete-mathematics/trees/height-capacity",
@@ -968,7 +1033,8 @@ export const questions: Question[] = [
       { id: "d", text: "16" },
     ],
     correctOptionId: "b",
-    explanation: "Level d holds at most 2ᵈ vertices, so heights 0 to 3 give 1 + 2 + 4 + 8 = 2⁴ − 1 = 15. 8 counts only the bottom level, and 7 stops at height 2.",
+    explanation:
+      "With edge-count height 3, levels 0, 1, 2, and 3 hold at most 1 + 2 + 4 + 8 = 2⁴ − 1 = 15 vertices. Option a (8 = 2³) counts only the bottom level; option c (7 = 2³ − 1) stops at height 2; option d (16 = 2⁴) forgets to subtract 1.",
   },
   {
     id: "discrete-mathematics/probability-and-expectation/die",
@@ -982,7 +1048,8 @@ export const questions: Question[] = [
       { id: "d", text: "3.5" },
     ],
     correctOptionId: "d",
-    explanation: "E[X] = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 21/6 = 3.5. An expected value is a weighted average, so it doesn't have to be a value the die can show.",
+    explanation:
+      "E[X] = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 21 / 6 = 3.5. Expected value is a weighted average rather than a possible single outcome, so 3.5 is valid even though a die never shows 3.5 (ruling out a and b). Option c (6) is only the maximum face.",
   },
   {
     id: "discrete-mathematics/birthday-problem/pairs",
@@ -996,6 +1063,214 @@ export const questions: Question[] = [
       { id: "d", text: "100" },
     ],
     correctOptionId: "b",
-    explanation: "A match can be between any two people, so count pairs: C(10, 2) = 10 × 9 / 2 = 45. 9 is only \"my birthday against everyone else's\", the intuition that makes the birthday problem surprising.",
+    explanation:
+      "Any two of the 10 people can match, so count unordered pairs: C(10, 2) = (10 × 9) / 2 = 45. Option a (9) only compares one fixed person against the other 9; option c (10) equals the group size; option d (100 = 10²) counts ordered pairs including self-matches.",
+  },
+  {
+    id: "discrete-mathematics/logic-quiz/negating-implication",
+    quiz: "logic-quiz",
+    lesson: "equivalence-and-laws",
+    section: "de-morgans-laws",
+    prompt: "Which formula is logically equivalent to ¬(p → q)?",
+    options: [
+      { id: "a", text: "p → ¬q" },
+      { id: "b", text: "¬p → ¬q" },
+      { id: "c", text: "p ∧ ¬q" },
+      { id: "d", text: "¬p ∧ q" },
+    ],
+    correctOptionId: "c",
+    explanation:
+      "Rewriting p → q as ¬p ∨ q and applying De Morgan gives ¬(¬p ∨ q) ≡ p ∧ ¬q: an implication fails only when p is true and q is false. Options a and b are still implications (both evaluate to true whenever p is false, whereas ¬(F → q) is F); option d checks when the converse q → p fails instead.",
+  },
+  {
+    id: "discrete-mathematics/logic-quiz/quantifier-filter",
+    quiz: "logic-quiz",
+    lesson: "predicates-and-quantifiers",
+    section: "the-existential-quantifier",
+    prompt: "Over all users, let A(x) mean \"x is active\" and V(x) mean \"x has a verified email.\" How do you write \"every active user has a verified email\"?",
+    options: [
+      { id: "a", text: "∀x (A(x) ∧ V(x))" },
+      { id: "b", text: "∀x (A(x) → V(x))" },
+      { id: "c", text: "∃x (A(x) → V(x))" },
+      { id: "d", text: "∃x (A(x) ∧ V(x))" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "Universal claims over a subset filter with →: ∀x (A(x) → V(x)) says nothing about inactive users. Option a claims every user in the database is active (and verified); option c is vacuously true as soon as one inactive user exists; option d only says at least one active user is verified.",
+  },
+  {
+    id: "discrete-mathematics/sets-quiz/floor-negative",
+    quiz: "sets-quiz",
+    lesson: "functions",
+    section: "two-functions-youll-see-everywhere",
+    prompt: "What are ⌊−2.3⌋ and ⌈−2.3⌉?",
+    options: [
+      { id: "a", text: "−2 and −3" },
+      { id: "b", text: "−2 and −2" },
+      { id: "c", text: "−3 and −2" },
+      { id: "d", text: "−3 and −3" },
+    ],
+    correctOptionId: "c",
+    explanation:
+      "Since −3 < −2.3 < −2, the largest integer ≤ −2.3 is −3 (floor goes down, not toward zero), and the smallest integer ≥ −2.3 is −2 (ceiling). Option a swaps floor and ceiling by assuming truncation toward zero gives the floor; options b and d return the same value for both on a non-integer.",
+  },
+  {
+    id: "discrete-mathematics/sets-quiz/transitive-closure-count",
+    quiz: "sets-quiz",
+    lesson: "relations",
+    section: "closures",
+    prompt: "Let R = {(1, 2), (2, 3), (3, 4)} on {1, 2, 3, 4}. How many pairs are in the transitive closure of R?",
+    options: [
+      { id: "a", text: "5" },
+      { id: "b", text: "6" },
+      { id: "c", text: "3" },
+      { id: "d", text: "10" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "Adding shortcuts (1, 3) and (2, 4) creates the path 1 → 3 → 4, which also forces adding (1, 4). Together with the 3 original pairs, that gives 6 pairs: {(1,2), (2,3), (3,4), (1,3), (2,4), (1,4)}. Option a (5) stops after one pass and misses (1, 4); option c (3) forgets all shortcuts; option d (10) adds the 4 reflexive diagonal pairs, which belong to the reflexive closure rather than transitive closure.",
+  },
+  {
+    id: "discrete-mathematics/proof-quiz/strong-induction-stamps",
+    quiz: "proof-quiz",
+    lesson: "induction",
+    section: "strong-induction",
+    prompt: "To prove by strong induction that every amount n ≥ 8 cents can be made from 3-cent and 5-cent stamps using the step (k − 2) + 3 = k + 1, which base cases must you check?",
+    options: [
+      { id: "a", text: "n = 8 only" },
+      { id: "b", text: "n = 8 and n = 9" },
+      { id: "c", text: "n = 8, n = 9, and n = 10" },
+      { id: "d", text: "n = 3 and n = 5" },
+    ],
+    correctOptionId: "c",
+    explanation:
+      "The step uses k − 2 ≥ 8, so it only works when k + 1 ≥ 11 (k ≥ 10). That leaves n = 8, 9, and 10 uncovered by the step, so all three must be checked directly. Checking only 8 (a) or 8 and 9 (b) leaves n = 10 trying to reach 7 cents, which cannot be made; 3 and 5 (d) are below the starting claim n ≥ 8.",
+  },
+  {
+    id: "discrete-mathematics/proof-quiz/while-lt-bug",
+    quiz: "proof-quiz",
+    lesson: "loop-invariants",
+    section: "what-the-invariant-catches",
+    prompt: "In inclusive binary search over a[lo..hi], changing `while lo <= hi` to `while lo < hi` fails on `a = [7]` with `target = 7`. Which check breaks?",
+    options: [
+      { id: "a", text: "Initialisation" },
+      { id: "b", text: "Maintenance" },
+      { id: "c", text: "Termination" },
+      { id: "d", text: "Halting" },
+    ],
+    correctOptionId: "c",
+    explanation:
+      "Initialisation (a) holds since target is in a[0..0], Maintenance (b) holds vacuously since the loop runs 0 times, and Halting (d) holds since the loop stops at once. Termination breaks: at exit lo < hi is false, allowing lo == hi (an unchecked 1-element window a[0..0]), so returning -1 violates correctness.",
+  },
+  {
+    id: "discrete-mathematics/loop-invariants/weak-invariant",
+    lesson: "loop-invariants",
+    section: "the-three-checks",
+    prompt: "For `array_sum(a)` over non-negative numbers, `s >= 0` passes both Initialisation and Maintenance. Why doesn't that prove `array_sum` returns the sum?",
+    options: [
+      { id: "a", text: "Because s >= 0 is false when the array is empty" },
+      { id: "b", text: "Because s >= 0 is too weak at Termination to force s == sum(a)" },
+      { id: "c", text: "Because s >= 0 breaks Halting" },
+      { id: "d", text: "Because loop invariants cannot use inequalities" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "A function that always returns 0 keeps s >= 0 true at every step, yet fails Termination because s >= 0 and i == len(a) do not imply s == sum(a). On an empty array s = 0 still satisfies s >= 0 (ruling out a); the invariant itself doesn't stop the loop (ruling out c); invariants often use inequalities such as 0 <= i <= len(a) (ruling out d).",
+  },
+  {
+    id: "discrete-mathematics/counting-quiz/bytes-inclusion-exclusion",
+    quiz: "counting-quiz",
+    lesson: "sum-and-product-rules",
+    section: "the-sum-rule",
+    prompt: "How many 8-bit bytes start with `0` or end with `11`?",
+    options: [
+      { id: "a", text: "192" },
+      { id: "b", text: "160" },
+      { id: "c", text: "128" },
+      { id: "d", text: "96" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "2⁷ = 128 bytes start with 0, 2⁶ = 64 end with 11, and 2⁵ = 32 do both (0xxxxx11). By inclusion-exclusion, 128 + 64 − 32 = 160. Option a (192 = 128 + 64) double-counts the 32 overlapping bytes; option c (128) ignores bytes starting with 1 and ending with 11; option d (96 = 128 − 32) omits the 64 group or subtracts from 128.",
+  },
+  {
+    id: "discrete-mathematics/counting-quiz/stars-and-bars",
+    quiz: "counting-quiz",
+    lesson: "permutations-and-combinations",
+    section: "combinations",
+    prompt: "A load balancer distributes 5 identical requests across 3 servers (a server may get 0). How many ways can it split the load?",
+    options: [
+      { id: "a", text: "21" },
+      { id: "b", text: "35" },
+      { id: "c", text: "56" },
+      { id: "d", text: "243" },
+    ],
+    correctOptionId: "a",
+    explanation:
+      "By stars and bars, 5 identical tokens and 3 − 1 = 2 dividers give C(3 + 5 − 1, 5) = C(7, 5) = C(7, 2) = 21 ways. Option b (35 = C(7, 3)) puts the server count 3 on the bottom instead of 5 or 2; option c (56 = C(8, 5)) uses 3 dividers instead of 3 − 1 = 2; option d (243 = 3⁵) treats the 5 requests as distinct.",
+  },
+  {
+    id: "discrete-mathematics/graphs-quiz/spanning-tree-removal",
+    quiz: "graphs-quiz",
+    lesson: "trees",
+    section: "spanning-trees",
+    prompt: "A connected undirected graph has 9 vertices and 14 edges. How many edges must you remove to get a spanning tree, and how must you choose them?",
+    options: [
+      { id: "a", text: "Remove any 6 edges" },
+      { id: "b", text: "Remove 6 edges, each lying on a cycle in the current graph" },
+      { id: "c", text: "Remove 5 edges, each lying on a cycle" },
+      { id: "d", text: "Remove 8 edges so 6 remain" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "A spanning tree on 9 vertices needs 9 − 1 = 8 edges, so you must remove 14 − 8 = 6 edges (ruling out c and d). Removing arbitrary edges (a) could remove a bridge or isolate a vertex, disconnecting the graph; removing only edges on cycles guarantees the graph stays connected.",
+  },
+  {
+    id: "discrete-mathematics/graphs-quiz/dag-unique-order",
+    quiz: "graphs-quiz",
+    lesson: "paths-and-dags",
+    section: "topological-sort",
+    prompt: "A DAG has vertices A, B, C and edges A → B and A → C. What is true about its topological sorts?",
+    options: [
+      { id: "a", text: "It has no topological sort because A has two outgoing edges" },
+      { id: "b", text: "It has a unique topological sort: A, B, C" },
+      { id: "c", text: "It has two valid topological sorts: A, B, C and A, C, B" },
+      { id: "d", text: "Only B, C, A is valid" },
+    ],
+    correctOptionId: "c",
+    explanation:
+      "Once A runs, both B and C reach in-degree 0 at the same time, so either B or C can come next: both A, B, C and A, C, B put every arrow forward. Branching does not create a cycle (ruling out a); topological sorts are rarely unique (ruling out b); B, C, A (d) puts prerequisites after dependents.",
+  },
+  {
+    id: "discrete-mathematics/final-quiz/conditional-dice",
+    quiz: "final-quiz",
+    lesson: "probability-and-expectation",
+    section: "conditional-probability",
+    prompt: "You roll one fair six-sided die, and a friend tells you the result is at least 4. What is the probability the die shows 6?",
+    options: [
+      { id: "a", text: "1/6" },
+      { id: "b", text: "1/3" },
+      { id: "c", text: "1/2" },
+      { id: "d", text: "2/3" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "Knowing the roll is at least 4 shrinks the sample space to B = {4, 5, 6}, so P(A | B) = (1/6) / (3/6) = 1/3. Option a (1/6) ignores the hint; option c (1/2) assumes only 2 outcomes remain; option d (2/3) is the probability of rolling 4 or 5 rather than 6.",
+  },
+  {
+    id: "discrete-mathematics/final-quiz/birthday-threshold-formula",
+    quiz: "final-quiz",
+    lesson: "birthday-problem",
+    section: "the-square-root-rule",
+    prompt: "A service assigns random 28-bit IDs (m = 2²⁸). Using the square-root rule, roughly how many IDs trigger a 50% collision chance?",
+    options: [
+      { id: "a", text: "About 1.18 × 2¹⁴ ≈ 19,300" },
+      { id: "b", text: "About 2²⁷ ≈ 134 million" },
+      { id: "c", text: "About 2²⁸ ≈ 268 million" },
+      { id: "d", text: "About 1.18 × 2²⁸ ≈ 317 million" },
+    ],
+    correctOptionId: "a",
+    explanation:
+      "The 50% threshold is about 1.18 × √(2²⁸) = 1.18 × 2¹⁴ ≈ 19,300 items. Option b divides m by 2 instead of taking √m; option c is the full space size m; option d forgets the square root inside 1.18√m.",
   },
 ];

@@ -63,9 +63,9 @@ A problem is **polynomial-time solvable** if there's an algorithm that correctly
 
 **Examples of NP problems:**
 
-- the Boolean satisfiability problem (SAT),
+- the [Boolean satisfiability](/courses/discrete-mathematics/propositions-and-connectives#tautologies-and-contradictions) problem (SAT),
 - the traveling salesman problem (TSP),
-- the Hamiltonian path problem.
+- the [Hamiltonian path](/courses/discrete-mathematics/paths-and-dags#euler-paths-every-edge-once) problem.
 
 Every problem in P is also in NP: if you can *solve* it quickly, you can certainly *check* an answer quickly.
 
@@ -99,7 +99,7 @@ The table counts every **ordering** of the cities, $N!$. Many orderings are the 
 A **clique** is a set of vertices that are **all connected to each other**: a complete subgraph. The clique problem is to find cliques in a [graph](/courses/discrete-mathematics/graphs#what-a-graph-is).
 
 - What's the complexity of **checking** whether some specific vertices form a clique? **Polynomial.** Just check every pair.
-- What's the complexity of deciding whether a graph **has** a clique of size $k$? Trying all $\binom{n}{k}$ subsets is exponential when $k$ grows with $n$. This is the **NP** version.
+- What's the complexity of deciding whether a graph **has** a clique of size $k$? Trying all $\binom{n}{k}$ [subsets](/courses/discrete-mathematics/sets#subsets) is exponential when $k$ grows with $n$. This is the **NP** version.
 - What's the complexity of **finding the maximum** clique size for a graph? **(NP-hard.)**
 
 ## P vs. NP

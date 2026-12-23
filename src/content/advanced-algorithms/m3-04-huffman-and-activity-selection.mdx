@@ -98,7 +98,7 @@ Each time a codeword is complete, you output it and start fresh. You never have 
 
 ### A prefix code is a binary tree
 
-Any prefix code can be drawn as a binary tree. Start at the root; a 0 means "go left" and a 1 means "go right". Each character sits at a **leaf**, and its codeword is the path from the root down to it. Because characters are only at leaves, no codeword can be the start of another one: to reach a deeper leaf, you'd have to pass through a character, and characters have no children.
+Any prefix code can be drawn as a [binary tree](/courses/discrete-mathematics/trees#rooted-trees). Start at the root; a 0 means "go left" and a 1 means "go right". Each character sits at a **leaf**, and its codeword is the path from the root down to it. Because characters are only at leaves, no codeword can be the start of another one: to reach a deeper leaf, you'd have to pass through a character, and characters have no children.
 
 Decoding is then a walk down the tree: follow the bits until you hit a leaf, output its character, and jump back to the root. Try it below with the code from the table. Step through the bits and watch the path; then edit the bits and see what happens when they stop partway down the tree.
 
@@ -122,7 +122,7 @@ For example, the fixed-length code is **not** a full tree. No codeword starts wi
 If $C$ is the alphabet and all the frequencies are positive, the tree for an optimal prefix code has exactly $|C|$ leaves, one for each letter, and exactly $|C| - 1$ internal nodes.
 </Callout>
 
-**Proof by induction.**
+**Proof by [induction](/courses/discrete-mathematics/induction#the-domino-idea).**
 
 - **$|C| = 1$:** one letter needs 1 leaf node and 0 internal nodes. ✓
 - **Hypothesis:** for $|C| < n$, the full binary tree for an optimal prefix code has $|C|$ leaves and $|C| - 1$ internal nodes.
@@ -222,7 +222,7 @@ $$
 
 So $B(T) = B(T') + f[x] + f[y]$, or equivalently $B(T') = B(T) - f[x] - f[y]$. (In the example: the five-character tree costs $224 - 14 = 210$.)
 
-**Now by contradiction.** Suppose $T$ is *not* optimal for $C$. Then there's a tree $T''$ with $B(T'') < B(T)$. By the previous lemma, we can assume without loss of generality that $x$ and $y$ are siblings in $T''$. Let $T'''$ be $T''$ with the common parent of $x$ and $y$ replaced by a leaf $z$ with $f[z] = f[x] + f[y]$. Then
+**Now by [contradiction](/courses/discrete-mathematics/direct-and-indirect-proof#proof-by-contradiction).** Suppose $T$ is *not* optimal for $C$. Then there's a tree $T''$ with $B(T'') < B(T)$. By the previous lemma, we can assume without loss of generality that $x$ and $y$ are siblings in $T''$. Let $T'''$ be $T''$ with the common parent of $x$ and $y$ replaced by a leaf $z$ with $f[z] = f[x] + f[y]$. Then
 
 $$
 B(T''') = B(T'') - f[x] - f[y] < B(T) - f[x] - f[y] = B(T')

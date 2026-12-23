@@ -1,40 +1,56 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
 import { EquivalenceChecker } from "@/components/mdx/DiscreteVisualizers";
 
 # Logical Equivalence and the Laws of Logic
 
-A code reviewer asks you to change `if (!(isEmpty || isLocked))` to `if (!isEmpty && !isLocked)`. Is that safe, or have you just shipped a bug? This lesson gives you two ways to answer for certain: compare truth tables, or rewrite one formula into the other with laws you can trust.
+A code reviewer asks you to change `if (!(isEmpty || isLocked))` to `if (!isEmpty && !isLocked)`. Is that safe, or does it introduce a bug? Testing one or two inputs is not enough when conditions grow to three or four variables. You can answer for certain in two ways: compare full truth tables, or rewrite one formula into the other using logic laws (the boolean version of algebra rules like $a + b = b + a$).
 
 ## Logical equivalence
 
-Two formulas are **logically equivalent**, written $A \equiv B$, when they have the same value on every row of the truth table. Equivalent formulas are interchangeable: replace one with the other anywhere and nothing changes.
+Writing capital letters $A$ and $B$ for compound formulas (built from variables like $p, q, r$), two formulas are **logically equivalent**, written $A \equiv B$, when they have the same truth value on every row of the truth table. For example, $\lnot\lnot p \equiv p$, because flipping $p$ twice always returns $p$'s original value. Equivalent formulas are interchangeable: replace any part of a larger formula (a **subformula**) with an equivalent one, and every row's truth value stays the same.
 
-Put another way, $A \equiv B$ exactly when $A \leftrightarrow B$ is a [tautology](/courses/discrete-mathematics/propositions-and-connectives#tautologies-and-contradictions).
+You can also view $A \equiv B$ as saying $A \leftrightarrow B$ is a [tautology](/courses/discrete-mathematics/propositions-and-connectives#tautologies-and-contradictions), because $A \leftrightarrow B$ is true on a row exactly when $A$ and $B$ match on that row.
 
-The checker below puts two formulas side by side. If any row disagrees, it's highlighted, and that row is a **counterexample**: a concrete input where the two behave differently. One counterexample is enough to show they aren't equivalent.
+<Callout tone="sky" label="Equivalence is not a connective">
+$\leftrightarrow$ is a connective inside a formula, producing $T$ or $F$ on each row. $\equiv$ is a statement *about* two formulas, saying their truth-table columns are identical. You write $p \land q \equiv q \land p$ to say two formulas match, not $(p \equiv q) \to r$ as a formula to evaluate.
+</Callout>
+
+Enter two formulas below using `!`, `&`, `|`, `->`, and `<->`, or pick a preset. Any row where they disagree is a **counterexample**: a concrete input where the two behave differently. One counterexample is enough to show they are not equivalent.
 
 <EquivalenceChecker />
 
+<Callout tone="orange" label="Agreeing on some rows proves nothing">
+Testing two `if` conditions on two sample inputs and seeing the same output does not make them equivalent. $p \land q$ and $p \lor q$ agree whenever $p = T, q = T$ and whenever $p = F, q = F$, yet they disagree when one is true and the other is false. You need every row to match, or a chain of valid laws.
+</Callout>
+
 ## The contrapositive
 
-Pick **Contrapositive**: $p \to q$ and $\lnot q \to \lnot p$ agree on all four rows. Now pick **Converse**: $p \to q$ and $q \to p$ disagree on two.
+Pick "Contrapositive" in the checker: $p \to q$ and $\lnot q \to \lnot p$ agree on all four rows. Pick "Converse": $p \to q$ and $q \to p$ disagree on two.
 
-| $p$ | $q$ | $p \to q$ | $\lnot q \to \lnot p$ | $q \to p$ |
-|---|---|---|---|---|
-| T | T | T | T | T |
-| T | F | F | F | T |
-| F | T | T | T | F |
-| F | F | T | T | T |
+Write out the intermediate columns $\lnot q$ and $\lnot p$ so you can check each row directly:
 
-So "if it compiles, the tests ran" means exactly the same as "if the tests didn't run, it didn't compile." But it doesn't mean "if the tests ran, it compiled." Confusing a statement with its converse is the most common logical mistake there is, and it has a name: *affirming the consequent*.
+| $p$ | $q$ | $\lnot q$ | $\lnot p$ | $p \to q$ | $\lnot q \to \lnot p$ | $q \to p$ | $\lnot p \to \lnot q$ |
+|---|---|---|---|---|---|---|---|
+| T | T | F | F | T | T | T | T |
+| T | F | T | F | F | F | T | T |
+| F | T | F | T | T | T | F | F |
+| F | F | T | T | T | T | T | T |
+
+Look at Row 2 ($p = T, q = F$): here $\lnot q = T$ and $\lnot p = F$, so $\lnot q \to \lnot p$ is $T \to F = F$, matching $p \to q$. On the same row, $q \to p$ is $F \to T = T$, giving a counterexample against the converse. Row 3 ($p = F, q = T$) is a second counterexample: $p \to q$ is $T$, while $q \to p$ is $F$.
+
+Notice the last column too: the inverse $\lnot p \to \lnot q$ has the exact same column as the converse $q \to p$. That happens because $\lnot p \to \lnot q$ is the contrapositive of $q \to p$. So the converse and inverse are equivalent to each other, and neither is equivalent to $p \to q$.
+
+So "if it compiles, the tests ran" means the same as "if the tests didn't run, it didn't compile." It does not mean "if the tests ran, it compiled," nor "if it didn't compile, the tests didn't run." Confusing an implication with its converse is a classic mistake (and leads to the reasoning fallacy called *affirming the consequent*: seeing $q$ is true and wrongly concluding $p$ must be true).
 
 <Callout tone="orange" label="The converse trap">
-"All prime numbers greater than 2 are odd" is true. "All odd numbers greater than 2 are prime" is false: 9 is odd and not prime. When someone flips an implication, check it on an example before you believe it.
+"All prime numbers greater than 2 are odd" is true. "All odd numbers greater than 2 are prime" is false: 9 is odd and not prime. When someone flips an implication (converse) or negates both sides without flipping (inverse), check it on a concrete example before you believe it.
 </Callout>
 
 ## The laws
 
-Truth tables always work, but they double in size with each variable: 20 variables means over a million rows. The other way is algebra: rewrite step by step using equivalences that are already proved. Each law below can be checked with the tool above.
+Truth tables always work, but they double in size with each variable: 20 variables means $2^{20} = 1{,}048{,}576$ rows. The other way is algebra: rewrite step by step using equivalences we already know are true. Because replacing any subformula with an equivalent one leaves every truth-table row unchanged, each step preserves the meaning of the whole formula.
+
+In the laws below, $T$ stands for any tautology (a constant true formula, rather than a single row value) and $F$ for any contradiction (a constant false formula). You can test each law in the equivalence checker above.
 
 | Law | Form with $\land$ | Form with $\lor$ |
 |---|---|---|
@@ -42,36 +58,65 @@ Truth tables always work, but they double in size with each variable: 20 variabl
 | Domination | $p \land F \equiv F$ | $p \lor T \equiv T$ |
 | Idempotent | $p \land p \equiv p$ | $p \lor p \equiv p$ |
 | Double negation | $\lnot\lnot p \equiv p$ | |
-| Complement | $p \land \lnot p \equiv F$ | $p \lor \lnot p \equiv T$ |
+| Complement (negation) | $p \land \lnot p \equiv F$ | $p \lor \lnot p \equiv T$ |
 | Commutative | $p \land q \equiv q \land p$ | $p \lor q \equiv q \lor p$ |
-| Associative | $(p \land q) \land r \equiv p \land (q \land r)$ | same with $\lor$ |
+| Associative | $(p \land q) \land r \equiv p \land (q \land r)$ | $(p \lor q) \lor r \equiv p \lor (q \lor r)$ |
 | Distributive | $p \land (q \lor r) \equiv (p \land q) \lor (p \land r)$ | $p \lor (q \land r) \equiv (p \lor q) \land (p \lor r)$ |
 | Absorption | $p \land (p \lor q) \equiv p$ | $p \lor (p \land q) \equiv p$ |
 | De Morgan | $\lnot(p \land q) \equiv \lnot p \lor \lnot q$ | $\lnot(p \lor q) \equiv \lnot p \land \lnot q$ |
 
-And two that remove the arrows, so the laws above can work on them:
+And two laws that remove the arrows, so the laws above can work on them:
 
 $$
 p \to q \;\equiv\; \lnot p \lor q \qquad\qquad p \leftrightarrow q \;\equiv\; (p \to q) \land (q \to p)
 $$
 
-Notice the pairs. Every law in the table comes in two versions, one with $\land$ and $T$, one with $\lor$ and $F$. Swap $\land$ with $\lor$ and $T$ with $F$ in any true equivalence and you get another true one. This is called **duality**.
+Most of the laws match everyday intuition, though **absorption** often surprises readers at first: where did $q$ go in $p \land (p \lor q) \equiv p$? Check the two cases for $p$: if $p$ is $T$, then $p \lor q$ becomes $T \lor q \equiv T$, so $p \land (p \lor q)$ simplifies to $T \land T \equiv T \equiv p$. If $p$ is $F$, then $F \land (F \lor q) \equiv F \equiv p$ by domination. Either way, $q$ cannot change the answer. You can also derive it in four algebraic steps:
 
-These are the same laws as [Boolean algebra](/courses/logic-design/boolean-algebra) in Logic Design, written with $\land$, $\lor$, $\lnot$ instead of $\cdot$, $+$ and a bar. Engineers use them to make circuits smaller; here we use them to make arguments and code clearer.
+$$
+\begin{aligned}
+p \land (p \lor q)
+&\equiv (p \lor F) \land (p \lor q) && \text{identity} \\
+&\equiv p \lor (F \land q) && \text{distributive, factoring out } p \lor \\
+&\equiv p \lor F && \text{domination} \\
+&\equiv p && \text{identity}
+\end{aligned}
+$$
+
+<Callout tone="orange" label="Both distributives work">
+In arithmetic, $\times$ distributes over $+$ ($a \times (b + c) = ab + ac$), while $+$ does *not* distribute over $\times$ ($2 + (3 \times 4) = 14 \neq 5 \times 6$). In logic, *both* work: $\land$ distributes over $\lor$, and $\lor$ distributes over $\land$. When reading or factoring $p \lor (q \land r)$, keep track of which operator sits outside the brackets and which sits inside.
+</Callout>
+
+Notice the pairs in the table. Every law with $\land$ or $\lor$ comes in two versions: swapping $\land$ with $\lor$ and $T$ with $F$ turns one version into the other. For example, $p \land F \equiv F$ turns into $p \lor T \equiv T$, and $p \land (p \lor q) \equiv p$ turns into $p \lor (p \land q) \equiv p$. In general, if you take any true equivalence built from $\land$, $\lor$, $\lnot$, $T$, and $F$ and swap $\land \leftrightarrow \lor$ and $T \leftrightarrow F$, you get another true equivalence. This property is called **duality**. (If a formula has $\to$ or $\leftrightarrow$, rewrite those with $\lnot$, $\land$, and $\lor$ first before taking its dual.)
+
+These are the same laws as [Boolean algebra](/courses/logic-design/boolean-algebra) in Logic Design, written with $\land$, $\lor$, $\lnot$ instead of $\cdot$, $+$ and a bar.
 
 ## De Morgan's laws
 
-**De Morgan's laws** are the two you'll use most. In words: *the negation of "and" is "or" of the negations, and the negation of "or" is "and" of the negations.* The negation goes inside and the operator flips.
+**De Morgan's laws** are the two you'll use most. In words: *the negation of "and" is "or" of the negations, and the negation of "or" is "and" of the negations.* The negation moves inside and the operator flips. (Negating constants flips them too: $\lnot T \equiv F$ and $\lnot F \equiv T$, which is why duality holds when you negate both sides of an equivalence and push $\lnot$ inward.)
 
-That answers the reviewer's question at the top. $\lnot(e \lor l) \equiv \lnot e \land \lnot l$, so `!(isEmpty || isLocked)` and `!isEmpty && !isLocked` are the same. The change is safe.
+That answers the reviewer's question at the top. Writing $e$ for `isEmpty` and $l$ for `isLocked`, $\lnot(e \lor l) \equiv \lnot e \land \lnot l$, so `!(isEmpty || isLocked)` and `!isEmpty && !isLocked` are the same. Checking all four cases confirms why: `isEmpty || isLocked` is false only when both flags are false, which is the exact case where `!isEmpty && !isLocked` is true. The change is safe.
+
+De Morgan's laws also give the clean rule for negating an implication:
+
+$$
+\begin{aligned}
+\lnot(p \to q)
+&\equiv \lnot(\lnot p \lor q) && \text{implication as or} \\
+&\equiv \lnot\lnot p \land \lnot q && \text{De Morgan} \\
+&\equiv p \land \lnot q && \text{double negation}
+\end{aligned}
+$$
+
+In words: the only way to break "if $p$ then $q$" is for $p$ to happen while $q$ does not.
 
 <Callout tone="orange" label="Don't just push the not inside">
-$\lnot(p \land q)$ is **not** $\lnot p \land \lnot q$. "Not (rich and famous)" is true of someone who is rich but not famous; "not rich and not famous" isn't. Choose **De Morgan** in the checker, then change the right side's $\lor$ to $\land$ to see the rows where they part ways.
+$\lnot(p \land q)$ is *not* $\lnot p \land \lnot q$: "not (rich and famous)" is true of someone rich who isn't famous, while "not rich and not famous" isn't. Select "De Morgan" in the checker and change the right side from `!p | !q` to `!p & !q` to see the rows where they disagree. Likewise, $\lnot(p \to q)$ is *not* $p \to \lnot q$ or $\lnot p \to \lnot q$: both of those are still implications (true whenever $p$ is false), whereas the true negation $p \land \lnot q$ requires $p$ to be true and $q$ false.
 </Callout>
 
 ## Simplifying a formula
 
-Let's simplify $\lnot(p \to q) \lor (p \land q)$, giving the law for each step.
+Simplify $\lnot(p \to q) \lor (p \land q)$ step by step, naming the law at each line:
 
 $$
 \begin{aligned}
@@ -79,13 +124,28 @@ $$
 &\equiv \lnot(\lnot p \lor q) \lor (p \land q) && \text{implication as or} \\
 &\equiv (\lnot\lnot p \land \lnot q) \lor (p \land q) && \text{De Morgan} \\
 &\equiv (p \land \lnot q) \lor (p \land q) && \text{double negation} \\
-&\equiv p \land (\lnot q \lor q) && \text{distributive, read right to left} \\
+&\equiv p \land (\lnot q \lor q) && \text{distributive, factoring out } p \\
+&\equiv p \land (q \lor \lnot q) && \text{commutative} \\
 &\equiv p \land T && \text{complement} \\
 &\equiv p && \text{identity}
 \end{aligned}
 $$
 
-A formula with two variables and four connectives turned out to depend on $p$ alone. Check it: type `!(p -> q) | p & q` on the left and `p` on the right.
+A formula with two variables and four connectives turned out to depend on $p$ alone. Test it in the checker: type `!(p -> q) | p & q` on the left and `p` on the right.
+
+You can also use the laws to prove equivalences directly instead of building a truth table. Here is the algebraic proof of the contrapositive:
+
+$$
+\begin{aligned}
+p \to q
+&\equiv \lnot p \lor q && \text{implication as or} \\
+&\equiv q \lor \lnot p && \text{commutative} \\
+&\equiv \lnot\lnot q \lor \lnot p && \text{double negation} \\
+&\equiv \lnot q \to \lnot p && \text{implication as or, read right to left}
+\end{aligned}
+$$
+
+Every step uses one exact rule from the table, and every step can be read forward or backward.
 
 ## Where you'll meet this
 
@@ -104,6 +164,64 @@ Fewer gates means less power and space. The same laws, under the name Boolean al
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+**1.** Simplify $\lnot(p \lor \lnot q) \lor (p \land q)$ step by step using the laws of logic, naming the law applied on each line.
+
+<ModelAnswer>
+Push the negation inward first, then factor out $q$:
+
+$$
+\begin{aligned}
+\lnot(p \lor \lnot q) \lor (p \land q)
+&\equiv (\lnot p \land \lnot\lnot q) \lor (p \land q) && \text{De Morgan} \\
+&\equiv (\lnot p \land q) \lor (p \land q) && \text{double negation} \\
+&\equiv (q \land \lnot p) \lor (q \land p) && \text{commutative} \\
+&\equiv q \land (\lnot p \lor p) && \text{distributive, factoring out } q \\
+&\equiv q \land (p \lor \lnot p) && \text{commutative} \\
+&\equiv q \land T && \text{complement} \\
+&\equiv q && \text{identity}
+\end{aligned}
+$$
+
+The formula simplifies to $q$. You can check the two cases for $p$: whether $p$ is $T$ or $F$, the whole expression always matches $q$.
+</ModelAnswer>
+
+**2.** Negate each condition step by step until $\lnot$ sits only directly in front of single variables:
+
+(a) `isActive && (isAdmin || isOwner)` (write $a$, $m$, $w$ for the three flags, then translate the simplified negation back into code).
+
+(b) $p \to (q \land \lnot r)$.
+
+<ModelAnswer>
+**(a)** Let $a$ be `isActive`, $m$ be `isAdmin`, and $w$ be `isOwner`. Apply De Morgan twice from the outside in:
+
+$$
+\begin{aligned}
+\lnot(a \land (m \lor w))
+&\equiv \lnot a \lor \lnot(m \lor w) && \text{De Morgan} \\
+&\equiv \lnot a \lor (\lnot m \land \lnot w) && \text{De Morgan}
+\end{aligned}
+$$
+
+In code, the negated condition is `!isActive || (!isAdmin && !isOwner)`. Access is denied when the account is inactive, or when the user is neither an admin nor the owner.
+
+**(b)** Rewrite the implication first, then push $\lnot$ inward:
+
+$$
+\begin{aligned}
+\lnot(p \to (q \land \lnot r))
+&\equiv \lnot(\lnot p \lor (q \land \lnot r)) && \text{implication as or} \\
+&\equiv \lnot\lnot p \land \lnot(q \land \lnot r) && \text{De Morgan} \\
+&\equiv p \land \lnot(q \land \lnot r) && \text{double negation} \\
+&\equiv p \land (\lnot q \lor \lnot\lnot r) && \text{De Morgan} \\
+&\equiv p \land (\lnot q \lor r) && \text{double negation}
+\end{aligned}
+$$
+
+The implication $p \to (q \land \lnot r)$ fails only when $p$ is true and $q \land \lnot r$ is false, meaning $q$ is false or $r$ is true.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-Two ways to decide whether two conditions mean the same thing: a truth table, which always works but grows fast, and the laws, which scale. Next, logic gets variables: [predicates and quantifiers](/courses/discrete-mathematics/predicates-and-quantifiers).
+You now have two ways to decide whether two conditions mean the same thing: a truth table, which always works yet grows as $2^n$, and the laws of logic, which scale cleanly. Next, logic adds variables with [predicates and quantifiers](/courses/discrete-mathematics/predicates-and-quantifiers).
 </Callout>

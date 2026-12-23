@@ -1,33 +1,55 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
 import { QuantifierLab } from "@/components/mdx/DiscreteVisualizers";
 
 # Predicates and Quantifiers
 
-"Every user has a unique email." "Some order hasn't shipped." Neither sentence is about one particular user or order. They talk about *all* of them, or *at least one*. Propositions can't say that. Predicates and quantifiers can, and they're what database constraints, type systems and test assertions are written in.
+Consider claims like "every user has an email" or "some order has not shipped." If your table holds a million users and new accounts arrive every minute, you can't write $u_1 \land u_2 \land \dots$ as a fixed propositional formula. And statements like "$x > 3$" from the first lesson sit outside propositions altogether because they carry a variable. Predicates and quantifiers handle variables cleanly and turn those claims into precise logic.
 
 ## Predicates
 
-A **predicate** is a statement with a variable in it, like $P(x)$: "$x$ is even." It isn't true or false by itself. Plug in a value and it becomes a [proposition](/courses/discrete-mathematics/propositions-and-connectives#propositions): $P(4)$ is true, $P(7)$ is false.
+A **predicate** is a statement with one or more variables in it, like $P(x)$: "$x$ is even." By itself, $P(x)$ is neither true nor false, because $x$ has no value yet. Plug in a value and it becomes a [proposition](/courses/discrete-mathematics/propositions-and-connectives#propositions): $P(4)$ is true, $P(7)$ is false.
 
-In code, a predicate is a function that returns a boolean: `isEven = x => x % 2 === 0`. The set of values $x$ is allowed to take is the **domain**, sometimes called the universe of discourse. It matters a lot, as you'll see.
+Predicates can take more than one variable. Let $Q(x, y)$ mean "$x > y$." Then $Q(5, 2)$ is true, while $Q(2, 5)$ is false: the order of arguments matters.
+
+In code, a predicate is a function that returns a boolean: `isEven = x => x % 2 === 0`. The collection of values a variable is allowed to take is the **domain** (also called the **universe of discourse**). In mathematics, we write a collection inside curly braces, such as $\{1, 2, 3\}$, and write $x \in D$ to mean "$x$ belongs to the domain $D$." The variable $x$ inside $P(x)$ is a **free variable**: an open placeholder waiting for a value or a quantifier (defined in the next section).
+
+The domain can completely change whether a "for every $x$" claim is true or false. Take "$x^2 \ge x$." Over the integers $\mathbb{Z} = \{\dots, -2, -1, 0, 1, 2, \dots\}$, it is true for every $x$: negative numbers have positive squares ($x^2 > 0 > x$), $0^2 = 0$, and positive integers satisfy $x^2 \ge x$. Over the real numbers, $x = 0.5$ breaks it, because $0.5^2 = 0.25 < 0.5$.
+
+<Callout tone="orange" label="A predicate alone has no truth value">
+Do not treat "$x$ is even" as true or false before $x$ has a value or a quantifier, and never check a statement over a variable without checking its domain first. Changing the domain from positive integers to all real numbers can turn a true claim into a false one.
+</Callout>
 
 ## The universal quantifier
 
-$\forall x\, P(x)$, read "for all $x$, $P(x)$", is true when $P(x)$ holds for **every** $x$ in the domain. It's a giant $\land$: on the domain $\{1, 2, 3\}$ it means $P(1) \land P(2) \land P(3)$.
+A **quantifier** tells you how many elements in the domain satisfy a predicate.
 
-To show it's **false**, you need one **counterexample**: a single $x$ where $P(x)$ fails. To show it's true, you have to cover every $x$, which for an infinite domain takes a [proof](/courses/discrete-mathematics/direct-and-indirect-proof).
+The **universal quantifier** says a predicate is true for *every* element in the domain. We write $\forall x\, P(x)$, read "for all $x$, $P(x)$." It acts like a giant $\land$: on the domain $\{1, 2, 3\}$, $\forall x\, P(x)$ means $P(1) \land P(2) \land P(3)$.
+
+- With $P(x)$ = "$x > 0$" on $\{1, 2, 3\}$: $P(1)$, $P(2)$ and $P(3)$ are all true, so $T \land T \land T = T$.
+- With $E(x)$ = "$x$ is even" on $\{1, 2, 3\}$: $E(1)$ is false, so $F \land T \land F = F$.
+
+To show $\forall x\, P(x)$ is *false*, you only need one **counterexample**: a single $x$ where $P(x)$ fails (above, $x = 1$). To show it is true, you have to cover every $x$ in the domain, which for an infinite domain takes a [proof](/courses/discrete-mathematics/direct-and-indirect-proof).
 
 ## The existential quantifier
 
-$\exists x\, P(x)$, read "there exists an $x$ such that $P(x)$", is true when $P(x)$ holds for **at least one** $x$. It's a giant $\lor$: $P(1) \lor P(2) \lor P(3)$.
+The **existential quantifier** says a predicate is true for *at least one* element in the domain. We write $\exists x\, P(x)$, read "there exists an $x$ such that $P(x)$." It acts like a giant $\lor$: on $\{1, 2, 3\}$, $\exists x\, P(x)$ means $P(1) \lor P(2) \lor P(3)$.
 
-To show it's true, you need one **witness**. To show it's false, you have to rule out every $x$.
+- With $E(x)$ = "$x$ is even" on $\{1, 2, 3\}$: $E(2)$ is true, so $F \lor T \lor F = T$.
+- With $G(x)$ = "$x > 5$" on $\{1, 2, 3\}$: $G(1)$, $G(2)$ and $G(3)$ are all false, so $F \lor F \lor F = F$.
 
-In the lab below, the domain is $\{1, \dots, 12\}$. Green tiles make the predicate true, orange ones make it false, and the tile with a ring is the one that decides the answer: the counterexample for $\forall$, or the witness for $\exists$.
+To show $\exists x\, P(x)$ is *true*, you need one **witness**: a single $x$ that satisfies $P(x)$ (above, $x = 2$). To show it is false, you have to rule out every $x$ in the domain.
+
+### Free and bound variables
+
+In Lesson 1 you saw that "$x > 3$" is not a proposition because it depends on $x$. Why does $\forall x\, (x > 3)$ over the domain $\{1, \dots, 12\}$ count as a proposition even though the letter $x$ is still on the page?
+
+Because the quantifier $\forall x$ captures $x$. Any variable controlled by $\forall$ or $\exists$ is a **bound variable**, like a local loop variable that loops through every value in the domain. Once every variable is bound and the domain is fixed, the statement has a definite truth value and becomes a proposition. Any variable left outside a quantifier stays a free variable: in $\forall x\, (x > y)$, $x$ is bound and $y$ is free, so the whole expression is still a predicate in $y$ (true when $y = 0$ over positive integers, false when $y = 5$).
+
+Pick a quantifier, a predicate, and optionally `negate` over the domain $\{1, \dots, 12\}$ below.
 
 <QuantifierLab />
 
-Try **∀** with **x > 12**: false, because 1 is a counterexample. Now **∃** with **x > 12**: also false, since there is no witness. Both answers would change if the domain were $\{1, \dots, 20\}$. A quantified statement means nothing until you know its domain.
+Try "∀" with "x > 12": false, because 1 is a counterexample. Try "∃" with "x > 12": also false, since there is no witness. Both answers would change if the domain were $\{1, \dots, 20\}$. A quantified statement means nothing until you know its domain.
 
 Python has both quantifiers built in, as `all()` and `any()`:
 
@@ -43,11 +65,22 @@ print(all(x > 100 for x in []))  # True
 print(any(x > 100 for x in []))  # False
 ```
 
-That last pair is the [vacuous truth](/courses/discrete-mathematics/propositions-and-connectives#implication-the-one-that-trips-everyone-up) from the first lesson again: with no elements, there's nothing to break a "for all."
+That last pair is the [vacuous truth](/courses/discrete-mathematics/propositions-and-connectives#implication-the-one-that-trips-everyone-up) from the first lesson again, and it also matches the [identity laws](/courses/discrete-mathematics/equivalence-and-laws#the-laws) from the second: `all()` combines elements with $\land$, which starts at $T$ (so an empty list never fails), while `any()` combines with $\lor$, which starts at $F$ (so an empty list has no element to make it true).
+
+### Pairing quantifiers with connectives
+
+When translating English into quantifiers over a broad domain like all integers, $\forall$ usually pairs with $\to$, while $\exists$ pairs with $\land$.
+
+- "Every prime greater than 2 is odd" is $\forall x\, ((\text{Prime}(x) \land x > 2) \to \text{Odd}(x))$. It filters down to primes above 2 with $\to$, because the claim says nothing about non-primes.
+- "Some prime is even" is $\exists x\, (\text{Prime}(x) \land \text{Even}(x))$. Here both conditions must hold for the same witness ($x = 2$).
+
+<Callout tone="orange" label="Use → with ∀, and ∧ with ∃">
+Swapping those connectives breaks both statements. $\forall x\, (\text{Prime}(x) \land x > 2 \land \text{Odd}(x))$ over all integers falsely claims that *every* integer (including 4) is a prime above 2. Going the other way, $\exists x\, (\text{Prime}(x) \to \text{Even}(x))$ over all integers would be true even if no even prime existed, because $x = 4$ makes $\text{Prime}(4)$ false and the implication vacuously true.
+</Callout>
 
 ## Negating quantifiers
 
-What's the opposite of "every test passed"? Not "every test failed." It's "**some** test failed." Negation flips the quantifier and pushes the $\lnot$ inside:
+Saying "every test passed" is false means at least one test failed, rather than every test failed. Negation flips the quantifier and pushes the $\lnot$ inside:
 
 $$
 \lnot \forall x\, P(x) \;\equiv\; \exists x\, \lnot P(x)
@@ -55,31 +88,81 @@ $$
 \lnot \exists x\, P(x) \;\equiv\; \forall x\, \lnot P(x)
 $$
 
-These are [De Morgan's laws](/courses/discrete-mathematics/equivalence-and-laws#de-morgans-laws) for quantifiers. Since $\forall$ is a big $\land$ and $\exists$ a big $\lor$, negating swaps one for the other. Tick **negate** in the lab to watch it happen.
+You can derive both rules on a finite domain $\{1, 2, 3\}$ directly from [De Morgan's laws](/courses/discrete-mathematics/equivalence-and-laws#de-morgans-laws), because $\forall$ is a big $\land$ and $\exists$ is a big $\lor$:
+
+$$
+\begin{aligned}
+\lnot \forall x\, P(x)
+&\equiv \lnot(P(1) \land P(2) \land P(3)) \\
+&\equiv \lnot P(1) \lor \lnot P(2) \lor \lnot P(3) \\
+&\equiv \exists x\, \lnot P(x)
+\end{aligned}
+$$
+
+And the other way round:
+
+$$
+\begin{aligned}
+\lnot \exists x\, P(x)
+&\equiv \lnot(P(1) \lor P(2) \lor P(3)) \\
+&\equiv \lnot P(1) \land \lnot P(2) \land \lnot P(3) \\
+&\equiv \forall x\, \lnot P(x)
+\end{aligned}
+$$
+
+You can check that in the lab above by ticking `negate`.
+
+When a universal claim uses an implication, negating it combines quantifier negation with the rule $\lnot(A \to B) \equiv A \land \lnot B$ from the previous lesson. Negate "every active user has a verified email", $\forall x\, (A(x) \to V(x))$:
+
+$$
+\begin{aligned}
+\lnot\, \forall x\, (A(x) \to V(x))
+&\equiv \exists x\, \lnot(A(x) \to V(x)) && \text{negate } \forall \\
+&\equiv \exists x\, \lnot(\lnot A(x) \lor V(x)) && \text{implication as or} \\
+&\equiv \exists x\, (A(x) \land \lnot V(x)) && \text{De Morgan and double negation}
+\end{aligned}
+$$
+
+That reads: "some active user does not have a verified email."
 
 <Callout tone="orange" label="The negation of all is not none">
-"Not all students passed" does not mean "no student passed." It means at least one failed. When you negate a statement with "all" or "every," the result starts with "some" or "there is."
+"Not all students passed" means at least one failed, never "no student passed." When you negate a statement with "all" or "every," the result starts with "some" or "there is."
 </Callout>
 
 ## Nested quantifiers
 
-Quantifiers can stack, and then **order matters**. Take the domain of people and $L(x, y)$: "$x$ loves $y$."
+Quantifiers can stack, and when $\forall$ and $\exists$ are mixed, order matters. Think of nested quantifiers like nested loops: the outer loop picks its variable first, so the inner variable can depend on it. (You can swap two adjacent quantifiers of the *same* kind, $\forall x\, \forall y$ or $\exists x\, \exists y$, because both test every pair $(x, y)$.)
 
-- $\forall x\, \exists y\, L(x, y)$: everyone loves somebody. Each person can pick a different $y$.
-- $\exists y\, \forall x\, L(x, y)$: there is one person whom everybody loves.
+Take the domain of people and $L(x, y)$: "$x$ loves $y$."
 
-The second is much stronger. The difference shows up in real definitions. "For every request there is a server that can handle it" allows a different server per request. "There is a server that can handle every request" says one server does it all.
+- $\forall x\, \exists y\, L(x, y)$: for every $x$, there is some $y$ such that $x$ loves $y$ ("everyone loves somebody"). The inner $y$ is chosen *after* $x$, so each person can pick a different $y$.
+- $\exists y\, \forall x\, L(x, y)$: there is one $y$ such that for every $x$, $x$ loves $y$ ("there is one person whom everybody loves"). Here $y$ is chosen *first*, so that single $y$ has to work for every $x$.
 
-To negate a nested statement, flip each quantifier from the outside in:
+The second claim is stronger: whenever one single person is loved by everybody ($\exists y\, \forall x\, L(x, y)$), everyone automatically has someone they love ($\forall x\, \exists y\, L(x, y)$), while the reverse can fail. Try the same swap with numbers over the integers:
+
+- $\forall x\, \exists y\, (x + y = 0)$ is true. Given any integer $x$, choose $y = -x$, which depends on $x$; then $x + (-x) = 0$.
+- $\exists y\, \forall x\, (x + y = 0)$ is false. Pick any fixed candidate $y$; then $x = 1 - y$ is a counterexample because $x + y = (1 - y) + y = 1 \neq 0$.
+
+The difference shows up in real specifications. "For every request there is a server that can handle it" ($\forall r\, \exists s$) allows a different server per request. "There is a server that can handle every request" ($\exists s\, \forall r$) says one server handles all of them.
+
+To negate a nested statement, flip each quantifier one at a time from the outside in:
 
 $$
-\lnot\, \forall x\, \exists y\, L(x, y) \;\equiv\; \exists x\, \forall y\, \lnot L(x, y)
+\begin{aligned}
+\lnot\, \forall x\, \exists y\, L(x, y)
+&\equiv \exists x\, \lnot(\exists y\, L(x, y)) && \text{negate outer } \forall \\
+&\equiv \exists x\, \forall y\, \lnot L(x, y) && \text{negate inner } \exists
+\end{aligned}
 $$
 
 "It's not true that everyone loves somebody" means "someone loves nobody."
 
-<Callout tone="sky" label="Where you'll see these next">
-The definition of [Big-O](/courses/algorithm-design-and-analysis/counting-steps) is a nested quantifier: $f \in O(g)$ means $\exists c\, \exists n_0\, \forall n \ge n_0:\ f(n) \le c\,g(n)$. Reading it left to right: there are constants such that, from some point on, $f$ never exceeds a fixed multiple of $g$.
+<Callout tone="orange" label="Order matters and every quantifier flips">
+Two traps show up together here. First, never swap $\forall x\, \exists y$ with $\exists y\, \forall x$: changing who goes outside changes whether $y$ can vary with $x$. Second, when negating a nested statement, flip *every* quantifier as $\lnot$ moves past it: $\lnot \forall x\, \exists y$ becomes $\exists x\, \forall y$, not $\exists x\, \exists y$.
+</Callout>
+
+<Callout tone="violet" label="Why nested order shows up in algorithms">
+When you study [Big-O](/courses/algorithm-design-and-analysis/counting-steps#the-three-notations), you will see a nested quantifier: saying an algorithm's cost $f(n)$ is bounded by $c \cdot g(n)$ from some point $n_0$ onward means $\exists c\, \exists n_0\, \forall n\, ((n \ge n_0) \to (f(n) \le c \cdot g(n)))$ (with $c > 0$). Because $\exists c$ and $\exists n_0$ sit outside $\forall n$, one fixed constant $c$ and one threshold $n_0$ must work for every $n$ from $n_0$ onward; you don't get to pick a bigger $c$ as $n$ grows.
 </Callout>
 
 ## Where you'll meet this
@@ -89,16 +172,80 @@ The definition of [Big-O](/courses/algorithm-design-and-analysis/counting-steps)
 `WHERE EXISTS (SELECT …)` is $\exists$. "Customers with no unpaid invoice" is $\lnot\exists$, written `NOT EXISTS`, which is the same as "every invoice is paid."
 </PracticalApplication>
 <PracticalApplication title="Array methods" tool="JavaScript, Java streams">
-`arr.every(p)` and `arr.some(p)` in JavaScript, `allMatch` and `anyMatch` in Java streams. `[].every(p)` returns `true`, for the reason above.
+JavaScript has `arr.every(p)` and `arr.some(p)`, and Java streams have `allMatch` and `anyMatch`. `[].every(p)` returns `true` for the vacuous-truth reason above.
 </PracticalApplication>
 <PracticalApplication title="Property-based testing" tool="Hypothesis, QuickCheck">
 You state a property "for all inputs," and the tool hunts for a counterexample. If it finds one, it shrinks it to the smallest failing input.
 </PracticalApplication>
 <PracticalApplication title="Type systems" tool="TypeScript generics">
-A generic function `<T>(x: T) => T` promises to work for all types $T$. That's a universal quantifier, and type checkers are built on logic of this kind.
+A generic function `<T>(x: T) => T` promises to work for all types $T$. That is a universal quantifier, and type checkers use rules like these.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+**1.** Let the domain be all students in a class. Write $S(x)$ for "$x$ submitted the assignment" and $P(x)$ for "$x$ passed the test."
+
+(a) Translate into quantifier logic: "Every student who submitted the assignment passed the test."
+
+(b) Translate into quantifier logic: "Some student submitted the assignment and did not pass the test."
+
+(c) Negate your formula from part (a) step by step until $\lnot$ sits only in front of predicates, and write the result in plain English.
+
+<ModelAnswer>
+**(a)** Universal claims filter with $\to$:
+
+$$
+\forall x\, (S(x) \to P(x))
+$$
+
+Using $\land$ instead would claim that every student in the class submitted the assignment and passed, which is not what the sentence says.
+
+**(b)** Existential claims combine properties with $\land$:
+
+$$
+\exists x\, (S(x) \land \lnot P(x))
+$$
+
+**(c)** Negate the formula from part (a) one step at a time:
+
+$$
+\begin{aligned}
+\lnot\, \forall x\, (S(x) \to P(x))
+&\equiv \exists x\, \lnot(S(x) \to P(x)) && \text{negate } \forall \\
+&\equiv \exists x\, \lnot(\lnot S(x) \lor P(x)) && \text{implication as or} \\
+&\equiv \exists x\, (\lnot\lnot S(x) \land \lnot P(x)) && \text{De Morgan} \\
+&\equiv \exists x\, (S(x) \land \lnot P(x)) && \text{double negation}
+\end{aligned}
+$$
+
+In plain English: "Some student submitted the assignment and did not pass the test," which matches part (b).
+</ModelAnswer>
+
+**2.** Let the domain for both $x$ and $y$ be the integers $\mathbb{Z} = \{\dots, -2, -1, 0, 1, 2, \dots\}$. Decide whether each statement is true or false, and prove your answer with a witness rule or a counterexample.
+
+(a) $\forall x\, \exists y\, (x + y > 0)$
+
+(b) $\exists y\, \forall x\, (x + y > 0)$
+
+<ModelAnswer>
+**(a) True.** The outer quantifier picks $x$ first, so $y$ can depend on $x$. Given any integer $x$, choose the witness $y = 1 - x$, which is also an integer. Then:
+
+$$
+x + y = x + (1 - x) = 1 > 0.
+$$
+
+Because such an integer $y$ exists for every $x$, the statement holds.
+
+**(b) False.** Here a single fixed integer $y$ must be chosen before $x$ and work for every integer $x$. Take any fixed candidate $y \in \mathbb{Z}$, and choose the counterexample $x = -y$ (which is in $\mathbb{Z}$). Then:
+
+$$
+x + y = (-y) + y = 0,
+$$
+
+which is not greater than $0$. Since every candidate $y$ has a counterexample $x = -y$, the statement is false.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-Predicates, the two quantifiers, how to prove or refute each with a single element, and how negation flips them. The [quiz](/courses/discrete-mathematics/logic-quiz) checks this module before sets build on it.
+You now have predicates, domains, free and bound variables, the two quantifiers, and the rules for negating and nesting them. The [quiz](/courses/discrete-mathematics/logic-quiz) checks this module before sets build on it.
 </Callout>

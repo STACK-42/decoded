@@ -115,7 +115,7 @@ Every example in this lesson is built the same way. Once you see the pattern, a 
 ## Examples of dynamic programming algorithms
 
 - the coin-row problem,
-- computing binomial coefficients,
+- computing [binomial coefficients](/courses/discrete-mathematics/permutations-and-combinations#combinations),
 - coin collection by a robot,
 - the longest common subsequence (LCS),
 - some instances of difficult discrete [optimization problems](/courses/advanced-algorithms/greedy-algorithms#optimization-problems), like the **0-1 knapsack** problem.
@@ -197,7 +197,7 @@ $C(n, k)$ is also the number of ways to choose $k$ elements from an $n$-element 
 
 **Why not use the formula $\frac{n!}{k!\,(n-k)!}$?** Because the factorials get huge long before the answer does. $C(30, 15) = 155{,}117{,}520$ fits easily in a 32-bit integer, but $30!$ has 33 digits, and even $21!$ is too big for a 64-bit integer. The DP only ever adds numbers no bigger than the answer.
 
-**Recurrence.** Fix the last element, $n$, and split the $k$-element subsets into two groups:
+**Recurrence.** Fix the last element, $n$, and split the $k$-element [subsets](/courses/discrete-mathematics/sets#subsets) into two groups:
 
 - **those without the last element**: all $k$ elements come from the first $n - 1$, so there are $C(n-1, k)$ of these,
 - **those with the last element**: the other $k-1$ come from the first $n-1$, so there are $C(n-1, k-1)$.
@@ -353,7 +353,7 @@ Given $n$ items with
 
 and a knapsack of **capacity** $W$, find the most valuable subset of the items that fits into the knapsack. "0-1" means each item is either taken whole (1) or left (0). You can't take half of one.
 
-**Why not try every subset?** $n$ items have $2^n$ subsets. Four items give 16, which is fine. Forty items give over a trillion.
+**Why not try every subset?** $n$ items have [$2^n$ subsets](/courses/discrete-mathematics/sets#power-sets). Four items give 16, which is fine. Forty items give over a trillion.
 
 **The subproblem.** Consider the smaller instance made of the **first $i$ items** and a knapsack of capacity $j$ (with $j \le W$). Let $V[i, j]$ be the optimal value of that instance. The answer we want is $V[n, W]$.
 

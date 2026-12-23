@@ -615,7 +615,7 @@ $$\text{Cycles}_{\text{scalar}} = 2048 + 1024 = 3,072\text{ clock cycles}$$
 **Part 2: SIMD execution with branch divergence:**
 
 - Total 16-element vectors = $1,024 / 16 = 64$ vectors.
-- Probability that all 16 elements in a vector are $> 0.5\text{f}$:
+- Probability that all 16 elements in a vector are $> 0.5\text{f}$ (treating pixels as [independent](/courses/discrete-mathematics/probability-and-expectation#independence)):
   $$P(\text{all Path A}) = (0.5)^{16} \approx 0.000015\ (0.0015\%)$$
 - Probability that all 16 elements are $\le 0.5\text{f}$:
   $$P(\text{all Path B}) = (0.5)^{16} \approx 0.000015\ (0.0015\%)$$

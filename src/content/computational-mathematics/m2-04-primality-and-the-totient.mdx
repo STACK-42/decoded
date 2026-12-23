@@ -52,7 +52,7 @@ print(math.factorial(13 - 1) % 13 - 13)  # -1
 </CodeTabs>
 
 <Callout tone="orange" label="Beautiful, and useless in practice">
-Wilson's theorem is an exact test, but you'd have to compute a factorial. MATLAB's `factorial` is only exact up to $21!$ because it uses doubles, and even exact arithmetic would take far too long for large $n$.
+Wilson's theorem is an exact test, but you'd have to compute a [factorial](/courses/discrete-mathematics/permutations-and-combinations#permutations). MATLAB's `factorial` is only exact up to $21!$ because it uses doubles, and even exact arithmetic would take far too long for large $n$.
 </Callout>
 
 ## Fermat's Little Theorem
@@ -109,7 +109,7 @@ print(pow(2, 560, 561))  # 1
 
 If $a^{n-1} \not\equiv 1 \pmod n$, then $n$ is composite. The converse does not always hold. Rare composite integers called Carmichael numbers, such as 561, pass this test for every coprime base $a$. For that reason, cryptographic tools use the stronger Miller-Rabin test.
 
-Miller-Rabin is a **randomised** primality test. It selects random bases, and a composite number passes a single round with probability at most $1/4$. Forty [independent](/courses/discrete-mathematics/probability-and-expectation#independence) rounds reduce the error probability below $2^{-80}$, which is less likely than an undetected hardware fault. Machine learning employs a similar trade-off. **Stochastic gradient descent** evaluates gradients on small random minibatches instead of full datasets. While individual gradients carry variance, updates compute thousands of times faster, and noise cancels out across iterations.
+Miller-Rabin is a **randomised** primality test. It selects random bases, and a composite number passes a single round with [probability](/courses/discrete-mathematics/probability-and-expectation#sample-spaces-and-events) at most $1/4$. Forty [independent](/courses/discrete-mathematics/probability-and-expectation#independence) rounds reduce the error probability below $2^{-80}$, which is less likely than an undetected hardware fault. Machine learning employs a similar trade-off. **Stochastic gradient descent** evaluates gradients on small random minibatches instead of full datasets. While individual gradients carry variance, updates compute thousands of times faster, and noise cancels out across iterations.
 
 ## Euler's totient function
 

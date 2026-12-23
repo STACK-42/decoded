@@ -25,7 +25,7 @@ Suppose $hash(k_1) = i = hash(k_2)$, where $k_1$ and $k_2$ are different keys fo
 
 1. Simple to implement.
 2. The table **never fills up**: you can always add another element to a chain.
-3. Less sensitive to the hash function and the load factor.
+3. Less sensitive to the hash function and the [load factor](/courses/discrete-mathematics/probability-and-expectation#linearity-of-expectation).
 4. Good when you don't know how many keys will be inserted or deleted, or how often.
 
 **Disadvantages:**
@@ -37,7 +37,7 @@ Suppose $hash(k_1) = i = hash(k_2)$, where $k_1$ and $k_2$ are different keys fo
 
 ### Analysis: the load factor
 
-Assume **simple uniform hashing**: each key is equally likely to hash to any of the $m$ slots. If $n$ keys are stored, the probability that a key lands in any particular slot is $\frac{1}{m}$, so the **expected length of a chain** is
+Assume **simple uniform hashing**: each key is equally likely to hash to any of the $m$ slots. If $n$ keys are stored, the [probability](/courses/discrete-mathematics/probability-and-expectation#sample-spaces-and-events) that a key lands in any particular slot is $\frac{1}{m}$, so the **expected length of a chain** is
 
 $$
 \alpha = \frac{n}{m} \qquad \text{the load factor of the hash table}
@@ -110,7 +110,7 @@ $$
 h : U \times \{0, 1, \dots, m-1\} \to \{0, 1, \dots, m-1\}
 $$
 
-For every key $k$, the probe sequence $\langle h(k, 0), h(k, 1), \dots, h(k, m-1) \rangle$ should be a **permutation** of $\{0, 1, \dots, m-1\}$. That way every slot eventually gets tried.
+For every key $k$, the probe sequence $\langle h(k, 0), h(k, 1), \dots, h(k, m-1) \rangle$ should be a **[permutation](/courses/discrete-mathematics/permutations-and-combinations#permutations)** of $\{0, 1, \dots, m-1\}$. That way every slot eventually gets tried.
 
 ### The three operations
 

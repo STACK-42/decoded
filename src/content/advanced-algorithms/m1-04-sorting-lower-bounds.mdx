@@ -20,7 +20,7 @@ A decision tree draws every comparison an algorithm *could* make.
 - Each **internal node** is labelled $i{:}j$ for $i, j \in \{1, 2, \dots, n\}$, meaning "compare $a_i$ with $a_j$".
 - The **left** subtree shows the comparisons that come next if $a_i \le a_j$.
 - The **right** subtree shows the comparisons that come next if $a_i \ge a_j$.
-- Each **leaf** holds a permutation $\langle \pi(1), \pi(2), \dots, \pi(n) \rangle$, meaning the ordering $a_{\pi(1)} \le a_{\pi(2)} \le \dots \le a_{\pi(n)}$ has been established.
+- Each **leaf** holds a [permutation](/courses/discrete-mathematics/permutations-and-combinations#permutations) $\langle \pi(1), \pi(2), \dots, \pi(n) \rangle$, meaning the ordering $a_{\pi(1)} \le a_{\pi(2)} \le \dots \le a_{\pi(n)}$ has been established.
 
 Here's the tree for sorting three numbers. The lecture's example is $\langle a_1, a_2, a_3 \rangle = \langle 9, 4, 6 \rangle$: $9 \ge 4$ (go right), $9 \ge 6$ (go right), $4 \le 6$ (go left). That reaches $\langle 2, 3, 1 \rangle$, meaning $a_2 \le a_3 \le a_1$, which is $4 \le 6 \le 9$.
 

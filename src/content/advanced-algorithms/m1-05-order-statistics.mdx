@@ -71,7 +71,7 @@ That's **worse than sorting!**
 
 ## Analysis of expected time
 
-The analysis follows the one for randomized quicksort, but it's a little different. Let $T(n)$ be the random variable for the running time of RAND-SELECT on an input of size $n$, assuming the random numbers are independent.
+The analysis follows the one for randomized quicksort, but it's a little different. Let $T(n)$ be the random variable for the running time of RAND-SELECT on an input of size $n$, assuming the random numbers are [independent](/courses/discrete-mathematics/probability-and-expectation#independence).
 
 For $k = 0, 1, \dots, n-1$, define the [indicator random variable](/courses/discrete-mathematics/probability-and-expectation#random-variables-and-expectation)
 
@@ -97,6 +97,8 @@ T(\max\{n-1, 0\}) + \Theta(n) & \text{if } n-1 : 0 \text{ split}
 $$
 
 ### Calculating the expectation
+
+Take expectations of both sides using [linearity of expectation](/courses/discrete-mathematics/probability-and-expectation#linearity-of-expectation):
 
 $$
 \begin{aligned}

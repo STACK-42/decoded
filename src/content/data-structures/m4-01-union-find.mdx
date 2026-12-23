@@ -7,7 +7,7 @@ Are these two computers on the same network? Are these two [pixels](/courses/com
 
 ## The interface
 
-A **disjoint-set** structure (also called **union-find**) keeps $n$ elements split into groups that never overlap:
+A **[disjoint](/courses/discrete-mathematics/sets#set-operations)-set** structure (also called **union-find**) keeps $n$ elements split into groups that never overlap:
 
 - **find(x)**: which group is x in? Returns a representative element that names the group.
 - **union(x, y)**: merge x's group and y's group into one.
@@ -16,7 +16,7 @@ Two elements are in the same group exactly when `find(x) == find(y)`. "Is in the
 
 ## A forest in an array
 
-Store each group as a tree pointing **upwards**: every element has a **parent**, and the root, whose parent is itself, is the group's representative. The whole structure is one array, `parent[x]`.
+Store each group as a [tree](/courses/discrete-mathematics/trees#what-a-tree-is) pointing **upwards**: every element has a **parent**, and the root, whose parent is itself, is the group's representative. The whole structure is one array, `parent[x]`.
 
 - **find(x)** follows parents up to the root.
 - **union(x, y)** finds both roots and makes one the parent of the other.

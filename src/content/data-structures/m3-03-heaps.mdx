@@ -19,12 +19,12 @@ A sorted array would make pop O(1) but push O(n). An unsorted one makes push O(1
 
 A **binary min-heap** is a binary tree with two properties:
 
-1. **Shape**: it's **complete**: every level is full except possibly the last, which fills from the left.
+1. **Shape**: it's **[complete](/courses/discrete-mathematics/trees#rooted-trees)**: every level is full except possibly the last, which fills from the left.
 2. **Order**: every parent is **≤ its children**.
 
 That's much weaker than a [search tree's](/courses/data-structures/binary-search-trees#the-ordering-rule) rule. Siblings can be in any order, and the tree isn't sorted. But the smallest item is always at the root.
 
-Because the tree is complete, it needs no pointers at all. Number the nodes level by level and store them in an array: the children of index $i$ are at $2i + 1$ and $2i + 2$, and its parent is at $\lfloor (i - 1) / 2 \rfloor$.
+Because the tree is complete, it needs no pointers at all. Number the nodes level by level and store them in an array: the children of index $i$ are at $2i + 1$ and $2i + 2$, and its parent is at $\lfloor (i - 1) / 2 \rfloor$ (the [floor](/courses/discrete-mathematics/functions#two-functions-youll-see-everywhere) of $(i - 1)/2$).
 
 ## Push and pop
 

@@ -45,7 +45,7 @@ PARTITION(A, p, q)          ⊳ A[p . . q]
 The running time is $\Theta(n)$ for $n$ elements: one pass of `j` from left to right.
 
 <Callout tone="violet" label="The invariant">
-While the loop runs, the subarray always looks like this:
+While the loop runs, the [invariant](/courses/discrete-mathematics/loop-invariants#what-a-loop-invariant-is) holds, so the subarray always looks like this:
 
 $$
 \underset{p}{\boxed{x}}\;\underbrace{\boxed{\;\le x\;}}_{p+1\,..\,i}\;\underbrace{\boxed{\;\ge x\;}}_{i+1\,..\,j-1}\;\underbrace{\boxed{\;\;?\;\;}}_{j\,..\,q}
@@ -190,7 +190,7 @@ An adversary who hands you a sorted array can no longer hurt you. They'd have to
 
 ## Randomized quicksort analysis
 
-Let $T(n)$ be the **random variable** for the running time of randomized quicksort on an input of size $n$, assuming the random numbers are independent.
+Let $T(n)$ be the **random variable** for the running time of randomized quicksort on an input of size $n$, assuming the random numbers are [independent](/courses/discrete-mathematics/probability-and-expectation#independence).
 
 For $k = 0, 1, \dots, n-1$, define the [**indicator random variable**](/courses/discrete-mathematics/probability-and-expectation#random-variables-and-expectation)
 
@@ -219,7 +219,7 @@ $$
 
 ### Calculating the expectation
 
-Take expectations of both sides, one step at a time:
+Take expectations of both sides, one step at a time, using [linearity of expectation](/courses/discrete-mathematics/probability-and-expectation#linearity-of-expectation):
 
 $$
 \begin{aligned}

@@ -182,7 +182,7 @@ $$
 T(n) > 2\,T(n-2) > 2 \cdot 2\,T(n-4) > \dots > \underbrace{2 \cdot 2 \cdots 2}_{n/2 \text{ times}}\, T(0)
 $$
 
-Since $T(0) = 1$, this gives $T(n) > 2^{n/2}$ (you can prove it properly by induction). That's **exponential**.
+Since $T(0) = 1$, this gives $T(n) > 2^{n/2}$ (you can prove it properly by [induction](/courses/discrete-mathematics/induction#the-domino-idea)). That's **exponential**.
 
 The fix is to keep each term in an array, so every term is computed exactly once:
 

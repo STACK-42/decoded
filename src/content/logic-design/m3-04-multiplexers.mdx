@@ -76,7 +76,7 @@ A multiplexer can serve as a **universal function generator**. Any combinational
 
 For an arbitrary Boolean function of $n$ variables:
 1. Connect the $n$ Boolean variables directly to the $n$ select lines $S_{n-1}, \dots, S_0$.
-2. The $2^n$ data inputs ($I_0, \dots, I_{2^n-1}$) correspond one-to-one with the $2^n$ [minterms](/courses/logic-design/sop-and-pos#canonical-representations-minterms-and-maxterms) of the truth table.
+2. The $2^n$ data inputs ($I_0, \dots, I_{2^n-1}$) correspond [one-to-one](/courses/discrete-mathematics/functions#three-properties) with the $2^n$ [minterms](/courses/logic-design/sop-and-pos#canonical-representations-minterms-and-maxterms) of the [truth table](/courses/discrete-mathematics/propositions-and-connectives#truth-tables).
 3. If minterm $m_k$ produces a 1 in the function's truth table, tie data input $I_k$ to logic HIGH ($V_{CC}$).
 4. If minterm $m_k$ produces a 0, tie data input $I_k$ to logic LOW (GND).
 
