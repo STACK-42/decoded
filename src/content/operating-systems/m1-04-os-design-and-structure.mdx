@@ -3,7 +3,7 @@ import { OsStructures, BootSequence } from "@/components/mdx/OsVisualizers";
 
 # System Programs, OS Design and Structure
 
-Last lesson was about what an OS *offers*. This one is about how an OS is *built*: the system programs that ship with it, the goals its designers balance, the different ways to organize millions of lines of [kernel](/courses/operating-systems/what-an-os-does#so-what-exactly-counts-as-the-os) code, and finally how all of it gets started when you press the power button.
+An empty [kernel](/courses/operating-systems/what-an-os-does#so-what-exactly-counts-as-the-os) cannot compile code, list files, or show you what is hogging the CPU. Even inside the kernel itself, organizing millions of lines of OS code without turning it into an unmaintainable tangle is a hard engineering problem. This lesson covers the **system programs** that ship with the OS, the design goals its builders balance, the main ways to structure a kernel, and how the machine boots from power-on.
 
 ## System programs
 
@@ -20,16 +20,16 @@ They fall into these categories:
 | **Status information** | some ask the system for simple info: date, time, free memory, disk space, number of users. Others give detailed **performance**, **logging** and **debugging** information. They format and print the output to the terminal or other devices. Some systems keep a **registry** to store and retrieve configuration information |
 | **File modification** | **text editors** to create and modify files, and special commands to **search** file contents or **transform** the text |
 | **Programming-language support** | **compilers**, **assemblers**, **debuggers** and **interpreters** |
-| **Program loading and execution** | **absolute loaders**, **relocatable loaders**, **linkage editors** and **overlay loaders**, plus debugging systems for high-level and machine language |
+| **Program loading and execution** | **absolute loaders** (fixed address), **relocatable loaders** (any free address), **linkage editors** (combining compiled modules), and **overlay loaders** (swapping program parts in and out of small memory), plus debugging systems for high-level and machine language |
 | **Communications** | create **virtual connections** among processes, users and computer systems |
 | **Background services** | see below |
 
 ### Background services
 
-- They **launch at boot time**. Some run only during startup and then stop. Others run **from boot to shutdown**.
-- They provide things like **disk checking**, **process scheduling**, **error logging** and **printing**.
+- They **launch at boot time**. Some run only during startup and then stop; others run **from boot to shutdown**.
+- They handle tasks such as **disk checking**, **process scheduling**, **error logging**, and **printing**.
 - They run in **user context**, not kernel context.
-- They're known as **services**, **subsystems** or **daemons**.
+- They are known as **services**, **subsystems**, or **daemons** (background processes that wait for requests without a user window).
 
 ### Application programs
 
@@ -106,13 +106,13 @@ A general-purpose OS is a **very large program**. There are several ways to stru
 1. **System programs.**
 2. **The kernel**: everything **below the system-call interface** and **above the physical hardware**. It provides the file system, CPU scheduling, memory management and other OS functions. That's a **large number of functions for one level**.
 
-Traditional UNIX is **beyond simple, but not fully layered**. We call a big kernel like this **monolithic**.
+Traditional UNIX is **more structured than MS-DOS, but not cleanly layered**. We call a single large kernel that keeps all OS services inside kernel space **monolithic**.
 
 ### Layered approach
 
 - The OS is divided into a number of **layers (levels)**, each built **on top of lower layers**.
 - The **bottom layer (layer 0)** is the **hardware**. The **highest (layer N)** is the **user interface**.
-- With **modularity**, layers are chosen so that each one uses the functions and services of **only lower-level layers**.
+- With **modularity**, layers are chosen so that each one uses the functions and services of **only lower-level layers** (typically just the layer directly below it).
 
 ### Microkernel
 
@@ -130,11 +130,15 @@ Traditional UNIX is **beyond simple, but not fully layered**. We call a big kern
 
 **Detriment:** the **performance overhead** of communication between user space and kernel space.
 
+<Callout tone="orange" label="Common mistake: assuming microkernels are faster">
+Because a microkernel is smaller, students often expect it to run faster than a monolithic kernel. In practice, moving drivers and file systems into user space forces every request between them to go through **message passing** across the kernel boundary, which adds overhead compared to direct function calls inside one kernel.
+</Callout>
+
 ### Modules
 
 **Most modern operating systems** implement **loadable kernel modules**:
 
-- they use an **object-oriented** approach,
+- they use an **[object-oriented](/courses/advanced-software-engineering/lab-1-oop-and-uml#1-oop-revision)** approach,
 - each core component is **separate**,
 - each talks to the others over **known interfaces**,
 - each is **loadable as needed** within the kernel.
@@ -146,8 +150,8 @@ Overall it's **similar to layers but more flexible**. Linux and Solaris work thi
 **Most modern OSs are not one pure model.** A hybrid combines several approaches to balance **performance, security and usability**:
 
 - **Linux and Solaris** kernels run in kernel address space, so they're **monolithic**, plus **modular** for dynamic loading of functionality.
-- **Windows** is mostly **monolithic**, plus **microkernel** ideas for different subsystem personalities.
-- **Apple macOS** is hybrid and **layered**: the **Aqua** UI plus the **Cocoa** programming environment, and below them a kernel made of the **Mach microkernel** and **BSD UNIX** parts, plus the **I/O kit** and dynamically loadable modules called **kernel extensions**.
+- **Windows** is mostly **monolithic**, plus **microkernel** ideas for different **subsystem personalities** (compatibility layers such as Win32 and POSIX).
+- **Apple macOS** is hybrid and **layered**: the **Aqua** UI plus the **Cocoa** programming environment, and below them a kernel made of the **Mach microkernel** and **BSD UNIX** parts, plus the **I/O kit** (Apple's object-oriented device-driver framework) and dynamically loadable modules called **kernel extensions**.
 
 Click through all six designs. On the microkernel, watch a single request bounce through the kernel as messages:
 
@@ -169,10 +173,10 @@ Click through all six designs. On the microkernel, watch a single request bounce
 
 - It has a **stack similar to iOS**.
 - It's based on a **modified Linux kernel**, which provides process, memory and device-driver management, and **adds power management**.
-- The **runtime environment** includes a core set of libraries and the **Dalvik virtual machine**.
-  - Apps are written in **Java plus the Android API**.
+- The **runtime environment** includes a core set of libraries and the **Dalvik virtual machine** (later replaced by ART in modern Android).
+  - Apps are written in **Java** (or Kotlin) **plus the Android API**.
   - Java class files are compiled to Java bytecode, then translated to an executable that runs in the Dalvik VM.
-- **Libraries** include frameworks for the web browser (**WebKit**), database (**SQLite**), multimedia, and a smaller **libc**.
+- **Libraries** include frameworks for the web browser (**WebKit**), database (**SQLite**), multimedia, and a smaller **libc** (the standard C library).
 
 From top to bottom: **applications → application framework → libraries + Android runtime → Linux kernel**.
 
@@ -186,8 +190,8 @@ From top to bottom: **applications → application framework → libraries + And
 
 Beyond crashes, **performance tuning** can make the system faster:
 
-- **Trace listings** record activities for later analysis.
-- **Profiling** periodically **samples the instruction pointer** to look for statistical trends: where does the CPU spend its time?
+- **Trace listings** record OS and program events in order so engineers can inspect what happened.
+- **Profiling** periodically **samples the [instruction pointer](/courses/computer-organization/inside-the-cpu#the-registers-that-matter-most)** (the register holding the next instruction address) to spot statistical trends showing where the CPU spends its time.
 
 ### Performance tuning
 
@@ -204,10 +208,10 @@ OSs are designed to run on **any of a class of machines**. So each system must b
 ## System boot
 
 - When power is turned on, **execution starts at a fixed memory location**.
-- **Firmware ROM** holds the initial boot code.
+- **Firmware [ROM](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip)** holds the initial boot code.
 - The OS must be **made available to the hardware** so the hardware can start it.
-  - A small piece of code, the **bootstrap loader**, stored in **ROM or EEPROM**, **locates the kernel, loads it into memory and starts it**.
-  - Sometimes it's a **two-step process**: a **boot block** at a fixed location is loaded by the ROM code, and the boot block loads the bootstrap loader from disk.
+  - A small piece of code, the **bootstrap loader**, stored in **ROM or EEPROM**, **locates the kernel, loads it into memory, and starts it**.
+  - Sometimes it is a **two-step process**: ROM code loads a **boot block** from a fixed location on disk, and that boot block loads the full bootstrap loader from disk.
 - A common bootstrap loader, **GRUB**, lets you **select a kernel** from multiple disks, versions and kernel options.
 - The **kernel loads**, and the system is **running**.
 
@@ -323,6 +327,8 @@ Answer: the **bootstrap program** (also called the bootstrap loader). It finds t
 </ModelAnswer>
 
 
+### Part 2: Final exam questions
+
 <Quiz
   courseSlug="operating-systems"
   lessonSlug="os-design-and-structure"
@@ -362,7 +368,7 @@ Answer: the **bootstrap program** (also called the bootstrap loader). It finds t
       prompt: "(Final 2020, MCQ item 38) The initial program that is run when the computer is powered up is called",
       options: [{ id: "a", text: "Boot program" }, { id: "b", text: "Boot loader" }, { id: "c", text: "Initializer" }, { id: "d", text: "Bootstrap program" }],
       correctOptionId: "d",
-      explanation: "The bootstrap program runs first at power-up. (Our answer.)",
+      explanation: "\"Bootstrap program\" is the standard textbook name for the initial firmware program that runs at power-up (even though \"bootstrap loader\" and \"boot loader\" are often used informally). (Our answer.)",
     },
   ]}
 />
@@ -439,8 +445,6 @@ Answer: the **bootstrap program** (also called the bootstrap loader). It finds t
 
 Answer: **kernel**. The answer is written in on the printed 2018 paper.
 </ModelAnswer>
-
-### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"

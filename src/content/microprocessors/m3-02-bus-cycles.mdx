@@ -81,7 +81,7 @@ An external companion chip, the **bus controller (Intel 8288)**, monitors the CP
 Every x86 and x86-64 processor preserves backward compatibility with the original 8086 bus and execution model. A modern processor supports several operational modes:
 
 - **Real mode**: The chip powers up behaving like an original 8086, limited to 1 MB of physical memory with no memory protection and 16-bit registers. Firmware and bootloaders execute in real mode before transitioning to modern operating systems.
-- **Protected mode**: Introduced in the 80286 and expanded to 32 bits in the 80386, this mode introduces hardware memory paging, virtual memory, and four privilege levels (rings 0 through 3). The operating system isolates programs into private address spaces, preventing one faulty application from corrupting system memory.
+- **Protected mode**: Introduced in the 80286 and expanded to 32 bits in the 80386, this mode introduces hardware memory [paging](/courses/operating-systems/paging#the-idea), [virtual memory](/courses/operating-systems/virtual-memory#virtual-memory), and four [privilege levels](/courses/operating-systems/os-architecture-and-operations#dual-mode-operation) (rings 0 through 3). The operating system isolates programs into private address spaces, preventing one faulty application from corrupting system memory.
 - **Virtual-8086 mode**: A sub-mode of 32-bit protected mode that allows legacy real-mode software to run inside an isolated virtual machine container under a protected operating system.
 - **System management mode**: A high-privilege execution environment independent of the operating system, used by motherboard firmware to manage low-level hardware events such as thermal throttling, power states, and hardware security.
 

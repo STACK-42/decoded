@@ -120,7 +120,7 @@ You have to run **nine jobs**, with running times of 3, 5, 6, 10, 11, 14, 15, 18
 
 Time to completion: P2 finishes last, at $18 + 11 + 6 = 35$ minutes. Not bad, but we might be able to do better.
 
-**Greedy idea 2: shortest job first.** The short jobs go out first, and the long ones arrive at the end, when there's nothing left to balance them: P1 gets 3, 10, 15 (28), P2 gets 5, 11, 18 (34), and P3 gets 6, 14, 20 (40). That wasn't such a good idea: the time to completion is now $6 + 14 + 20 = 40$ minutes.
+**Greedy idea 2: [shortest job first](/courses/operating-systems/cpu-scheduling-basics#shortest-job-first-sjf).** The short jobs go out first, and the long ones arrive at the end, when there's nothing left to balance them: P1 gets 3, 10, 15 (28), P2 gets 5, 11, 18 (34), and P3 gets 6, 14, 20 (40). That wasn't such a good idea: the time to completion is now $6 + 14 + 20 = 40$ minutes.
 
 Note, though, that **the greedy algorithm itself is fast**. At each stage, all we had to do was pick the minimum or the maximum.
 
@@ -135,7 +135,7 @@ Better solutions do exist. Switch to **Best possible** above: 34 minutes.
 
 **How do we find such a solution?** One way is to try **all possible assignments** of jobs to processors. Unfortunately, that can take **exponential time**: $3^9 = 19{,}683$ assignments here, and $3^n$ in general. (It's actually an [NP-hard](/courses/advanced-algorithms/p-and-np#np-hard) problem. See the last module.)
 
-Longest-first is still useful. Ronald Graham proved in 1969 that it is never worse than about $\frac{4}{3}$ of the optimum, and here it's within one minute. When the exact answer is out of reach, a greedy rule with a proven bound like this is often the practical choice. Operating systems and cloud schedulers do this kind of load balancing all the time.
+Longest-first is still useful. Ronald Graham proved in 1969 that it is never worse than about $\frac{4}{3}$ of the optimum, and here it's within one minute. When the exact answer is out of reach, a greedy rule with a proven bound like this is often the practical choice. Operating systems and cloud schedulers do this kind of [load balancing](/courses/operating-systems/round-robin-and-beyond#load-balancing) all the time.
 
 ## The fractional knapsack
 

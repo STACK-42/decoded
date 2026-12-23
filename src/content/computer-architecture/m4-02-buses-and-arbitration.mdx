@@ -117,7 +117,7 @@ If two bus masters drive the address or data lines at the same time, the signals
 An arbitration scheme balances three primary design goals:
 
 1. **Priority**: Time-critical devices (like high-speed network interfaces or real-time video capture controllers with small buffers) must receive immediate bus access to prevent buffer overflow.
-2. **Fairness**: Low-priority devices (such as background CPU processing) must not be starved of bus access indefinitely. **Starvation** is the condition where a master never receives bus access because higher-priority devices monopolize the bus.
+2. **Fairness**: Low-priority devices (such as background CPU processing) must not be starved of bus access indefinitely. **[Starvation](/courses/operating-systems/semaphores-and-classic-problems#deadlock-and-starvation)** is the condition where a master never receives bus access because higher-priority devices monopolize the bus.
 3. **Hardware Overhead**: The arbitration protocol should require minimal dedicated wires and simple silicon logic.
 
 ### 1. Daisy chaining (serial grant)
@@ -157,7 +157,7 @@ In **centralized parallel arbitration**, each individual bus master has dedicate
 Because the arbiter sees every active request simultaneously, it can execute sophisticated prioritization algorithms:
 
 - **Fixed Priority**: Requests pass through an internal [priority encoder](/courses/logic-design/comparators-decoders-encoders#priority-encoders) (e.g., Master 0 > Master 1 > Master 2). Real-time devices are guaranteed minimal latency, but low-priority masters can still starve under heavy loads.
-- **Round-Robin (Rotating Priority)**: The arbiter maintains an internal pointer to the most recently served master, $k$. In the next arbitration cycle, priority begins at $(k + 1) \bmod N$. This guarantees fairness: no device can be starved, and maximum waiting time is bounded to $(N - 1)$ transactions.
+- **[Round-Robin](/courses/operating-systems/round-robin-and-beyond#round-robin-rr) (Rotating Priority)**: The arbiter maintains an internal pointer to the most recently served master, $k$. In the next arbitration cycle, priority begins at $(k + 1) \bmod N$. This guarantees fairness: no device can be starved, and maximum waiting time is bounded to $(N - 1)$ transactions.
 - **Dynamic Priority**: The operating system or hardware controller dynamically changes master priority levels by writing to configuration registers inside the arbiter.
 
 Parallel arbitration completes decisions in a single clock cycle and isolates device failures. Its drawback is line overhead: connecting $N$ masters requires $2N$ dedicated control lines.

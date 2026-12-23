@@ -57,7 +57,7 @@ Each cache line in the physical hardware stores more than raw data bytes. It inc
 
 - **Data Block**: The actual $B$ bytes of memory data (e.g. 64 bytes).
 - **Tag Field**: The $t$ bits stored alongside the data block.
-- **Valid Bit ($V$)**: A 1-bit flag indicating whether the line contains valid, initialized program data. On system reset or thread context switch, valid bits are cleared to 0.
+- **Valid Bit ($V$)**: A 1-bit flag indicating whether the line contains valid, initialized program data. On system reset or thread [context switch](/courses/operating-systems/processes#context-switch), valid bits are cleared to 0.
 - **Dirty Bit ($D$)**: In write-back caches, a 1-bit flag indicating whether the processor has modified the line since loading it from main memory.
 - **Replacement State**: Bits tracking access recency for eviction policies (such as LRU bits).
 

@@ -47,7 +47,7 @@ The shared data:
 ```c
 #define BUFFER_SIZE 10
 typedef struct {
-    . . .
+    /* application fields go here */
 } item;
 
 item buffer[BUFFER_SIZE];
@@ -86,7 +86,7 @@ while (true) {
 - The buffer is **empty** when `in == out`.
 - The buffer is **full** when `(in + 1) % BUFFER_SIZE == out`.
 
-This solution is correct, but it can only use **BUFFER_SIZE − 1** elements. Try to fill the buffer below and see why:
+Why can this buffer hold only **`BUFFER_SIZE − 1`** items? Suppose `BUFFER_SIZE = 10` and `out = 0`. Once the producer writes items into slots `0` through `8`, `in` becomes `9`. At that point `(9 + 1) % 10 == 0 == out`, so the producer must stop with slot `9` still empty. If it filled slot `9` too, `in` would wrap to `0` and `in == out` would look identical to an empty buffer. Try to fill the buffer below and see it stop one slot short:
 
 <BoundedBuffer />
 
@@ -109,7 +109,7 @@ The link can be implemented in different logical ways: **direct or indirect**, *
 - How are links established?
 - Can a link be associated with more than two processes?
 - How many links can there be between each pair of processes?
-- What is a link's **capacity**?
+- What is a link's **capacity** (how many messages can wait in its buffer at once)?
 - Is the message size fixed or variable?
 - Is a link **unidirectional** or **bidirectional**?
 
@@ -141,17 +141,18 @@ Properties of the link:
 - each pair of processes may share **several** links,
 - a link may be unidirectional or bidirectional.
 
-Operations: **create** a mailbox (owned by a process or by the OS), **send and receive** through it (only the **owner** process can receive from its mailbox), and **destroy** it (by its owner).
+Operations: **create** a mailbox (owned either by a process or by the OS), **send and receive** through it (if a process owns the mailbox, only that owner can receive from it; if the OS owns it, any process sharing it can receive), and **destroy** it (by its owner).
 
 - `send(A, message)`: send a message to mailbox A,
 - `receive(A, message)`: receive a message from mailbox A.
 
-<Callout tone="orange" label="A puzzle: who gets the message?">
-P1, P2 and P3 share mailbox A, owned by the OS. P1 sends; P2 and P3 both call receive. Who gets it? Possible solutions:
+<Callout tone="orange" label="Common mistakes: mailboxes and shared memory">
+Two traps show up often here. First, **mailboxes** (and ports) belong to **indirect** communication, never direct communication, where processes name each other explicitly. Second, **shared memory** only gives two processes access to the same bytes; the OS does not coordinate their reads and writes, so without extra synchronization they can corrupt shared data.
 
-- allow a link to be associated with **at most two** processes,
-- allow only **one process at a time** to execute a receive,
-- let the **system pick** the receiver arbitrarily, and **tell the sender** who it was.
+Also watch what happens when P1, P2, and P3 share mailbox A (owned by the OS): P1 sends a message, and both P2 and P3 call `receive`. Who gets it? Systems resolve this in one of three ways:
+- allow a link to connect **at most two** processes,
+- allow only **one process at a time** to execute `receive`, or
+- let the **system pick** the receiver arbitrarily and **tell the sender** which one got it.
 </Callout>
 
 ### Synchronization
@@ -213,8 +214,8 @@ Java has three types of socket:
 
 | Type | Java class |
 | --- | --- |
-| **Connection-oriented** (TCP) | `Socket` |
-| **Connectionless** (UDP) | `DatagramSocket` |
+| **Connection-oriented** ([TCP](/courses/computer-networks/tcp-reliable-delivery#a-reliable-byte-stream)) | `Socket` |
+| **Connectionless** ([UDP](/courses/computer-networks/udp-and-ports#udp-just-ports-and-a-checksum)) | `DatagramSocket` |
 | **Multicast**: data can go to **multiple recipients** | `MulticastSocket` |
 
 ### Remote procedure calls (RPC)
@@ -240,11 +241,11 @@ A **pipe** acts as a **channel** that lets two processes communicate. Pipes are 
 | **Direction** | **unidirectional**: the producer writes to the **write end**, the consumer reads from the **read end** | can be **bidirectional** |
 | **Relationship needed?** | yes: a **parent** creates the pipe and uses it to talk to its **child** | **no** parent-child relationship needed; **several** processes can use one |
 | **On UNIX** | a special type of file, used with `read()` and `write()` | called **FIFOs**; once created they look like ordinary files, used with `open()`, `read()`, `write()`, `close()` |
-| **On Windows** | anonymous pipes | richer: **full-duplex**, can be on the **same or different machines**, **byte- or message-oriented** |
+| **On Windows** | anonymous pipes | richer: **full-duplex**, can be on the **same or different machines**, **byte-oriented** (stream of bytes) or **message-oriented** (discrete records) |
 
 You already used ordinary pipes in the Linux lab: in `sort file3 | uniq`, the shell creates a pipe, and `sort` writes into one end while `uniq` reads from the other.
 
-An ordinary pipe is a **bounded buffer inside the kernel**, the same producer-consumer problem as above, with the OS doing the waiting for you. `read()` on an empty pipe **blocks**, `write()` to a full one **blocks**, and once every write end is closed, `read()` returns **0**, which is how `uniq` knows `sort` has finished. Here the buffer holds 8 bytes so it fills quickly; on Linux it's 64 KB by default.
+An ordinary pipe is a **bounded buffer inside the kernel**, the same producer-consumer problem as above, with the OS doing the waiting for you. `read()` on an empty pipe **blocks**, `write()` to a full one **blocks**, and once every write end is closed, `read()` returns **0** (end of file, EOF), which is how `uniq` knows `sort` has finished. Here the buffer holds 8 bytes so it fills quickly; on Linux it's 64 KB by default.
 
 <PipeDemo />
 
@@ -375,6 +376,8 @@ There are two fundamental models:
     },
   ]}
 />
+
+### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"
@@ -513,8 +516,6 @@ There are two fundamental models:
 **Shared memory**. The answer is written in on the printed 2018 paper.
 </ModelAnswer>
 
-### Part 2: Final exam questions
-
 <Quiz
   courseSlug="operating-systems"
   lessonSlug="interprocess-communication"
@@ -530,4 +531,4 @@ There are two fundamental models:
   ]}
 />
 
-*The 2020 final's multiple-choice questions 33 to 37 cover the IPC facility, direct communication, the zero-capacity queue, RPC and RMI. Those are placed here in a later pass.*
+*These questions cover the two IPC models, direct and indirect links, zero-capacity buffering, RPC, and RMI.*

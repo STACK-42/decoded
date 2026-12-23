@@ -100,7 +100,7 @@ Each path eventually leads back to the ready queue, until the process terminates
 | **Short-term** (CPU scheduler) | which process **runs next** on the CPU | very **frequently** (milliseconds) | must be fast |
 
 - The **short-term scheduler** (CPU scheduler) picks which process in the ready queue runs next. It runs every few milliseconds, so it must be fast, and it's sometimes the **only** scheduler in a system.
-- The **long-term** scheduler controls the **degree of [multiprogramming](/courses/operating-systems/os-architecture-and-operations#multiprogramming)**: how many processes are in memory.
+- The **long-term** scheduler controls the **degree of [multiprogramming](/courses/operating-systems/os-architecture-and-operations#multiprogramming)**: how many processes are in memory. Because it only needs to admit a new process when an existing process leaves the system and frees a slot, it runs infrequently.
 
 Processes can be described as either:
 
@@ -120,9 +120,9 @@ A **medium-term scheduler** can be added when the degree of multiprogramming nee
 When the CPU switches to another process, the system must **save the state of the old process** and **load the saved state of the new one**. This is a **context switch**.
 
 - The **context** of a process is stored in its **PCB**.
-- Context-switch time is **pure overhead**: the system does no useful work while switching.
+- Context-switch time is **pure overhead**: the system does no useful work for user programs while saving one state and loading another.
 - The more complex the OS and the PCB, the **longer** the context switch.
-- The time also depends on **hardware support** (some CPUs have several sets of registers, so a switch is just changing a pointer).
+- The time also depends on **hardware support** (some CPUs keep several sets of registers, so switching contexts only means pointing at another set, though switching processes may still flush [caches](/courses/computer-organization/memory-hierarchy#cache-the-desk-next-to-the-cpu) or the **[TLB](/courses/operating-systems/paging#the-tlb)**, the translation look-aside buffer cache for page addresses). Module 4 calls the time it takes the [dispatcher](/courses/operating-systems/cpu-scheduling-basics#the-dispatcher) to stop one process and start another **dispatch latency**.
 
 ## Operations on processes
 
@@ -179,7 +179,7 @@ int main() {
 }
 ```
 
-The trick: `fork()` returns **twice**, once in each process. In the **child** it returns **0**; in the **parent** it returns the **child's pid**. That's how the same code knows which copy it's running in.
+The trick: `fork()` returns **twice**, once in each process. In the **child** it returns **0**; in the **parent** it returns the **child's pid**. That is how the same code knows which copy it is running in. Notice two C details in the snippet above: `execlp("/bin/ls", "ls", NULL)` passes the program path first, then its argument list starting with the program's own name (`argv[0] = "ls"`) and ending with `NULL` as a sentinel; and `wait(NULL)` blocks the parent until the child exits while ignoring its exit status.
 
 Since both copies continue from the line after `fork()`, several `fork()` calls in a row multiply quickly:
 
@@ -188,12 +188,15 @@ Since both copies continue from the line after `fork()`, several `fork()` calls 
 ### Process termination
 
 - A process runs its last statement, then asks the OS to delete it with **`exit()`**.
-  - The child can return a **status** to its parent (collected with **`wait()`**).
-  - The OS **deallocates** the process's resources.
-- A parent may **terminate** its children with **`abort()`**, for example when:
+  - The child can return an exit **status** to its parent, which the parent collects with **`wait()`**.
+  - The OS **deallocates** the process's memory, open files, and I/O buffers.
+- Two special states happen when `wait()` and `exit()` happen out of order:
+  - A **zombie process** has finished executing (`exit()`), but its parent has not yet called `wait()`. Its entry stays in the process table just long enough for the parent to read its exit status.
+  - An **orphan process** is still running after its parent terminated without calling `wait()`. On UNIX and Linux, the `init` process (PID 1) adopts orphan processes and calls `wait()` when they finish.
+- A parent may **terminate** one of its children with **`abort()`**, for example when:
   - the child has **exceeded** its allocated resources,
   - the task given to the child is **no longer needed**,
-  - the **parent is exiting**. Some OSs don't let a child continue if its parent terminates. Then **all its children must also be terminated**: this is **cascading termination**.
+  - the **parent is exiting**. Some OSs do not let a child continue if its parent terminates. Then **all its children must also be terminated**, which is called **cascading termination**.
 
 ## Where you meet this every day
 
@@ -248,8 +251,8 @@ These questions are copied from the exam papers. The wording is unchanged. Where
       id: "m-state-activity",
       prompt: "(Midterm 2018, Q1 item 9) The state of a process is defined by the activity just executed by the process.",
       options: [{ id: "t", text: "True" }, { id: "f", text: "False" }],
-      correctOptionId: "t",
-      explanation: "The state describes what the process is doing right now, so it is defined in part by its current activity. The 2018 key marks this false; we read it as true, and the key's reasoning is unclear.",
+      correctOptionId: "f",
+      explanation: "The 2018 key marks this false: a process's state is defined by its current activity (what it is doing right now), not the activity it just finished executing.",
     },
     {
       id: "m-ready-queue-all",
@@ -422,6 +425,8 @@ The **PCB** is the process control block, the kernel's record for one process (s
 Answer: **context switch.** (Our answer, which matches the printed 2021 key.)
 </ModelAnswer>
 
+
+### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"
@@ -625,8 +630,6 @@ Answer: **context switch.** (Our answer, which matches the printed 2021 key.)
 5. **process**. 7. **Context switch**. 12. **ready** state (the printed answer also writes 'terminated state' beside it, which is not the right one here).
 The answers are written in on the printed 2018 paper.
 </ModelAnswer>
-
-### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"

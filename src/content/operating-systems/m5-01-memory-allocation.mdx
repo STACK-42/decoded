@@ -14,7 +14,7 @@ For how the chips behind that RAM work, see [RAM and ROM](/courses/computer-orga
   - The memory unit only sees a **stream of addresses + read requests**, or **address + data + write requests**. It doesn't know what they're for.
   - A **register** access takes one CPU clock (or less).
   - **Main memory** can take **many cycles**, causing a **stall**: the CPU waits.
-  - A **cache** sits between main memory and the CPU registers to hide that delay.
+  - A **[cache](/courses/computer-organization/memory-hierarchy#cache-the-desk-next-to-the-cpu)** sits between main memory and the CPU registers to hide that delay.
 - **Protecting memory** is required for correct operation: a process must not touch memory that isn't its own.
 
 ### Base and limit registers
@@ -24,7 +24,11 @@ A pair of **base** (relocation) and **limit** registers define a process's **log
 - **base** holds the smallest legal physical address,
 - **limit** holds the size of the range.
 
-The CPU must check **every memory access made in user mode** to make sure it lies between base and base + limit. If not, it **traps** to the OS (addressing error). Only the OS, in [kernel mode](/courses/operating-systems/os-architecture-and-operations#dual-mode-operation), can load these registers.
+The CPU must check **every memory access made in user mode** to make sure it lies between `base` and `base + limit − 1` (since `limit` is the size of the range, `base + limit` itself is the first byte *outside*). If an access is out of bounds, it **traps** to the OS (an addressing error). Only the OS, in [kernel mode](/courses/operating-systems/os-architecture-and-operations#dual-mode-operation), can load these registers.
+
+<Callout tone="orange" label="Common mistake: inclusive bounds">
+A legal physical address runs from `base` up to **`base + limit − 1`**, not `base + limit` inclusive, because `limit` is the length of the region.
+</Callout>
 
 <MmuDemo />
 
@@ -32,7 +36,7 @@ The CPU must check **every memory access made in user mode** to make sure it lie
 
 Programs on disk, ready to be brought into memory to run, form an **input queue**.
 
-- Without support, a program would have to be loaded at address **0000**. That's inconvenient: why should the first user process always sit at physical address 0000?
+- Without relocation support, a program compiled with fixed addresses starting at **0000** would always have to be loaded at physical address **0000**. That's inconvenient: only one user process could sit at physical address 0000 at a time.
 - Also, addresses are represented in **different ways** at different stages of a program's life:
   - in **source code**, addresses are usually **symbolic** (a variable named `count`),
   - the **compiler** binds them to **relocatable** addresses ("14 bytes from the beginning of this module"),
@@ -47,7 +51,7 @@ Programs on disk, ready to be brought into memory to run, form an **input queue*
 | **Load time** | if the location isn't known at compile time, the compiler generates **relocatable code**, and binding happens when the program is loaded |
 | **Execution time** | binding is **delayed until run time**, so the process can be **moved** in memory while it runs. This needs **hardware support** for address maps (like base and limit registers) |
 
-A user program goes through several steps: **source program → compiler/assembler → object module → linkage editor (with other object modules) → load module → loader (with system libraries) → in-memory binary image**, possibly with dynamically loaded system libraries joining at run time.
+A user program goes through several steps: **source program → compiler/assembler → object module → linkage editor (with other object modules) → load module → loader (with system libraries) → in-memory binary image**, possibly with dynamically linked system libraries joining at run time.
 
 ## Logical vs. physical addresses
 
@@ -87,9 +91,9 @@ With **dynamic loading**, a routine **isn't loaded until it's called**.
 
 - **Static linking**: system libraries are combined by the loader into the **binary program image**. Every program carries its own copy.
 - **Dynamic linking**: linking is **postponed until execution time**.
-  - A small piece of code, a **stub**, locates the right **memory-resident** library routine.
-  - The stub **replaces itself** with the address of the routine, and runs it.
-  - The OS checks whether the routine is in the process's memory address space; if not, it **adds** it.
+  - A small piece of code called a **stub** sits in the binary to locate the right **memory-resident** library routine.
+  - If the routine isn't in the process's memory space yet, the OS loads and maps it first.
+  - Either way, the stub **replaces itself** with the address of the routine and jumps to it, so future calls invoke the library directly without hitting the stub again.
 - Dynamic linking is especially useful for **libraries**. Such libraries are also called **shared libraries**.
 - It also helps with **library updates** (like bug fixes): replace the library with a new version, and every program that uses it gets the fix.
 
@@ -131,7 +135,7 @@ We can reduce this by swapping only the memory that's **really being used**. Pro
 Main memory must hold **both the OS and the user processes**, and it must be shared **efficiently**. **Contiguous allocation** is one early method.
 
 - Main memory is usually divided into **two partitions**:
-  - the **resident OS**, usually in **low memory** with the interrupt vector,
+  - the **resident OS**, usually in **low memory** with the [interrupt vector](/courses/microprocessors/interrupts#the-interrupt-vector-table-ivt),
   - **user processes** in **high memory**.
 - **Each process** is contained in a **single contiguous section** of memory.
 
@@ -175,10 +179,10 @@ Try the classic exercise: holes of **100K, 500K, 200K, 300K and 600K**, and requ
 
 ### Fragmentation
 
-- **External fragmentation**: there's **enough total memory** to satisfy a request, but it's **not contiguous**. Memory is broken into lots of small holes.
+- **External fragmentation**: enough **total free memory** exists to satisfy a request, but it is **not contiguous** (it is broken into many small holes).
   - First fit and best fit both suffer from it.
-  - Analysis of first fit shows that, with $N$ blocks allocated, another **½ N blocks are lost** to fragmentation. So **one third** of memory may be unusable: the **50-percent rule**.
-- **Internal fragmentation**: the allocated memory may be **slightly larger** than what was requested. The difference is memory **inside** a partition that isn't being used.
+  - Analysis of first fit shows that, with $N$ blocks allocated, another **½ $N$ blocks are lost** to fragmentation (half as many holes as allocated blocks). That means **one third** of total memory ($\tfrac{0.5N}{1.5N}$) can become unusable, known as the **50-percent rule**.
+- **Internal fragmentation**: the allocated block may be **slightly larger** than what was requested. The leftover bytes sit **inside** the allocated partition where no other process can use them.
 
 **Compaction** reduces external fragmentation:
 
@@ -210,7 +214,11 @@ The hardware checks **offset < limit**. If yes, the physical address is **base +
 
 <SegmentTranslator />
 
-**Protection:** each segment-table entry has a **validation bit** (0 means an illegal segment) and **read/write/execute** privileges. Protection bits belong to segments, so **code sharing happens at the segment level**.
+<Callout tone="orange" label="Common mistake: STBR vs. STLR">
+Exams frequently swap these two registers. The **STBR** (segment-table *base* register) holds the segment table's starting address in memory, while the **STLR** (segment-table *length* register) holds the number of segments in the table.
+</Callout>
+
+**Protection:** even when `s < STLR` passes, each segment-table entry also carries a **validation bit** (0 means that specific segment entry is not yet assigned/legal) and **read/write/execute** privileges. Because protection bits belong to segments, **code sharing happens at the segment level** (two processes can map the same read/execute segment in their segment tables without duplicating it in RAM).
 
 Since segments **vary in length**, memory allocation is again a **dynamic storage-allocation problem**: first fit, best fit, external fragmentation and all.
 
@@ -240,6 +248,8 @@ No midterm question is placed in this lesson. Past midterm questions on this top
 None.
 
 
+### Part 2: Final exam questions
+
 <Quiz
   courseSlug="operating-systems"
   lessonSlug="memory-allocation"
@@ -250,7 +260,7 @@ None.
       prompt: "(Final 2023, Q1 item 12) If the request address Is less than the value within the base register, the CPU checks the value against the limit register to grant access.",
       options: [{ id: "t", text: "True" }, { id: "f", text: "False" }],
       correctOptionId: "f",
-      explanation: "A logical address is first checked against the limit register. If the address is below the base register, the access is invalid. (Our answer.)",
+      explanation: "An address smaller than the base register is below the process's memory region, so the hardware traps right away instead of checking the limit register (and in hardware using logical offsets, the offset is compared against the limit before adding base). (Our answer.)",
     },
     {
       id: "f2023-13",
@@ -263,8 +273,8 @@ None.
       id: "f2023-15",
       prompt: "(Final 2023, Q1 item 15) STLR register points to the segment table's location In memory.",
       options: [{ id: "t", text: "True" }, { id: "f", text: "False" }],
-      correctOptionId: "t",
-      explanation: "The segment-table base register holds the address of the segment table in memory. (Our answer.)",
+      correctOptionId: "f",
+      explanation: "False: the segment-table base register (STBR) holds the segment table's location in memory, while STLR holds the number of segments in the table. (Our answer.)",
     },
     {
       id: "f2023-16",
@@ -435,7 +445,7 @@ None.
       prompt: "(Final 2024, MCQ item 21) What is the 50-percent rule in memory allocation?",
       options: [{ id: "a", text: "50% of memory is always reserved for the OS" }, { id: "b", text: "External fragmentation leads to 50% memory loss" }, { id: "c", text: "50% of allocated blocks result in fragmentation" }, { id: "d", text: "None of the above" }],
       correctOptionId: "c",
-      explanation: "The 50-percent rule says that about half of the allocated blocks can be lost to fragmentation. (Our answer.)",
+      explanation: "The 50-percent rule says that about half as many holes as allocated blocks (0.5N out of 1.5N, or one third of total memory) can be lost to fragmentation. (Our answer.)",
     },
     {
       id: "f2024-mcq-22",
@@ -460,8 +470,6 @@ None.
 
 14. **internal** fragmentation. 15. **Segmentation**. Both answers are written in on the printed 2018 paper.
 </ModelAnswer>
-
-### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"

@@ -30,7 +30,7 @@ for s in (conn, client, server):
     s.close()
 ```
 
-Notice the `while` loop on the server. Calling `recv(1024)` once on a TCP socket is a classic beginner bug: TCP is free to return fewer bytes than you asked for if only part of a message has arrived so far, and only an empty byte string (`b""`) tells you the sender closed its write half.
+Notice the `while` loop on the server. Calling `recv(1024)` once on a TCP [socket](/courses/operating-systems/interprocess-communication#sockets) is a classic beginner bug: TCP is free to return fewer bytes than you asked for if only part of a message has arrived so far, and only an empty byte string (`b""`) tells you the sender closed its write half.
 
 ## Sequence numbers and acknowledgements
 

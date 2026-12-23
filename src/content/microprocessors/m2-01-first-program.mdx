@@ -22,9 +22,9 @@ Assembly programs also contain statements written for the assembler tool itself 
 
 ## Hello, world
 
-A microprocessor running inside a computer cannot print text to the monitor on its own; reading keystrokes and drawing pixels are managed by the operating system. An application program communicates with the operating system to request protected services like console output by making a **system call**.
+A microprocessor running inside a computer cannot print text to the monitor on its own; reading keystrokes and drawing pixels are managed by the [operating system](/courses/operating-systems/what-an-os-does#what-is-an-operating-system). An application program communicates with the operating system to request protected services like console output by making a **[system call](/courses/operating-systems/services-and-system-calls#system-calls)**.
 
-On an 8086 processor running MS-DOS, system calls are triggered by software interrupts. When an interrupt executes, the processor pauses the running program and jumps to a specialized operating system routine known as an **interrupt service routine (ISR)**. The primary entry point for MS-DOS services is the **DOS interrupt (INT 21h)**. Before triggering the interrupt, your program places service codes and parameters into specific registers to select which function the operating system should execute.
+On an 8086 processor running MS-DOS, system calls are triggered by [software interrupts](/courses/operating-systems/what-an-os-does#interrupts). When an interrupt executes, the processor pauses the running program and jumps to a specialized operating system routine known as an **interrupt service routine (ISR)**. The primary entry point for MS-DOS services is the **DOS interrupt (INT 21h)**. Before triggering the interrupt, your program places service codes and parameters into specific registers to select which function the operating system should execute.
 
 <AsmRunner source={`msg db "Hello, World$"
 LEA DX, msg      ; DX = where the text starts

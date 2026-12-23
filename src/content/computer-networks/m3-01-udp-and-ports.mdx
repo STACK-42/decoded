@@ -16,7 +16,7 @@ A **port** is a 16-bit integer from `0` to `65535` that names one communication 
 | `443` | HTTPS (encrypted web traffic) |
 | `5432` | PostgreSQL (database server) |
 
-The operating system identifies each conversation by its **5-tuple** `(protocol, source IP, source port, destination IP, destination port)` (often called a **4-tuple** once the protocol, TCP or UDP, is fixed). That is why a single web server on port `443` can serve 5,000 browsers at once without mixing up their replies: every browser comes from a different client IP address or client port. A **socket** is the operating system's handle for one endpoint in code, much like a file handle, read and written with system calls such as `send` and `recv` (introduced in the [IPC lesson](/courses/operating-systems/interprocess-communication#sockets)).
+The operating system identifies each conversation by its **5-tuple** `(protocol, source IP, source port, destination IP, destination port)` (often called a **4-tuple** once the protocol, TCP or UDP, is fixed). That is why a single web server on port `443` can serve 5,000 browsers at once without mixing up their replies: every browser comes from a different client IP address or client port. A **socket** is the operating system's handle for one endpoint in code, much like a file handle, read and written with [system calls](/courses/operating-systems/services-and-system-calls#system-calls) such as `send` and `recv` (introduced in the [IPC lesson](/courses/operating-systems/interprocess-communication#sockets)).
 
 ## UDP: just ports and a checksum
 

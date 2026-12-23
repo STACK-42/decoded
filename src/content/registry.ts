@@ -980,6 +980,7 @@ export const courses: Course[] = [
       "What really happens between your click and the hardware. Interrupts and system calls, processes and threads, synchronization, CPU scheduling, main memory and virtual memory, plus hands-on Linux and threads labs. Every lesson follows the lectures and labs, in plain language, with animations you can step through.",
     accent: "mint",
     status: "available",
+    rounds: 8,
     authors: [asmaaFarouq],
     modules: [
       {

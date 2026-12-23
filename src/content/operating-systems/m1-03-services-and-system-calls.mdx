@@ -3,7 +3,7 @@ import { SystemCallFlow, CopyFileCalls, ParameterPassing } from "@/components/md
 
 # OS Services, Interfaces and System Calls
 
-An operating system provides an **environment for running programs**, and offers **services** to programs and to users. This lesson lists those services, looks at the two main ways people talk to an OS (typing commands or clicking), and then follows the one doorway every program must go through to get anything done: the **system call**.
+User programs cannot read raw disk sectors or allocate memory on their own; hardware [dual-mode protection](/courses/operating-systems/os-architecture-and-operations#dual-mode-operation) blocks them. Every time a program opens a file, prints to the screen, or starts another process, it has to ask the OS. This lesson lists the services an OS offers, compares the ways users talk to it, and traces the **system call** interface that every program relies on.
 
 ## Operating-system services
 
@@ -11,11 +11,11 @@ An operating system provides an **environment for running programs**, and offers
 
 | Service | What it means |
 | --- | --- |
-| **User interface (UI)** | almost every OS has one. It can be a **command-line interface (CLI)**, a **batch** interface (commands put in files, then run), or a **graphical user interface (GUI)** |
+| **User interface (UI)** | almost every OS has one. It can be a **command-line interface (CLI)**, a **batch** interface (commands written in files and run together without typing each one live), or a **graphical user interface (GUI)** |
 | **Program execution** | load a program into memory, run it, and end it, either **normally** or **abnormally** (with an error) |
 | **I/O operations** | a running program may need I/O, from a file or an I/O device |
 | **File-system manipulation** | read and write files and directories, create and delete them, search them, list file information, manage permissions |
-| **Communications** | processes exchange information, on the same computer or across a network, through **shared memory** or **message passing** (packets moved by the OS) |
+| **Communications** | processes exchange information, on the same computer or across a network, through **shared memory** or **message passing** ([packets](/courses/computer-networks/layers-and-packets#packets-not-phone-lines) moved by the OS) |
 | **Error detection** | the OS must always watch for errors in the CPU and memory hardware, in I/O devices, or in a user program, and take the right action for each to keep computing correct and consistent. **Debugging facilities** make this much easier for users and programmers |
 
 ### Services that keep the system itself efficient
@@ -81,7 +81,11 @@ The three most common APIs:
 | **Java API** | the Java virtual machine (JVM) |
 
 <Callout tone="mint" label="Why use an API instead of system calls directly?">
-**Portability**: a program written for the POSIX API compiles and runs on any POSIX system, even though the actual system calls underneath differ. **Simplicity**: real system calls are often more detailed and harder to use than the API functions that wrap them.
+**Portability**: a program written for the POSIX API compiles and runs on any POSIX system, even though the underlying system calls differ. **Simplicity**: raw system calls require more low-level detail than the API functions that wrap them.
+</Callout>
+
+<Callout tone="orange" label="Common mistake: confusing API functions with system calls">
+Functions like `printf()` and `fopen()` in C are **API library functions** running in user mode, not raw system calls. Inside the library, `printf()` formats your string and then triggers the `write()` system call to ask the kernel to print it. Also note that **system calls** are the *programmer's* interface to OS services, while a shell or GUI is the *end user's* interface.
 </Callout>
 
 ### An example: copying a file
@@ -118,7 +122,7 @@ The **block** and **stack** methods **don't limit** the number or length of the 
 
 | Category | Examples |
 | --- | --- |
-| **Process control** | end, abort · load, execute · create process, terminate process · get/set process attributes · wait for time · wait event, signal event · allocate and free memory · dump memory on error · debugger support, single-step execution · **locks** for managing access to data shared between processes |
+| **Process control** | end, abort · load, execute · create process, terminate process · get/set process attributes · wait for time · wait event, signal event · allocate and free memory · dump memory on error · debugger support, single-step execution · **[locks](/courses/operating-systems/critical-section-problem#mutex-locks)** (mechanisms that stop concurrent processes from changing shared data at once) |
 | **File management** | create file, delete file · open, close · read, write, reposition · get/set file attributes |
 | **Device management** | request device, release device · read, write, reposition · get/set device attributes · logically attach or detach devices |
 | **Information maintenance** | get/set time or date · get/set system data · get/set process, file or device attributes |
@@ -228,23 +232,18 @@ The 2014 and 2018 keys use the same three methods, and the 2019 second-version k
 <ModelAnswer>
 **(Midterm 2017, Q2) What is the purpose of system calls? What is the purpose of system programs?**
 
-A **system call** lets a running user program ask the operating system for a service it can't do itself, such as reading a file or creating a process. A **system program** is a bundle of useful system calls that is shipped with the OS, such as a file copier or a compiler, so users don't have to write their own tools for common jobs.
+A **system call** lets a running user program ask the operating system for a service it can't do itself, such as reading a file or creating a process. A **system program** (covered in the next lesson) is a utility shipped with the OS, such as a file copier or a compiler, that relies on system calls so users don't have to write their own tools for common jobs.
 </ModelAnswer>
 
 
-<Quiz
-  courseSlug="operating-systems"
-  lessonSlug="services-and-system-calls"
-  practice
-  questions={[
-  ]}
-/>
 <ModelAnswer>
 **(Midterm 2021, Q1 item 8) _______ provides an interface to the services provided by an operating system.**
 
 Answer: **system call.** (Our answer, which matches the printed 2021 key.)
 </ModelAnswer>
 
+
+### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"
@@ -266,8 +265,6 @@ Answer: **system call.** (Our answer, which matches the printed 2021 key.)
 
 **APIs** (application programming interfaces). The answer is written in on the printed 2018 paper.
 </ModelAnswer>
-
-### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"

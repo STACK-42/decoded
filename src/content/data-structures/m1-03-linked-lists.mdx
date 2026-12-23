@@ -183,7 +183,7 @@ To unlink `x`, the node before `x` must update its `next` pointer to `x.next`. A
 A hash map plus a doubly linked list gives O(1) lookup and O(1) "move to most recent", the standard LRU cache.
 </PracticalApplication>
 <PracticalApplication title="The OS kernel" tool="Linux list_head">
-Linux keeps process lists, wait queues, and free memory blocks in doubly linked lists embedded directly inside the kernel structs.
+Linux keeps [process lists](/courses/operating-systems/processes#the-process-control-block-pcb), [wait queues](/courses/operating-systems/processes#process-scheduling), and free memory blocks in doubly linked lists embedded directly inside the [kernel](/courses/operating-systems/what-an-os-does#so-what-exactly-counts-as-the-os) structs.
 </PracticalApplication>
 <PracticalApplication title="Hash table chaining" tool="Java HashMap">
 Each slot of a chained [hash map](/courses/data-structures/hash-maps#keys-into-indexes) (covered later in Module 2) starts as a short linked list of keys that mapped to the same index.

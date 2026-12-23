@@ -6,7 +6,7 @@ import { Callout, Epigraph } from "@/components/mdx/MdxComponents";
 
 A regular expression validates an email address in one line. The same regex breaks as soon as you ask it to check whether HTML or JSON tags match at any nesting depth. A static analyzer hits a harder wall: no program can inspect arbitrary code and guarantee it will never crash or hide malware.
 
-None of those limits are quirks of `grep`, JavaScript, or your compiler. Between the 1930s and 1950s, Alan Turing, Alonzo Church, and Stephen Kleene asked what a machine can compute and what it can never compute, regardless of hardware speed. Their answers map directly onto the tools you use:
+None of those limits are quirks of [`grep`](/courses/operating-systems/lab-linux-commands#redirection-and-pipes), JavaScript, or your compiler. Between the 1930s and 1950s, Alan Turing, Alonzo Church, and Stephen Kleene asked what a machine can compute and what it can never compute, regardless of hardware speed. Their answers map directly onto the tools you use:
 
 - **[Finite Automata](/courses/theory-of-computation/how-to-read-a-machine)** are machines with a fixed amount of memory that read one character at a time. They power regular expression engines (`grep`, `sed`, `ripgrep`, and search bars), which stay fast because they never allocate extra memory while scanning.
 - **[Pushdown Automata](/courses/theory-of-computation/pushdown-automata)** add a single last-in, first-out stack to a finite automaton. That extra stack is why compilers and browser HTML parsers can match nested brackets, tags, and function calls.

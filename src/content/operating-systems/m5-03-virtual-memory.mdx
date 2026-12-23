@@ -17,7 +17,7 @@ Code needs to be in memory to run, but the **entire program is rarely used**:
 What if we could run a program that's only **partially loaded**?
 
 - A program would **no longer be limited** by the size of physical memory.
-- Each program would take **less memory** while running, so **more programs** could run at the same time: higher CPU utilization and throughput, with no increase in response or turnaround time.
+- Each program would take **less memory** while running, so **more programs** can fit in RAM at once, improving utilization when memory is otherwise healthy (though page faults add overhead, so virtual memory does not automatically raise raw throughput on its own).
 - **Less I/O** would be needed to load or swap programs, so each one would start faster.
 
 ### Virtual memory
@@ -47,7 +47,7 @@ We **could** bring the entire process into memory at load time. Or we could brin
 - **faster response**,
 - **more users**.
 
-It's similar to a paging system with [swapping](/courses/operating-systems/memory-allocation#swapping). When a page is **needed**, there's a reference to it:
+It's similar to a paging system with [swapping](/courses/operating-systems/memory-allocation#swapping), except that a **pager** moves **individual pages** rather than whole processes. When a page is **needed**, there's a reference to it:
 
 - **invalid** reference → **abort**,
 - **not in memory** → **bring it into memory**.
@@ -56,8 +56,8 @@ A **lazy swapper** never swaps a page into memory unless that page **will be nee
 
 ### Basic concepts
 
-- With plain swapping, the pager **guesses** which pages will be used before swapping out again.
-- Instead, the pager brings in **only those pages** into memory.
+- A plain swapper moves whole processes in and out of memory, guessing what will run next.
+- Instead, a **demand pager** brings **only the needed pages** into memory as they are referenced.
 - How do we know which pages are needed? We need **new MMU functionality**:
   - if the needed pages are **already in memory**, nothing is different from ordinary paging,
   - if a needed page is **not in memory**, the system must **detect** that and **load** it from storage, **without changing program behavior** and **without the programmer changing any code**.
@@ -70,6 +70,10 @@ Each page-table entry has a **valid-invalid bit**:
 - **i**: the page is **not in memory**.
 
 Initially, the bit is set to **i** on **all** entries. During address translation, if the MMU finds the bit is **i**, it raises a **page fault**.
+
+<Callout tone="orange" label="Common mistake: thinking an invalid bit means an illegal address">
+An **invalid (`i`)** bit in a demand-paged table does *not* automatically mean the program crashed or accessed forbidden memory. It only means the page is not currently in physical RAM. The OS checks its internal process table to tell the two cases apart: a **legal** page not in RAM triggers a disk load and instruction restart, whereas an **illegal** address outside the process's space aborts the process.
+</Callout>
 
 ## Page fault
 
@@ -104,7 +108,7 @@ The **first** reference to a page that isn't in memory **traps** to the OS: a **
 
 We must be able to restart the instruction in **exactly the same place and state**, except that the needed page is now in memory and accessible.
 
-Tricky case: an instruction that touches **several different locations**, like a **block move**, or an **auto-increment/decrement** addressing mode. If the fault happens halfway through, we could **restart the whole operation**. But what if the **source and destination overlap**? Then part of the source may already have been overwritten. The hardware must check both ends first, or keep the old values to undo the partial move.
+Tricky case: an instruction that touches **several different locations**, like a **block move**, or an **auto-increment/decrement** addressing mode (updating a pointer register mid-instruction). If the fault happens halfway through, we could **restart the whole operation**. But if **source and destination overlap**, part of the source may already have been overwritten, and an incremented register may have moved too far. The hardware must check both ends first, or keep the old register and data values to undo the partial work.
 
 ## Performance of demand paging
 
@@ -116,7 +120,7 @@ The stages of a page fault, in the **worst case**:
 4. check that the page reference was legal, and find the page's location on disk,
 5. issue a read from the disk to a free frame:
    - wait in a queue for this device until the read request is serviced,
-   - wait for the device seek and/or latency time,
+   - wait for the device [seek and/or latency time](/courses/computer-organization/hard-disks#finding-a-sector),
    - begin the transfer of the page into the free frame,
 6. while waiting, give the CPU to some other process,
 7. receive an interrupt from the disk I/O subsystem (I/O completed),
@@ -138,6 +142,8 @@ $$
 \text{EAT} = (1 - p) \times \text{memory access} + p \times (\text{page-fault overhead} + \text{swap page out} + \text{swap page in})
 $$
 
+Here **page-fault overhead** is trapping to the OS and checking tables, **swap page out** applies when a modified victim frame must be written to disk first, and **swap page in** reads the needed page into RAM.
+
 ### Example
 
 - memory access time = **200 nanoseconds**,
@@ -147,15 +153,15 @@ $$
 \text{EAT} = (1 - p) \times 200 + p \times 8{,}000{,}000 = 200 + p \times 7{,}999{,}800 \text{ ns}
 $$
 
-If **one access in 1,000** causes a page fault, EAT = **8.2 microseconds**. That's a slowdown by a factor of **40**!
+If **one access in 1,000** ($p = 0.001$) causes a page fault, $\text{EAT} = 200 + 0.001 \times 7{,}999{,}800 = 8{,}199.8$ ns, or **8.2 microseconds**. That is a 41x slowdown compared to 200 ns.
 
-If we want the slowdown to be **under 10 percent**:
+If we want the slowdown to stay **under 10 percent** (so $\text{EAT} < 220$ ns):
 
 $$
-220 > 200 + 7{,}999{,}800 \times p \;\Rightarrow\; 20 > 7{,}999{,}800 \times p \;\Rightarrow\; p < 0.0000025
+220 > 200 + 7{,}999{,}800 \times p \;\Rightarrow\; 20 > 7{,}999{,}800 \times p \;\Rightarrow\; p < \frac{20}{7{,}999{,}800} \approx 0.0000025
 $$
 
-That's **fewer than one page fault in every 400,000 memory accesses**.
+That means **fewer than one page fault in every 400,000 memory accesses** ($1 / 0.0000025 = 400{,}000$).
 
 <DemandPagingCost />
 
@@ -164,7 +170,7 @@ That's **fewer than one page fault in every 400,000 memory accesses**.
 - **Swap-space I/O is faster than file-system I/O**, even on the same device: swap is allocated in **bigger blocks** and needs less management than the file system.
   - Copy the **entire process image** to swap space at load time, then page in and out of swap space (used in older BSD UNIX).
 - **Demand-page program binaries straight from the file system**. They're **never modified**, so when their frames are needed, they can simply be **overwritten** instead of paged out (used in Solaris and current BSD).
-  - Swap space is still needed for pages **not backed by a file**, like the heap and stack: **anonymous memory**.
+  - Swap space is still needed for pages **not backed by a file** on disk, like the heap and [stack](/courses/data-structures/stacks#the-call-stack) (called **anonymous memory**).
 
 ## Copy-on-write
 
@@ -172,7 +178,7 @@ That's **fewer than one page fault in every 400,000 memory accesses**.
 
 - If **either** process **writes** to a shared page, **only then** is a copy of that page created.
 - That makes process creation **more efficient**: only the pages that are actually **modified** get copied. (Remember: many children call `exec()` right away and throw their copy away anyway.)
-- The `vfork()` variation of `fork()` goes further: the child uses the parent's address space directly, with no copying at all.
+- The `vfork()` variation of `fork()` goes further: it suspends the parent while the child uses the parent's address space directly until `exec()` or `exit()`, with no copying at all.
 
 <CopyOnWrite />
 
@@ -230,6 +236,8 @@ These questions are copied from the exam papers. The wording is unchanged. Answe
   ]}
 />
 
+
+### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"
@@ -298,7 +306,7 @@ These questions are copied from the exam papers. The wording is unchanged. Answe
       prompt: "(Final 2023, MCQ item 54) What is the difference between a valid bit and a dirty bit in a page table entry?",
       options: [{ id: "a", text: "Valid bit indicates whether the page is writable or not, dirty bit indicates whether the page is accessible or not" }, { id: "b", text: "Valid bit indicates whether the page is accessible or not, dirty bit indicates whether the page is writable or not" }, { id: "c", text: "Valid bit indicates whether the page has been modified or not, dirty bit indicates whether the page is in memory or not" }, { id: "d", text: "Valid bit indicates whether the page is in memory or not, dirty bit indicates whether the page has been modified or not" }],
       correctOptionId: "d",
-      explanation: "The valid bit says whether the page is in memory; the dirty bit says whether it has been changed. (Our answer.)",
+      explanation: "The valid bit says whether the page is in memory; the dirty bit (covered next lesson in Page Replacement) says whether it has been changed. (Our answer.)",
     },
     {
       id: "f2023-mcq-55",
@@ -352,7 +360,6 @@ These questions are copied from the exam papers. The wording is unchanged. Answe
     },
   ]}
 />
-### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"

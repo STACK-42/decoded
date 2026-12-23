@@ -9,10 +9,10 @@ A <Term id="cc-view">component-and-connector (C&C) view</Term> shows the system 
 
 ## Components and connectors
 
-- **<Term id="component">Components</Term>** are runtime units: processes, clients, servers and data stores.
+- **<Term id="component">Components</Term>** are runtime units: [processes](/courses/operating-systems/processes#the-process-concept), clients, servers and data stores.
 - **<Term id="connector">Connectors</Term>** are the possible pathways of interaction between components: communication links, protocols and information flows.
 
-Examples of connectors: **service invocation** (calling a service), **message queues**, **event multicast** and **pipes**. Each of these becomes the heart of an <Term id="architectural-style">architectural style</Term> in [Lecture 5](/courses/advanced-software-engineering/architecture-process-and-styles).
+Examples of connectors: **service invocation** (calling a service), **message queues**, **event multicast** and **[pipes](/courses/operating-systems/interprocess-communication#pipes)**. Each of these becomes the heart of an <Term id="architectural-style">architectural style</Term> in [Lecture 5](/courses/advanced-software-engineering/architecture-process-and-styles).
 
 <Callout tone="violet" label="Lines matter as much as boxes">
 In a C&C view a connector isn't just a line. "Calls synchronously over HTTP" and "drops a message in a queue" are different connectors with very different behavior when something fails, so a good C&C view says which one each line is.

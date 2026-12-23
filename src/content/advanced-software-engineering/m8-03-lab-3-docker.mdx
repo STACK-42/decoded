@@ -12,8 +12,8 @@ Docker is an open-source platform that packages an application with everything i
 ### How we got here: three stages
 
 1. **One app per physical server.** A crash in one app couldn't affect another, but servers sat at 10 to 20% use, wasting hardware, power and space. A new server took weeks to buy and set up.
-2. **Virtualization.** A hypervisor (VMware ESXi, Hyper-V, KVM, VirtualBox) splits one physical machine into several virtual machines (VMs), each with its own virtual CPU, memory, disk and a full guest operating system. Better hardware use and strong isolation, but every VM carries gigabytes of OS, takes minutes to boot, and needs its own patching and licences.
-3. **Containerization.** Most of a VM's weight is the guest OS, yet most apps only need **isolation**, not a whole separate OS. Containers keep the isolation and drop the guest OS: all containers share the host's kernel.
+2. **Virtualization.** A hypervisor (VMware ESXi, Hyper-V, KVM, VirtualBox) splits one physical machine into several virtual machines (VMs), each with its own virtual CPU, memory, disk and a full [guest operating system](/courses/operating-systems/os-architecture-and-operations#virtualization-vs-emulation). Better hardware use and strong isolation, but every VM carries gigabytes of OS, takes minutes to boot, and needs its own patching and licences.
+3. **Containerization.** Most of a VM's weight is the guest OS, yet most apps only need **isolation**, not a whole separate OS. Containers keep the isolation and drop the guest OS: all containers share the host's [kernel](/courses/operating-systems/what-an-os-does#so-what-exactly-counts-as-the-os).
 
 <DiagramTabs
   title="Virtual machines vs containers"
@@ -69,7 +69,7 @@ Fast startup suits auto-scaling and CI pipelines, and one small container per se
 
 ### How Docker works
 
-Under the hood, Docker uses two Linux kernel features: **namespaces** give each container its own private view of files, processes and network, and **cgroups** limit how much CPU and memory it may use. To the app inside, it looks like it has the machine to itself.
+Under the hood, Docker uses two Linux kernel features: **namespaces** give each container its own private view of files, [processes](/courses/operating-systems/processes#the-process-concept) and network, and **cgroups** limit how much CPU and memory it may use. To the app inside, it looks like it has the machine to itself.
 
 When you type a `docker` command, the **client** (the CLI) sends it to the **daemon** (`dockerd`), a background service that builds images and runs containers. If the daemon needs an image it doesn't have, it downloads it from a **registry** such as Docker Hub. On Windows and macOS, Docker Desktop runs the daemon inside a small Linux VM.
 

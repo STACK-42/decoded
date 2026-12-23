@@ -8,8 +8,8 @@ Your computer has a handful of CPU cores and hundreds of processes that want the
 ## Basic concepts
 
 - **Maximum CPU utilization** is obtained with **[multiprogramming](/courses/operating-systems/os-architecture-and-operations#multiprogramming)**: keep several processes in memory so there's always one to run.
-- **The CPU–I/O burst cycle.** A process's execution is a **cycle** of **CPU execution** and **I/O wait**: a **CPU burst**, followed by an **I/O burst**, then another CPU burst, and so on.
-- The **distribution of CPU-burst lengths** matters most. Measured on real systems, the histogram shows **a large number of short CPU bursts** and **a small number of long ones**. I/O-bound programs make lots of short bursts; CPU-bound programs make a few long ones.
+- **The CPU and I/O burst cycle.** A process's execution alternates between **CPU execution** and **I/O wait**: a **CPU burst** (a stretch of continuous instructions on the processor), followed by an **I/O burst** (time spent waiting for input or output), then another CPU burst, and so on.
+- The **distribution of CPU-burst lengths** matters most. Measured on real systems, the histogram shows **a large number of short CPU bursts** and **a small number of long ones**. An **I/O-bound** program spends most of its time waiting on devices and makes lots of short CPU bursts; a **CPU-bound** program focuses on heavy computation and makes a few long ones.
 
 ### The CPU scheduler
 
@@ -22,8 +22,8 @@ CPU-scheduling decisions may happen when a process:
 3. switches from **waiting** to **ready** (its I/O finishes),
 4. **terminates**.
 
-- Scheduling under **1 and 4 only** is **non-preemptive**: once a process has the CPU, it keeps it until it waits or finishes. The OS has no choice to make; a new process must be picked.
-- All other scheduling is **preemptive**: the OS can take the CPU away from a running process.
+- Scheduling under **1 and 4 only** is **non-preemptive**: once a process has the CPU, it keeps it until it voluntarily waits or finishes, because in situations 1 and 4 the current process cannot keep running anyway.
+- Scheduling that also happens at **2 or 3** is **preemptive**: the OS can take the CPU away from a running process before it finishes or blocks.
 
 Preemption brings its own headaches: a process could be preempted **while updating shared data**, or while the [kernel](/courses/operating-systems/what-an-os-does#so-what-exactly-counts-as-the-os) is in the middle of **critical OS activities** when an interrupt arrives. That's the synchronization problem again.
 
@@ -48,7 +48,7 @@ The **dispatcher** is the module that actually **gives control of the CPU** to t
 | **Response time** | time from when a request was submitted until the **first response** is produced (not the whole output). Matters for time-sharing | minimize |
 
 <Callout tone="mint" label="Two formulas you'll use in every exercise">
-**Turnaround time = completion time − arrival time.** **Waiting time = turnaround time − burst time.** The examples below all report the **average waiting time**.
+**Turnaround time = completion time − arrival time.** **Waiting time = turnaround time − burst time** (the total time spent sitting in the ready queue rather than running on the CPU). The examples below all report the **average waiting time**.
 </Callout>
 
 ## First-Come, First-Served (FCFS)
@@ -69,7 +69,7 @@ If the processes arrive in the order **P1, P2, P3**, the Gantt chart is: P1 from
 If they arrive in the order **P2, P3, P1** instead: P2 from 0 to 3, P3 from 3 to 6, P1 from 6 to 30.
 
 - Waiting times: P1 = 6, P2 = 0, P3 = 3.
-- **Average waiting time: (6 + 0 + 3) / 3 = 3.** Much better than the first case!
+- **Average waiting time: (6 + 0 + 3) / 3 = 3.** That is far lower than the first order.
 
 The difference is the **convoy effect**: **short processes stuck behind a long process**, like cars behind a slow truck. Picture one CPU-bound process and many I/O-bound ones: the I/O-bound processes all wait while the CPU-bound one hogs the CPU, and the I/O devices sit idle.
 
@@ -107,7 +107,7 @@ $$
 \tau_{n+1} = \alpha \, t_n + (1 - \alpha)\, \tau_n
 $$
 
-Commonly, $\alpha$ is set to $\tfrac12$.
+Commonly, $\alpha$ is set to $\tfrac12$, starting from an initial estimate $\tau_0$ and giving equal weight to the latest burst and prior history.
 
 - $\alpha = 0$: $\tau_{n+1} = \tau_n$. **Recent history doesn't count.**
 - $\alpha = 1$: $\tau_{n+1} = t_n$. **Only the last actual CPU burst counts.**
@@ -118,7 +118,7 @@ $$
 \tau_{n+1} = \alpha t_n + (1-\alpha)\alpha t_{n-1} + \dots + (1-\alpha)^j \alpha t_{n-j} + \dots + (1-\alpha)^{n+1} \tau_0
 $$
 
-Since both $\alpha$ and $(1-\alpha)$ are at most 1, **each older term has less weight** than the one before it. Old history fades away.
+Since both $\alpha$ and $(1-\alpha)$ are at most 1, multiplying by $(1-\alpha)$ shrinks each earlier coefficient, so **each older term has less weight** than the one before it. Old history fades away.
 
 <BurstPrediction />
 
@@ -129,7 +129,7 @@ SJF comes in **two schemes**:
 - **Non-preemptive**: once the CPU is given to a process, it **can't be taken away** until it finishes its CPU burst.
 - **Preemptive**: if a new process arrives with a CPU burst **shorter than the remaining time** of the running process, **preempt** it. This is called **Shortest-Remaining-Time-First (SRTF)**.
 
-Now let's add **different arrival times**:
+Now consider processes with **different arrival times**:
 
 | Process | Arrival time | Burst time |
 | --- | --- | --- |
@@ -138,15 +138,15 @@ Now let's add **different arrival times**:
 | P3 | 4 | 1 |
 | P4 | 5 | 4 |
 
-**Non-preemptive SJF:** P1 from 0 to 7 (it's the only one there at time 0, and it can't be interrupted), then P3 from 7 to 8, P2 from 8 to 12, P4 from 12 to 16.
+**Non-preemptive SJF:** P1 runs from 0 to 7 (it is the only process ready at time 0, and non-preemptive SJF cannot interrupt a running job). By time 7, P2 (4), P3 (1), and P4 (4) have all arrived, so shortest goes next: P3 from 7 to 8, P2 from 8 to 12 (tie with P4 broken by arrival order), and P4 from 12 to 16.
+Waiting times (`completion − arrival − burst`, or `start − arrival`): P1 = 0 − 0 = 0, P2 = 8 − 2 = 6, P3 = 7 − 4 = 3, P4 = 12 − 5 = 7.
 
 **Average waiting time = (0 + 6 + 3 + 7) / 4 = 4.**
 
-**Preemptive SJF (SRTF):** P1 from 0 to 2, P2 from 2 to 4, P3 from 4 to 5, P2 from 5 to 7, P4 from 7 to 11, P1 from 11 to 16.
+**Preemptive SJF (SRTF):** P1 starts at 0. At time 2, P2 arrives needing 4 units while P1 still has 5 left (`7 − 2`), so P2 preempts P1. At time 4, P3 arrives needing 1 unit while P2 has 2 left, so P3 runs from 4 to 5 and finishes. P2 resumes from 5 to 7, P4 (burst 4) beats P1 (5 remaining) and runs from 7 to 11, and P1 finishes from 11 to 16.
+Waiting times (`completion − arrival − burst`): P1 = 16 − 0 − 7 = 9, P2 = 7 − 2 − 4 = 1, P3 = 5 − 4 − 1 = 0, P4 = 11 − 5 − 4 = 2.
 
 **Average waiting time = (9 + 1 + 0 + 2) / 4 = 3.**
-
-At time 2, P2 arrives needing 4 units while P1 still needs 5, so P2 takes over. At time 4, P3 (1 unit) beats P2's remaining 2. Keep checking at every arrival.
 
 **Another SRTF example:**
 
@@ -157,7 +157,8 @@ At time 2, P2 arrives needing 4 units while P1 still needs 5, so P2 takes over. 
 | P3 | 2 | 9 |
 | P4 | 3 | 5 |
 
-SRTF chart: P1 from 0 to 1, P2 from 1 to 5, P4 from 5 to 10, P1 from 10 to 17, P3 from 17 to 26.
+SRTF chart: P1 from 0 to 1 (7 left when P2 arrives with 4), P2 from 1 to 5 (P3=9 and P4=5 arrive while P2 runs, neither beats P2's remaining time), P4 from 5 to 10 (5 < P1's 7 < P3's 9), P1 from 10 to 17, P3 from 17 to 26.
+Waiting times (`completion − arrival − burst`): P1 = 17 − 0 − 8 = 9, P2 = 5 − 1 − 4 = 0, P3 = 26 − 2 − 9 = 15, P4 = 10 − 3 − 5 = 2.
 
 **Average waiting time = (9 + 0 + 15 + 2) / 4 = 6.5.**
 
@@ -169,7 +170,7 @@ SRTF chart: P1 from 0 to 1, P2 from 1 to 5, P4 from 5 to 10, P1 from 10 to 17, P
 - The CPU goes to the process with the **highest priority**. Here, the **smallest integer means the highest priority**.
   - It can be **preemptive** or **non-preemptive**.
   - The ready queue becomes a [priority queue](/courses/data-structures/heaps#the-interface): the process with the highest priority always comes out first.
-- **SJF is a special case** of priority scheduling, where the priority is the inverse of the predicted next CPU burst.
+- **SJF is a special case** of priority scheduling, where the priority is the inverse of the predicted next CPU burst (because smaller priority numbers mean higher priority, shorter bursts go first).
 - **Problem: [starvation](/courses/operating-systems/semaphores-and-classic-problems#deadlock-and-starvation).** Low-priority processes may **never run**.
 - **Solution: aging.** As time goes by, **increase the priority** of processes that have been waiting.
 
@@ -277,6 +278,8 @@ Neither type alone is best. If every process is I/O-bound, the ready queue is al
   ]}
 />
 
+### Part 2: Final exam questions
+
 <Quiz
   courseSlug="operating-systems"
   lessonSlug="cpu-scheduling-basics"
@@ -339,7 +342,7 @@ Neither type alone is best. If every process is I/O-bound, the ready queue is al
       prompt: "(Final 2020, MCQ item 29) If all process CPU bound, the ready queue will almost always be ___ and the short term Scheduler will have a ___ to do",
       options: [{ id: "a", text: "full, little" }, { id: "b", text: "full, lot" }, { id: "c", text: "empty, little" }, { id: "d", text: "empty, lot" }],
       correctOptionId: "c",
-      explanation: "If every process is CPU-bound, the devices sit idle, the ready queue is nearly empty, and the short-term scheduler has little to do. (Our answer.)",
+      explanation: "With all processes CPU-bound, devices stay idle and processes do not cycle frequently through I/O waits, so the ready queue sees almost no transitions and the short-term scheduler has little to do (compare Final 2024 MCQ 45 below). (Our answer.)",
     },
   ]}
 />
@@ -353,15 +356,15 @@ Neither type alone is best. If every process is I/O-bound, the ready queue is al
       id: "f2020-mcq-42",
       prompt: "(Final 2020, MCQ item 42) An I/O bound program will typically have",
       options: [{ id: "a", text: "a few very short CPU bursts" }, { id: "b", text: "Many very short I/O bursts" }, { id: "c", text: "Many very short CPU bursts" }, { id: "d", text: "a few very short I/O bursts" }],
-      correctOptionId: "b",
-      explanation: "An I/O-bound program spends most of its time waiting on I/O, so it has many short I/O bursts. (Our answer.)",
+      correctOptionId: "c",
+      explanation: "An I/O-bound program does a tiny bit of CPU work between frequent I/O waits, so it has many very short CPU bursts (not short I/O bursts). (Our answer.)",
     },
     {
       id: "f2020-mcq-43",
       prompt: "(Final 2020, MCQ item 43) In the following cases preemptive scheduling occurs?",
       options: [{ id: "a", text: "When a process switches from the running state to the ready state" }, { id: "b", text: "When a process goes from the running state to the waiting state" }, { id: "c", text: "When a process switches from the waiting state to the ready state" }, { id: "d", text: "All of the mentioned" }],
       correctOptionId: "d",
-      explanation: "Each of the three cases can cause the scheduler to take the CPU away. (Our answer.)",
+      explanation: "Under preemptive scheduling, the OS takes scheduling opportunities across all of these state transitions rather than waiting only for termination or voluntary waits. (Our answer.)",
     },
     {
       id: "f2020-mcq-45",
@@ -458,8 +461,6 @@ Neither type alone is best. If every process is I/O-bound, the ready queue is al
 9. **response** time. 11. the **convoy effect**. Both answers are written in on the printed 2018 paper.
 </ModelAnswer>
 
-### Part 2: Final exam questions
-
 <Quiz
   courseSlug="operating-systems"
   lessonSlug="cpu-scheduling-basics"
@@ -512,10 +513,10 @@ We rechecked every row by hand, and RR with a script. All four match the printed
 <ModelAnswer>
 **(Final 2019 fall, Q6) Five processes arrive at time 0 in the order P3, P5, P1, P4, P2 with bursts P1 = 2, P2 = 1, P3 = 8, P4 = 4, P5 = 5 and priorities P1 = 2, P2 = 1, P3 = 4, P4 = 2, P5 = 3 (a smaller number means a higher priority). Draw the Gantt charts, and give the turnaround and waiting times and the minimum-average-waiting algorithm.**
 
-- **FCFS:** P3 0–8, P5 8–13, P1 13–15, P4 15–19, P2 19–20. Turnaround 8, 13, 15, 19, 20 (average 15). Waiting 0, 8, 13, 15, 19 (average 11).
-- **SJF:** P2 0–1, P1 1–3, P4 3–7, P5 7–12, P3 12–20. Turnaround 1, 3, 7, 12, 20 (average 8.6). Waiting 0, 1, 3, 7, 12 (average 4.6).
+- **FCFS:** P3 0 to 8, P5 8 to 13, P1 13 to 15, P4 15 to 19, P2 19 to 20. Turnaround 8, 13, 15, 19, 20 (average 15). Waiting 0, 8, 13, 15, 19 (average 11).
+- **SJF:** P2 0 to 1, P1 1 to 3, P4 3 to 7, P5 7 to 12, P3 12 to 20. Turnaround 1, 3, 7, 12, 20 (average 8.6). Waiting 0, 1, 3, 7, 12 (average 4.6).
 - **Priority:** the same order as SJF here (P2, P1, P4, P5, P3), so the same numbers.
-- **RR, q = 2:** P3 0–2, P5 2–4, P1 4–6, P4 6–8, P2 8–9, P3 9–11, P5 11–13, P4 13–15, P3 15–17, P5 17–18, P3 18–20. Turnaround: P1 6, P2 9, P3 20, P4 15, P5 18 (average 13.6). Waiting: 4, 8, 12, 11, 13 (average 9.6).
+- **RR, q = 2:** P3 0 to 2, P5 2 to 4, P1 4 to 6, P4 6 to 8, P2 8 to 9, P3 9 to 11, P5 11 to 13, P4 13 to 15, P3 15 to 17, P5 17 to 18, P3 18 to 20. Turnaround: P1 6, P2 9, P3 20, P4 15, P5 18 (average 13.6). Waiting: 4, 8, 12, 11, 13 (average 9.6).
 
 **Minimum average waiting time:** SJF, and priority (which gives the same order here), with 4.6.
 </ModelAnswer>
@@ -530,21 +531,21 @@ We rechecked every row by hand, and RR with a script. All four match the printed
       prompt: "(Final 2023, MCQ item 61) Processes: P1 (arrival 0, burst 5, priority 2), P2 (1, 3, 1), P3 (2, 8, 4), P4 (3, 6, 3). What is the average waiting time under FCFS? a. 5.75; b. 6.75; c. 7.25; d. 8.25",
       options: [{ id: "a", text: "5.75" }, { id: "b", text: "6.75" }, { id: "c", text: "7.25" }, { id: "d", text: "8.25" }],
       correctOptionId: "a",
-      explanation: "FCFS runs P1 0–5, P2 5–8, P3 8–16, P4 16–22. Waits are 0, 4, 6, 13: average 23 / 4 = 5.75. (Our answer.)",
+      explanation: "FCFS runs P1 0 to 5, P2 5 to 8, P3 8 to 16, P4 16 to 22. Waits are 0, 4, 6, 13: average 23 / 4 = 5.75. (Our answer.)",
     },
     {
       id: "f2023-srtf-wait",
       prompt: "(Final 2023, MCQ item 62) Same processes. What is the average waiting time under preemptive SJF? a. 3; b. 4; c. 5; d. 6",
       options: [{ id: "a", text: "3" }, { id: "b", text: "4" }, { id: "c", text: "5" }, { id: "d", text: "6" }],
       correctOptionId: "c",
-      explanation: "Preemptive SJF runs P1 0–1, P2 1–4, P1 4–8, P4 8–14, P3 14–22... Waits are P1 3, P2 0, P3 12, P4 5: average 20 / 4 = 5. (Our answer.)",
+      explanation: "Preemptive SJF runs P1 0 to 1, P2 1 to 4, P1 4 to 8, P4 8 to 14, P3 14 to 22. Waits are P1 3, P2 0, P3 12, P4 5: average 20 / 4 = 5. (Our answer.)",
     },
     {
       id: "f2023-np-priority-wait",
       prompt: "(Final 2023, MCQ item 64) Same processes, nonpreemptive priority (a lower value means a higher priority). What is the average waiting time? a. 5.25; b. 6.75; c. 7.5; d. 8.25",
       options: [{ id: "a", text: "5.25" }, { id: "b", text: "6.75" }, { id: "c", text: "7.5" }, { id: "d", text: "8.25" }],
       correctOptionId: "a",
-      explanation: "P1 runs 0–5. Then P2 (priority 1) runs 5–8, P4 (priority 3) runs 8–14, and P3 (priority 4) runs 14–22. Waits are 0, 4, 5, 12: average 21 / 4 = 5.25. (Our answer.)",
+      explanation: "P1 runs 0 to 5. Then P2 (priority 1) runs 5 to 8, P4 (priority 3) runs 8 to 14, and P3 (priority 4) runs 14 to 22. Waits are 0, 4, 5, 12: average 21 / 4 = 5.25. (Our answer.)",
     },
   ]}
 />

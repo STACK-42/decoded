@@ -24,7 +24,7 @@ Memory chips split on one question: what happens when the power goes off? **Vola
 <PowerCut />
 
 - **RAM** (random access memory) is the computer's fast working memory, holding open programs and data. **Random access** means reading locker 900 takes the same time as reading locker 0, unlike magnetic tape where you must wind past everything in between. RAM is volatile, so unsaved work vanishes in a power cut.
-- **ROM** (read-only memory) holds permanent startup instructions written before shipment, such as the **BIOS** or **UEFI** firmware that checks hardware and loads the operating system at power-on. Newer firmware chips (electrically erasable ROM or flash) can be updated with a special tool, though during normal use the CPU only reads them.
+- **ROM** (read-only memory) holds permanent startup instructions written before shipment, such as the **BIOS** or **UEFI** firmware that checks hardware and [loads the operating system](/courses/operating-systems/os-design-and-structure#system-boot) at power-on. Newer firmware chips (electrically erasable ROM or flash) can be updated with a special tool, though during normal use the CPU only reads them.
 - **CMOS** (complementary metal-oxide-semiconductor memory) is a tiny, low-power chip backed by a small coin battery (`CR2032`) on the motherboard so it keeps the clock ticking and saves hardware settings when unplugged.
 - **Flash** is non-volatile memory that erases and rewrites data electronically in whole blocks rather than single bytes, powering USB drives, SD cards, phones, and SSDs.
 

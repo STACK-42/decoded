@@ -73,7 +73,7 @@ A worked example. Two machines, each with 16 GB of memory, and five components:
 | Payment service | 3 GB | Machine B |
 | Database | 10 GB | Machine B |
 
-Machine A: 2 + 4 + 9 = **15 GB of 16**. Machine B: 3 + 10 = **13 GB of 16**. Both fit, but A has only 1 GB to spare, so the first busy day that grows the search index will push it into swapping. Moving the order service to B gives A 11 GB and B 17 GB, which no longer fits. The deployment view, with numbers on it, lets you see this before buying hardware, not after the outage.
+Machine A: 2 + 4 + 9 = **15 GB of 16**. Machine B: 3 + 10 = **13 GB of 16**. Both fit, but A has only 1 GB to spare, so the first busy day that grows the search index will push it into [swapping](/courses/operating-systems/memory-allocation#swapping). Moving the order service to B gives A 11 GB and B 17 GB, which no longer fits. The deployment view, with numbers on it, lets you see this before buying hardware, not after the outage.
 
 ## The install style
 

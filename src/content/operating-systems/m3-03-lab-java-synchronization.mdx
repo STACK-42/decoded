@@ -15,7 +15,7 @@ The key rule: when one process is executing in its critical section, **no other*
 
 ### The race condition, again
 
-Two processes, **P1** and **P2**, share a variable `counter`. P1 increments it by one, and P2 decrements it by one. `counter` starts at **1**, and both run concurrently. The result may be **0, 1 or 2**! The only correct value is **1**.
+Two processes, **P1** and **P2**, share a variable `counter`. P1 increments it by one, and P2 decrements it by one. `counter` starts at **1**, and both run concurrently. Depending on timing, the final value can be **0, 1, or 2**. The only right value is **1**.
 
 `counter++` is really:
 
@@ -86,7 +86,7 @@ public class SynchronizedCounter {
 }
 ```
 
-**Trace it:** run the code below with and without the `synchronized` keywords.
+**Trace it:** run the code below with and without the `synchronized` keywords. (Notice that even with `synchronized`, `sc.increment()` and `sc.value()` are two separate calls, so thread B can increment between thread A's increment and its print, making both print `C = 2` instead of `1` and `2`, though the final value is always `2`.)
 
 ```java
 public class MyThread extends Thread {
@@ -180,11 +180,15 @@ Class `java.lang.Object` has five methods for thread cooperation. They can **onl
 
 Every object works like a little room with one key. Threads queue at the door for the key (the **entry set**). The key holder can step aside to a waiting area by calling `wait()` (the **wait set**), handing the key on. `notify()` sends a sleeper back to the door queue, where it must get the key again before continuing.
 
+<Callout tone="orange" label="Common mistakes: calling wait() unlocked and using if instead of while">
+Calling `wait()`, `notify()`, or `notifyAll()` outside a `synchronized` method or block on that object throws `IllegalMonitorStateException` immediately, because the thread does not own the lock yet. Also, in production Java, always check your wait condition in a `while` loop rather than an `if` statement, so a thread that wakes up early (a spurious wake-up) re-checks whether the condition is actually true.
+</Callout>
+
 <JavaMonitor />
 
 ## Problem 1: a counting semaphore
 
-Let's build a **semaphore**: a tool for synchronization and cooperation. A semaphore S is an integer that's only accessed through two **atomic** operations, **wait** and **signal**. Call wait **before** entering the critical section and signal **after** leaving it. There are two main types:
+A **semaphore** is a tool for synchronization and cooperation. A semaphore `S` is an integer accessed only through two **atomic** operations, **wait** and **signal**. You call wait **before** entering the critical section and signal **after** leaving it. There are two main types:
 
 - **binary**: only one process can enter the critical section,
 - **counting**: more than one process can enter.
@@ -217,7 +221,7 @@ Signal(S) {
 }
 ```
 
-Here's the version that **blocks** instead of busy waiting, as pseudocode and as a counting semaphore in Java. Java's own `wait()` and `notify()` give us the waiting queue for free:
+Here is the version that **blocks** instead of busy waiting, as pseudocode and as a simplified teaching semaphore in Java. Java's own `wait()` and `notify()` give us the waiting queue for free (unlike a production `while` guard against spurious wake-ups, this minimal class decrements `value` first and uses `if`, which assumes no spurious wake-ups or interrupts):
 
 <CodeTabs>
 
@@ -269,8 +273,8 @@ Signal(semaphore S) {
 
 </CodeTabs>
 
-<Callout tone="orange" label="For real projects">
-This small class is perfect for learning. In production Java code, use `java.util.concurrent.Semaphore`, which handles interrupts, fairness and rare "spurious" wake-ups for you.
+<Callout tone="mint" label="For real projects">
+This small class is great for learning how semaphores work inside. In production Java code, use `java.util.concurrent.Semaphore`, which handles interrupts, fairness, and spurious wake-ups for you.
 </Callout>
 
 ## Problem 2: producer-consumer with semaphores
@@ -378,4 +382,4 @@ None.
 
 ### Part 2: Final exam questions
 
-*Final exam questions for this lesson are added once the final papers are transcribed (round 2, part 2).*
+None.

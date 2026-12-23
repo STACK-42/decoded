@@ -297,7 +297,7 @@ Watch out for these slips when writing the functions above by hand:
 
 <ApplicationsGrid>
   <PracticalApplication title="Permissions and flags" tool="LINUX · CHMOD">
-    `chmod 755` is three groups of 3 bits (read, write, execute). Checking "can the owner write?" is just `mode & 0200`.
+    [`chmod 755`](/courses/operating-systems/services-and-system-calls#types-of-system-calls) is three groups of 3 bits (read, write, execute). Checking "can the owner write?" is just `mode & 0200`.
   </PracticalApplication>
   <PracticalApplication title="File formats" tool="PNG · ZIP · MP3">
     Every binary format has a fixed header you `fread` into a struct, followed by records you `fseek` between. Compression formats read their data a few bits at a time with exactly the shift-and-mask loop above.
