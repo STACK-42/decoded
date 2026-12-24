@@ -359,9 +359,9 @@ export const courses: Course[] = [
   {
     slug: "theory-of-computation",
     title: "Theory of Computation",
-    tagline: "What machines can fundamentally compute, still matters to understand",
+    tagline: "What machines can compute still matters to understand",
     description:
-      "Back in the 1930s mathematicians who put the first principles of this field weren't writing and shipping apps. They were asking much simpler questions, like 'what is computable?' That question produced regex, parsers, CPUs, cryptography, and the famous world of antivirus software. This small course decodes each topic in the theory of computation into the tools you are going to use or already in use.",
+      "Back in the 1930s mathematicians who worked out the first principles of this field weren't writing and shipping apps. They were asking much simpler questions, like 'what is computable?' That question produced regex, parsers, CPUs, cryptography, and antivirus scanners. This small course decodes each topic in the theory of computation into the tools you already use or will soon meet.",
     accent: "neon",
     rounds: 8,
     status: "available",
