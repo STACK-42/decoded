@@ -111,7 +111,7 @@ int main() {
 </CodeTabs>
 
 <Callout tone="orange" label="Min or max depends on the language">
-Python's `heapq` and Java's `PriorityQueue` are **min**-heaps, returning the smallest item first. C++'s `std::priority_queue` is a **max**-heap, returning the largest item first. Porting code between them without flipping the comparator is a common bug. In Python, negating numeric priorities turns a min-heap into a max-heap.
+Python's `heapq` and Java's `PriorityQueue` are **min**-heaps, returning the smallest item first. C++'s `std::priority_queue` is a **max**-heap, returning the largest item first. Porting code between them without flipping the [comparator](/courses/advanced-software-engineering/why-patterns-and-strategy#strategy-in-the-real-world) is a common bug. In Python, negating numeric priorities turns a min-heap into a max-heap.
 </Callout>
 
 ## Building a heap in O(n)

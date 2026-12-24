@@ -3,7 +3,7 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs, OccupancyGridLsp } from "@/com
 
 # The Liskov Substitution Principle
 
-A function that computes a rectangle's area works for every rectangle you give it. Then someone passes in a `Square` subclass. Setting its width quietly changes its height too, so the function returns the wrong area, and nobody touched the function. The subclass broke a promise its parent made. This lesson is about that promise, first in this small example and then in car software, where a broken promise can mean a missed obstacle. The rule is:
+A function that computes a rectangle's area works for every rectangle you pass it. Then someone passes in a `Square` subclass. Setting its width changes its height too, so the function returns the wrong area even though nobody touched the function. The subclass broke a promise its parent class made. In car software, a broken promise like that can mean a missed obstacle. The rule is:
 
 > **Subtypes must be substitutable for their base types.**
 
@@ -11,7 +11,7 @@ Barbara Liskov's 1987 version is more precise:
 
 > If S is a subtype of T, then objects of type T may be replaced with objects of type S without breaking the correctness of the program.
 
-In plain words: any code written for the base type must keep working, correctly, when you hand it a subtype. That's the <Term id="lsp">Liskov Substitution Principle</Term>.
+In plain words, any code written for a base type must keep working correctly when you hand it a subtype. That is the <Term id="lsp">Liskov Substitution Principle</Term>.
 
 ### The square that broke a rectangle
 
@@ -35,25 +35,27 @@ int stretch(Rectangle r) {
 }
 ```
 
-`stretch(new Rectangle())` returns 20. `stretch(new Square())` returns 16: setting the height to 4 also set the width to 4. `Rectangle` promised that setting the height leaves the width alone, and `Square` broke that promise. The code compiles, the types match, and the answer is wrong. "Is a" in everyday speech isn't enough; the subtype must keep the base type's promises. The rest of this lesson names those promises (contracts) and shows the same bug in car software.
+`stretch(new Rectangle())` returns 20, while `stretch(new Square())` returns 16 because setting the height to 4 also changed the width to 4. `Rectangle` promised that setting the height leaves the width alone, and `Square` broke that promise. The code compiles and the types match, yet the answer is wrong. Saying "a square is a rectangle" in everyday speech is not enough; the subtype must keep the base type's promises, called contracts.
 
 ## Contracts
 
-| Well-designed inheritance | Misused inheritance |
+| Well-designed [inheritance](/courses/advanced-software-engineering/lab-1-oop-and-uml#1-oop-revision) | Misused inheritance |
 | --- | --- |
 | Code written against the base type keeps working with any subtype. | Callers have to check the concrete type, or get surprised. |
 | The subtype keeps every promise the base type makes. | The subtype overrides, disables or reinterprets inherited behavior. |
 
-The "promises" form the type's <Term id="behavioral-contract">behavioral contract</Term>. In cars, sensor fusion, path planning and safety monitors are all written against base abstractions like `Sensor`, `OccupancyGrid` or `ObjectList`. A subtype that quietly breaks the contract (different units, a different coordinate frame, a different value range) is a safety hazard under ISO 26262.
+Those promises form the type's <Term id="behavioral-contract">behavioral contract</Term>. In cars, sensor fusion (combining radar, camera, and LiDAR readings), path planning, and safety monitors depend on base types like `Sensor`, `OccupancyGrid` (a map marking occupied cells), or `ObjectList` (detected obstacles). A subtype that silently breaks its contract by using different units or a different coordinate frame (origin and axis directions) creates a safety hazard under ISO 26262.
 
 **The contract rule:** <Term id="precondition">preconditions</Term> cannot be strengthened in a subtype, and <Term id="postcondition">postconditions</Term> cannot be weakened.
 
-- *Stronger precondition* = the subtype demands more from callers than the base did (for example, "z must also be given").
-- *Weaker postcondition* = the subtype guarantees less than the base did (for example, "`isFree` might mean anything now").
+- *Stronger precondition* = the subtype demands more from callers than the base did (for example, a `Square` rejecting `setWidth(4)` unless `height` is also 4).
+- *Weaker postcondition* = the subtype guarantees less than the base did (for example, `getArea()` might not equal `width * height` after calling `setWidth`).
+
+The converse *is* allowed by LSP. A subtype may **weaken preconditions** (accept wider inputs than the base type) and **strengthen postconditions** (return tighter, more precise guarantees), because callers relying on the base contract still get everything they expect.
 
 ## The violation: OccupancyGrid → OccupancyGrid3D
 
-**Scenario:** a 2D bird's-eye occupancy grid (which cells of the road are occupied) is extended to 3D for LiDAR point clouds.
+Suppose a team extends a 2D top-down occupancy grid (which tracks which cells of the road contain obstacles) to 3D for **LiDAR point clouds** (3D distance points scanned by a laser sensor). The inherited `isFree(x, y)` method has no single clear meaning in 3D, because a bridge high above the road and a barrier at car height sit at the same `(x, y)` column.
 
 ```java
 public class OccupancyGrid {
@@ -90,7 +92,7 @@ OccupancyGrid grid = new OccupancyGrid3D(lidarPointCloud);   // compiles without
 planner.isCorridorFree(grid, plannedPath);                    // is the result correct?
 ```
 
-**The core hazard:** the code compiles cleanly, yet the safety contract is broken at runtime. Does `isFree(x, y)` check only the road surface, check every layer, or throw? Try each answer:
+Notice that `isFree(int x, int y, int z)` has three parameters, so it *overloads* rather than overrides `isFree(x, y)`. However the subtype overrides or leaves `isFree(x, y)` inherited, the code compiles without errors yet the safety contract breaks at runtime. Does `isFree(x, y)` check only the road surface, check every layer, or throw an exception? Test each option:
 
 <OccupancyGridLsp />
 
@@ -113,7 +115,7 @@ planner.isCorridorFree(grid, plannedPath);                    // is the result c
 | every cell is fully addressed by (x, y) | a cell needs (x, y, z); (x, y) is incomplete |
 | callers need no knowledge of the concrete class | callers must check `if (grid instanceof OccupancyGrid3D)` |
 
-**3. The compiler can't protect you.** The signatures match, the code compiles with no warnings, and isolated unit tests may pass. The failure only shows up when the subtype is substituted into the real workflow: during live autonomous driving.
+**3. The compiler can't protect you.** The method signatures match, the compiler gives no warnings, and isolated unit tests may pass. The failure appears only when the subtype runs inside the real autonomous driving pipeline.
 
 <Callout tone="orange" label="The axiom">
 "IS-A" in everyday language is not "IS-SUBSTITUTABLE-FOR" in software. A 3D grid is a kind of map, but it does not *behave* like a 2D occupancy grid.
@@ -138,7 +140,7 @@ public class OccupancyGrid3D {                     // no longer "extends Occupan
 }
 ```
 
-No meaningless inherited `isFree(x, y)` remains. Every method has a clear contract, and the 2D logic is reused through <Term id="delegation">delegation</Term>.
+The 3D class no longer carries a meaningless `isFree(x, y)` method. Every method has a clear contract, and it reuses the 2D logic through <Term id="delegation">delegation</Term>.
 
 **Step 2: an <Term id="abstraction">abstraction</Term> that states the exact question.**
 
@@ -154,9 +156,10 @@ public class Grid2DDrivableSpace implements DrivableSpaceMap {     // camera/rad
 }
 
 public class Grid3DDrivableSpace implements DrivableSpaceMap {     // LiDAR cars
+    private static final double SAFETY_CLEARANCE_M = 0.3;
     private final OccupancyGrid3D grid;
     public boolean isDrivable(int x, int y, double h) {
-        int topLayer = grid.layerIndexFor(h + SAFETY_CLEARANCE_M);
+        int topLayer = grid.layerIndexFor(h + SAFETY_CLEARANCE_M); // maps height in meters to 3D grid layer
         for (int z = 0; z <= topLayer; z++) {
             if (!grid.isFree(x, y, z)) return false;   // barrier at roof height → blocked
         }
@@ -170,6 +173,8 @@ public class PathPlanner {                              // works with ANY implem
     }
 }
 ```
+
+Here `layerIndexFor(...)` converts a height in meters to the corresponding grid layer index (`z`), and `SAFETY_CLEARANCE_M` is a fixed safety margin above the vehicle's roof. A **gantry** is an overhead sign bridge that the vehicle can safely pass under.
 
 <DiagramTabs
   title="The grid hierarchy before and after"
@@ -222,7 +227,7 @@ public class PathPlanner {                              // works with ANY implem
 | `instanceof` checks in the planner | none: any `DrivableSpaceMap` substitutes cleanly |
 | a 3D grid forced into a 2D hierarchy | honest APIs for each dimension, one shared contract |
 
-**Conservative default:** the 2D version is deliberately cautious. With no height data, every obstacle blocks, so it can't miss a collision.
+The 2D implementation takes a cautious default: without height data, any obstacle blocks the cell, so it cannot miss a collision.
 
 ## Inheritance or delegation?
 
@@ -232,28 +237,28 @@ Three relationships to tell apart:
 - **<Term id="composition">Composition</Term>:** an object owns its parts; the parts have no life of their own (`OccupancyGrid3D` owns its height layers).
 - **<Term id="aggregation">Aggregation</Term>:** an object uses independent parts (`SensorFusion` uses a `RadarSensor` and a `FrontCamera` that exist on their own).
 
-| Use inheritance when… | Use delegation / composition when… |
+| Use inheritance (`extends`) when… | Use delegation / composition when… |
 | --- | --- |
 | the subtype keeps the base type's *entire* contract (LSP) | you only need part of another class's behavior |
 | the relationship is fixed and never changes at runtime | behavior must be swapped at runtime |
-| for example `EmergencyBraking implements AdasFunction` | for example `OccupancyGrid3D` contains `OccupancyGrid` layers |
+| for example, `class LidarGrid extends SensorGrid` when every `SensorGrid` promise holds (note: `implements AdasFunction` is interface realization, not class inheritance) | for example, `OccupancyGrid3D` owns `OccupancyGrid` layers (composition), or `NavigationService` swaps a `RoutingStrategy` at runtime (delegation) |
 
-**Golden rule: prefer delegation to inheritance.** Before typing `extends`, ask: *"Can every caller of the base type safely use my subtype without knowing it?"* If not, delegate.
+Prefer delegation to inheritance. Before typing `extends`, ask whether every caller of the base type can safely use your subtype without knowing which concrete class it received. If not, delegate.
 
 ## Think and defend: the actuator slew-rate trap
 
-*One of the lecture's three \"Think & Defend\" dilemmas. The slides pose the question; the model answer was written for this course.*
+*One of the lecture's three "Think & Defend" dilemmas. The slides pose the question; the model answer was written for this course.*
 
-A supplier delivers a braking actuator implementing `BrakeActuator` with `void applyBrakingForce(double kilonewtons)`. Physically, fluid pressure can only rise at 50 kN/s. During emergency braking (AEB), the planner demands a step to 100 kN in 10 ms. The driver silently limits the rise rate and reports no error. The supplier says: "We implemented the interface cleanly and never threw an exception." Why is this a serious LSP violation even though the code compiled and ran? How should the contract be redesigned?
+A supplier delivers a braking actuator implementing `BrakeActuator` with `void applyBrakingForce(double kilonewtons)`. Physically, its **slew rate** (how fast actuator force can rise per second) is capped at 50 kN/s. During emergency braking (AEB), the planner demands a step to 100 kN in 10 ms. The driver silently limits the rise rate and reports no error. The supplier says: "We implemented the interface cleanly and never threw an exception." Why is this a serious LSP violation even though the code compiled and ran? How should the contract be redesigned?
 
 <ModelAnswer>
-The base contract, as callers understand it, is "after `applyBrakingForce(f)`, the force is f" (a postcondition). The subtype silently weakens that postcondition: it reaches 100 kN only after 2 seconds (100 ÷ 50), not 10 ms, and tells nobody. The planner keeps calculating stopping distances with a force that doesn't exist yet, so the car stops far later than planned. Not throwing an exception isn't the same as keeping the contract: LSP is about *behavior*, not about type signatures.
+The base contract, as callers understand it, is "after `applyBrakingForce(f)`, the force is f" (a postcondition). The subtype silently weakens that postcondition: it reaches 100 kN only after 2 seconds (100 ÷ 50), not 10 ms, and tells nobody. The planner keeps calculating stopping distances with a force that doesn't exist yet, so the car stops far later than planned. Never throwing an exception does not mean the code keeps its contract; LSP checks *behavior*, not method signatures.
 
-Redesign: make the physical limit part of the contract. For example, the actuator publishes its capabilities (`maxSlewRateKnPerS()`), and `applyBrakingForce` returns or reports the force actually achieved, or a status when the request can't be met. Then the planner can plan with the real limit, and a request that can't be met is visible instead of silent.
+Redesign: make the physical limit part of the contract. For example, the actuator publishes its capabilities (`maxSlewRateKnPerS()`), and `applyBrakingForce` returns or reports the force achieved, or a status when the request can't be met. The planner can then plan with the real physical limit, and any request the actuator cannot meet becomes visible instead of silent.
 </ModelAnswer>
 
 <Callout tone="orange" label="Common mistake">
-"It compiles and never throws, so LSP holds." LSP is about behavior, not signatures. OccupancyGrid3D compiles, and the brake actuator in the dilemma never throws, yet both break their contract. And "is-a" in English is not proof you should use `extends`.
+Do not assume LSP holds just because code compiles and never throws exceptions. LSP checks behavior, not signatures. `OccupancyGrid3D` compiles and the brake actuator in the dilemma never throws, yet both break their contracts. Also, an "is-a" phrase in English is not proof you should use `extends`.
 </Callout>
 
 ## Key terms

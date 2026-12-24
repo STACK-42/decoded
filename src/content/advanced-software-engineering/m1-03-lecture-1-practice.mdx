@@ -6,7 +6,7 @@ import { BoxDiagram, SequenceDiagram } from "@/components/mdx/SoftwareEngineerin
 # Lecture 1 Practice
 
 <Callout tone="violet" label="About these questions">
-This course has no past exams. These questions were written for this course from the Lecture 1 material, to check understanding, not memory. Each answer explains why it's right and why the others aren't.
+This course has no past exams. These practice questions come from Lecture 1 and test how you apply the ideas. Each answer explains why the right choice works and why the other choices fail.
 </Callout>
 
 ## Practice quiz
@@ -28,7 +28,7 @@ These ask you to read a diagram or reason about a system.
   questions={[
     {
       id: "d1",
-      prompt: "Sequence understanding: the error delta has been added and silently truncated. Which message comes next?",
+      prompt: "Sequence understanding: the error increment has been added and absorbed (rounded back to 100000.0). Which message comes next?",
       figure: (
         <SequenceDiagram
           participants={["Sensor", "AI PID", "Accumulator (F32)", "Actuator"]}
@@ -42,12 +42,12 @@ These ask you to read a diagram or reason about a system.
       ),
       options: [
         { id: "a", text: "Accumulator → AI PID: return 100000.0000001" },
-        { id: "b", text: "Accumulator → AI PID: return 100000.0" },
-        { id: "c", text: "Accumulator → Sensor: overflow error" },
-        { id: "d", text: "AI PID → Actuator: full correction" },
+        { id: "b", text: "Accumulator → Sensor: overflow error" },
+        { id: "c", text: "AI PID → Actuator: full correction" },
+        { id: "d", text: "Accumulator → AI PID: return 100000.0" },
       ],
-      correctOptionId: "b",
-      explanation: "The truncated sum, unchanged at 100000.0, is returned to the PID. No error is raised, which is why it's silent. The PID then sends a command with 0.0 correction.",
+      correctOptionId: "d",
+      explanation: "The 32-bit float accumulator cannot represent 100000.0000001, so the 0.0000001 change (increment) is lost: the sum stays frozen at 100000.0 and that unchanged value goes back to the AI PID. Preserving the 0.0000001 increment so the sum becomes 100000.0000001 requires higher precision such as a 64-bit float accumulator (with clamping in production so the sum does not wind up). No overflow occurs because 100000.0 is nowhere near the float32 maximum, so no error goes to the sensor. With a 0.0 change from this integral step, the AI PID cannot pass the small correction to the actuator.",
     },
     {
       id: "d2",
@@ -68,13 +68,13 @@ These ask you to read a diagram or reason about a system.
         />
       ),
       options: [
-        { id: "a", text: "The initializer agent" },
-        { id: "b", text: "A verification gate: automated test suite with strict exit codes" },
-        { id: "c", text: "The model's context window" },
-        { id: "d", text: "A human product manager" },
+        { id: "a", text: "A verification gate: automated test suite with strict exit codes" },
+        { id: "b", text: "The compiler checking that the code builds without syntax errors" },
+        { id: "c", text: "The worker agent's own final summary declaring the task done" },
+        { id: "d", text: "Context compaction clearing unneeded prompt history" },
       ],
-      correctOptionId: "b",
-      explanation: "Between 'submits work' and 'complete' sits the verification gate. The initializer runs before the workers, not after them; the context window is inside the model.",
+      correctOptionId: "a",
+      explanation: "The box sits between 'submits work' and 'Task marked complete', which is the verification gate that checks a worker's output with strict exit codes (0 for pass, non-zero for fail) before any task counts as done. Checking only that the code compiles misses logic bugs and causes premature victory. Trusting the worker's own summary lets the model declare itself done without evidence. Context compaction frees prompt space during a session rather than verifying finished code.",
     },
     {
       id: "d3",
@@ -101,7 +101,7 @@ These ask you to read a diagram or reason about a system.
         { id: "d", text: "The tests should run before the code is written" },
       ],
       correctOptionId: "b",
-      explanation: "Code and tests share the same author and blind spots, and checking the formula misses how it's implemented (float32). Correct maths, wrong engineering. Banning the LLM isn't the lecture's lesson; adding engineering around it is.",
+      explanation: "When the same LLM writes both the code and the tests, both share the same blind spots, and checking the textbook formula misses implementation details like float32 absorption. Correct maths on paper does not guarantee correct code because numeric types and edge cases still fail. Having the human write all code instead of the LLM misses the lecture's point, which is building engineering guardrails around generated code. Running LLM-written tests before the code would not fix the shared blind spots or check numeric precision.",
     },
     {
       id: "d4",
@@ -130,23 +130,23 @@ These ask you to read a diagram or reason about a system.
         { id: "d", text: "D, Worker 2, which re-reads the whole repository each time" },
       ],
       correctOptionId: "c",
-      explanation: "Workers start with fresh, empty context windows, so state must live outside the model: in commits and progress notes. Keeping it in a context window is exactly what caused context rot.",
+      explanation: "Workers start with empty context windows, so project state must live outside the model in git commits and NOTES.md. The initializer sets up the workspace at the start and does not stay alive to remember later work. Worker 1's context window disappears when its session ends, which is why relying on it causes context rot. Worker 2 reads the saved state from git and NOTES.md rather than holding the project's state between runs on its own.",
     },
     {
       id: "d5",
-      prompt: "Design decision: an agent keeps running out of context because 40 tool descriptions are loaded at the start. Which harness change fixes this?",
+      prompt: "Design decision: an agent keeps running out of context because 40 tool descriptions (JSON schemas) are loaded at the start. Which harness change fixes this?",
       options: [
         { id: "a", text: "Use a model with a larger context window" },
-        { id: "b", text: "Progressive tooling: load each tool's schema only when it is about to be used" },
-        { id: "c", text: "Add more worker agents that share one context" },
-        { id: "d", text: "Remove the verification gate" },
+        { id: "b", text: "Add more worker agents that share one context" },
+        { id: "c", text: "Remove the verification gate" },
+        { id: "d", text: "Progressive tooling: fetch each tool's full specification on demand right before calling it" },
       ],
-      correctOptionId: "b",
-      explanation: "This is 'overwhelmed execution'. Loading tool schemas on demand (with context compaction) frees the window for the actual problem. A larger window only delays the problem; removing the gate brings back premature victory.",
+      correctOptionId: "d",
+      explanation: "Loading 40 tool schemas (each tool's JSON description) upfront causes overwhelmed execution, so progressive tooling loads each schema only when needed and frees space for the actual problem. A larger context window only delays running out of room and still leaves the model distracted by unused schemas. Adding more workers that share one context would fill that shared window even faster. Removing the verification gate saves no tool-schema space and brings back premature victory.",
     },
     {
       id: "d6",
-      prompt: "Diagram construction: you draw a sequence diagram of the fixed controller, where the integral sum is a 64-bit float. What is the last message to the actuator?",
+      prompt: "Diagram construction: you draw a sequence diagram for a 64-bit float accumulator, where the integral sum is stored as float64. What is the last message to the actuator?",
       figure: (
         <SequenceDiagram
           participants={["Sensor", "AI PID", "Accumulator (F64)", "Actuator"]}
@@ -159,13 +159,13 @@ These ask you to read a diagram or reason about a system.
         />
       ),
       options: [
-        { id: "a", text: "command (0.0 correction)" },
-        { id: "b", text: "command with a small, non-zero integral correction" },
-        { id: "c", text: "overflow error" },
-        { id: "d", text: "no message; the actuator polls the sensor directly" },
+        { id: "a", text: "command reflecting the 0.0000001 integral change" },
+        { id: "b", text: "command (0.0 new integral change, same as float32)" },
+        { id: "c", text: "command capped to 0.0 by anti-windup" },
+        { id: "d", text: "command rounded down because 100000.0 exceeds float64 range" },
       ],
-      correctOptionId: "b",
-      explanation: "With 64 bits the tiny error survives the addition, so the integral term contributes a small correction. The 0.0 correction was the float32 failure.",
+      correctOptionId: "a",
+      explanation: "With a 64-bit float accumulator, the tiny 0.0000001 error increment survives addition onto 100000.0 (producing 100000.0000001 instead of staying frozen at 100000.0), so the AI PID passes that non-zero integral change to the actuator. Production controllers still need clamping (anti-windup) so the integral sum cannot grow forever. Freezing at 0.0 new change was the float32 absorption failure. Anti-windup caps large persistent sums rather than zeroing small steps at 100000.0, and 100000.0 is nowhere near the float64 range limit.",
     },
   ]}
 />

@@ -3,9 +3,9 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs, SequenceDiagram } from "@/comp
 
 # Lab 8: From Monolith to Microservices
 
-CampusHub is a small app where students enroll in courses and pay for them. It's one Spring Boot program with one class doing everything. It works fine for most of the year. Then registration week arrives, enrollment traffic jumps fifty times, and the whole app slows down, including the parts that have nothing to do with enrolling. A declined card in the payment code throws an exception, and the student ends up enrolled without paying.
+CampusHub is a small app where students enroll in courses and pay for them. It's one Spring Boot program with one class doing everything. It works fine for most of the year. Then registration week arrives and enrollment traffic jumps fifty times. The whole app slows down, including the parts that have nothing to do with enrolling. A declined card in the payment code throws an exception, and the student ends up enrolled without paying.
 
-Neither problem is a typo you can fix in one line. Both come from **where the code lives and what each part depends on**. That's architecture. This lab takes CampusHub apart twice: first into microservices along its business boundaries, then into services that talk through events instead of waiting on each other.
+Neither problem is a typo you can fix in one line. Both come from **where the code lives and what each part depends on**, which are architectural choices. This lab takes CampusHub apart twice: first into microservices along its business boundaries, then into services that talk through events instead of waiting on each other.
 
 ## Four ways to arrange the same code
 
@@ -91,7 +91,7 @@ These aren't exclusive. Each microservice is usually layered inside, and microse
 
 ### Where do you cut? Bounded contexts
 
-Splitting a monolith at random makes things worse: two services that have to call each other for every request are a monolith with a network in the middle. You cut along the business, and <Term id="domain-driven-design">Domain-Driven Design (DDD)</Term> is the method for finding where. It designs software around the business domain and the words the business people actually use, called the <Term id="ubiquitous-language">ubiquitous language</Term>.
+Splitting a monolith at random makes things worse: two services that have to call each other for every request are a monolith with a network in the middle. You cut along the business, and <Term id="domain-driven-design">Domain-Driven Design (DDD)</Term> is the method for finding where. It designs software around the business domain and the words the business people use, called the <Term id="ubiquitous-language">ubiquitous language</Term>.
 
 A <Term id="bounded-context">bounded context</Term> is a boundary inside which each word has exactly one meaning. "Course" is a good example. To the catalog team, a course is a title, a description and a price. To the enrollment team, it's a set of seats and a list of students. To billing, it's just a line item with an amount. Three models of "course", three contexts, three candidate services.
 
@@ -110,7 +110,9 @@ A <Term id="bounded-context">bounded context</Term> is a boundary inside which e
 
 ## Part 1: read the monolith
 
-Create a project at start.spring.io with the Spring Web dependency, then replace the main class with this file.
+Create a project at `start.spring.io`: pick **Maven** (Java's build and dependency manager) as the build tool, **Java 21**, a **Group** (such as `com.example`), and **Artifact** (`campushub`). Add the **Spring Web** dependency for an embedded web server and [HTTP](/courses/computer-networks/http-and-https#requests-and-responses) annotations. Download and unzip the project, then open `src/main/java/com/example/campushub/CampushubApplication.java` (note Spring Initializr capitalizes `campushub` as `CampushubApplication`) and replace it with this file.
+
+In Spring Boot, `@SpringBootApplication` marks the main entry point, scans the package for components (`@RestController`, `@Service`), and configures the embedded web server. `@RestController` and `@RequestMapping("/api")` expose a class over HTTP, and `@PostMapping("/enroll")` handles `POST /api/enroll` requests. `@RequestParam` reads query values (`studentId` and `courseId`) from the URL, and `@Service` marks the class holding the application logic.
 
 ```java
 package com.example.campushub;
@@ -122,9 +124,9 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 @SpringBootApplication
-public class CampusHubApplication {
+public class CampushubApplication {
     public static void main(String[] args) {
-        SpringApplication.run(CampusHubApplication.class, args);
+        SpringApplication.run(CampushubApplication.class, args);
     }
 }
 
@@ -150,6 +152,7 @@ class CampusService {
         if (!studentProfiles.containsKey(studentId)) return "Error: Student not found.";
         if (!courseCatalog.containsKey(courseId))    return "Error: Course not found.";
 
+        // Looks up the student's list, creates an empty list if absent, and adds the course
         enrollments.computeIfAbsent(studentId, k -> new ArrayList<>()).add(courseId);
 
         // Synchronous coupling: enrollment waits for billing, and is already saved
@@ -163,31 +166,37 @@ class CampusService {
 }
 ```
 
-Run it and send one request:
+Run the app in your first terminal with the Maven wrapper Spring Initializr includes (`./mvnw spring-boot:run`, or `mvnw.cmd spring-boot:run` on Windows, or `mvn spring-boot:run` if Maven is installed globally), which starts the server and stays running in the foreground:
 
 ```bash
-mvn spring-boot:run
+./mvnw spring-boot:run
+```
+
+Then open a second terminal and send one HTTP POST request with `curl -X POST`:
+
+```bash
 curl -X POST "http://localhost:8080/api/enroll?studentId=S101&courseId=CS101"
 ```
 
-Answer these yourself, without AI, before reading on:
+Answer these five review questions yourself, without AI, before opening the model answer:
 
-<ModelAnswer title="Code review: five questions about the monolith">
-
-1. **Failure flaw.** Enrollment is saved before payment runs. What happens if `processPayment` throws, for example on a declined card?
-   The exception stops the method, but the enrollment line already ran. The student is enrolled and was never charged. In a real database you'd need a transaction around both steps, and once they're in separate services, even that isn't available.
-
-2. **Responsibilities.** How many business domains live inside `CampusService`?
-   At least three: student profiles, the course catalog with prices, and enrollment, plus a fourth (billing) in `processPayment`. That's an [SRP](/courses/advanced-software-engineering/design-principles-and-srp) violation at the architecture level: four teams' worth of reasons to change one class.
-
+1. **Failure flaw.** Enrollment is saved before payment runs. What happens if `processPayment` throws an exception, for example on a declined card?
+2. **Responsibilities.** How many distinct business domains live inside `CampusService`?
 3. **Shared data.** Which domains read `courseCatalog`?
-   The catalog itself, enrollment (to check the course exists) and billing (to read the price). If the catalog team renames a field while billing is mid-change, one of them breaks the other.
+4. **Scale.** In registration week, enrollment gets 50 times the normal traffic. What do you have to scale?
+5. **Find the words.** Group these domain terms into bounded contexts: student, profile, course, title, price, enroll, seat, charge, invoice, payment.
 
-4. **Scale.** In registration week, enrollment gets 50 times the traffic. What do you have to scale?
-   Everything. The monolith is one unit, so you run more copies of all of it, billing and catalog included, even though only enrollment is busy.
+<ModelAnswer>
 
-5. **Find the words.** Group: student, profile, course, title, price, enroll, seat, charge, invoice, payment.
-   One reasonable grouping: **Catalog** (course, title, price), **Enrollment** (enroll, seat, student), **Billing** (charge, invoice, payment). Each group is a candidate bounded context.
+1. **Failure flaw.** The exception stops the method, but the enrollment line already ran. The student is enrolled and was never charged. In a real database you'd need a transaction around both steps, and once they're in separate services, even that isn't available.
+
+2. **Responsibilities.** At least three: student profiles, the course catalog with prices, and enrollment, plus a fourth (billing) in `processPayment`. That's an [SRP](/courses/advanced-software-engineering/design-principles-and-srp) violation at the architecture level: four teams' worth of reasons to change one class.
+
+3. **Shared data.** The catalog itself, enrollment (to check the course exists) and billing (to read the price). If the catalog team renames a field while billing is mid-change, one of them breaks the other.
+
+4. **Scale.** Everything. The monolith is one unit, so you run more copies of all of it, billing and catalog included, even though only enrollment is busy.
+
+5. **Find the words.** One reasonable grouping: **Catalog** (course, title, price), **Enrollment** (enroll, seat, student, profile), **Billing** (charge, invoice, payment). (If accounts grow complex, Student and Profile often split into their own **Identity** context too.) Each group is a candidate bounded context.
 
 </ModelAnswer>
 
@@ -203,10 +212,10 @@ Microservices fix every problem in the list above and introduce new ones. The co
 | Data consistency | one database, easy transactions | one database per service, so keeping data consistent is hard |
 | Team fit | small team, early product | several teams, clear domains |
 
-The last row is often the deciding one. A team of four building a new product rarely benefits from microservices: they pay the cost of the network, the deployments and the consistency problems, and get no benefit from independent teams because there's only one team. "Start with a well-organized monolith, split when a boundary hurts" is common advice for that reason.
+The last row is often the deciding one. A team of four building a new product rarely benefits from microservices. They pay the cost of network calls, multiple deployments and data consistency, without getting the benefit of independent teams because there's only one team. "Start with a well-organized monolith, split when a boundary hurts" is common advice for that reason.
 
 <Callout tone="orange" label="Common mistake">
-Splitting the code into services but keeping one shared database. It looks like microservices on the diagram, but if Billing reads the Catalog's tables directly, the catalog team still can't change their schema without breaking billing, and you can't deploy them independently. Each service owns its data; other services ask for it through an API or keep their own copy updated by events.
+Splitting the code into services but keeping one shared database. It looks like microservices on a diagram, but if Billing reads the Catalog's tables directly, the catalog team cannot change its schema without breaking Billing. You also cannot deploy them independently. Each service owns its data; other services ask for it through an API or keep their own copy updated by events.
 </Callout>
 
 ## Part 2: ask an AI for a microservice design
@@ -268,7 +277,7 @@ Notice the response is **202 Accepted**, not 200 OK. 202 means "your request was
 - Does Enrollment call Catalog synchronously for the price, as above? That's acceptable for a small system, but if Catalog is down, nobody can enroll. The alternative is for Enrollment to keep a local copy of course prices, updated by "CoursePriceChanged" events.
 - Is every arrow backed by something real in the code or the requirements?
 - Did the AI invent services that aren't in the domain, such as a Notification service? For three domains and one team, that may be over-engineering.
-- Does the sequence diagram show what happens when Billing is down? (With a broker, the event waits in the queue until Billing comes back. That's the point.)
+- Does the sequence diagram show what happens when Billing is down? (With a broker, the event waits in the queue until Billing comes back.)
 
 ## Part 3: from waiting to announcing
 
@@ -306,20 +315,27 @@ class BillingService {
 }
 ```
 
-**Feel the blocking.** Add `Thread.sleep(3000);` inside `chargeStudent` (wrapped in try/catch) and time the request:
+**Feel the blocking.** Notice two new Spring pieces here: `@Autowired` injects `BillingService` directly into a private field (creating hidden tight coupling), and `@PathVariable` reads `{studentId}` straight from the URL path `/api/enroll/S101`. Add `try { Thread.sleep(3000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }` (see [`Thread.sleep`](/courses/operating-systems/lab-java-threads#pausing-a-thread-with-sleep)) inside `chargeStudent` to simulate a slow card processor, and time the request in your second terminal (`time` prints how many seconds `curl` waited):
 
 ```bash
 time curl -X POST http://localhost:8080/api/enroll/S101
 ```
 
-The student waits three seconds for a payment they don't need to see right away.
+On Windows PowerShell, `time` is not a built-in command; run `Measure-Command { curl.exe -X POST http://localhost:8080/api/enroll/S101 }` instead.
 
-<ModelAnswer title="Review: four questions about the synchronous controller">
+The student waits three seconds for a payment they don't need to see right away. Before refactoring, answer these four questions yourself:
 
-1. **What does `EnrollmentController` need to know about Billing? Should it?** It knows the class exists, its method name, its parameters and the amount. It shouldn't need any of that: enrolling is the controller's job; charging is someone else's.
-2. **If we add a Notification service that emails the student, how many lines of the controller change?** At least two: a new field and a new call. Every new reaction means editing the controller again, which breaks the [Open-Closed Principle](/courses/advanced-software-engineering/open-closed-principle).
-3. **How would constructor injection help?** With `@Autowired` on a field, the dependency is hidden inside the class. A constructor parameter shows it in the class's public shape, so you can see it, and pass a fake one in a test without Spring.
-4. **What must you mock to unit-test `enroll`?** `BillingService`. The test of enrolling depends on billing, which is exactly the coupling we want to remove.
+1. **What does `EnrollmentController` currently need to know about Billing, and should it?**
+2. **If we add a Notification service that emails the student, how many places in the controller change?**
+3. **How would [constructor injection](/courses/advanced-software-engineering/dependency-inversion-principle#the-fix-in-three-steps) help compared to field `@Autowired`?**
+4. **What must you [mock](/courses/advanced-software-engineering/lab-6-software-testing#unit-integration-and-system-tests) (replace with a controllable fake object during a test) to unit-test `enroll`?**
+
+<ModelAnswer>
+
+1. **Knowledge of Billing.** It knows the `BillingService` class exists, its method name (`chargeStudent`), its parameter order and the amount. It shouldn't need any of that: enrolling is the controller's job; charging is someone else's.
+2. **Adding Notification.** At least two lines: a new field and a new call. Every new reaction means editing the controller again, which breaks the [Open-Closed Principle](/courses/advanced-software-engineering/open-closed-principle).
+3. **Constructor injection.** With `@Autowired` on a field, the dependency is hidden inside the class. A constructor parameter shows it in the class's public shape, so you can see it, and pass a fake one in a test without Spring.
+4. **Mocking in [unit tests](/courses/advanced-software-engineering/lab-6-software-testing#unit-integration-and-system-tests).** `BillingService`. The test of enrolling depends on billing, which is exactly the coupling we want to remove.
 
 </ModelAnswer>
 
@@ -335,10 +351,34 @@ an @EventListener in the BillingService to listen for this event asynchronously.
 constructor injection.
 ```
 
-The shape you're looking for:
+The refactor splits the `public` event record into its own `StudentEnrolledEvent.java` file, because Java allows only one `public` top-level type per `.java` file. It also adds a configuration class with `@EnableAsync` so `@Async` runs on a background thread. For brevity `StudentEnrolledEvent` carries only `studentId` here (a production event would also pass `courseId` and `amount`, or Billing would fetch the fee). If you reuse the Part 1/Part 3 files, delete `CampusController`, `CampusService`, and the non-public `class BillingService` at the bottom of `EnrollmentController.java` before creating a separate `BillingService.java`, otherwise Java hits a duplicate class error.
 
 ```java
+// StudentEnrolledEvent.java
+package com.example.campushub;
+
 public record StudentEnrolledEvent(String studentId) {}
+```
+
+```java
+// AsyncConfig.java
+package com.example.campushub;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableAsync;
+
+@Configuration
+@EnableAsync
+public class AsyncConfig {}
+```
+
+```java
+// EnrollmentController.java
+package com.example.campushub;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/enroll")
@@ -354,9 +394,18 @@ public class EnrollmentController {
         return "Enrollment accepted";
     }
 }
+```
+
+```java
+// BillingService.java
+package com.example.campushub;
+
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
 @Service
-class BillingService {
+public class BillingService {
     @Async                                                     // run on another thread
     @EventListener
     public void on(StudentEnrolledEvent e) {
@@ -365,7 +414,7 @@ class BillingService {
 }
 ```
 
-The controller no longer mentions Billing at all.
+The controller no longer mentions Billing at all. Five Spring and Java features make that work. `record` declares a compact, immutable event class with an automatic `studentId()` getter, and `ApplicationEventPublisher` is Spring's in-process event bus. `@ResponseStatus(HttpStatus.ACCEPTED)` tells Spring to return HTTP `202` instead of `200`. `@EventListener` subscribes `BillingService.on(...)` to `StudentEnrolledEvent`, while `@Async` paired with `@EnableAsync` on `AsyncConfig` runs it on a [background thread](/courses/operating-systems/lab-java-threads#programs-processes-and-threads) so the HTTP request returns immediately.
 
 <BoxDiagram
   title="Before and after: who depends on whom"
@@ -386,7 +435,7 @@ The controller no longer mentions Billing at all.
   caption="After the refactor, both sides depend only on the event. Either can change or be replaced alone."
 />
 
-**Prompt 2: write the tests.** A refactor is only an improvement if a test proves it.
+**Prompt 2: write the tests.** A refactor is only an improvement if a test proves it. This prompt asks for a unit test using a **mock** (a fake dependency whose calls you inspect) and a **slice test** (a test booting only one layer of Spring, such as the web layer, instead of the full app):
 
 ```text
 Write JUnit 5 tests for the EnrollmentController. Test 1: a plain unit test with
@@ -397,11 +446,13 @@ published. The tests must not reference BillingService, to prove the controller 
 fully decoupled.
 ```
 
+In those two tests, **Mockito** is a Java mocking library that creates a fake `ApplicationEventPublisher`, so Test 1 can verify `publishEvent(...)` was called with `S101` without starting Spring. **`@WebMvcTest`** starts only Spring's web layer (not the whole application), so Test 2 can send a real `POST /api/enroll/S101` and check status `202`. **`@RecordApplicationEvents`** records every Spring event fired during the test so you can assert the count and payload.
+
 **Check the AI's work.** This is where AI output most often looks right and isn't:
 
 - Does `EnrollmentController` still import or reference `BillingService` anywhere? It must not.
 - Is the listener really asynchronous? A plain `@EventListener` runs on the **same thread** as the publisher, so the request still waits. True async needs `@Async` on the listener **and** `@EnableAsync` on a configuration class. Put the `Thread.sleep(3000)` back and time the request again: if it still takes three seconds, it isn't async.
-- Do the tests actually fail if you put the direct `billingService.chargeStudent(...)` call back? If not, they aren't testing the decoupling. (That's the [mutation test](/courses/advanced-software-engineering/lab-6-software-testing) idea from Lab 6.)
+- Do the tests fail if you put the direct `billingService.chargeStudent(...)` call back? If not, they aren't testing the decoupling. (That's the [mutation test](/courses/advanced-software-engineering/lab-6-software-testing) idea from Lab 6.)
 
 ## Quick check
 
@@ -420,7 +471,7 @@ fully decoupled.
         { id: "d", text: "A layered architecture" },
       ],
       correctOptionId: "b",
-      explanation: "Shared tables couple the services as tightly as before, plus a network between them. Each service should own its data.",
+      explanation: "Shared tables couple the services as tightly as before, plus a network between them, creating a distributed monolith instead of proper microservices. It is not event-driven (there are no events) or just layered (the services are separate deployments). Each service should own its data.",
     },
     {
       id: "m2",
@@ -432,7 +483,7 @@ fully decoupled.
         { id: "d", text: "The client should retry" },
       ],
       correctOptionId: "c",
-      explanation: "Enrollment is saved, but billing runs asynchronously after the response. 202 says exactly that.",
+      explanation: "Enrollment is saved, but billing runs asynchronously after the response, which is what 202 Accepted means. 200 OK would imply everything is already done; 4xx/5xx indicates failure; and the client should not retry an already accepted request.",
     },
     {
       id: "m3",
@@ -444,9 +495,16 @@ fully decoupled.
         { id: "d", text: "A synchronous call to billing" },
       ],
       correctOptionId: "b",
-      explanation: "Plain Spring event listeners run on the publisher's thread. @Async plus @EnableAsync moves them to another thread.",
+      explanation: "Plain Spring event listeners run synchronously on the publisher's thread. @Async plus @EnableAsync moves them to another thread. Adding a second publisher, a shared database or a synchronous call would not unblock the request thread.",
     },
   ]}
 />
+
+<Callout tone="mint" label="Recap">
+- Start with a clean monolith and split only when team size, scale or failure boundaries hurt.
+- Domain-Driven Design uses bounded contexts to draw service boundaries where a domain term means one exact thing; every microservice owns its own data.
+- Synchronous calls block the caller and form failure chains; domain events (`StudentEnrolledEvent` with `@Async` and `@EnableAsync`) decouple services and return `202 Accepted` immediately.
+- Verify decoupling with tests that never reference the removed dependency (`BillingService`), and prove async behaviour by timing a slow listener.
+</Callout>
 
 <KeyTerms ids={["layered-architecture", "monolith", "microservices", "domain-driven-design", "ubiquitous-language", "bounded-context", "domain-event"]} />

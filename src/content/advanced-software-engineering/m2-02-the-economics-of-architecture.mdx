@@ -3,7 +3,7 @@ import { Term, KeyTerms, FeatureCostChart, EisenhowerMatrix, DiagramTabs } from 
 
 # The Economics of Architecture
 
-Why care about structure at all? Not because clean code looks nice. The lecture's answer is purely economic.
+Why care about structure? The lecture's answer is purely economic. Clean code is not about looking nice; it is about keeping engineering costs low.
 
 ## The goal of architecture
 
@@ -12,7 +12,7 @@ Why care about structure at all? Not because clean code looks nice. The lecture'
 People's time is the main cost of software. Good architecture is whatever keeps that cost low over the system's whole life.
 
 - **Good design:** the cost of adding the 100th feature is the same as the cost of adding the 1st. Effort stays stable.
-- **Bad design:** the cost per line of code grows exponentially over the system's lifetime. Each change gets harder because it has to work around all the earlier messes.
+- **Bad design:** the cost per feature grows exponentially over the system's lifetime. Each new feature gets harder because it has to work around all the earlier messes.
 
 <FeatureCostChart />
 
@@ -20,15 +20,15 @@ People's time is the main cost of software. Good architecture is whatever keeps 
 
 Also called **the hare's overconfidence**, after the fable of the tortoise and the hare.
 
-Developers keep telling themselves: *"We can clean it up later; we just have to get to market first!"*
+Developers keep telling themselves: *"We can clean it up later; we just have to get to market first."*
 
-**The reality:** market pressure never lets up. Nobody will ever give you permission to "stop and clean up," because there is always a next deadline.
+In practice, market pressure never stops. Nobody will ever give you permission to "stop and clean up," because another deadline always follows.
 
-**Making messes is always slower than staying clean, on any time scale.** The mess slows you down from the next day on, not just in some distant future.
+**Unstructured messes slow teams down quickly on real projects.** The mess creates friction starting the very next day, and it keeps slowing you down over time. The rare exception is a short emergency deadline (as in [Dilemma 1](/courses/advanced-software-engineering/ml-systems-in-production#think-and-defend-three-dilemmas)), where a team hacks *deliberately* inside clear boundaries and schedules cleanup immediately after.
 
 ## Two values: behavior and structure
 
-Every software system gives its stakeholders two different kinds of value:
+Every software system gives its **stakeholders** (the people who rely on, pay for, or are affected by the system, such as users, customers, and business owners) two different kinds of value:
 
 1. **<Term id="behavior-value">Behavior</Term>:** what it does right now. Making the machine do what stakeholders want *today*.
 2. **<Term id="structure-value">Architecture (structure)</Term>:** keeping the software "soft." Making sure the machine can easily do what stakeholders want *tomorrow*.
@@ -44,7 +44,7 @@ How can you tell that an architecture is decaying? Look at the *friction* of cha
 
 > **The principle:** in a healthy system, the cost of a change is proportional *only* to its scope, never to its shape.
 
-**Example.** Two requests, both "small": *add a new payment method* and *add a field to the invoice*. In a healthy system both cost about the same, because both are small. In a decaying system, one of them happens to cut across five tangled modules and costs ten times more. When cost depends on shape, the structure is getting in the way.
+**Example.** Consider two small requests: *add a new payment method* and *change the invoice late-fee calculation rule*. In a healthy system both cost about the same, because both are small domain rules confined to one module (`Payments` or `Invoices`). In a decaying system, one of them cuts across five tangled modules and costs ten times more. When cost depends on shape, the structure is getting in the way.
 
 <DiagramTabs
   title="Same-sized changes, two structures"
@@ -81,7 +81,7 @@ How can you tell that an architecture is decaying? Look at the *friction* of cha
         { from: "pay", to: "db" }, { from: "inv", to: "db" }, { from: "ord", to: "db" },
       ],
       highlight: ["inv"],
-      caption: "Also small scope, and also one module. In a healthy system the cost follows the scope.",
+      caption: "Also small scope: Invoices is the single domain module carrying the business change, so only Invoices updates (unlike a decaying system that drags in Payments and Orders). In a healthy system, cost follows scope.",
     },
     {
       label: "Decaying: new invoice field",
@@ -99,7 +99,7 @@ How can you tell that an architecture is decaying? Look at the *friction* of cha
         { from: "pay", to: "db" }, { from: "inv", to: "db" }, { from: "ord", to: "db" }, { from: "ui", to: "db", bend: -60 },
       ],
       highlight: ["ui", "pay", "inv", "ord", "db"],
-      caption: "The same small request, but the modules reach into each other, so the change ripples through all five. The shape, not the scope, sets the cost: the warning sign of decay.",
+      caption: "The same small request, but tangled dependencies drag in Payments, Orders, UI, and Data access alongside Invoices. The shape, not the scope, sets the cost: the warning sign of decay.",
     },
   ]}
 />
@@ -110,7 +110,7 @@ The lecture maps software work onto President Eisenhower's urgency matrix:
 
 <EisenhowerMatrix />
 
-Architecture lives in **Quadrant 2**: important but never urgent. That is exactly why it gets skipped. The failure mode that **destroys companies** is letting Quadrant 3 features (urgent, loud, trivial) win over Quadrant 2 architecture again and again.
+Architecture lives in **Quadrant 2**: important, never urgent. Teams skip it for that exact reason. Companies run into serious trouble when they repeatedly let Quadrant 3 work (loud, urgent one-off requests that do not move the business forward, unlike critical Quadrant 1 fixes) beat Quadrant 2 architecture.
 
 ## Extreme value trade-offs
 
@@ -118,11 +118,11 @@ What happens if an organization runs at one extreme of behavior versus structure
 
 | Case | Scenario | Immediate outcome | Long-term survival |
 | --- | --- | --- | --- |
-| **A** | **Perfect behavior, rigid structure:** the program does exactly what's needed today, but the code is heavily coupled and rigid. | **Success.** Stakeholders are happy; revenue arrives now. | **Death.** The moment requirements shift, the cost of refactoring approaches infinity. The system freezes. |
+| **A** | **Perfect behavior, rigid structure:** the program does exactly what's needed today, but the code is heavily coupled and rigid. | **Success.** Stakeholders are happy; revenue arrives now. | **Death.** The moment requirements shift, the cost of [refactoring](/courses/advanced-software-engineering/design-principles-and-srp#after-delegation) (restructuring internal code without changing its outside behavior) approaches infinity. The system freezes. |
 | **B** | **Defective behavior, soft structure:** the program has bugs today, but the architecture is decoupled and modular. | **Friction.** Complaints and bug reports right away. | **Immortal.** Fixing the defects takes almost no effort, because the cost of change doesn't depend on shape. |
 
 <Callout tone="neon" label="The surprising conclusion">
-A program that works but can't change will eventually become useless when the world changes. A program that doesn't work yet but is easy to change can be made to work. So structure is the greater of the two values, even though behavior is the one stakeholders shout about.
+A program that works but can't change becomes useless when the world changes. A program that doesn't work yet but is easy to change is easy to fix. So structure is the greater of the two values, even though behavior is the one stakeholders shout about.
 </Callout>
 
 <Callout tone="orange" label="Common mistake">

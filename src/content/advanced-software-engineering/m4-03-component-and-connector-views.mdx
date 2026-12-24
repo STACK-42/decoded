@@ -3,7 +3,7 @@ import { Term, KeyTerms, BoxDiagram, UmlComponentNotation } from "@/components/m
 
 # Component-and-Connector Views
 
-The module view of an online shop shows one neat `Checkout` package. It doesn't show that at runtime twenty copies of it run on different servers, all sharing one database, and that the whole shop slows down when that database does. For questions like that you need a picture of the system while it runs.
+The module view of an online shop shows one neat `Checkout` package. It does not show that twenty copies of that package run on different servers at the same time, all sharing one database. When that database slows down, the whole shop slows down. To see that, you need a picture of the system while it runs.
 
 A <Term id="cc-view">component-and-connector (C&C) view</Term> shows the system **while it runs**: the things that execute, and the paths along which they interact.
 
@@ -12,10 +12,10 @@ A <Term id="cc-view">component-and-connector (C&C) view</Term> shows the system 
 - **<Term id="component">Components</Term>** are runtime units: [processes](/courses/operating-systems/processes#the-process-concept), clients, servers and data stores.
 - **<Term id="connector">Connectors</Term>** are the possible pathways of interaction between components: communication links, protocols and information flows.
 
-Examples of connectors: **service invocation** (calling a service), **message queues**, **event multicast** and **[pipes](/courses/operating-systems/interprocess-communication#pipes)**. Each of these becomes the heart of an <Term id="architectural-style">architectural style</Term> in [Lecture 5](/courses/advanced-software-engineering/architecture-process-and-styles).
+Common connectors include **service invocation** (calling a service), **message queues**, **event multicast** (broadcasting an event to all interested subscribers), and **[pipes](/courses/operating-systems/interprocess-communication#pipes)**. Each of these is the basis of an <Term id="architectural-style">architectural style</Term> in [Lecture 5](/courses/advanced-software-engineering/architecture-process-and-styles).
 
 <Callout tone="violet" label="Lines matter as much as boxes">
-In a C&C view a connector isn't just a line. "Calls synchronously over HTTP" and "drops a message in a queue" are different connectors with very different behavior when something fails, so a good C&C view says which one each line is.
+In a C&C view, the type of connector matters. "Calls synchronously over [HTTP](/courses/computer-networks/http-and-https#requests-and-responses)" and "drops a message in a queue" behave very differently when something fails, so a good C&C view labels each line with the connector it represents.
 </Callout>
 
 ## What C&C structures answer
@@ -26,7 +26,7 @@ In a C&C view a connector isn't just a line. "Calls synchronously over HTTP" and
 - How does data move through the system?
 - Which parts of the system can run in parallel?
 
-**How do they help?** With runtime qualities: **performance** (where's the bottleneck?), **security** (which components talk to the outside world?), **availability** (what happens if this component dies? is it replicated?).
+C&C views help you reason about runtime qualities: **performance** (where is the bottleneck?), **security** (which components talk to the outside world?), and **availability** (what happens if this component fails, and is it replicated?).
 
 ## The concurrency view
 
@@ -35,11 +35,11 @@ A <Term id="concurrency-view">concurrency view</Term> is a C&C view that lets th
 - **opportunities for parallelism**: components that can run at the same time,
 - **locations of <Term id="resource-contention">resource contention</Term>**: places where several components compete for the same resource.
 
-Its units are components; its connectors are their communication mechanisms.
+Its units are components; its connectors are their communication mechanisms. For example, two worker threads can run in parallel as separate components, while a [mutex](/courses/operating-systems/critical-section-problem#mutex-locks) or shared-buffer connector marks where they must wait for one another to avoid corrupting shared data. That single connector shows both where parallelism pauses and where contention happens.
 
 ## UML notation for C&C
 
-UML draws a component as a box (with a small component icon) and makes its interfaces explicit:
+[UML](/courses/advanced-software-engineering/lab-1-oop-and-uml#2-class-diagrams) draws a component as a box (with a small component icon) and makes its interfaces explicit:
 
 <UmlComponentNotation />
 
@@ -47,7 +47,7 @@ UML draws a component as a box (with a small component icon) and makes its inter
 - **<Term id="required-interface">Required interface</Term>** (socket): a service this component needs.
 - **<Term id="port">Port</Term>**: the named point on the component's edge where an interface attaches.
 
-A connection is drawn by plugging a socket into a matching lollipop. Components that only know the interfaces they require are the runtime face of Lecture 3's [Dependency Inversion Principle](/courses/advanced-software-engineering/dependency-inversion-principle). In the lecture's example, an *Order System* requires `CustomerLookup` (provided by a *Customer Repository*) and `ProductAccessor` (provided by an *Inventory System*):
+You draw a connection by plugging a socket into a matching lollipop. Components that only know the interfaces they require follow Lecture 3's [Dependency Inversion Principle](/courses/advanced-software-engineering/dependency-inversion-principle) at runtime. In the lecture's example, an *Order System* requires `CustomerLookup` (provided by a *Customer Repository*) and `ProductAccessor` (provided by an *Inventory System*). The two diagrams below use a common simplified UML shorthand when ports and sockets are omitted: a dashed dependency arrow from the consumer straight to the provider's lollipop stands for the consumer requiring that interface.
 
 <BoxDiagram
   title="Order system wired through interfaces"
@@ -71,7 +71,7 @@ A connection is drawn by plugging a socket into a matching lollipop. Components 
 
 ### The lecture's C&C example, and a notation warning
 
-The lecture's climate-control example draws a *Controller* component connected to *Sensor*, *Actuator* and *GUI* with plain labelled arrows (`sense`, `actuate`, `display`). The lecture itself flags this: **such arrows should be replaced by the correct lollipop notations.** A plain arrow doesn't say who provides and who requires the service.
+The lecture's climate-control example draws a *Controller* component connected to *Sensor*, *Actuator* and *GUI* with plain labelled arrows (`sense`, `actuate`, `display`). The lecture warns against this: **plain arrows should be replaced with lollipop and socket notation.** A plain arrow does not show who provides the service and who requires it.
 
 <BoxDiagram
   title="The climate-control C&C view in lollipop notation"
@@ -97,10 +97,10 @@ The lecture's climate-control example draws a *Controller* component connected t
   caption="Our redrawing: Sensor, Actuator and GUI each provide an interface (lollipop); the Controller requires all three (dashed dependency to each)."
 />
 
-**C&C views can simplify.** The module view of the same system has separate Cooler, Heater and Fan classes; the C&C view shows one Actuator component. A view only needs the detail its concern requires.
+C&C views can also simplify the system. The module view of the same system has separate Cooler, Heater and Fan classes; the C&C view shows one Actuator component. A view only needs the detail required for the question it answers.
 
 <Callout tone="orange" label="Common mistake">
-Putting classes into a C&C view, or drawing bare arrows. A C&C view shows runtime components, and each line should say what kind of connector it is (call, queue, event, pipe) and, in UML, who provides and who requires the interface.
+Do not put classes into a C&C view, and do not draw bare arrows. A C&C view shows runtime components, so each connector should name its type (call, queue, event, or pipe) and, in UML, use lollipop and socket notation to show which side provides and which side requires the interface.
 </Callout>
 
 ## Key terms

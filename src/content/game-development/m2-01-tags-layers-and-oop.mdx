@@ -40,7 +40,7 @@ If `groundLayer` is left at `Everything` in the Inspector, `Physics2D.OverlapCir
 
 ## Object collaboration and OOP in Unity
 
-When the rabbit touches a coin, the `Coin` script does not calculate or display the total score itself. Instead, `Coin` detects the [trigger](/courses/game-development/physics-colliders-and-parenting#normal-collision-vs-trigger), calls `scoreManager.AddPoints(points)` (using a reference found in `Start()`, shown in the next lesson), and removes itself with `Destroy(gameObject)`. Lowercase `gameObject` is a built-in `MonoBehaviour` reference to *this* coin's GameObject, so `Destroy(gameObject)` deletes only the collected coin. `ScoreManager` then adds the points, plays the sound, and updates the UI text. Each script has one job.
+When the rabbit touches a coin, the `Coin` script does not calculate or display the total score itself. Instead, `Coin` detects the [trigger](/courses/game-development/physics-colliders-and-parenting#normal-collision-vs-trigger), calls `scoreManager.AddPoints(points)` (using a reference found in `Start()`, shown in the next lesson), and removes itself with `Destroy(gameObject)`. Lowercase `gameObject` is a built-in `MonoBehaviour` reference to *this* coin's GameObject, so `Destroy(gameObject)` deletes only the collected coin. `ScoreManager` then adds the points, plays the sound, and updates the UI text. Each script has [one job](/courses/advanced-software-engineering/design-principles-and-srp#s-the-single-responsibility-principle).
 
 Every core idea of [**Object-Oriented Programming (OOP)**](/courses/advanced-software-engineering/lab-1-oop-and-uml#1-oop-revision) appears in this three-object system (`void` means a method returns no value):
 
@@ -52,7 +52,7 @@ Every core idea of [**Object-Oriented Programming (OOP)**](/courses/advanced-sof
 | **Method (Behavior)** | A named action a class can run. | `AddPoints(int points)`, `UpdateScoreText()`, `Start()`, `OnTriggerEnter2D(Collider2D other)` |
 | **Encapsulation** | Hiding internal data so outside code must go through controlled public methods. | `private int score = 0;` prevents outside scripts from editing `score` directly; they must call `public void AddPoints(int points)`. |
 | **Inheritance** | Reusing built-in fields and methods from a parent class. | Every Unity script class inherits from `MonoBehaviour` (`: MonoBehaviour`). |
-| **Composition** | Building a complex object by assembling independent parts rather than deep inheritance. | A GameObject is assembled from reusable Components (`Transform`, `SpriteRenderer`, `Rigidbody2D`, scripts). |
+| **[Composition](/courses/advanced-software-engineering/why-patterns-and-strategy#three-design-principles)** | Building a complex object by assembling independent parts rather than deep inheritance. | A GameObject is assembled from reusable Components (`Transform`, `SpriteRenderer`, `Rigidbody2D`, scripts). |
 
 <Callout tone="violet" label="Why private score matters">
 Making `score` `private` stops outside scripts from changing the number without also playing the coin sound and refreshing `scoreText`. Every score update goes through one public entry point: `AddPoints(int points)`.

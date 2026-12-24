@@ -194,7 +194,7 @@ A **queue of messages** is attached to the link. It's implemented in one of thre
 
 ## Communication in client-server systems
 
-Shared memory and message passing work for client-server systems too. Four other techniques are common:
+Shared memory and message passing work for [client-server](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer#client-server) systems too. Four other techniques are common:
 
 1. **Sockets**
 2. **Remote procedure calls (RPC)**
@@ -266,7 +266,7 @@ An ordinary pipe is a **bounded buffer inside the kernel**, the same producer-co
     A video player downloads ahead into a fixed-size buffer (producer) while the decoder plays from it (consumer). The spinner means the buffer is empty.
   </PracticalApplication>
   <PracticalApplication title="Microservices and gRPC" tool="RPC">
-    Big apps are split into services that call each other with RPC frameworks like gRPC, using stubs that marshal parameters just as described. Advanced Software Engineering covers [microservices](/courses/advanced-software-engineering/ten-styles-at-a-glance#microservices) as an architectural style.
+    Big apps are split into [services](/courses/advanced-software-engineering/lab-8-monolith-to-microservices#monolith-vs-microservices-the-real-trade-off) that call each other with RPC frameworks like gRPC, using stubs that marshal parameters just as described. Advanced Software Engineering covers [microservices](/courses/advanced-software-engineering/ten-styles-at-a-glance#microservices) as an architectural style.
   </PracticalApplication>
 </ApplicationsGrid>
 

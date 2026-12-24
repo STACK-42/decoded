@@ -1,4 +1,4 @@
-import { Callout } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { Term, KeyTerms, BoxDiagram, SequenceDiagram } from "@/components/mdx/SoftwareEngineeringVisualizers";
 
 # The Command Pattern
@@ -8,10 +8,10 @@ You're asked to program a home-automation remote control. It has seven slots, ea
 ## The crisis: seven slots, a zoo of vendor APIs
 
 ```java
-class Light       { void on(); void off(); }
-class GarageDoor  { void up(); void down(); void stop(); void lightOn(); }
-class Stereo      { void on(); void setCd(); void setVolume(int v); }
-class CeilingFan  { void high(); void medium(); void low(); void off(); }
+class Light       { void on() {} void off() {} }
+class GarageDoor  { void up() {} void down() {} void stop() {} void lightOn() {} }
+class Stereo      { void on() {} void setCd() {} void setVolume(int v) {} }
+class CeilingFan  { void high() {} void medium() {} void low() {} void off() {} }
 // ...and a dozen more vendor classes
 ```
 
@@ -40,7 +40,7 @@ Think of how a diner works:
 | The cook | knows how to make the meal | **receiver** |
 | `orderUp()` | the one method the waitress ever calls | `execute()` |
 
-**The waitress never knows how to cook a burger.** She just takes the slip and calls `orderUp()`. The slip could say burger, salad or milkshake; she treats them all the same. That decoupling is the whole pattern.
+**The waitress never knows how to cook a burger.** She just takes the slip and calls `orderUp()`. The slip could say burger, salad or milkshake; she treats them all the same. That [decoupling](/courses/advanced-software-engineering/complexity-architecture-and-design#the-house-architect-analogy) is the whole pattern.
 
 ## The Command pattern
 
@@ -79,7 +79,7 @@ The remote is the <Term id="invoker">invoker</Term>. It holds commands in its sl
 public class RemoteControl {
     private final Command[] onCommands  = new Command[7];
     private final Command[] offCommands = new Command[7];
-    private Command lastCommand = new NoCommand();
+    private Command lastCommand = new NoCommand(); // Null Object, explained below
 
     public RemoteControl() {
         Command none = new NoCommand();
@@ -93,13 +93,47 @@ public class RemoteControl {
         onCommands[slot].execute();
         lastCommand = onCommands[slot];
     }
+    public void offButtonWasPushed(int slot) {
+        offCommands[slot].execute();
+        lastCommand = offCommands[slot];
+    }
     public void undoButtonWasPushed() {
         lastCommand.undo();
     }
 }
 ```
 
-**Definition:** Command encapsulates a request as an object, letting you parameterize other objects with different requests, queue or log requests, and support undoable operations. It decouples the object that **requests** an action from the object that **performs** it.
+Wait: notice what happens if you press `undo` twice in a row with this single `lastCommand` field. The second press calls `lastCommand.undo()` again instead of stepping further back. That is why a single variable only gives one undo step, and why editors use a [stack](/courses/data-structures/stacks#the-interface) (shown later in this lesson).
+
+Some devices also have more than two states. Look at `CeilingFan` from the opening code (`high()`, `medium()`, `low()`, `off()`). To undo a speed change, `CeilingFan` exposes speed constants and `getSpeed()`, and the command records the fan's previous speed inside `execute()` before changing it:
+
+```java
+class CeilingFan {
+    public static final int HIGH = 3, MEDIUM = 2, LOW = 1, OFF = 0;
+    private int speed = OFF;
+    public int getSpeed() { return speed; }
+    public void high()    { speed = HIGH; }
+    public void medium()  { speed = MEDIUM; }
+    public void low()     { speed = LOW; }
+    public void off()     { speed = OFF; }
+}
+
+public class CeilingFanHighCommand implements Command {
+    private final CeilingFan fan;
+    private int prevSpeed;                           // captured before the change
+
+    public CeilingFanHighCommand(CeilingFan fan) { this.fan = fan; }
+    public void execute() { prevSpeed = fan.getSpeed(); fan.high(); }
+    public void undo() {
+        if      (prevSpeed == CeilingFan.HIGH)   fan.high();
+        else if (prevSpeed == CeilingFan.MEDIUM) fan.medium();
+        else if (prevSpeed == CeilingFan.LOW)    fan.low();
+        else                                     fan.off();
+    }
+}
+```
+
+**Definition:** Command wraps a request as an object, letting you **parameterize** other objects with different requests (pass actions as arguments just like data), queue or log requests, and support undoable operations. It decouples the object that **requests** an action from the object that **performs** it.
 
 <BoxDiagram
   title="Command: the four roles"
@@ -123,7 +157,7 @@ public class RemoteControl {
   caption="The client creates the command, binds it to a receiver, and loads it into the invoker. The invoker only ever sees the Command interface."
 />
 
-Here is one press of a button, then undo:
+One button press, then undo:
 
 <SequenceDiagram
   title="Slot 0 on, then undo"
@@ -197,6 +231,7 @@ The three operations:
 
 ```java
 class History {
+    // Deque (Java's double-ended queue, used here as a LIFO stack with push and pop at the top)
     private final Deque<Command> undo = new ArrayDeque<>();
     private final Deque<Command> redo = new ArrayDeque<>();
 
@@ -217,29 +252,29 @@ Walk through it:
 
 | Use | How it's Command |
 | --- | --- |
-| **Editor undo** | every edit is a command on the history stack |
-| **Saga / transaction rollback** | each step has a compensating action, run in reverse when a later step fails |
-| **Thread pools** | a `Runnable` is a command; the executor is the invoker |
-| **Job queues** | serialized commands wait in a queue for workers |
-| **Event sourcing** | store the commands or events, and replay them to rebuild the state |
+| **Editor undo** | every edit in editors like VS Code or Swing's `UndoManager` (Swing is Java's desktop UI toolkit) is a command on the history stack |
+| **Saga / transaction rollback** | a multi-step workflow across services; when a later step fails, earlier steps run **compensating actions** (reverse commands like refunding a payment) in reverse order |
+| **Thread pools** | a [`Runnable`](/courses/operating-systems/lab-java-threads#1-implement-the-runnable-interface) (a task object with a `run()` method) is a command; Java's `ExecutorService` is the invoker |
+| **Job queues** | commands are **serialized** (converted to bytes or **JSON**, JavaScript Object Notation) and wait in [queues](/courses/data-structures/queues-and-deques#the-interface) like Sidekiq, Celery or BullMQ for workers |
+| **Event sourcing** | store every state-changing command or event in an append-only log and replay it to rebuild state (used in audit trails and ledgers) |
 
 The last three only work because a command is an object: you can store it, send it, and run it later. That's what "queue or log requests" in the definition means.
 
 ## Command vs Strategy
 
-Both are an interface with one main method and lots of implementations. On a UML diagram they look the same. The difference is intent:
+Both use an interface with one main method and several implementations. On a [UML diagram](/courses/advanced-software-engineering/lab-1-oop-and-uml#2-class-diagrams) they look the same. They differ in intent:
 
-| | Strategy | Command |
+| | [Strategy](/courses/advanced-software-engineering/why-patterns-and-strategy#the-strategy-pattern) | Command |
 | --- | --- | --- |
 | About | **how** something is done | **what** should be done, and when |
 | Called | right away, by a context that wants a result back | maybe later; can be queued, logged or undone |
 | Remembers | nothing special | enough to reverse itself |
 
-**Name a pattern by its intent, not its shape.**
+Choose a pattern's name by its intent, because different patterns can share the same UML shape.
 
 ## Hands-on: rescue the text editor
 
-Here's a monolithic editor. Every operation is a `case`, and undo is impossible because nothing is remembered:
+Look at a single-class editor. Every operation is a `case`, and undo is impossible because nothing is remembered:
 
 ```java
 public class TextEditor {
@@ -272,6 +307,29 @@ public class TextEditor {
 ```java
 interface EditorCommand { void execute(); void undo(); }
 
+// Document wraps the StringBuilder as the receiver
+class Document {
+    private final StringBuilder sb = new StringBuilder();
+    void append(String s)     { sb.append(s); }
+    String removeLast(int n)  {
+        int start = Math.max(0, sb.length() - n);
+        String removed = sb.substring(start);
+        sb.setLength(start);                  // truncates the buffer back to start
+        return removed;
+    }
+    String text()             { return sb.toString(); }
+    void toUpper()            { replaceAll(sb.toString().toUpperCase()); }
+    void replaceAll(String s) { sb.replace(0, sb.length(), s); }
+}
+
+class InsertCommand implements EditorCommand {
+    private final Document doc;
+    private final String text;
+    InsertCommand(Document doc, String text) { this.doc = doc; this.text = text; }
+    public void execute() { doc.append(text); }
+    public void undo()    { doc.removeLast(text.length()); }
+}
+
 class DeleteCommand implements EditorCommand {
     private final Document doc;
     private final int n;
@@ -282,6 +340,15 @@ class DeleteCommand implements EditorCommand {
     public void undo()    { doc.append(removed); }
 }
 
+class UpperCommand implements EditorCommand {
+    private final Document doc;
+    private String prevText;                         // needed because upper-casing loses case info
+
+    UpperCommand(Document doc) { this.doc = doc; }
+    public void execute() { prevText = doc.text(); doc.toUpper(); }
+    public void undo()    { doc.replaceAll(prevText); }
+}
+
 class CommandFactory {                             // stretch task
     private final Map<String, Function<String, EditorCommand>> registry;
     CommandFactory(Document doc) {
@@ -290,9 +357,28 @@ class CommandFactory {                             // stretch task
             "delete", a -> new DeleteCommand(doc, Integer.parseInt(a)),
             "upper",  a -> new UpperCommand(doc));
     }
-    EditorCommand create(String cmd, String arg) { return registry.get(cmd).apply(arg); }
+    EditorCommand create(String cmd, String arg) {
+        Function<String, EditorCommand> fn = registry.get(cmd);
+        if (fn == null) throw new IllegalArgumentException(cmd);
+        return fn.apply(arg);
+    }
+}
+
+// History works like the History class above, holding EditorCommand instead of Command
+class TextEditor {
+    private final Document doc = new Document();
+    private final History history = new History();
+    private final CommandFactory factory = new CommandFactory(doc);
+
+    public void handle(String cmd, String arg) {
+        if (cmd.equals("undo")) { history.undo(); return; }
+        if (cmd.equals("redo")) { history.redo(); return; }
+        history.run(factory.create(cmd, arg));
+    }
 }
 ```
+
+In `CommandFactory`, `Map.of(...)` builds an unmodifiable lookup table from command names (`"insert"`, `"delete"`, `"upper"`) to builder lambdas. `Function<String, EditorCommand>` is Java's functional interface for a function taking a `String` and returning an `EditorCommand`.
 
 | Rubric criterion |
 | --- |
@@ -301,6 +387,20 @@ class CommandFactory {                             // stretch task
 | History with undo and redo, and redo cleared on a new command |
 | The editor has no `switch` on operations |
 | Stretch: a factory registry |
+
+## Check yourself
+
+Starting with an empty document `""` and an empty `History`, a user runs `Insert("cat")`, `Insert("s")`, and `Upper()`. Then the user calls `undo()`, `undo()`, and `Insert("!")`. Write down the document text, the `undo` stack (top first), and the `redo` stack (top first) after each of those final three calls. What happens if the user calls `redo()` right after `Insert("!")`?
+
+<ModelAnswer>
+After the first three runs, the text is `"CATS"`, `undo` is `[Upper(), Insert("s"), Insert("cat")]`, and `redo` is `[]`.
+
+1. **First `undo()`:** pops `Upper()` and restores `"cats"`. Text: `"cats"`. `undo`: `[Insert("s"), Insert("cat")]`. `redo`: `[Upper()]`.
+2. **Second `undo()`:** pops `Insert("s")` and removes `"s"`. Text: `"cat"`. `undo`: `[Insert("cat")]`. `redo`: `[Insert("s"), Upper()]`.
+3. **`Insert("!")`:** runs `execute()` and clears `redo`. Text: `"cat!"`. `undo`: `[Insert("!"), Insert("cat")]`. `redo`: `[]`.
+
+Calling `redo()` right after `Insert("!")` does **nothing**, because history forked when a new edit ran and `redo` was cleared.
+</ModelAnswer>
 
 <Callout tone="orange" label="Common mistake">
 A `DeleteCommand.undo()` that can't restore the text, because `execute()` didn't save what it deleted. Undo needs the state **captured at execute time**: the deleted characters, the old volume, the previous fan speed. If `undo()` tries to work it out afterwards, the information is already gone. The same goes for `UpperCommand`: it must remember the text before it was upper-cased, because you can't "lower-case back" a mix of capitals.
@@ -311,7 +411,7 @@ A `DeleteCommand.undo()` that can't restore the text, because `execute()` didn't
 - Client creates and binds the command; the invoker calls it; the receiver does the work.
 - Null Object removes null checks; a macro command undoes in reverse.
 - Two stacks give unlimited undo and redo; a new command clears redo.
-- Command and Strategy share a shape but not an intent: *what and when* versus *how*.
+- Command and Strategy look alike on a diagram, yet differ in intent: *what and when* versus *how*.
 </Callout>
 
 <KeyTerms ids={["command-pattern", "receiver", "invoker", "null-object", "macro-command"]} />

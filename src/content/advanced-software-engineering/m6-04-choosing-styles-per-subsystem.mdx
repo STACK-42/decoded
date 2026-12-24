@@ -3,7 +3,7 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # Streamify, Stage 4: Choosing a Style for Each Subsystem
 
-Stages 1 to 3 produced requirements, subsystems, elements and four [derived constraints](/courses/advanced-software-engineering/elements-and-press-play#derived-constraints-for-stage-4). Stage 4 picks the styles. The lecture's key message: **there is no single style for the whole system.**
+Stages 1 to 3 produced requirements, subsystems, elements and four [derived constraints](/courses/advanced-software-engineering/elements-and-press-play#derived-constraints-for-stage-4). Stage 4 assigns an architectural style to each subsystem, following one rule: **no single style fits the whole system.**
 
 - The wrong question: *"Which style does Spotify use?"*
 - The better question: *"Which style fits each subsystem, given its dominant quality attributes?"*
@@ -19,24 +19,25 @@ For each subsystem:
 | 3 | Evaluate the candidates against the ASRs | QA1, QA3, QA5, QA6, C1 |
 | 4 | Choose, and record the reasons, trade-offs and rejected alternatives | an [ADR](/courses/advanced-software-engineering/integrated-architecture-and-evaluation#architecture-decision-records) |
 
-Large systems are mixed (the lecture says *heterogeneous*): each style is used where it fits, then the pieces are combined.
+Large systems are **heterogeneous** (mixed): you pick the right style for each subsystem, then connect the pieces.
 
 ## The style fit matrix
 
-●●● strong fit · ●● good · ● possible · ○ supporting role · ✕ poor fit · – not relevant
+●●● strong fit · ●● good · ● possible · ○ supporting role · ✕ poor fit · - not relevant
 
 | Subsystem | Dominant qualities | Client-server | Layered | P2P | Pipe & filter | Messaging | Chosen |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1 client app (inside) | modifiability, portability | – | ●●● | – | ○ | ○ | **layered** |
-| S2–S6 interactive APIs | latency, consistency, security | ●●● | ●● | ✕ | ✕ | ○ | **client-server** (+ layered inside services) |
-| S7 audio delivery (2008–2014) | bandwidth cost, latency | ●● | – | ●●● | – | – | **hybrid P2P + client-server** |
-| S7 audio delivery (2014–) | latency, mobile, simplicity | ●●● (CDN) | – | ● | – | – | **client-server via CDN** |
-| S8 content ingestion | throughput, extensibility | ○ | – | – | ●●● | ●● | **pipe-and-filter** (stages linked by queues) |
-| S9 event delivery | reliability, decoupling, scale | ✕ | – | – | ○ | ●●● | **messaging (pub/sub)** |
-| S10 data & recommendations | throughput, composability | – | – | – | ●●● | ●● | **pipe-and-filter** (batch/stream dataflow) |
-| S12 royalties | correctness, auditability | – | – | – | ●● | ●● | **messaging in, pipe-and-filter batch out** |
+| S1 client app (inside) | modifiability, portability | - | ●●● | - | ○ | ○ | **layered** |
+| S2-S6 interactive APIs | latency, consistency, security | ●●● | ●● | ✕ | ✕ | ○ | **client-server** (+ layered inside services) |
+| S7 audio delivery (2008-2014) | bandwidth cost, latency | ●● | - | ●●● | - | - | **hybrid P2P + client-server** |
+| S7 audio delivery (2014-) | latency, mobile, simplicity | ●●● (CDN) | - | ● | - | - | **client-server via CDN** |
+| S8 content ingestion | throughput, extensibility | ○ | - | - | ●●● | ●● | **pipe-and-filter** (stages linked by queues) |
+| S9 event delivery | reliability, decoupling, scale | ✕ | - | - | ○ | ●●● | **messaging (pub/sub)** |
+| S10 data & recommendations | throughput, composability | - | - | - | ●●● | ●● | **pipe-and-filter** (batch/stream dataflow) |
+| S11 ads (selection + reporting) | latency, accuracy | ●●● (selection) | - | ✕ | - | ●●● (impressions) | **client-server** (API) + **messaging** (events) |
+| S12 royalties | correctness, auditability | - | - | - | ●● | ●● | **messaging in, pipe-and-filter batch out** |
 
-S7 appears twice: same subsystem, same requirement (QA1), different style in different years.
+S7 appears twice because the same subsystem kept the same requirement (QA1) while changing its style over time. `S11` (Ads) splits across two styles already shown: interactive ad selection uses the **client-server** API path, while ad impression reporting publishes asynchronously to the **messaging** event bus (`S9`).
 
 ## Style 1: Client-server
 
@@ -49,7 +50,7 @@ S7 appears twice: same subsystem, same requirement (QA1), different style in dif
 | C1 licensing | rights checks happen in one trusted, central place; clients can't be trusted |
 | QA7 security | tokens, key issuance and payment are centrally controlled and auditable |
 | FR4 playlists | one authoritative copy avoids conflicts between devices |
-| QA3 scalability | stateless servers behind load balancers scale horizontally |
+| QA3 scalability | stateless servers behind [load balancers](/courses/computer-networks/http-and-https#stateless-with-cookies) scale **horizontally** (adding more machines instead of upgrading one machine) |
 | C2 many platforms | one API contract; a BFF gateway adapts responses per device |
 
 | Weakness | Mitigation |
@@ -60,7 +61,7 @@ S7 appears twice: same subsystem, same requirement (QA1), different style in dif
 
 **Rejected: P2P for metadata and playlists.** Authority and consistency can't be enforced on untrusted peers, so licensing (C1) fails.
 
-*Think about it:* a CDN edge is a server too. Why is CDN delivery a specialised form of client-server rather than a separate style? (Because the roles don't change: clients still request, servers still answer. The CDN only moves the servers closer and caches their content.)
+*Think about it:* a CDN edge is a server too. Why is CDN delivery a specialised form of client-server instead of a separate style? (Because the roles don't change: clients still request, servers still answer. The CDN only moves the servers closer and caches their content.)
 
 ## Style 2: Layered
 
@@ -97,20 +98,22 @@ A [layered](/courses/advanced-software-engineering/ten-styles-at-a-glance#layere
   ]}
 />
 
+In `(a)` above, the **Core services layer** is written in C++ so one fast, cross-platform audio decoding, caching, and DRM engine can be compiled and shared across iOS, Android, desktop, cars, and TVs.
+
 | Requirement | How layering satisfies it |
 | --- | --- |
-| C2 many platforms | one shared core reused; only the top and bottom layers change per platform |
+| C2 many platforms | one shared C++ core reused; only the top and bottom layers change per platform |
 | QA6 modifiability | a UI redesign doesn't touch the playback engine; a codec change doesn't touch the UI |
 | QA7 security | DRM and key handling sit in a protected core layer the UI can't bypass |
 | Testability | each layer can be tested with the layer below replaced by a mock |
 
 | Weakness | Mitigation / note |
 | --- | --- |
-| performance overhead from passing through layers | relaxed layering on the audio data path: the playback engine writes straight to the platform's audio output |
+| performance overhead from passing through layers | **relaxed layering** when needed, such as the playback engine writing audio buffers directly to OS audio hardware (while the UI still cannot bypass DRM checks in the Core layer) |
 | the <Term id="sinkhole-anti-pattern">"sinkhole" anti-pattern</Term>: requests pass through layers that do nothing with them | watch for it in simple CRUD services (ones that only create, read, update and delete records) |
 | doesn't address distribution: it structures one deployable unit | that's why it is combined with client-server |
 
-**Two kinds of view.** Layered answers a [module-view](/courses/advanced-software-engineering/module-views) question: *how is the code organised?* Client-server, P2P and messaging answer a [C&C-view](/courses/advanced-software-engineering/component-and-connector-views) question: *how do running parts interact?* So "should we use layered or client-server?" is the wrong question: they answer different questions, and are combined, not compared.
+**Two kinds of view.** Layered answers a [module-view](/courses/advanced-software-engineering/module-views) question: *how is the code organised?* Client-server, P2P and messaging answer a [C&C-view](/courses/advanced-software-engineering/component-and-connector-views) question: *how do running parts interact?* Asking whether to use layered or client-server mixes up those two views. Combine them instead of choosing one over the other.
 
 ## Style 3: Peer-to-peer (historic, 2008 to 2014)
 
@@ -121,10 +124,10 @@ A [layered](/courses/advanced-software-engineering/ten-styles-at-a-glance#layere
 **How the hybrid worked** (simplified from Kreitz and Niemelä, IEEE P2P 2010):
 
 1. The first chunk came from a server, for a fast start (protects QA1).
-2. In parallel, the client asked the tracker and its neighbours which peers held the track.
+2. In parallel, the client asked the **tracker** (a central server keeping a live index of which peers hold which tracks) and its neighbours which peers held the track.
 3. Later chunks came from peers. The server was the fallback if peers were slow (protects QA2).
 4. Audio was encrypted. Peers relayed bytes they couldn't play (C1, QA7).
-5. Reported results: most plays from the local cache, a large share from peers, only about 1/10 from servers; median latency about ¼ second.
+5. Reported results: most plays came from the local cache, a large share came from peers, and only about one tenth came from servers, with median latency around a quarter of a second.
 
 | Driver | Why P2P fit |
 | --- | --- |
@@ -132,17 +135,17 @@ A [layered](/courses/advanced-software-engineering/ten-styles-at-a-glance#layere
 | QA3 scalability | capacity grows with users: more listeners, more sources (self-scaling) |
 | Popularity skew | popular tracks are cached by many peers, so they are copied naturally |
 
-It was **hybrid, not pure P2P**. Pure P2P can't enforce licensing, authentication or royalties.
+Spotify used **hybrid P2P** because pure P2P cannot enforce licensing, authentication or royalties.
 
 ### Why P2P was retired (~2014)
 
 | What changed | Effect on the architecture |
 | --- | --- |
-| mobile became dominant | phones make poor peers (battery, data caps, home routers (NAT) that block incoming connections, limits on background apps); they never took part in P2P anyway |
-| CDN and server bandwidth costs dropped | the cost driver C5 got weaker, so the main reason for P2P weakened |
+| mobile became dominant | phones make poor peers (battery, data caps, home routers ([NAT](/courses/computer-networks/ip-addresses-and-subnets#private-addresses-and-nat)) that block incoming connections, limits on background apps); they never took part in P2P anyway |
+| CDN and server bandwidth costs dropped | the cost driver C5 got weaker, so the main reason for P2P disappeared |
 | the company grew | it could afford its own and third-party delivery infrastructure |
-| complexity and operational risk | P2P is harder to debug and monitor, and using users' resources worried users |
-| need for more predictable quality | a CDN gives controllable latency and is simpler to reason about for availability |
+| complexity and operational risk | P2P is harder to debug and monitor, and using listeners' bandwidth and storage raised user concerns |
+| need for more predictable quality | a CDN gives controllable latency and is easier to monitor for availability |
 
 <DiagramTabs
   title="Audio delivery: the same requirement, two styles"
@@ -184,7 +187,7 @@ It was **hybrid, not pure P2P**. Pure P2P can't enforce licensing, authenticatio
   ]}
 />
 
-**Key lesson:** the same requirement (QA1, instant play) was met by different styles at different times, because the constraints and context changed. It was recorded as ADR-001 (hybrid P2P, 2008), <Term id="superseded">superseded</Term> by ADR-004 (CDN delivery, ~2014).
+The same requirement (QA1, instant play) led to different styles as constraints changed. Spotify recorded the original choice as ADR-001 (hybrid P2P, 2008), later <Term id="superseded">superseded</Term> by ADR-004 (CDN delivery, ~2014). (The decisions are numbered `ADR-001` to `ADR-004` across this case study; `ADR-002` and `ADR-003` appear alongside the full set in [the next lesson](/courses/advanced-software-engineering/integrated-architecture-and-evaluation#architecture-decision-records).)
 
 ## Style 4: Pipe-and-filter
 
@@ -234,12 +237,14 @@ It was **hybrid, not pure P2P**. Pure P2P can't enforce licensing, authenticatio
         { from: "c", to: "j" }, { from: "x", to: "j" }, { from: "co", to: "j" },
         { from: "j", to: "r" }, { from: "r", to: "f" },
       ],
-      caption: "Built in practice with frameworks like Apache Beam / Google Dataflow (Spotify open-sourced Scio and Luigi). The 'dedupe' and 'rights filter' steps also appear in ingestion: write a filter once, reuse it.",
+      caption: "Built in practice with tools like Apache Beam / Google Dataflow (Spotify open-sourced Scio on Beam, and the Python batch scheduler Luigi). The 'dedupe' and 'rights filter' steps also appear in ingestion: write a filter once, reuse it.",
     },
   ]}
 />
 
-The same pattern runs S12's royalty batch: events in → de-duplicate → aggregate per rights holder → reports.
+In `(a)` Content ingestion (`S8`), label deliveries arrive as audio files plus **XML** (Extensible Markup Language) metadata. They move through eight steps: validate → decode → normalise → transcode → fingerprint → encrypt → store → publish.
+
+In `(b)` Recommendation dataflow (`S10`), **Scio** (Spotify's Scala API built on Apache Beam and Google Dataflow) and **Luigi** (Spotify's Python batch workflow scheduler) chain reusable transforms: **dedupe** (removing duplicate plays or tracks), **co-occurrence** (tracks appearing in the same playlists), and **embeddings** (numeric vectors capturing taste similarity). Those features feed **candidates → ranking** (narrowing millions of tracks to a shortlist, then scoring and ordering them). The same pattern runs S12's royalty batch: events in → de-duplicate → aggregate per rights holder → reports.
 
 | Requirement | How pipe-and-filter satisfies it |
 | --- | --- |
@@ -252,7 +257,7 @@ The same pattern runs S12's royalty batch: events in → de-duplicate → aggreg
 | Weakness | Mitigation |
 | --- | --- |
 | latency adds up across stages | never use it for "press play" (interactive) |
-| coupling through the data format | schemas (formats such as Avro or Protobuf) with versioning |
+| coupling through the data format | **schemas** (compact binary data contracts such as **Avro** or **Protobuf**, with compatibility rules) and versioning |
 | errors spread across stages | <Term id="dead-letter-queue">dead-letter queues</Term> and idempotent filters |
 | serialisation overhead | accepted for batch and bulk work |
 
@@ -286,36 +291,36 @@ The same pattern runs S12's royalty batch: events in → de-duplicate → aggreg
     { from: "c", to: "t1", label: "play" }, { from: "ad", to: "t2" }, { from: "in", to: "t3" }, { from: "pl", to: "t4" },
     { from: "t1", to: "r1" }, { from: "t1", to: "r2" }, { from: "t2", to: "r3" }, { from: "t3", to: "r4" }, { from: "t3", to: "r5" }, { from: "t4", to: "r6" },
   ]}
-  caption="Producers publish to durable, partitioned topics; each consumer subscribes to what it needs. Retention allows replay for reprocessing."
+  caption="Producers publish to durable, partitioned topics; each consumer subscribes to what it needs. Retention allows replay for reprocessing, and CDN warm-up pre-loads newly published tracks onto edge servers before listeners request them."
 />
 
-Real-world anchor: Spotify's engineering blog (2016) described moving its event delivery from Kafka to Google Cloud Pub/Sub, for reliable delivery of royalty-relevant events.
+In 2016, Spotify's engineering blog described moving its event delivery from Kafka to Google Cloud Pub/Sub to deliver royalty events reliably.
 
 | Requirement | How messaging satisfies it |
 | --- | --- |
 | ~700 K events/s peak | the broker absorbs bursts (buffering, load levelling); consumers work at their own pace |
 | QA5 no lost royalty events | durable topics, <Term id="at-least-once">at-least-once delivery</Term>, client-side retry buffers, <Term id="idempotent">idempotent</Term> consumers that de-duplicate by event ID |
-| QA1 latency | clients fire and forget; telemetry never blocks playback (derived constraint 1) |
+| QA1 latency | clients send events without waiting; telemetry never blocks playback (derived constraint 1) |
 | QA6 modifiability | a new consumer (for example, a new analytics team) subscribes without changing producers |
 | QA4 availability | if royalty processing goes down, events wait in the bus; producers are unaffected |
-| Reprocessing | retention and replay allow recomputing after a bug fix in a consumer |
+| Reprocessing | message **retention** (keeping events in the log for days instead of deleting them on read) allows replay after a bug fix in a consumer |
 
-Three of the four quality ASRs (QA1, QA5, QA6) are served by this one style. That's why S9 is architecturally significant even though users never see it. **"At-least-once + dedupe = effectively once":** the bus guarantees nothing is lost; the consumer (the royalty aggregator) removes duplicates.
+This single style supports three of the four quality ASRs (QA1, QA5, QA6), which makes S9 architecturally significant even though listeners never see it. Together, **at-least-once delivery and de-duplication give effectively-once processing**: the bus guarantees nothing is lost, and the consumer (the royalty aggregator) removes duplicates.
 
 | Weakness | Mitigation in Streamify |
 | --- | --- |
-| eventual consistency: consumers lag behind | acceptable for analytics and royalties (daily); not used where read-your-writes matters |
+| eventual consistency: consumers lag behind | acceptable for analytics and royalties (daily); not used where **read-your-writes** (immediately seeing your own update, such as editing a playlist) matters |
 | duplicate delivery (at-least-once) | unique event IDs and idempotent processing / a dedupe filter |
 | ordering only within a partition | partition by user ID or track ID where order matters |
-| harder to trace end to end | correlation IDs, distributed tracing, schema registry |
-| the broker is critical infrastructure | managed, replicated broker across zones |
+| harder to trace end to end | **correlation IDs** (request IDs carried across calls), **distributed tracing** (tools reconstructing a request's path across services), **schema registry** (central check for event format compatibility) |
+| the broker is critical infrastructure | managed, **replicated broker** across zones (synchronized copies across availability zones so one outage does not stop the bus) |
 
 **Rejected: clients calling a synchronous `POST /royalty/play`.** That creates <Term id="temporal-coupling">temporal coupling</Term>: if the royalty service is down, events are lost or playback slows down, breaking QA1 and QA5.
 
 *Think about it:* pipe-and-filter and messaging both use queues. What separates them? (A pipe carries a stream to *the next transformation step* in a fixed chain. A topic carries a *fact* to any number of independent subscribers, which the producer doesn't know about.)
 
 <Callout tone="orange" label="Common mistake">
-Asking "which style does this system use?" and picking one. Streamify uses five, each where its strengths match a subsystem's dominant qualities. Another trap is comparing layered with client-server: one organises code, the other organises running parts, so you use both.
+Do not ask "which style does this system use?" and pick just one. Streamify uses five, matching each subsystem's dominant qualities to a style. Also avoid treating layered and client-server as rivals: layered organises code, while client-server organises running parts, so you use both.
 </Callout>
 
 ## Key terms

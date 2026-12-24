@@ -43,13 +43,13 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "LSP" },
-        { id: "b", text: "ISP" },
-        { id: "c", text: "DIP: high-level policy depends directly on low-level concrete drivers" },
-        { id: "d", text: "None; this is the recommended design" },
+        { id: "a", text: "LSP: a subtype breaks its base class contract" },
+        { id: "b", text: "ISP: a client depends on interface methods it never uses" },
+        { id: "c", text: "None: direct concrete dependencies are the recommended design" },
+        { id: "d", text: "DIP: high-level policy depends directly on low-level concrete drivers" },
       ],
-      correctOptionId: "c",
-      explanation: "The arrows go from policy to detail and the drivers are created with new. The fix: fusion owns an ObjectSensor interface that adapters implement.",
+      correctOptionId: "d",
+      explanation: "SensorFusion is high-level policy, yet its arrows point directly to concrete drivers created with new, which breaks the Dependency Inversion Principle (DIP). Liskov Substitution (LSP) is about whether subtypes can safely replace a base type, and no inheritance appears here. Interface Segregation (ISP) is about splitting fat interfaces, whereas this diagram has no interfaces at all. This direct coupling is the problem DIP fixes.",
     },
     {
       id: "d2",
@@ -72,13 +72,13 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "SupplierCRadarDriver" },
-        { id: "b", text: "The ObjectSensor interface, owned by the fusion package" },
+        { id: "a", text: "The ObjectSensor interface, owned by the fusion package" },
+        { id: "b", text: "SupplierCRadarDriver" },
         { id: "c", text: "The CAN bus" },
         { id: "d", text: "A composition root" },
       ],
-      correctOptionId: "b",
-      explanation: "Both adapters 'realize' (dashed + hollow triangle) the missing element, so it must be an interface. Fusion uses it. The composition root wires objects together but isn't implemented by anyone.",
+      correctOptionId: "a",
+      explanation: "Both adapters have dashed arrows with hollow triangles pointing to the missing box, which is UML realization of an interface; placing ObjectSensor in the fusion package lets SensorFusion depend only on its own abstraction. SupplierCRadarDriver is a concrete low-level driver that adapters wrap, not an interface they realize. The CAN bus is hardware transport, not a software interface in this class diagram. A composition root connects concrete objects together at startup and is not implemented by sensor adapters.",
     },
     {
       id: "d3",
@@ -96,28 +96,28 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "Inheritance" },
-        { id: "b", text: "Composition (with delegation)" },
-        { id: "c", text: "Aggregation" },
+        { id: "b", text: "Aggregation" },
+        { id: "c", text: "Composition (with delegation)" },
         { id: "d", text: "Realization" },
       ],
-      correctOptionId: "b",
-      explanation: "The 3D grid owns its layers, and they have no independent lifecycle: composition. It delegates isFree(x, y, z) to them. Aggregation would be parts that live independently, like a radar used by sensor fusion.",
+      correctOptionId: "c",
+      explanation: "OccupancyGrid3D owns its OccupancyGrid layers and delegates work to them, and the layers have no lifecycle without the 3D grid, which defines composition with delegation. Inheritance is an is-a relationship between parent and child classes, not a whole owning parts. Aggregation is a weaker has-a link where parts can exist independently, like a radar used by sensor fusion. Realization means a class implements an interface, not a container holding child layers.",
     },
     {
       id: "d4",
       prompt: "Design decision: the OTA update manager must install packages on the AD stack but must never be able to steer. Which interface should OtaUpdateManager.update() accept?",
       options: [
         { id: "a", text: "VehicleOperator" },
-        { id: "b", text: "AutomatedDrivingStack" },
-        { id: "c", text: "OtaUpdatable" },
+        { id: "b", text: "OtaUpdatable" },
+        { id: "c", text: "AutomatedDrivingStack" },
         { id: "d", text: "MotionControl" },
       ],
-      correctOptionId: "c",
-      explanation: "With ISP the OTA manager sees only installOtaUpdate(). Accepting VehicleOperator or the concrete stack would expose steer() and brake(): a larger attack surface.",
+      correctOptionId: "b",
+      explanation: "By the Interface Segregation Principle (ISP), OtaUpdateManager.update() should accept only OtaUpdatable so it sees installOtaUpdate() and nothing else. VehicleOperator is too broad and could allow driving actions. AutomatedDrivingStack is the concrete class, which would expose steering, braking, and every other method. MotionControl exposes steering and braking, the exact capabilities the updater must never touch.",
     },
     {
       id: "d5",
-      prompt: "Sequence understanding: at runtime, which object does SensorFusion.fuse() call first, and what does it call it through?",
+      prompt: "Sequence understanding: in this sketch, ObjectSensor (interface) represents the interface type SensorFusion calls through at compile time. At runtime, which object executes first, and what does SensorFusion call it through?",
       figure: (
         <SequenceDiagram
           participants={["SensorFusion", "ObjectSensor (interface)", "SupplierCRadarAdapter"]}
@@ -129,25 +129,25 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "The call reaches SupplierCRadarAdapter.detectObjects() through the ObjectSensor interface (polymorphic dispatch)" },
-        { id: "b", text: "SensorFusion calls the CAN driver directly" },
-        { id: "c", text: "The adapter calls SensorFusion first" },
-        { id: "d", text: "The interface runs its own code" },
+        { id: "a", text: "SensorFusion calls the CAN driver directly" },
+        { id: "b", text: "The adapter calls SensorFusion first" },
+        { id: "c", text: "The interface runs its own code" },
+        { id: "d", text: "The call reaches SupplierCRadarAdapter.detectObjects() through the ObjectSensor interface (polymorphic dispatch)" },
       ],
-      correctOptionId: "a",
-      explanation: "At runtime the call still flows from policy to detail; only the source-code dependency is inverted. The interface has no code of its own: the adapter's implementation runs.",
+      correctOptionId: "d",
+      explanation: "DIP inverts source-code dependencies, not runtime control flow: ObjectSensor (interface) stands for the compile-time interface contract SensorFusion calls through, while at runtime polymorphic dispatch executes the call on SupplierCRadarAdapter.detectObjects(). SensorFusion never calls the CAN driver directly because the adapter hides it. The adapter returns data to SensorFusion rather than initiating the call. An interface declares method signatures and has no executable body of its own.",
     },
     {
       id: "d6",
-      prompt: "Diagram construction: Navigation must let the driver switch between Fastest, Eco and Avoid-tolls at runtime. Which class diagram is right?",
+      prompt: "Diagram construction: Navigation must let the driver switch between Fastest, Eco and Avoid-tolls at runtime. Which class design is right?",
       options: [
-        { id: "a", text: "NavigationService with a switch on a mode string" },
-        { id: "b", text: "NavigationService → RoutingStrategy (interface), with FastestRoute, EcoRoute and AvoidTollsRoute realizing it" },
+        { id: "a", text: "NavigationService → RoutingStrategy (interface), with FastestRoute, EcoRoute and AvoidTollsRoute realizing it" },
+        { id: "b", text: "NavigationService with a switch on a mode string" },
         { id: "c", text: "FastestRoute, EcoRoute and AvoidTollsRoute each extend NavigationService" },
         { id: "d", text: "One RoutingStrategy class with three boolean flags" },
       ],
-      correctOptionId: "b",
-      explanation: "The Strategy pattern: the service depends on one interface and holds a strategy object it can swap at runtime. Subclassing the service (c) binds at build time; the switch (a) violates OCP.",
+      correctOptionId: "a",
+      explanation: "This is the Strategy pattern: NavigationService depends on a single RoutingStrategy interface and swaps concrete strategy objects at runtime. A switch on a mode string breaks the Open-Closed Principle because adding a new mode forces editing NavigationService. Extending NavigationService binds each mode at build time so the driver cannot switch modes at runtime. One class with three boolean flags mixes all algorithms together and breaks both SRP and OCP.",
     },
     {
       id: "d7",
@@ -159,7 +159,7 @@ This course has no past exams. These questions were written for this course from
         { id: "d", text: "None of them" },
       ],
       correctOptionId: "c",
-      explanation: "Both operators implement MotionControl, so the motion controller works with either. That's what makes Level 3 handover clean. Only the human is AttentionMonitorable; only the AD stack is OtaUpdatable.",
+      explanation: "Both HumanDriverModel and AutomatedDrivingStack implement MotionControl, so VehicleMotionController.apply(MotionControl) accepts either operator during an SAE Level 3 handover (when the automated system hands driving control back to the human, or takes it over). Only HumanDriverModel implements AttentionMonitorable, because software does not get drowsy. Only AutomatedDrivingStack implements OtaUpdatable, because a human driver does not receive software packages. Since MotionControl covers both, claiming none of them work is false.",
     },
   ]}
 />

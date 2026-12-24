@@ -434,6 +434,7 @@ export const courses: Course[] = [
     description:
       "Sorting, searching, graphs, greedy choices and dynamic programming. The classic university algorithms course, decoded: every algorithm is animated step by step next to its Java code, every lesson explains why it works and what it costs, and each one ends with easy LeetCode problems to lock it in.",
     accent: "sky",
+    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
@@ -558,6 +559,7 @@ export const courses: Course[] = [
     description:
       "Software engineering for the age of AI, decoded. Why an LLM needs an engineered harness, essential versus accidental complexity, the economics of architecture, the SOLID principles applied to real car software, architectural views (module, component-and-connector, allocation), ten architectural styles from n-tier to microservices, a full case study that architects a Spotify-style streaming platform with five styles at once, and the classic design patterns. Eight hands-on labs cover UML, prompting, Docker, CI/CD, AI-assisted design, testing, the full pattern catalogue and splitting a monolith into microservices. Every lecture has highlighted terms you can tap for a definition, diagrams of the systems it describes, and a practice set with system and diagram questions.",
     accent: "sky",
+    rounds: 8,
     status: "available",
     authors: [asmaaFarouq],
     modules: [
@@ -589,7 +591,7 @@ export const courses: Course[] = [
         blurb: "Five design principles, each shown on real driver-assistance and infotainment code.",
         lessons: [
           { slug: "design-principles-and-srp", title: "Design Principles and the Single Responsibility Principle", duration: "22 min", Component: AseSrp },
-          { slug: "open-closed-principle", title: "The Open–Closed Principle", duration: "16 min", Component: AseOcp },
+          { slug: "open-closed-principle", title: "The Open-Closed Principle", duration: "16 min", Component: AseOcp },
           { slug: "liskov-substitution-principle", title: "The Liskov Substitution Principle", duration: "20 min", Component: AseLsp },
           { slug: "interface-segregation-principle", title: "The Interface Segregation Principle", duration: "14 min", Component: AseIsp },
           { slug: "dependency-inversion-principle", title: "The Dependency Inversion Principle", duration: "20 min", Component: AseDip },
@@ -745,6 +747,7 @@ export const courses: Course[] = [
     description:
       "A top-down tour of a computer with the history left out. Step a working CPU through a program, follow a read across the buses, cut the power on RAM, and spin a hard disk to see why it's the slowest part of the machine.",
     accent: "sky",
+    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
@@ -1054,6 +1057,7 @@ export const courses: Course[] = [
     description:
       "Exams test mental endurance and strategy as much as knowledge. This course covers how memory works, how to plan the week before, and how to handle stress in the exam room and on the day itself.",
     accent: "sky",
+    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
@@ -1083,6 +1087,7 @@ export const courses: Course[] = [
     description:
       "Logic, sets, proof, counting, graphs and probability: the foundation the other courses lean on. Build truth tables, turn relations into equivalence classes, watch induction climb a staircase and binary search keep its invariant, then see the same ideas run package managers, hash tables and password crackers.",
     accent: "sky",
+    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
@@ -1258,6 +1263,7 @@ export const courses: Course[] = [
     description:
       "Pixels, color depth and image size, resolution and pixel density, how CRT, LCD and LED displays light a picture, raster against vector images, and the algorithms that decide which pixels a straight line should light. Sweep a CRT beam, mix a pixel's bytes, zoom into jaggies and step through DDA and Bresenham pixel by pixel.",
     accent: "sky",
+    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],

@@ -151,7 +151,7 @@ Every step uses one exact rule from the table, and every step can be read forwar
 
 <ApplicationsGrid>
 <PracticalApplication title="Refactoring conditions" tool="Linters, IDEs">
-IntelliJ and ESLint offer to "simplify boolean expression" or "invert if condition." Each suggestion is one of these laws applied for you.
+IntelliJ and ESLint offer automated [refactoring](/courses/advanced-software-engineering/design-principles-and-srp#after-delegation) actions to "simplify boolean expression" or "invert if condition." Each suggestion is one of these laws applied for you.
 </PracticalApplication>
 <PracticalApplication title="Query optimisers" tool="PostgreSQL, MySQL">
 A database rewrites `WHERE NOT (a OR b)` into `WHERE NOT a AND NOT b` when that lets it use an index. It can only do that because the two are equivalent.

@@ -3,9 +3,9 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # Lab 4: CI/CD
 
-Five developers are building five features: login, payment, dashboard, notifications and the database. Every time one of them pushes code, someone has to ask "can someone test this?", download the code, install the dependencies, build it, run the tests, find the error and tell the developer. The developer fixes it, pushes again, and the whole manual loop repeats. It's slow, boring and easy to get wrong.
+Five developers are building five features: login, payment, dashboard, notifications and the database. Each time one of them pushes code, a teammate has to download it, install the dependencies, build it, run the tests, find any error and report back. The developer fixes it, pushes again, and the manual loop repeats. It's slow, repetitive and easy to get wrong.
 
-**What if every push automatically built and tested the code?** That idea is Continuous Integration. This lab connects two tools you already know, Git and [Docker](/courses/advanced-software-engineering/lab-3-docker), with automation.
+**What if every push automatically built and tested the code?** That idea is Continuous Integration. This lab connects two tools you already know, Git (for version control) and [Docker](/courses/advanced-software-engineering/lab-3-docker), with automation.
 
 ## Why CI/CD
 
@@ -14,7 +14,7 @@ Five developers are building five features: login, payment, dashboard, notificat
 <Term id="continuous-integration">Continuous Integration (CI)</Term> means developers merge their code into a shared repository often, and on **every** change, automation:
 
 1. builds the application;
-2. runs the tests;
+2. [runs the tests](/courses/advanced-software-engineering/lab-6-software-testing#unit-integration-and-system-tests);
 3. checks the code;
 4. reports whether the change is valid.
 
@@ -74,7 +74,7 @@ Someone accidentally changes `+` to `-`. Without CI, nobody notices, the bug shi
 
 **Remember:** CI automatically **checks** the code. CD automatically **prepares or delivers** it.
 
-Why teams love it: **fast feedback** (errors found minutes after a push, not two weeks later), **less manual work**, **consistency** (the same process every time, no "works on my machine"), **early bug detection** (the earlier, the cheaper), and **faster releases** with confidence.
+What CI/CD gives a team: **fast feedback** (errors found minutes after a push instead of two weeks later), **less manual work**, and **consistency** (the same process every time, no "works on my machine"). Bugs are caught early, when they are cheapest to fix, and teams ship releases faster with confidence.
 
 ## GitLab CI/CD: four words
 
@@ -133,7 +133,7 @@ build:            # the job's name
   caption="GitLab decides WHAT to run. The Runner does the running."
 />
 
-In the lab, one shared GitLab server and a Runner both run in Docker on the lab machine, and students use GitLab from the browser. GitLab is much heavier than the apps you've containerised, so installing it per student would eat the whole lab in startup time, memory, ports and runner registration. (Running your own GitLab and Runner in Docker is a good pre-lab exercise if you want the practice.)
+GitLab and a Runner are much heavier than the small apps you've containerized, needing gigabytes of memory and startup time. Because of that, teams and courses usually share one hosted GitLab instance (such as `gitlab.com` with shared runners already configured, or a course server) and connect from the browser. (Running your own GitLab and registering a local Runner in Docker is a good extra exercise if you want the setup practice.)
 
 ## Live demo: build a pipeline
 
@@ -156,7 +156,9 @@ def test_add():
     assert add(10, 20) == 30
 ```
 
-**Step 2: the first `.gitlab-ci.yml`.**
+`pytest` is Python's standard test runner. Without extra arguments, it automatically discovers files named `test_*.py` and runs every function inside whose name starts with `test_`.
+
+**Step 2: the first `.gitlab-ci.yml`.** GitLab reads pipeline definitions from a **YAML** file saved at the root of the repository. YAML is a plain-text configuration format where two-space indentation shows nesting and `-` starts a list item:
 
 ```yaml
 stages:          # the list of phases; here, just one
@@ -164,23 +166,25 @@ stages:          # the list of phases; here, just one
 
 test:            # the job's name
   stage: test    # this job belongs to the test stage
-  image: python:3.12   # the Runner starts a container from this Docker image
+  image: python:3.12   # the Runner starts a fresh container from this Docker image
   script:              # the commands the Runner executes inside it
     - pip install pytest
     - pytest
 ```
 
-`image: python:3.12` is your Docker knowledge at work: every job runs in a fresh container from that image.
+`image: python:3.12` is your Docker knowledge at work: every job runs in a fresh container from that image. That official image includes Python and `pip` (Python's package installer), not third-party packages such as `pytest`, which is why `script` runs `pip install pytest` to download and install `pytest` before running the tests.
 
-**Step 3: push, and watch.**
+**Step 3: push, and watch.** Create a blank project in GitLab, copy its repository URL, initialize Git locally on the `main` branch, and push:
 
 ```bash
-git add .
+git init -b main
+git remote add origin <your-gitlab-project-url>
+git add .                          # stages every file in this folder
 git commit -m "Add CI pipeline"
-git push origin main
+git push -u origin main            # -u links local main to origin/main for future pushes
 ```
 
-Then open **CI/CD → Pipelines** in GitLab: pipeline #1, job `test`, passed. **Did we run the pipeline by hand? No.** We only pushed. GitLab found `.gitlab-ci.yml` and started the pipeline. That is the core idea of the whole lab.
+Open **CI/CD → Pipelines** in GitLab and you'll see pipeline #1, job `test`, passed. You did not run the pipeline by hand; you only pushed. GitLab found `.gitlab-ci.yml` and started the pipeline automatically.
 
 **Step 4: break it on purpose, then fix it.** Change the test to `assert add(10, 20) == 50`, commit and push: the pipeline **fails**, and the job log shows the failing assertion. Put back `30`, push again: it **passes**. This loop (push, fail, fix, pass) is exactly why CI exists.
 
@@ -206,18 +210,24 @@ test:
     - pytest
 ```
 
-Stages run in order: build, then test. **If build fails, test is skipped.**
+Stages run in order: build, then test. **If build fails, test is skipped.** Here `python -m py_compile app.py` runs Python's built-in `py_compile` module (`-m` runs a standard library module as a command) to check syntax and indentation without running the program. Each job (`build` and `test`) starts its own fresh container. Anything installed or created in `build` disappears before `test` starts unless you explicitly save it as an **artifact** (a file or folder a job uploads so later jobs can download it).
 
-**Step 6: run only on `main`.** Add a rule to each job:
+**Step 6: run only on `main`.** Add a `rules:` block indented under each job (`build:` and `test:`):
 
 ```yaml
+test:
+  stage: test
+  image: python:3.12
+  script:
+    - pip install pytest
+    - pytest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 ```
 
-`$CI_COMMIT_BRANCH` is a variable GitLab fills in for every pipeline. A push to `main` starts the jobs; a push to `feature/x` doesn't run them.
+`$CI_COMMIT_BRANCH` is a variable GitLab fills in for every pipeline. A push to `main` starts the jobs; a push to a **feature branch** (a separate Git branch created for in-progress work, such as `feature/x`) skips them.
 
-**Optional: build a Docker image in CI.** A job could run `docker build -t ci-cd-demo .` with a small Python Dockerfile. Be aware that running `docker` commands inside CI needs a Docker-capable runner (usually Docker-in-Docker); a normal Docker executor won't work as it is.
+**Optional: build a Docker image in CI.** A job could run `docker build -t ci-cd-demo .` with a small Python Dockerfile. A normal **Docker executor** (a runner that runs jobs inside containers) has no Docker daemon inside the job container. To run `docker build` inside CI, you have two choices. You can attach **Docker-in-Docker (DinD)** as a **sidecar service** (a helper container started alongside your job on the same network to supply a Docker daemon). Or you can use a **daemonless image builder** such as Kaniko or Buildah, which builds container images directly from a `Dockerfile` without a background `dockerd` daemon.
 
 ## The real-world version
 
@@ -242,7 +252,7 @@ What you did is a small version of what professional teams run:
   ]}
 />
 
-The automated checks in CI are a [verification gate](/courses/advanced-software-engineering/engineering-in-the-age-of-ai): a change doesn't count as done until they pass, whoever (or whatever AI) wrote it.
+The automated checks in CI are a [verification gate](/courses/advanced-software-engineering/engineering-in-the-age-of-ai): a change doesn't count as done until they pass, whoever (or whatever AI) wrote it. In that flow, a **merge request** (GitLab's term for what GitHub calls a **pull request**) proposes merging a feature branch into `main` and runs CI before a teammate reviews and approves it.
 
 ## Quick checks
 
@@ -260,18 +270,18 @@ The automated checks in CI are a [verification gate](/courses/advanced-software-
         { id: "c", text: "Continuous Deployment" },
       ],
       correctOptionId: "c",
-      explanation: "No manual step between passing checks and production is Continuous Deployment. Continuous Delivery would stop at 'ready', waiting for a person to click deploy.",
+      explanation: "No manual step between passing checks and production is Continuous Deployment. Continuous Integration only builds and tests each change; Continuous Delivery stops at 'ready to release', waiting for a person to click deploy.",
     },
     {
       id: "c2",
-      prompt: "In GitLab CI/CD, who actually executes the commands in a job (pip install, pytest)?",
+      prompt: "In GitLab CI/CD, what executes the commands in a job (pip install, pytest)?",
       options: [
         { id: "a", text: "GitLab, the server that stores the code" },
         { id: "b", text: "The GitLab Runner" },
         { id: "c", text: "The developer's laptop, after git push" },
       ],
       correctOptionId: "b",
-      explanation: "GitLab decides what to run and stores the results; the Runner does the running, usually inside a container from the job's image.",
+      explanation: "GitLab decides what to run and stores the results, and your laptop only pushes the commit. The Runner is the separate machine or container that pulls the job's Docker image and executes the script commands.",
     },
     {
       id: "c3",
@@ -282,7 +292,7 @@ The automated checks in CI are a [verification gate](/courses/advanced-software-
         { id: "c", text: "GitLab rejects the push" },
       ],
       correctOptionId: "b",
-      explanation: "The push is accepted, but each job's rule only matches when $CI_COMMIT_BRANCH is main, so neither job is added to the pipeline.",
+      explanation: "GitLab still accepts the push into the branch (rules do not block git push), and the jobs do not run as normal because their rule requires $CI_COMMIT_BRANCH to equal main.",
     },
   ]}
 />
@@ -337,10 +347,12 @@ test:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 ```
+
+**Why each piece is there:** `build` compiles both `.py` files first so a syntax error stops the pipeline before installing packages. `test` installs `pytest` inside its own fresh `python:3.12` container and runs the tests. Repeating `rules:` on both jobs makes sure neither job runs on feature branches, only on `main`.
 </ModelAnswer>
 
 <Callout tone="orange" label="Common mistake">
-Thinking the pipeline runs on your laptop, or that you have to start it. It runs on the Runner, in a fresh container, and it starts by itself when you push. That's also why "it works on my machine" doesn't count: if a package isn't installed in the job's `script` (like `pip install pytest`), the job fails even though your laptop has it. The other classic slip is confusing a stage with a job because they share a name.
+Thinking the pipeline runs on your laptop, or that you have to start it. It runs on the Runner, in a fresh container, and it starts by itself when you push. That's also why "it works on my machine" doesn't count: if a package isn't installed in the job's `script` (like `pip install pytest`), the job fails even though your laptop has it. Another common mistake is confusing a stage with a job when they share a name.
 </Callout>
 
 <Callout tone="mint" label="Recap">

@@ -1,17 +1,17 @@
-import { Callout } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/SoftwareEngineeringVisualizers";
 
 # Factory Patterns: Simple Factory, Factory Method and Abstract Factory
 
 A pizza shop's ordering code has to create a pizza before it can bake it. The menu changes every season: a pizza is dropped, a new one is added. Then the shop becomes a franchise, and the New York and Chicago stores each want their own style of every pizza. Where should the `new` go?
 
-This is the third trap from the [first pattern lesson](/courses/advanced-software-engineering/why-patterns-and-strategy): "`new` is just how you make objects." `new` isn't evil, but every `new` names one concrete class, and that name is a place where change lands.
+This is the third trap from the [first pattern lesson](/courses/advanced-software-engineering/why-patterns-and-strategy): "`new` is just how you make objects." `new` isn't evil, but every `new` names a concrete class, which turns that line into a place where change lands.
 
 ## The crisis: the order code creates its own pizzas
 
 ```java
 Pizza orderPizza(String type) {
-    Pizza pizza;
+    Pizza pizza = null; // real code throws or defaults on unknown types
     if (type.equals("cheese")) {
         pizza = new CheesePizza();
     } else if (type.equals("greek")) {          // dropped from the menu!
@@ -34,7 +34,7 @@ Ask which lines change and which never do:
 - The `if`/`else` chain changes **every season**.
 - `prepare`, `bake`, `cut`, `box` **never change**.
 
-Because the two are mixed in one method, `orderPizza` can never be closed for modification. Every menu change means editing (and re-testing) the ordering code. Following the rule [encapsulate what varies](/courses/advanced-software-engineering/why-patterns-and-strategy#three-design-principles), the creation code should move out.
+Because the two are mixed in one method, `orderPizza` can never be closed for modification. Every menu change means editing (and re-testing) the ordering code. Following the rule [encapsulate what varies](/courses/advanced-software-engineering/why-patterns-and-strategy#three-design-principles), you should move the creation code out.
 
 ## Step 1: Simple Factory
 
@@ -64,7 +64,7 @@ public class PizzaStore {
 
 A <Term id="simple-factory">Simple Factory</Term> puts object creation in **one** place. If three other classes also create pizzas (a delivery app, a menu printer), they all use the same factory, so a menu change is one edit. The `if` chain still exists, but it now lives where change is expected.
 
-Simple Factory is not one of the 23 classic patterns; it's a programming idiom. But it's the first step toward the real ones.
+Simple Factory is not one of the 23 classic patterns from the original *Design Patterns* book (often called the Gang of Four, or GoF, book); it is a **programming idiom** (a common coding habit). Still, it is the first step toward the real factory patterns.
 
 ## Step 2: Factory Method
 
@@ -137,11 +137,11 @@ Trace `nyStore.orderPizza("cheese")`:
 
 - **Why is `orderPizza()` final?** So no franchise can reorder or skip the steps. Head office's process is protected; only the creation step is open.
 - **Where is the switch now, and is that OK?** Inside each regional store's `createPizza`. That's fine: it's the one place that must know the concrete classes, and it changes only when that region's menu changes.
-- **What does adding a California store cost?** One new subclass, `CaliforniaPizzaStore`, plus its pizza classes. `PizzaStore` and the other stores are not touched.
+- **What does adding a California store cost?** One new subclass, `CaliforniaPizzaStore`, plus its pizza classes. You do not touch `PizzaStore` or the other stores.
 
 ## Invert the arrows: the Dependency Inversion Principle
 
-Draw the dependencies of the very first version. `PizzaStore` creates every concrete pizza itself, so it depends directly on `NYStyleCheesePizza`, `NYStyleClamPizza`, `ChicagoStyleCheesePizza` and so on: eight arrows pointing down to low-level classes.
+Look at the dependencies of the very first version. `PizzaStore` creates every concrete pizza itself, so it depends directly on `NYStyleCheesePizza`, `NYStyleClamPizza`, `ChicagoStyleCheesePizza` and `ChicagoStyleClamPizza`: four arrows pointing down to low-level classes.
 
 <DiagramTabs
   title="Dependencies before and after the factory"
@@ -184,23 +184,35 @@ Draw the dependencies of the very first version. `PizzaStore` creates every conc
   ]}
 />
 
+Look at which way the arrows point in the two tabs. In **Before**, the high-level ordering policy `PizzaStore` points *down* to every low-level concrete pizza implementation (`NYCheese`, `NYClam`, `ChicagoCheese`, `ChicagoClam`). In **After**, `PizzaStore` points only to the `Pizza` abstraction, and the concrete pizzas point *up* to `Pizza` instead. The source-code dependency is now inverted.
+
 This is the [Dependency Inversion Principle](/courses/advanced-software-engineering/dependency-inversion-principle) from Lecture 3: **depend upon abstractions; do not depend upon concrete classes.** Three heuristics help you follow it:
 
 1. **No variable should hold a reference to a concrete class.** Use a factory instead of `new` for the things that vary.
 2. **No class should derive from a concrete class.** Derive from an abstraction (an interface or an abstract class).
-3. **No method should override an implemented method of its base class.** If you have to, the base wasn't really an abstraction.
+3. **No method should override a non-hook concrete method of its base class.** If you must replace shared base behaviour, the base wasn't a clean abstraction. Optional extension methods (called **hooks** in Template Method later) are meant to be overridden, whereas fixed workflow steps are not.
 
-These are guidelines, not laws. `String` is a concrete class and nobody wraps it in a factory, because it never changes. Apply the heuristics to the parts that vary.
+These are guidelines, not strict laws. `String` is a concrete class and nobody wraps it in a factory, because it never changes. Apply these rules to the parts that vary.
 
-The result also follows the [Open–Closed Principle](/courses/advanced-software-engineering/open-closed-principle): a new regional store or a new pizza extends the system without editing `PizzaStore`.
+The result also follows the [Open-Closed Principle](/courses/advanced-software-engineering/open-closed-principle): a new regional store or a new pizza extends the system without editing `PizzaStore`.
 
 ## Step 3: Abstract Factory
 
 The franchises now cut costs with cheap ingredients. Head office wants every New York pizza made with New York ingredients (thin-crust dough, marinara, reggiano) and every Chicago pizza with Chicago ingredients (thick-crust dough, plum-tomato sauce, mozzarella). The ingredients come as a **family** that must match.
 
-An <Term id="abstract-factory">Abstract Factory</Term> is an object with one create method per product in the family:
+An <Term id="abstract-factory">Abstract Factory</Term> is an object with one create method per product in the family. Notice what changes in Step 2: before, New York and Chicago needed separate `NYStyleCheesePizza` and `ChicagoStyleCheesePizza` subclasses only because each hard-coded different regional ingredients. Once ingredients come from a `PizzaIngredientFactory`, the recipe for making a cheese pizza is the same everywhere, so those regional pizza subclasses collapse into a single `CheesePizza` extending an abstract `Pizza` base class:
 
 ```java
+public abstract class Pizza {
+    Dough dough;
+    Sauce sauce;
+    Cheese cheese;
+    abstract void prepare();
+    void bake() { /* ... */ }
+    void cut()  { /* ... */ }
+    void box()  { /* ... */ }
+}
+
 public interface PizzaIngredientFactory {
     Dough createDough();
     Sauce createSauce();
@@ -218,6 +230,7 @@ public class CheesePizza extends Pizza {
     public CheesePizza(PizzaIngredientFactory f) { this.ingredients = f; }
 
     void prepare() {
+        // dough, sauce and cheese are fields inherited from Pizza
         dough  = ingredients.createDough();    // whichever region's dough
         sauce  = ingredients.createSauce();
         cheese = ingredients.createCheese();
@@ -225,39 +238,69 @@ public class CheesePizza extends Pizza {
 }
 ```
 
-Now `CheesePizza` is written once. Give it the New York factory and it gets a New York family; give it the Chicago factory and it gets a Chicago family. It can never end up with New York dough and Chicago sauce, because one factory makes the whole set.
+How does this connect back to `NYPizzaStore`? Inside `NYPizzaStore.createPizza("cheese")`, the regional store creates one `NYPizzaIngredientFactory` and hands it to `new CheesePizza(ingredients)`:
+
+```java
+public class NYPizzaStore extends PizzaStore {
+    protected Pizza createPizza(String type) {
+        PizzaIngredientFactory ingredients = new NYPizzaIngredientFactory();
+        if (type.equals("cheese")) return new CheesePizza(ingredients);
+        throw new IllegalArgumentException(type);
+    }
+}
+```
+
+Trace `nyStore.orderPizza("cheese")` with both factories working together:
+
+1. `PizzaStore.orderPizza("cheese")` calls `createPizza("cheese")` on `NYPizzaStore`.
+2. `NYPizzaStore` creates an `NYPizzaIngredientFactory` and passes it into `new CheesePizza(ingredients)`.
+3. `orderPizza` calls `pizza.prepare()`. Inside `CheesePizza.prepare()`, `ingredients.createDough()`, `createSauce()`, and `createCheese()` return `ThinCrustDough`, `MarinaraSauce`, and `ReggianoCheese`.
+4. `CheesePizza` is written **once**, and can never end up with New York dough and Chicago sauce because one factory supplies the whole matching family.
 
 ## Three factories compared
 
 | | Simple Factory | Factory Method | Abstract Factory |
 | --- | --- | --- | --- |
 | Mechanism | one class with a create method | a subclass overrides an abstract create method | an object with a family of create methods |
-| Relies on | delegation to a helper | inheritance | composition |
+| Relies on | [delegation](/courses/advanced-software-engineering/design-principles-and-srp#after-delegation) to a helper | [inheritance](/courses/advanced-software-engineering/lab-1-oop-and-uml#1-oop-revision) | [composition](/courses/advanced-software-engineering/liskov-substitution-principle#inheritance-or-delegation) |
 | Creates | one product type | one product per creator subclass | a family of related products |
 | Extend by | editing the factory | adding a creator subclass | adding a concrete factory |
 | In the pizza story | `SimplePizzaFactory` | `NYPizzaStore.createPizza()` | `NYPizzaIngredientFactory` |
 
 ### In real code
 
-- **JDBC:** `DriverManager.getConnection(url)` returns a vendor-specific `Connection` (MySQL, PostgreSQL...) without your code naming the class. The `Connection` is itself a factory for `Statement`s.
-- **Spring's BeanFactory:** `getBean()` hides which class is created and how it's wired. The container is a configurable factory.
-- **GUI toolkits:** a look-and-feel factory creates matching buttons, scrollbars and menus, so a dark theme never gets a light scrollbar. That's Abstract Factory.
+- **JDBC** (Java Database Connectivity, Java's standard database API): `DriverManager.getConnection(url)` returns a vendor-specific `Connection` (MySQL, PostgreSQL...) without your code naming the class. The `Connection` is itself a factory for `Statement`s.
+- **Spring's BeanFactory:** Spring (Java's widely used application framework) has a [dependency-injection](/courses/advanced-software-engineering/dependency-inversion-principle#the-fix-in-three-steps) container that hides which class is created and how it is wired behind `getBean()`.
+- **GUI toolkits:** a look-and-feel factory creates matching buttons, scrollbars and menus, so a dark theme never gets a light scrollbar. That is Abstract Factory.
 
 ### Factory Method vs Abstract Factory, in their own words
 
-The two look alike on a UML diagram. Imagine them talking:
+The two look alike on a [UML diagram](/courses/advanced-software-engineering/lab-1-oop-and-uml#2-class-diagrams). Imagine them talking:
 
 > **Factory Method:** I use inheritance. Extend me, override one method, and you decide which product gets created.
 >
 > **Abstract Factory:** I use composition. You hand me to a client, and I create a whole family of products that belong together.
 >
-> **Factory Method:** A whole family? What if someone needs a new kind of product?
+> **Factory Method:** A whole family? What if someone needs a new kind of ingredient, such as a new `createPepperoni()` method?
 >
-> **Abstract Factory:** Fair. I have to change my interface and every concrete factory. That's my big weakness.
+> **Abstract Factory:** Fair. Adding a new product to the family forces edits to my interface and every concrete factory. That's my big weakness.
 >
 > **Factory Method:** I only make one product, but it's easy to add a new creator.
 >
 > **Abstract Factory:** And guess what my create methods often are inside? Factory Methods. We work well together.
+
+Inside `NYPizzaIngredientFactory`, each method (`createDough()`, `createSauce()`, `createCheese()`) overrides a creation method declared on `PizzaIngredientFactory` to pick a concrete product, which is why an Abstract Factory is built out of Factory Methods.
+
+## Check yourself
+
+You are building a cloud deployment tool. Each cloud provider (AWS, GCP) needs a matching family of three objects that must work together: `ComputeClient`, `StorageClient`, and `NetworkClient`. Later, you expect to add a third provider (Azure), and you also worry someone might ask for a fourth client type (`QueueClient`). Which factory pattern fits, and which change is cheap while which change is expensive?
+
+<ModelAnswer>
+**Abstract Factory.** A `CloudProviderFactory` interface declares `createCompute()`, `createStorage()`, and `createNetwork()`, and `AwsFactory` and `GcpFactory` each return a matching family so an AWS compute client is never paired with a GCP network client.
+
+- **Adding Azure is cheap:** write one new `AzureFactory` class and its three client classes; `CloudProviderFactory`, `AwsFactory`, `GcpFactory`, and the deployment code do not change.
+- **Adding `QueueClient` is expensive:** you must add `createQueue()` to the `CloudProviderFactory` interface and then update every existing concrete factory (`AwsFactory`, `GcpFactory`, `AzureFactory`) to implement it.
+</ModelAnswer>
 
 <Callout tone="orange" label="Common mistake">
 Thinking the Simple Factory "removed" the `if` chain. It moved it. That's the point: the chain now lives in one class that is expected to change, instead of being copied into every place that creates pizzas. A second common slip: adding a new product type (say, `createPepperoni()`) to an Abstract Factory and forgetting that **every** concrete factory must now implement it. Adding a product to a family is the expensive change for Abstract Factory.
@@ -268,7 +311,7 @@ Thinking the Simple Factory "removed" the `if` chain. It moved it. That's the po
 - Simple Factory: creation in one class (an idiom, the first step).
 - Factory Method: the superclass owns the process, a subclass decides which product to create.
 - Abstract Factory: one object creates a matching family of products.
-- All three serve the Dependency Inversion and Open–Closed principles.
+- All three serve the Dependency Inversion and Open/Closed principles.
 </Callout>
 
 <KeyTerms ids={["simple-factory", "factory-method", "abstract-factory"]} />

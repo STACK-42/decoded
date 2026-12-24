@@ -9,7 +9,7 @@ Two restaurants merge: a diner and a pancake house. Each keeps its menu in a dif
 
 ### The crisis: two menus, two loops
 
-The Pancake House stores its menu items in an `ArrayList`. The Diner uses a plain array. The waitress has to know both:
+The Pancake House stores its menu items in an [`ArrayList`](/courses/data-structures/dynamic-arrays#what-real-libraries-do). The Diner uses a plain array. The waitress has to know both:
 
 ```java
 ArrayList<MenuItem> pancakeItems = pancakeMenu.getMenuItems();
@@ -20,7 +20,7 @@ for (int i = 0; i < pancakeItems.size(); i++)  print(pancakeItems.get(i));
 for (int i = 0; i < dinerItems.length; i++)    print(dinerItems[i]);
 ```
 
-Two loops, and the waitress knows the internal storage of both menus. A third restaurant that uses a `Hashtable` means a third loop. Changing the diner from an array to a list breaks the waitress.
+Two loops, and the waitress knows the internal storage of both menus. A third restaurant that uses a [`Hashtable`](/courses/data-structures/hash-maps#keys-into-indexes) means a third loop. Changing the diner from an array to a list breaks the waitress's code.
 
 ### The pattern
 
@@ -41,18 +41,26 @@ The diner's iterator knows about arrays; the pancake house's iterator knows abou
 **Definition:** the <Term id="iterator-pattern">Iterator pattern</Term> provides a way to access the elements of an aggregate object sequentially without exposing its underlying representation.
 
 ```java
+public class DinerMenu {
+    private final MenuItem[] items = new MenuItem[6];
+    public Iterator<MenuItem> createIterator() { return new DinerMenuIterator(items); }
+}
+
 public class DinerMenuIterator implements Iterator<MenuItem> {
     private final MenuItem[] items;
     private int position = 0;
 
     public DinerMenuIterator(MenuItem[] items) { this.items = items; }
 
+    // Fixed-size arrays may leave unused null slots at the end
     public boolean hasNext() { return position < items.length && items[position] != null; }
     public MenuItem next()   { return items[position++]; }
 }
 ```
 
-In Java you rarely write this yourself: implement `Iterable<MenuItem>` and you get the for-each loop for free (`for (MenuItem m : menu)`).
+In real code you rarely write the loop machinery by hand. In Java, implement `Iterable<MenuItem>` (one method, `iterator()`) and the for-each loop works automatically (`for (MenuItem m : menu)`). Python uses the same idea with `__iter__` and `__next__` (and generators). SQL database drivers also use iterators through cursors (`ResultSet` in Java, `cursor.fetchone()` in Python), so your code reads millions of rows one at a time without loading the whole table into memory.
+
+A common trap with Iterator is modifying a collection while an iterator is still walking it (adding or removing items mid-loop), which can skip elements or throw a `ConcurrentModificationException`. The other trap is exposing the raw collection (`getMenuItems()`) alongside the iterator, which ties callers back to the internal representation.
 
 ### Why this is also about SRP
 
@@ -71,11 +79,11 @@ The restaurant now wants a dessert menu **inside** the diner menu, and a café m
 
 ### The pattern
 
-Give items and menus one shared type, `MenuComponent`. A `Menu` holds a list of `MenuComponent`s, each of which may be a `MenuItem` (a leaf) or another `Menu` (a composite).
+Give items and menus one shared type, `MenuComponent`. A `Menu` holds a list of `MenuComponent`s, each of which may be a `MenuItem` (a **leaf**, an item with no children) or another `Menu` (a **composite**, a node that holds children).
 
 ```java
 public abstract class MenuComponent {
-    public void add(MenuComponent c)  { throw new UnsupportedOperationException(); }
+    public void add(MenuComponent c)  { throw new UnsupportedOperationException(); } // unchecked: this node rejects child edits
     public String getName()           { throw new UnsupportedOperationException(); }
     public double getPrice()          { throw new UnsupportedOperationException(); }
     public abstract void print();
@@ -94,6 +102,7 @@ public class Menu extends MenuComponent {              // a composite
     private final String name;
     public Menu(String name) { this.name = name; }
     public void add(MenuComponent c) { children.add(c); }
+    public String getName()          { return name; }  // getPrice() still throws: a menu has no single price
     public void print() {
         System.out.println(name);
         for (MenuComponent c : children) c.print();    // works for items AND menus
@@ -127,7 +136,7 @@ public class Menu extends MenuComponent {              // a composite
   caption="Blue boxes are composites (Menu); plain boxes are leaves (MenuItem). The dessert menu is a menu inside a menu."
 />
 
-Now `allMenus.print()` prints everything. Trace it on the dessert branch: the diner menu prints its name, then loops over its children. `BLT.print()` and `Soup.print()` print one line each. The dessert menu is also a `MenuComponent`, so `print()` is called on it in exactly the same way; it prints "Dessert Menu" and loops over its own child, Apple Pie. The recursion follows the tree, and the waitress code is still one line.
+Now `allMenus.print()` prints everything. Trace it on the dessert branch: the diner menu prints its name, then loops over its children. The `blt` and `soup` `MenuItem` instances each run `print()` to output one line. The dessert menu is also a `MenuComponent`, so the diner menu calls `print()` on it in the same way. It prints "Dessert Menu" and loops over its own child, Apple Pie. The recursion follows the tree, and the waitress code is still one line.
 
 ### Transparency or safety?
 
@@ -141,6 +150,8 @@ Look at the base class: `add()` is declared in `MenuComponent`, so a `MenuItem` 
 | Cost | the base class has two jobs (being a node and managing children), against SRP | fewer surprises |
 
 Neither is "correct". Transparency trades a little safety for uniformity, and the classic presentation chooses it.
+
+You already use Composite whenever you touch a tree of parts: browser **DOM (Document Object Model) trees** (HTML elements holding child elements and text nodes), **[file systems](/courses/computer-literacy/language-layer#the-file-system)** (folders holding files and subfolders), and UI trees in React or Swing. Watch out for the common Composite slip: checking `if (c instanceof Menu)` inside `print()` instead of letting `c.print()` handle both leaves and submenus, which defeats the pattern.
 
 ## One architecture, many patterns
 
@@ -175,14 +186,14 @@ Patterns rarely appear alone. Here's a build-pipeline runner (the kind of tool b
 | --- | --- | --- |
 | Command | each `Task` has `execute()` and `undo()` | a new kind of task |
 | Composite | a `TaskGroup` holds tasks and other groups | nesting stages inside stages |
-| Strategy | `Sequential`, `Parallel` or `FailFast` | a new scheduling rule |
+| Strategy | `Sequential`, `Parallel` or `FailFast` (stops remaining tasks as soon as one fails) | a new scheduling rule |
 | Iterator | `TaskGroup.iterator()` walks the children without exposing the list | changing how children are stored |
-| Template Method | `AbstractTask.run()` calls `before()`, `doRun()`, `after()` | adding a new task type with the same lifecycle |
-| Factory | `TaskFactory` builds tasks from a YAML pipeline file | a new task keyword in the YAML |
+| Template Method | `AbstractTask` implements `Task.execute()` by calling a `final run()` template that runs `before()`, `doRun()`, `after()` | adding a new task type with the same lifecycle |
+| Factory | `TaskFactory` builds tasks from a YAML pipeline configuration file (a human-readable data format) | a new task keyword in the YAML |
 | Observer | `TaskListener`s get started / finished / failed events | a new dashboard or notifier |
 | Facade | `Pipeline.run(file)` hides the factory, strategy and listeners | a simpler entry point for users |
 
-**Each pattern answers one change.** That's how to read any design that uses several.
+For example, `AbstractTask` implements `Task.execute()` by delegating to a `final` template method `run()` that always executes `before()`, `doRun()`, and `after()` in order, so concrete tasks only override the steps they need. **Each pattern answers one change.** That's how to read any design that uses several.
 
 ## The pattern selection guide
 
@@ -190,13 +201,13 @@ Start from the problem, never from the pattern:
 
 | The problem (the crisis) | Pattern | The price you pay |
 | --- | --- | --- |
-| An algorithm varies, or must be swapped at runtime | Strategy | more classes; the client must choose |
-| Many objects must react to a state change | Observer | leaks, ordering, threading |
-| Client code is tied to the concrete classes it creates | Factory Method / Abstract Factory | parallel hierarchies; Abstract Factory is hard to extend |
-| Requests must be queued, logged or undone | Command | a class per action; undo state to capture |
-| A subsystem is too complex to use | Facade | wrapper methods; can grow into a god class |
-| A fixed algorithm, some steps vary | Template Method | locked into inheritance |
-| Traverse a collection without exposing its internals | Iterator | an extra object; concurrent modification |
+| An algorithm varies, or must be swapped at runtime | [Strategy](/courses/advanced-software-engineering/why-patterns-and-strategy#the-strategy-pattern) | more classes; the client must choose |
+| Many objects must react to a state change | [Observer](/courses/advanced-software-engineering/observer-pattern#the-observer-pattern) | leaks, ordering, threading |
+| Client code is tied to the concrete classes it creates | [Factory Method](/courses/advanced-software-engineering/factory-patterns#step-2-factory-method) / [Abstract Factory](/courses/advanced-software-engineering/factory-patterns#step-3-abstract-factory) | parallel hierarchies; Abstract Factory is hard to extend |
+| Requests must be queued, logged or undone | [Command](/courses/advanced-software-engineering/command-pattern#the-command-pattern) | a class per action; undo state to capture |
+| A subsystem is too complex to use | [Facade](/courses/advanced-software-engineering/facade-and-template-method#facade) | wrapper methods; can grow into a god class |
+| A fixed algorithm, some steps vary | [Template Method](/courses/advanced-software-engineering/facade-and-template-method#template-method) | locked into inheritance |
+| Traverse a collection without exposing its internals | Iterator | an extra object; changing the collection mid-loop fails |
 | Part-whole trees treated uniformly | Composite | transparency versus safety |
 
 ## Your design toolbox, and too many patterns
@@ -207,10 +218,10 @@ The principles behind the eight patterns are more important than the patterns th
 - Favor composition over inheritance.
 - Program to interfaces, not implementations.
 - Strive for loosely coupled designs between objects that interact.
-- Classes should be open for extension, closed for modification.
-- Depend on abstractions, not concrete classes (DIP).
-- Talk only to your friends (Least Knowledge).
-- Don't call us, we'll call you (Hollywood).
+- Classes should be [open for extension, closed for modification](/courses/advanced-software-engineering/open-closed-principle).
+- Depend on abstractions, not concrete classes ([DIP](/courses/advanced-software-engineering/dependency-inversion-principle)).
+- Talk only to your friends ([Least Knowledge](/courses/advanced-software-engineering/facade-and-template-method#the-principle-of-least-knowledge)).
+- Don't call us, we'll call you ([Hollywood](/courses/advanced-software-engineering/facade-and-template-method#the-hollywood-principle)).
 - A class should have one reason to change (<Term id="srp">SRP</Term>).
 
 ### The anti-pattern: patternitis
@@ -222,14 +233,14 @@ The principles behind the eight patterns are more important than the patterns th
 - five classes to print "Hello";
 - patterns chosen before the problem is known.
 
-**The litmus test:** can you name the change this pattern makes cheaper, and has that change happened (or is it certain)? If not, use the simplest code that works.
+**The practical test:** can you name the change this pattern makes cheaper, and has that change happened (or is it certain)? If not, use the simplest code that works.
 
 ## Three questions to argue about
 
 **1. Evaluate.** A report exporter writes PDF, CSV and HTML. Every format opens a file, writes a header, writes the rows, then writes a footer. Strategy or Template Method? Justify with the mechanism and the variation point.
 
 <ModelAnswer>
-**Template Method.** The skeleton (open, header, rows, footer) is fixed and must not be reordered; only how each step is written varies per format. So: mechanism = inheritance, variation point = individual steps. A `final export()` in an abstract `ReportExporter` calls abstract `writeHeader()`, `writeRow()` and `writeFooter()`; `PdfExporter`, `CsvExporter` and `HtmlExporter` fill them in. Strategy would fit if the user had to switch format at runtime on the same exporter object, or if the formats had nothing in common; but here the shared skeleton would be duplicated across strategies.
+**Template Method.** The skeleton (open, header, rows, footer) is fixed and must not be reordered; only how each step is written varies per format. So: mechanism = inheritance, variation point = individual steps. A `final export()` in an abstract `ReportExporter` calls abstract `writeHeader()`, `writeRow()` and `writeFooter()`; `PdfExporter`, `CsvExporter` and `HtmlExporter` fill them in. Strategy would fit if the user had to switch format at runtime on the same exporter object, or if the formats had nothing in common. With Strategy here, the shared skeleton would be duplicated across strategies.
 </ModelAnswer>
 
 **2. Design.** A collaborative drawing app: shapes can be grouped into shapes, every edit can be undone, and every connected user sees changes live. Which patterns, and where?
@@ -258,7 +269,7 @@ The lecture's take-home assignment, worth doing even on your own:
 2. Write <Term id="characterization-test">characterization tests</Term> first: tests that record what the code does **today**, right or wrong, so you can tell if your refactoring changes behaviour.
 3. Identify three change requests that would hurt in the current code.
 4. Refactor toward at least two of the patterns from this lecture.
-5. Write a one-page design note: before and after UML, the principle each change serves, and **one pattern you rejected, and why**.
+5. Write a one-page design note: before and after [UML](/courses/advanced-software-engineering/lab-1-oop-and-uml#2-class-diagrams), the principle each change serves, and **one pattern you rejected, and why**.
 
 | Criterion | Weight |
 | --- | --- |
@@ -268,10 +279,10 @@ The lecture's take-home assignment, worth doing even on your own:
 | Before/after UML, with the principles named | 15% |
 | Reasoning for the rejected pattern | 15% |
 
-Work in small, safe steps: every commit keeps the tests green. A good submission shows the history, not just the end state.
+Work in small, safe steps so every commit keeps the tests passing. A good submission includes the commit history as well as the final code.
 
 <Callout tone="orange" label="Common mistake">
-Choosing the pattern first and then looking for a place to use it. In an exam or a design review, the strongest answer always starts from the change: "the alert rules change at runtime, so the rule is a Strategy." An answer that starts from the pattern ("I'll use Observer here") and never names the change it makes cheaper is patternitis.
+Choosing the pattern first and then looking for a place to use it. In an exam or a design review, the strongest answer always starts from the change: "the alert rules change at runtime, so the rule is a Strategy." Starting from the pattern ("I'll use Observer here") without naming the change it makes cheaper is patternitis.
 </Callout>
 
 <Callout tone="mint" label="Recap">

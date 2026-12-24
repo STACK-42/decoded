@@ -3,7 +3,7 @@ import { Term, KeyTerms, BoxDiagram, ItselfTest, DiagramTabs } from "@/component
 
 # Design Principles and the Single Responsibility Principle
 
-Lecture 3 teaches the five SOLID principles, with every example taken from car software: driver-assistance features (<Term id="adas">ADAS</Term>) and infotainment (<Term id="ivi">IVI</Term>). Its core idea:
+Lecture 3 teaches the five SOLID principles using examples from car software: Advanced Driver-Assistance Systems (<Term id="adas">ADAS</Term>) and In-Vehicle Infotainment (<Term id="ivi">IVI</Term>). The main rule is simple:
 
 > **Good design principles keep the impact of each change small and easy to verify.**
 
@@ -11,23 +11,25 @@ Lecture 3 teaches the five SOLID principles, with every example taken from car s
 
 > A **<Term id="design-principle">design principle</Term>** is a basic tool or technique that can be applied to designing or writing code to make that code more maintainable, flexible, or extensible.
 
-## Why automotive software makes the point sharply
+## Why car software tests these rules
 
-Car software is a hard test of design:
+Car software is a hard test of design for four reasons:
 
-- **Long lifecycles.** Vehicle software is maintained for 10 to 15+ years after production starts.
-- **Constant change.** <Term id="ota">Over-the-air (OTA) updates</Term>, new ADAS features, new sensor suppliers, new infotainment apps.
-- **Variant explosion.** One codebase serves many models, trims, markets and sensor configurations.
-- **Safety and compliance.** ISO 26262 (the functional-safety standard for car electronics), ISO/SAE 21434 (the car cybersecurity standard), and the UN regulations R155 and R156 (cybersecurity and software updates). Every change must be analyzed, re-verified and traced.
+- Teams maintain vehicle software for 10 to 15 years after production starts.
+- Features keep changing through <Term id="ota">over-the-air (OTA) updates</Term>, new ADAS functions, new sensor suppliers, and new infotainment apps.
+- One codebase must support many car models, trim levels, markets, and sensor setups.
+- Safety and legal rules such as ISO 26262 (functional safety), ISO/SAE 21434 (cybersecurity), and UN regulations R155 (cybersecurity) and R156 (software updates) require engineers to analyze, re-test, and trace every code change.
 
-So **poor design means expensive, risky change.** This is Lecture 2's [cost-friction principle](/courses/advanced-software-engineering/the-economics-of-architecture#the-cost-friction-principle) at class level: SOLID is a toolkit for keeping the cost of a change proportional to its scope. If one edit touches ten classes, all ten must be re-verified for safety.
+Poor design makes changes expensive and risky. This is Lecture 2's [cost-friction principle](/courses/advanced-software-engineering/the-economics-of-architecture#the-cost-friction-principle) applied to classes: SOLID keeps the cost of a change in line with its size. If one edit touches ten classes, engineers must re-test all ten for safety.
 
-## OO principles you already know
+## Four object-oriented guidelines
 
-| OO principle | Car example |
+SOLID builds on four object-oriented guidelines (the third is the Single Responsibility Principle introduced right below, and the others return as design patterns in Lecture 7):
+
+| Object-oriented guideline | Car example |
 | --- | --- |
 | Encapsulate what varies | Hide each supplier's radar protocol behind one `RadarSensor` abstraction. |
-| Code to an interface, not an implementation | The navigation app depends on `IPositionProvider`, not on one GNSS (satellite positioning) chip's driver. |
+| Code to an interface, not an implementation | The navigation app depends on `PositionProvider`, not on one GNSS (satellite positioning) chip's driver. |
 | Each class should have only one reason to change | `LaneDetector` changes when lane-detection algorithms change, not when the logging format changes. |
 | Classes are about behavior and functionality | `AdaptiveCruiseControl` is defined by what it does (keep distance, adjust speed), not by the data it stores. |
 
@@ -36,7 +38,7 @@ So **poor design means expensive, risky change.** This is Lecture 2's [cost-fric
 | Letter | Principle | One-line meaning |
 | --- | --- | --- |
 | **S** | Single Responsibility | A class should have only one reason to change. |
-| **O** | Open–Closed | Open for extension, closed for modification. |
+| **O** | Open-Closed | Open for extension, closed for modification. |
 | **L** | Liskov Substitution | Subtypes must be substitutable for their base types. |
 | **I** | Interface Segregation | Clients shouldn't depend on methods they don't use. |
 | **D** | Dependency Inversion | Depend on abstractions, not on concrete implementations. |
@@ -49,9 +51,9 @@ This is the **<Term id="srp">Single Responsibility Principle</Term>** (SRP). In 
 
 ### What is a "responsibility"?
 
-An ECU (electronic control unit) is one of the small computers in a car. Picture one "super-ECU" class that captures camera frames, detects lanes, decides on steering torque, logs diagnostics and draws graphics on the HUD (head-up display, the information projected onto the windscreen). Now picture five focused classes: `CameraDriver`, `LaneDetector`, `LaneKeepController`, `DiagnosticLogger`, `HudRenderer`.
+An ECU (electronic control unit) is one of the small computers in a car. Picture one "super-ECU" class that captures camera frames, detects lanes, calculates steering force, logs diagnostics, and draws graphics on the HUD (head-up display, the information projected onto the windshield). Now picture five focused classes: `CameraDriver`, `LaneDetector`, `LaneKeepController`, `DiagnosticLogger`, and `HudRenderer`.
 
-In the first design, **a change to the HUD layout can break lane keeping**, because both live in the same class. In the second, each class changes for one reason only. Bundling unrelated jobs into one module creates hidden <Term id="coupling">coupling</Term> and low <Term id="cohesion">cohesion</Term>, which makes simple changes risky and expensive to verify. A class like that is called a <Term id="god-class">god class</Term>.
+In the first design, **a change to the HUD layout can break lane keeping** because both live in the same class. In the second, each class changes for one reason only. Putting unrelated jobs in one class creates hidden <Term id="coupling">coupling</Term> and low <Term id="cohesion">cohesion</Term> (unrelated fields and methods packed into one class). Simple changes then become risky and expensive to test. A class that handles unrelated jobs like this is a <Term id="god-class">god class</Term>.
 
 ### Responsibility = actor
 
@@ -60,11 +62,11 @@ A reason to change is a *person or team who asks for changes*, called an <Term i
 | Actor | Asks for changes to… | Domain |
 | --- | --- | --- |
 | Perception algorithm team | lane and object detection | computer vision, neural-network inference |
-| Functional safety team | plausibility checks, safe states | ISO 26262 <Term id="asil">ASIL</Term> ratings, safe fallback |
-| Diagnostics / service team | fault codes (DTCs, diagnostic trouble codes), logging formats | Diagnostic Event Manager |
-| HMI / UX team | HUD and cluster display | infotainment, head-up display (QM) |
+| Functional safety team | plausibility checks, safe states | ISO 26262 <Term id="asil">ASIL</Term> (Automotive Safety Integrity Level, A to D, where D is the strictest) ratings, safe fallback |
+| Diagnostics / service team | fault codes (DTCs, diagnostic trouble codes), logging formats | Diagnostic Event Manager (DEM, the module that logs and tracks vehicle faults) |
+| HMI / UX team | HUD and cluster display | infotainment, head-up display (QM, Quality Management, meaning no safety rating) |
 
-If more than one actor can ask for changes to a class, it has more than one responsibility. The refined definition from *Clean Architecture*: **"A module should be responsible to one, and only one, actor."**
+If more than one actor can ask for changes to a class, it has more than one responsibility. In the `FrontCamera` example below, `FrontCamera`'s own sensor methods belong to the camera driver team, while lens cleaning belongs to the body control team (which handles wipers, washers, and exterior hardware). The refined definition from *Clean Architecture*: **"A module should be responsible to one, and only one, actor."**
 
 ### The "itself" test
 
@@ -72,7 +74,7 @@ A quick way to spot SRP violations. For each method, read this sentence aloud:
 
 > "The **[class]** **[method]**s itself."
 
-If the sentence makes sense, the method probably belongs. If it sounds wrong, move it. Here is the class under test:
+If the sentence makes sense, the method probably belongs. If it sounds wrong, move it. Test the class below:
 
 ```java
 public class FrontCamera {
@@ -90,9 +92,9 @@ Decide for each method before revealing:
 
 <ItselfTest />
 
-**Context matters.** A "smart camera" that runs perception on its own chip *can* detect lanes itself, so it passes the test in that context. And the camera *detects* its own internal faults (self-test), but *storing and managing* fault codes belongs to diagnostics.
+Context matters here. A "smart camera" that runs vision software on its own chip *can* detect lanes itself, so it passes the test in that setup. Be careful with `reportFault(dtc)` as well. "The `FrontCamera` reports a fault itself" sounds reasonable because the camera detects internal faults during a self-test. However, the real responsibility question is *"Does `FrontCamera` manage diagnostic fault records itself?"* Detecting a fault is the camera's job; storing and managing fault records belongs to diagnostics.
 
-For methods with parameters, put the parameter in the sentence: "The `LaneDetector` detects lanes *in a frame* itself" makes sense; so does "The `HudRenderer` renders *the lanes* itself" and "The `SensorCleaningSystem` cleans *a sensor* itself."
+For methods with parameters, put the parameter in the sentence. "The `LaneDetector` detects lanes *in a frame* itself" makes sense. So do "The `HudRenderer` renders *the lanes* itself" and "The `SensorCleaningSystem` cleans *a sensor* itself."
 
 ### The refactored design
 
@@ -135,6 +137,8 @@ For methods with parameters, put the parameter in the sentence: "The `LaneDetect
   ]}
 />
 
+The simplified "After" sketch omits secondary arrows so the actor split stays readable. At runtime the refactored classes still call one another: `FrontCamera` sends internal faults to `DiagnosticEventManager`, and `HudRenderer` draws lanes produced by `LaneDetector`. In the code below, `runSelfTest()` returns a `SelfTestResult` so callers can inspect hardware health without storing fault records, and the moved methods take explicit inputs (`FaultEvent`, `List<Lane>`, `Sensor`) instead of reading `FrontCamera`'s internal state. `DiagnosticEventManager` mirrors the **DEM** (Diagnostic Event Manager) module in **AUTOSAR** (the automotive software architecture standard).
+
 ```java
 // Sensor hardware abstraction
 public class FrontCamera {
@@ -148,7 +152,7 @@ public class LaneDetector {
     public List<Lane> detectLanes(Frame frame) { /* ... */ }
 }
 
-// Diagnostics (e.g. AUTOSAR DEM)
+// Diagnostics (AUTOSAR DEM)
 public class DiagnosticEventManager {
     public void reportFault(FaultEvent event) { /* ... */ }
 }
@@ -164,11 +168,11 @@ public class SensorCleaningSystem {
 }
 ```
 
-**The safety benefit (ISO 26262).** Separate classes make it possible to argue <Term id="ffi">Freedom From Interference (FFI)</Term>: perception (ASIL B) and HUD rendering (QM, not safety-rated) no longer share memory or execution context inside one god class.
+Separate classes also help prove <Term id="ffi">Freedom From Interference (FFI)</Term> under ISO 26262. Perception (ASIL B) and HUD rendering (QM, which has no safety rating) no longer share memory or execution flow inside one god class.
 
 ## SRP in infotainment: media library search
 
-**Scenario:** the head unit searches music from USB, Bluetooth and streaming sources.
+In a car head unit, the user searches for music from USB, Bluetooth, and streaming sources.
 
 ```java
 public class MediaLibrary {
@@ -193,14 +197,14 @@ public class MediaLibrary {
 
 ### What's wrong with it?
 
-- **<Term id="feature-envy">Feature envy</Term>:** `MediaLibrary` reaches into every attribute of `TrackMetadata` and `TrackFilter`. It uses other objects' data more than its own, a classic <Term id="code-smell">code smell</Term>.
-- **Two reasons to change:** (1) managing and indexing the track collection, and (2) changing how tracks are compared and filtered.
-- **Violates <Term id="information-expert">Information Expert (GRASP)</Term>:** the class that owns the criteria, `TrackFilter`, should decide whether a track matches.
-- **Maintenance nightmare:** adding audio-format filters (FLAC, Dolby) or parental controls forces edits to `MediaLibrary`.
+- **<Term id="feature-envy">Feature envy</Term>:** `MediaLibrary` reads fields from `TrackMetadata` and `TrackFilter` on every loop step. It uses other objects' data more than its own, a classic <Term id="code-smell">code smell</Term>.
+- **Two reasons to change:** managing the track list and deciding how tracks match a filter both sit in one class.
+- **Violates <Term id="information-expert">Information Expert</Term> (from GRASP, General Responsibility Assignment Software Patterns):** `TrackFilter` holds the search criteria, so it should decide whether a track matches.
+- **Hard to extend:** adding new filters such as audio format (FLAC, Dolby) or parental controls forces edits to `MediaLibrary`.
 
 ### After: delegation
 
-Move the matching logic to the class that owns the criteria. `MediaLibrary` uses <Term id="delegation">delegation</Term>: it hands the decision to the filter.
+Move the matching logic to the class that owns the criteria. `MediaLibrary` uses <Term id="delegation">delegation</Term>: it hands each track to `TrackFilter.matches(...)` instead of reading filter fields directly, which removes its feature envy.
 
 ```java
 // Responsibility: manage the track collection
@@ -234,33 +238,33 @@ public class TrackFilter {
 }
 ```
 
-**What we gained:**
+After this change:
 
-- new criteria (audio format, bitrate, explicit content) change only `TrackFilter`;
-- `MediaLibrary` stays untouched: its only reason to change is storing and indexing tracks;
-- no more feature envy: the loop just calls `filter.matches()`;
-- behavior is exactly the same (case-insensitive artist match, empty fields mean "any").
+- New filters (audio format, bitrate, explicit content) change only `TrackFilter`.
+- `MediaLibrary` stays untouched, because its only reason to change is storing and indexing tracks.
+- The loop simply calls `filter.matches()`, removing the feature envy.
+- External behavior stays the same (case-insensitive artist match, empty fields match everything).
 
-That last point is what makes this a <Term id="refactoring">refactoring</Term>: the internal structure improved, but nothing observable from outside changed.
+Keeping external behavior unchanged while improving internal structure is what makes this a <Term id="refactoring">refactoring</Term>.
 
 <Callout tone="mint" label="Next">
-Isolating what varies, so new capabilities can be added without editing existing classes, leads straight to the [Open–Closed Principle](/courses/advanced-software-engineering/open-closed-principle).
+Isolating what varies so you can add new features without editing old classes leads directly to the [Open-Closed Principle](/courses/advanced-software-engineering/open-closed-principle).
 </Callout>
 
 ## Think and defend: SRP vs. latency
 
-*One of the lecture's three \"Think & Defend\" dilemmas. The slides pose the question; the model answer was written for this course.*
+*One of the lecture's three "Think & Defend" dilemmas. The slides pose the question; the model answer was written for this course.*
 
-In an ADAS domain controller, the perception pipeline detects obstacles (ASIL B), while telemetry logging writes diagnostic trace buffers to flash memory (QM, not safety-rated). A performance engineer merges both into one `FrontCameraPipeline` class to remove the inter-thread queue and save 3.5 ms. The safety architect objects that this violates SRP and ISO 26262 Freedom From Interference. Why is paying the 3.5 ms (or using a lock-free [ring buffer](/courses/data-structures/queues-and-deques#the-ring-buffer)) the right call instead of merging?
+In an ADAS domain controller, the perception pipeline detects obstacles (ASIL B), while telemetry logging writes diagnostic trace buffers to flash memory (QM, not safety-rated). A performance engineer merges both into one `FrontCameraPipeline` class to remove the inter-thread queue (the handoff buffer between threads) and save 3.5 ms. The safety architect objects that this violates SRP and ISO 26262 Freedom From Interference. Why is paying the 3.5 ms (or using a lock-free [ring buffer](/courses/data-structures/queues-and-deques#the-ring-buffer)) the right call instead of merging?
 
 <ModelAnswer>
-Once perception and logging share one class, they share memory and an execution context. A slow flash write, a full buffer or a logging bug can now delay or corrupt obstacle detection. So a non-safety (QM) part can interfere with a safety-rated (ASIL B) part. That is exactly what Freedom From Interference (above) forbids. The whole merged class would then have to be developed and certified to ASIL B, logging included, and every logging change would need safety re-verification (two actors, one class: an SRP violation). 3.5 ms is a measurable, bounded cost; interference is an unbounded safety risk. If latency really matters, keep the classes separate and connect them with a lock-free ring buffer, which removes most of the queue cost without sharing state.
+Once perception and logging share one class, they share memory and an execution context. A slow flash write, a full buffer, or a logging bug can delay or corrupt obstacle detection. A non-safety (QM) part could then interfere with a safety-rated (ASIL B) part, which Freedom From Interference forbids. Engineers would have to build and certify the whole merged class to ASIL B, logging included, and re-verify safety after every logging change. Putting two actors in one class breaks SRP. Splitting code into separate classes does not automatically create separate threads. Keeping them separate preserves the module boundary needed to run them in separate ISO 26262 FFI threads and isolated memory partitions (protected RAM regions that prevent one module from overwriting another). Paying 3.5 ms is a known, bounded cost, while interference is an unbounded safety risk. If latency is too high, keep the classes separate and connect them with a lock-free ring buffer to remove most of the queue cost without sharing state.
 </ModelAnswer>
 
 <Callout tone="orange" label="Common mistake">
-Reading SRP as "a class should do one thing" or "have one method." FrontCamera keeps three methods after the refactoring. SRP is about *reasons to change*: one actor (team or stakeholder) per class.
+Reading SRP as "a class should do one thing" or "have one method." `FrontCamera` still has three methods after refactoring. SRP is about reasons to change: one actor (team or stakeholder) per class.
 </Callout>
 
 ## Key terms
 
-<KeyTerms ids={["design-principle", "solid", "srp", "actor", "god-class", "feature-envy", "information-expert", "delegation", "refactoring", "ffi"]} />
+<KeyTerms ids={["design-principle", "solid", "srp", "actor", "god-class", "cohesion", "feature-envy", "information-expert", "delegation", "refactoring", "ffi"]} />

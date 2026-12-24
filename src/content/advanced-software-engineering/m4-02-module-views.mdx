@@ -5,24 +5,24 @@ import { Term, KeyTerms, BoxDiagram } from "@/components/mdx/SoftwareEngineering
 
 A new developer joins a team with 400,000 lines of code and asks: "If I change the payment code, what might break?" Reading every file isn't an option. They need a map of how the code is divided and which parts use which.
 
-A <Term id="module-view">module view</Term> shows the system as **units of implementation**: subsystems, packages, classes. It's the view developers live in.
+A <Term id="module-view">module view</Term> shows the system as **units of implementation**: subsystems (major functional divisions of a system made of smaller packages and classes), packages, and classes. This is the view developers work with most often.
 
 ## What module structures answer
 
 - What is the main functional responsibility of each module?
 - What other software elements is a module **allowed** to use?
-- What other software does a module actually use or depend on?
+- What other software does a module use or depend on?
 - Which modules are related by generalization or specialization (is-a)?
 
-**How do they help?** Mainly with **modifiability**: if you know how responsibilities are split and who depends on whom, you can predict what a change will touch.
+Module structures help mainly with **modifiability**. When you know how responsibilities are split and which modules depend on which, you can predict what a change will affect. Notice the difference between the two middle questions: the **uses** style records what a module depends on in the code, whereas what a module is **allowed** to use comes from architectural rules such as layered constraints (taught in [Lecture 5](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer#the-n-tier-client-server-pattern)). The **data model** style (entity schemas covered in database design) and **generalization** round out the four styles.
 
-Four useful module styles:
+There are four common module styles:
 
 | Style | Relation it shows |
 | --- | --- |
 | <Term id="decomposition-style">Decomposition</Term> | is-part-of |
 | <Term id="uses-style">Uses</Term> | uses (depends on) |
-| <Term id="generalization-style">Generalization</Term> | is-a (inheritance) |
+| <Term id="generalization-style">Generalization</Term> | is-a ([inheritance](/courses/advanced-software-engineering/lab-1-oop-and-uml#1-oop-revision)) |
 | <Term id="data-model-style">Data model</Term> | relationships between data entities |
 
 This lesson covers the first two, which the lecture works through in detail.
@@ -35,7 +35,7 @@ The decomposition style breaks a system into units of implementation. A decompos
 - **Elements:** modules (subsystem, package, class, …)
 - **Constraints:**
   - no loops are allowed in the decomposition graph;
-  - a module can have only one parent.
+  - every module except the root has at most one parent (the root has none).
 
 Those two constraints make every decomposition a [**tree**](/courses/discrete-mathematics/trees#rooted-trees).
 
@@ -53,7 +53,7 @@ Those two constraints make every decomposition a [**tree**](/courses/discrete-ma
   caption="Module A is made of B, C, D and E. E is itself a package, so it can be decomposed further. Nesting shows is-part-of."
 />
 
-The lecture's real example is the **ATIA-M** system. Drawn as a tree:
+The lecture uses **ATIA-M**, a multi-client enterprise system with Windows desktop programs and a Java web backend, as a real example. In it, **thick clients** are desktop apps that run UI and business logic locally instead of in a web browser:
 
 <BoxDiagram
   title="ATIA-M decomposition"
@@ -78,21 +78,21 @@ The lecture's real example is the **ATIA-M** system. Drawn as a tree:
     { from: "utmc", to: "win", head: "none" },
     { from: "more", to: "java", head: "none" },
   ]}
-  caption="Every module has exactly one parent, and there are no loops. The server-side Java modules break down further into adisc (a subsystem), controller, business, servlet, utils, itc (a subsystem), client, facades, entity, objects, test, tdc (a subsystem), taglibs, and the CCS subsystem (webservice, portal, security, common)."
+  caption="Every module except the root (ATIA-M, the lecture's sample enterprise system, with client module codes such as TDDT and UTMC) has at most one parent, and there are no loops. The server-side Java modules break down further into adisc (a subsystem), controller, business, servlet (Java classes that handle web requests), utils, itc (a subsystem), client, facades (simple entry-point classes that hide complex subsystems), entity, objects, test, tdc (a subsystem), taglibs (reusable web-page UI tag libraries), and the CCS subsystem (shared core/common code: webservice, portal, security, common)."
 />
 
 ## The uses style
 
 > A module **uses** another module if its correctness depends on the correctness of the other.
 
-The uses view makes explicit which modules use which others to do their jobs.
+The uses view shows which modules depend on other modules to work correctly.
 
 - **Relation:** uses (depends on)
 - **Elements:** modules
-- **What it's for:** planning **incremental development**. If A uses B, B has to work before A can be tested. So the uses graph tells you what to build first, and which parts of the system can be delivered on their own.
-- **Constraints:** what about loops? The notation allows loops in a uses graph, but they are a warning sign. If A uses B and B uses A, neither can be built or tested without the other. They become one big piece of work. Architects try to keep the uses graph loop-free (a [directed acyclic graph](/courses/discrete-mathematics/paths-and-dags#directed-acyclic-graphs)).
+- **What it's for:** planning **incremental development**. If A uses B, B has to work before A can be tested. The uses graph tells you what to build first, and which parts of the system can be delivered on their own.
+- **Constraints:** the notation allows loops in a uses graph, but loops are a warning sign. If A uses B and B uses A, neither can be built or tested without the other. They become one big piece of work, so architects try to keep the uses graph loop-free (a [directed acyclic graph](/courses/discrete-mathematics/paths-and-dags#directed-acyclic-graphs)).
 
-"Uses" is stronger than "calls": A can call B without *using* it (for example, it fires off a notification and doesn't care if it arrives), and A can use B without calling it directly.
+"Uses" is stronger than "calls": A can call B without *using* it, such as sending a notification without caring if it arrives. Conversely, A can use B without calling it directly, such as reading a shared file format or global state that B writes, so A breaks if B changes it.
 
 <BoxDiagram
   title="ATIA-M uses view"
@@ -112,15 +112,17 @@ The uses view makes explicit which modules use which others to do their jobs.
     { from: "utmc", to: "web", label: "«uses»", dashed: true },
     { from: "web", to: "java", label: "«uses»", dashed: true },
   ]}
-  caption="Dashed «uses» arrows, as in the lecture. Both Windows apps use the common code and the Web modules; the Web modules use the Java modules. Reading from the bottom up gives a build order: Java modules, then Web modules and common code, then the apps."
+  caption="Dashed «uses» arrows point from the dependent module to its dependency: the Java modules (bottom right), Web modules (bottom left), and common code (top) are built before the Windows apps (middle), because both Windows apps use the common code and Web modules, and the Web modules use the Java modules. (In the climate-control preview earlier, informal checks and updates links play that same dependency role.)"
 />
 
+(Note: the lecture's slides label the first Windows app `TDDT` in the decomposition diagram above and `TDDC` in this uses diagram; both refer to the same client module.)
+
 <Callout tone="orange" label="Decomposition is not uses">
-The same modules appear in both views, but the lines mean different things. In decomposition, a line means *is part of* (and must form a tree). In uses, an arrow means *depends on for correctness* (and can go between any two modules). The lecture's second uses example, an online store, has modules `estore.webapp`, `web::estore`, `web::shared`, `web::accessControl`, `estore.core`, `admin.client`, `admin.core`, `util` and `dao`, joined by «use» arrows. Many of those arrows end at `util` and `dao`, so they have to work before most of the others can be tested.
+The same modules appear in both views, but the lines mean different things. In decomposition, a line means *is part of* (and must form a tree). In uses, an arrow means *depends on for correctness* (and can go between any two modules). The lecture's second uses example, an online store, has modules `estore.webapp`, `web::estore`, `web::shared`, `web::accessControl`, `estore.core`, `admin.client`, `admin.core`, `util` and `dao` (Data Access Object, the layer that talks to the database), joined by «use» arrows. Many of those arrows end at `util` and `dao`, so they have to work before most of the others can be tested.
 </Callout>
 
 <Callout tone="orange" label="Common mistake">
-Drawing "uses" in a decomposition view, which gives a module two parents. Decomposition is a tree of is-part-of; dependencies go in the uses view. Also, "uses" is not "calls": A uses B only if A's correctness depends on B.
+Do not draw "uses" links in a decomposition view, because that gives a module two parents. Decomposition is a tree of is-part-of, while dependencies belong in the uses view. Also, "uses" means something different from "calls": A uses B only if A's correctness depends on B.
 </Callout>
 
 ## Readings for this lecture

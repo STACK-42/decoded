@@ -1,15 +1,15 @@
-import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
+import { Callout, Quiz, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { Term, KeyTerms, BoxDiagram } from "@/components/mdx/SoftwareEngineeringVisualizers";
 
 # Lab 2: Prompt Engineering
 
-Ask an AI assistant to "design an online bookstore" and you'll get an answer. Ask again and you'll get a different one. Neither is wrong exactly, but neither is what **your** assignment needed, because the model didn't know your requirements, your constraints, or the format you wanted. This lab is about asking well, and then checking what comes back.
+Ask an AI assistant to "design an online bookstore" and you'll get an answer. Ask again and you'll get a different one. Neither answer is wrong, but neither fits **your** assignment. The model did not know your requirements, your constraints, or your output format. This lab shows how to write clear prompts and verify the answers.
 
-The goal isn't just to get an answer. It's to get one that is **useful, constrained and verifiable**.
+You want an answer that follows your rules and can be checked against your requirements.
 
 ## Why prompts matter in software design
 
-A prompt is the instruction and information you give a generative AI model. <Term id="prompt-engineering">Prompt engineering</Term> is designing that input so the output is useful. An <Term id="llm">LLM</Term> doesn't automatically know your assignment, your codebase's rules, your design constraints, your audience or your preferred format. If those details matter, write them down.
+A **prompt** is the instruction and information you give a generative AI model. <Term id="prompt-engineering">Prompt engineering</Term> is designing that input so the output is useful. A **Large Language Model (<Term id="llm">LLM</Term>)** doesn't automatically know your assignment, your codebase's rules, your design **constraints** (the limits and exclusions the design cannot break), your audience or your preferred format. If those details matter, write them down.
 
 In software design this matters because:
 
@@ -73,12 +73,20 @@ Output: a table with Class, Responsibility, Important attributes and Key methods
 After the table, list at most three important relationships between the classes.
 ```
 
+What each part does:
+
+- **Context** limits the scope to a small domain model instead of a large multi-team system.
+- **Task** asks for one step (classes and responsibilities), not diagrams, SQL and code all at once.
+- **Input** supplies the raw material to work from (requirements, existing code, or diagrams); here it lists the four bookstore rules.
+- **Constraints** stop the model from adding web framework code such as Spring controllers (Java HTTP request handlers), ORMs (Object-Relational Mapping tools that map classes to database tables), or unrequested design patterns. They also force hidden assumptions into the open.
+- **Output** pins down the table columns and caps the relationship list at three so you get a concise, reviewable answer instead of an essay.
+
 ## Six techniques
 
-**1. Be specific, not just long.** Relevant detail helps; unrelated detail doesn't.
+**1. Be specific.** Relevant detail helps; extra background does not.
 
 - Vague: "Write good Java code for a library system."
-- Specific: "Write a Java `Book` class for a library system with `isbn`, `title`, `author` and availability. Use private fields, a constructor, getters, and a `checkout()` method that refuses when the book is already unavailable. No persistence or UI code."
+- Specific: "Write a Java `Book` class for a library system with `isbn`, `title`, `author` and availability. Use private fields, a constructor, getters, and a `checkout()` method that refuses when the book is already unavailable. No persistence or UI code." (Here **persistence** means saving data to a database or disk, and **UI** means user interface screens.)
 
 **2. Ask for a clear output format.**
 
@@ -88,7 +96,7 @@ After the table, list at most three important relationships between the classes.
 | "Review this code." | "Issues grouped under Correctness, Design, Readability and Testability." |
 | "Give me tests." | "Test cases with Name, Scenario, Input, Expected result and Reason." |
 
-**3. Show examples when the style is hard to describe.** Giving a few worked examples first is called <Term id="few-shot-prompting">few-shot prompting</Term>:
+**3. Show examples when the style is hard to describe.** Giving a few worked examples first is called <Term id="few-shot-prompting">few-shot prompting</Term>. Below, two examples show the difference between a **functional requirement** (what the system does for a user) and a **[non-functional requirement](/courses/advanced-software-engineering/architecture-process-and-styles#step-1-determine-architectural-requirements)** (how well the system must perform or behave). They also set the exact output label (`Non-functional`, not `NFR`):
 
 ```text
 Classify each requirement as Functional or Non-functional.
@@ -99,7 +107,7 @@ Now classify:
 2. The service shall support 5,000 concurrent users.
 ```
 
-**4. Break complex work into stages.** Don't ask for the whole architecture, code, tests and deployment plan in one prompt. Ask for: (1) the important requirements and assumptions; (2) the main responsibilities or components; (3) the relationships, with a reason for each; (4) the diagram or code; (5) a review of the result against the original requirements. Each stage is small enough to check.
+**4. Break complex work into stages.** Don't ask for the whole architecture, code, tests and deployment plan in one prompt. Ask in stages: (1) requirements and assumptions, (2) main responsibilities or components, (3) relationships with a reason for each, (4) the diagram or code, and (5) a review against the original requirements. Each stage stays small enough to verify before an early mistake spreads into later steps.
 
 **5. Iterate: it's a conversation.** The first answer is a draft. Targeted follow-ups improve it:
 
@@ -119,8 +127,8 @@ A better prompt raises the chance of a useful answer. It doesn't guarantee a cor
 | **Completeness** | Did it ignore a requirement, an edge case or a requested field? |
 | **Consistency** | Do names, relationships, assumptions and behaviour agree with each other? |
 | **Simplicity** | Did it invent unnecessary classes, layers, patterns or technologies? |
-| **Traceability** | Can each major decision be traced to a requirement or constraint? |
-| **Testability** | Can the behaviour be checked with a test or an observable result? |
+| **Traceability** | Can each major decision or class be traced back to a specific requirement or constraint? |
+| **Testability** | Can the behaviour be checked with a [test](/courses/advanced-software-engineering/lab-6-software-testing#step-4-write-the-test-arrange-act-assert) or an observable result? |
 
 Don't make "Is this correct?" your only check. The same model can confidently approve its own mistake. Check against the requirements, run tests, read documentation, or ask a person. This is a [verification gate](/courses/advanced-software-engineering/engineering-in-the-age-of-ai) for your own work.
 
@@ -150,19 +158,19 @@ Output:
 3. The assumptions you made
 ```
 
-**Step 3, critique the answer.** Don't check whether class names match an expected answer; check whether the responsibilities make sense:
+**Step 3, critique a sample AI draft.** Suppose the model answers Step 2 with five classes: `Driver`, `ParkingSpot`, `Reservation`, `ReservationManager` and `ReservationService`. In this flawed draft, `startTime` and `endTime` sit on `ParkingSpot`, while `ReservationService` holds the list of all `Reservation`s and checks for overlaps. Don't check whether class names match some memorized answer; walk through the checks against the requirements:
 
-- Where is the no-overlap rule enforced? (It belongs with `ParkingSpot`, which knows all its reservations.)
-- Did it add `ReservationManager` or `ReservationService` despite the constraint?
-- Can a `Reservation` exist without a `Driver` and a `ParkingSpot`? What relationship does the answer imply?
-- Are `startTime` and `endTime` in the right class (`Reservation`)?
-- Did it state assumptions instead of quietly inventing requirements?
+- **Responsibility check (no-overlap rule):** each `ParkingSpot` should hold its own list of `Reservation`s and check for overlapping times itself, instead of keeping all reservations and the overlap rule inside a separate `ReservationService`.
+- **Simplicity:** did it add `ReservationManager` or `ReservationService` despite the "minimum set of domain classes" constraint? Yes, both are extra wrappers with no requirement behind them.
+- **Consistency (relationships):** can a `Reservation` exist without a `Driver` and a `ParkingSpot`? No, so `Reservation` must link to both (`1` Driver and `1` ParkingSpot).
+- **Correctness (data placement):** `startTime` and `endTime` belong on `Reservation`, not `ParkingSpot`, because one spot holds many reservations at different times.
+- **Completeness (assumptions):** did it state assumptions (for example, whether reservations can span midnight) instead of inventing requirements without telling you?
 
-**Step 4, refine:** "The design contains both `ReservationManager` and `ReservationService`, but the problem needs neither. Re-evaluate against the 'minimum set of domain classes' constraint. Remove the unnecessary classes and explain each removal in one sentence."
+**Step 4, refine:** "Fix four defects in the draft: (1) remove `ReservationManager` and `ReservationService` to satisfy the minimum-classes constraint; (2) move `startTime` and `endTime` from `ParkingSpot` onto `Reservation`. (3) Give `ParkingSpot` its own list of `Reservation`s and move the overlap check there. (4) Link `Reservation` to `1` `Driver` and `1` `ParkingSpot`, and list your assumptions (such as whether reservations can span midnight)."
 
 ## Your turn
 
-**Task 1, repair a weak prompt.** Rewrite "Make a class diagram for an e-commerce system" with the five parts. It must say: a customer adds products to a cart; places an order from the cart; each order has one or more order items; each item stores the product, quantity and price at purchase time; and the output should be easy to turn into a UML class diagram.
+**Task 1, repair a weak prompt.** Rewrite "Make a class diagram for an e-commerce system" with the five parts. Include these rules: a customer adds products to a cart and places an order from it; each order has one or more order items; each item stores the product, quantity, and price at purchase time. Ask for output formatted so you can turn it straight into a [UML class diagram](/courses/advanced-software-engineering/lab-1-oop-and-uml#2-class-diagrams).
 
 <ModelAnswer>
 ```text
@@ -181,10 +189,42 @@ Output:
 2. Relationships: type (association / aggregation / composition / generalization) and multiplicity at both ends
 3. Assumptions
 ```
-**Most important improvement:** the output section asks for relationship types and multiplicities, which is exactly what a UML class diagram needs and what an AI most often gets wrong. Storing "price at purchase time" in `OrderItem` is also stated explicitly, so the model can't just reuse the product's current price.
+**Most important improvement:** the output section asks for relationship types and multiplicities, which is exactly what a UML class diagram needs and what an AI most often gets wrong. Storing "price at purchase time" in `OrderItem` is also stated explicitly, so later catalog price changes on `Product` cannot retroactively change past orders.
 </ModelAnswer>
 
-**Task 2, prompt, critique, refine.** Scenario: a student browses offered courses and registers; each course has a maximum capacity; a student can't register twice for the same course; a registration records the student, course and date. Write a structured prompt, run it, critique the answer with at least three checks from the table above, then write one follow-up that fixes the worst problem.
+**Task 2, prompt, critique, refine.** Scenario: a student browses offered courses and registers; each course has a maximum capacity; a student can't register twice for the same course; a registration records the student, course, and date. Write a structured prompt, run it, and critique the answer with at least three checks from the table above. Then write one follow-up prompt that fixes the worst problem.
+
+<ModelAnswer>
+**Structured prompt:**
+```text
+Context: You are helping design the domain model for a course-registration app.
+Task: Propose the minimum set of domain classes and their responsibilities.
+Requirements:
+- A student can browse offered courses and register.
+- Each course has a maximum capacity.
+- A student cannot register twice for the same course.
+- A registration records the student, the course and the registration date.
+Constraints:
+- Domain classes only: no database, UI, controller or manager/service classes.
+- State any assumption you make.
+Output:
+1. Table: Class | Responsibility | Key attributes | Key methods
+2. Relationships with multiplicities
+3. Assumptions
+```
+
+**Sample critique (three checks):**
+- **Simplicity:** the AI added `RegistrationManager` to handle sign-ups even though `Course` already knows its capacity and current registrations.
+- **Completeness:** `Course` has `maxCapacity`, but the draft forgot a method or collection to check duplicate registrations by the same `Student`.
+- **Traceability:** the draft added a `Waitlist` class that none of the four requirements asked for.
+
+**Follow-up refinement:**
+```text
+Remove RegistrationManager and Waitlist: neither is justified by the requirements.
+Move the capacity check and the duplicate-student check into Course.register(student),
+and show the updated table and relationships only.
+```
+</ModelAnswer>
 
 **Task 3, constraint challenge.** An AI proposed: `Student`, `Course`, `Registration`, `RegistrationManager`, `RegistrationService`, `CourseRepository`, `StudentRepository`, `RegistrationFactory`, `CapacityValidator`, `NotificationService`. Write a prompt that makes it simplify the design and justify every class it keeps or removes.
 
@@ -199,8 +239,54 @@ Constraints:
 - Prefer the smallest design that satisfies the requirements.
 Output: for each class, KEEP or REMOVE with a one-sentence justification.
 ```
-**A defensible result:** KEEP `Student`, `Course`, `Registration` (each holds data the requirements name). REMOVE `CourseRepository`, `StudentRepository` (persistence wasn't asked for) and `NotificationService` (no notifications in the requirements). REMOVE `RegistrationManager`, `RegistrationService` and `RegistrationFactory`: `Course.register(student)` can create the `Registration`. REMOVE `CapacityValidator`: the capacity and duplicate checks belong in `Course`, which knows its capacity and its registrations (the [Information Expert](/courses/advanced-software-engineering/design-principles-and-srp) idea).
+**A defensible result:** KEEP `Student`, `Course`, `Registration` (each holds data the requirements name). REMOVE `CourseRepository`, `StudentRepository` (persistence wasn't asked for) and `NotificationService` (no notifications in the requirements). REMOVE `RegistrationManager`, `RegistrationService` and `RegistrationFactory`: `Course.register(student)` can create the `Registration`. REMOVE `CapacityValidator`: the capacity and duplicate checks belong in `Course`, which knows its capacity and its registrations (following [Information Expert](/courses/advanced-software-engineering/design-principles-and-srp), the GRASP guideline that the class owning the data should do the work).
 </ModelAnswer>
+
+## Quick check
+
+<Quiz
+  practice
+  courseSlug="advanced-software-engineering"
+  lessonSlug="lab-2-prompt-engineering"
+  questions={[
+    {
+      id: "pe1",
+      prompt: "You want an LLM to classify user stories as Functional or Non-functional using exact labels. Which prompt technique sets the label format most reliably?",
+      options: [
+        { id: "a", text: "Adding two pages of company history in Context" },
+        { id: "b", text: "Few-shot prompting with 2-3 labelled examples" },
+        { id: "c", text: "Asking 'Is this correct?' in a second prompt" },
+        { id: "d", text: "Leaving Output format unspecified so the model picks one" },
+      ],
+      correctOptionId: "b",
+      explanation: "Few-shot prompting shows concrete input-to-label examples (such as 'Response under 2 s -> Non-functional'), locking in the exact label style. Extra background bloats the prompt without fixing format; asking the same model 'is this correct?' does not verify accuracy; and omitting Output lets the model invent inconsistent labels.",
+    },
+    {
+      id: "pe2",
+      prompt: "An AI designs a parking app and invents a ParkingAnalyticsService that no requirement asked for. Which verification check catches this?",
+      options: [
+        { id: "a", text: "Traceability (and Simplicity)" },
+        { id: "b", text: "Syntax correctness" },
+        { id: "c", text: "Asking the model to be more creative and unconstrained" },
+        { id: "d", text: "Dropping all constraints from the prompt" },
+      ],
+      correctOptionId: "a",
+      explanation: "Traceability checks whether every proposed class maps back to a stated requirement or constraint, and Simplicity flags unrequested wrappers. Syntax correctness passes even when extra classes are invented; asking the model to be more creative and dropping constraints both make ungrounded additions more likely, not less.",
+    },
+    {
+      id: "pe3",
+      prompt: "Why should you break a large design task into staged prompts instead of asking for requirements, UML, SQL, and code all at once?",
+      options: [
+        { id: "a", text: "LLMs refuse prompts longer than ten lines" },
+        { id: "b", text: "Small stages let you verify and fix early mistakes before they spread into code" },
+        { id: "c", text: "Staged prompts eliminate the need to review the output" },
+        { id: "d", text: "SQL cannot be written after a class diagram" },
+      ],
+      correctOptionId: "b",
+      explanation: "Staging keeps each output small enough to inspect against the previous artifact so a wrong assumption or relationship is caught before code is generated from it. LLMs accept long prompts, every stage still requires human verification, and SQL schemas normally follow domain models rather than avoiding them.",
+    },
+  ]}
+/>
 
 ## A prompt checklist
 

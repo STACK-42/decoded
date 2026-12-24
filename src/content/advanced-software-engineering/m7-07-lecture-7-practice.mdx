@@ -48,12 +48,12 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "Observer" },
-        { id: "b", text: "Strategy" },
-        { id: "c", text: "Template Method" },
+        { id: "b", text: "Template Method" },
+        { id: "c", text: "Strategy" },
         { id: "d", text: "Composite" },
       ],
-      correctOptionId: "b",
-      explanation: "A context (Router) holds one object behind an interface and can swap it with a setter. Each implementation is a whole interchangeable algorithm: that's Strategy. Template Method would show subclasses of Router, not a has-a link.",
+      correctOptionId: "c",
+      explanation: "Router holds a RouteStrategy reference via a has-a link and can swap implementations with setRoute(r), which is the Strategy pattern for interchangeable algorithms. Observer notifies a list of registered listeners when state changes rather than delegating one algorithm through a single field. Template Method uses inheritance where subclasses override steps of a base method rather than composition with an interface. Composite arranges part-whole trees of objects sharing an interface, not swappable routing algorithms.",
     },
     {
       id: "d2",
@@ -69,12 +69,12 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "CurrentConditions calls getTemperature() every 100 ms" },
-        { id: "b", text: "WeatherData calls update(80, 65, 30.4) on each registered observer" },
-        { id: "c", text: "Statistics calls registerObserver on CurrentConditions" },
-        { id: "d", text: "WeatherData creates a new CurrentConditions display" },
+        { id: "b", text: "Statistics calls registerObserver on CurrentConditions" },
+        { id: "c", text: "WeatherData creates a new CurrentConditions display" },
+        { id: "d", text: "WeatherData calls update(80, 65, 30.4) on each registered observer" },
       ],
-      correctOptionId: "b",
-      explanation: "setMeasurements calls notifyObservers, which loops over the list and calls update() on each observer (push style). Option a is polling, which Observer replaces.",
+      correctOptionId: "d",
+      explanation: "When setMeasurements runs, WeatherData calls notifyObservers, which iterates over registered displays and pushes the new readings by calling update(80, 65, 30.4) on each one. Calling getTemperature() every 100 ms is polling, the inefficient pattern Observer replaces. Observers register with the WeatherData subject, not with each other. WeatherData notifies existing registered observers rather than creating a new display on every update.",
     },
     {
       id: "d3",
@@ -97,13 +97,13 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "The invoker" },
-        { id: "b", text: "The receiver: the Light" },
+        { id: "a", text: "The receiver: the Light" },
+        { id: "b", text: "The invoker" },
         { id: "c", text: "A NoCommand" },
         { id: "d", text: "The client" },
       ],
-      correctOptionId: "b",
-      explanation: "The command forwards execute() to the object that does the real work, the receiver. The RemoteControl on the left is already the invoker.",
+      correctOptionId: "a",
+      explanation: "LightOnCommand implements Command and calls on() on the missing box, which makes that box the receiver (the Light) that performs the actual work. RemoteControl on the left is already the invoker that triggers execute(). NoCommand is a null-object command used for empty remote slots, not a receiver with an on() method. The client creates and wires commands during setup rather than receiving the command's on() call.",
     },
     {
       id: "d4",
@@ -119,16 +119,16 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "undo() should call execute() again" },
-        { id: "b", text: "execute() didn't save the removed text, so undo() has nothing to put back" },
-        { id: "c", text: "Delete commands can never be undone" },
+        { id: "b", text: "Delete commands can never be undone" },
+        { id: "c", text: "execute() didn't save the removed text, so undo() has nothing to put back" },
         { id: "d", text: "n should be a String" },
       ],
-      correctOptionId: "b",
-      explanation: "Undo needs the state captured at execute time. execute() should store removed = doc.removeLast(n), and undo() appends it back.",
+      correctOptionId: "c",
+      explanation: "To reverse a deletion, execute() must capture and store the deleted substring (such as removed = doc.removeLast(n)) so undo() can append that exact text back. Calling execute() inside undo() would delete n more characters instead of restoring them. Delete commands are reversible whenever the command saves the deleted content before removing it. Changing n to a String does not fix undo because the command still needs the actual characters removed at execution time.",
     },
     {
       id: "d5",
-      prompt: "Relationship identification: in this menu tree, which nodes are composites?",
+      prompt: "Relationship identification: in this menu tree, Dessert Menu is a submenu container (a Menu, currently empty) while Apple Pie and Soup are MenuItems. Which nodes are composites?",
       figure: (
         <BoxDiagram
           width={460}
@@ -148,12 +148,12 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "All Menus and Diner Menu only" },
-        { id: "b", text: "All Menus, Diner Menu and Dessert Menu" },
-        { id: "c", text: "Apple Pie and Soup" },
-        { id: "d", text: "Every node, because they share one interface" },
+        { id: "b", text: "Apple Pie and Soup" },
+        { id: "c", text: "Every node, because they share one interface" },
+        { id: "d", text: "All Menus, Diner Menu and Dessert Menu" },
       ],
-      correctOptionId: "b",
-      explanation: "A composite is a node that can hold children. Dessert Menu has no children drawn yet, but it is a Menu, so it can. Apple Pie and Soup are leaves (MenuItems). Sharing an interface doesn't make a leaf a composite.",
+      correctOptionId: "d",
+      explanation: "In the Composite pattern, any container node that can hold child items is a composite; Dessert Menu has no children drawn yet, but as a Menu it can hold desserts, joining All Menus and Diner Menu. Leaving out Dessert Menu mistakes an empty composite for a leaf. Apple Pie and Soup are leaves (MenuItem objects) that cannot contain sub-items. Sharing a common interface lets clients treat leaves and composites uniformly, but it does not make leaves into composites.",
     },
     {
       id: "d6",
@@ -176,13 +176,13 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "Template Method: a final export() calls abstract writeHeader(), writeRow(), writeFooter()" },
-        { id: "b", text: "Observer: each format observes the report" },
+        { id: "a", text: "Observer: each format observes the report" },
+        { id: "b", text: "Template Method: a final export() calls abstract writeHeader(), writeRow(), writeFooter()" },
         { id: "c", text: "Facade: one class hides the three formats" },
         { id: "d", text: "Abstract Factory: one factory per format" },
       ],
-      correctOptionId: "a",
-      explanation: "The skeleton is fixed and only the steps vary: mechanism inheritance, variation point a step. That is Template Method. Strategy would be the choice if the whole algorithm varied or had to be swapped at runtime.",
+      correctOptionId: "b",
+      explanation: "The overall export sequence (open, header, rows, footer) is fixed in the parent class while subclasses fill in format-specific steps, which is Template Method. Observer broadcasts state-change notifications to listeners rather than enforcing a fixed multi-step algorithm across subclasses. Facade wraps a complex subsystem behind a simpler API rather than letting subclasses customize steps of a shared workflow. Abstract Factory creates families of related objects without defining a fixed execution skeleton.",
     },
     {
       id: "d7",
@@ -209,18 +209,18 @@ This course has no past exams. These questions were written for this course from
         { id: "d", text: "Factory Method and Adapter" },
       ],
       correctOptionId: "a",
-      explanation: "A group that holds tasks and other groups, all sharing the Task interface, is Composite. Swappable scheduling objects behind one interface are Strategy. Each pattern answers one change: nesting and scheduling.",
+      explanation: "TaskGroup holds both ShellTasks and nested TaskGroups under a shared Task interface (Composite) and delegates execution order to a swappable ExecutionStrategy object (Strategy). Iterator traverses a collection sequentially and Facade simplifies a subsystem, neither of which appears in this structure. Observer notifies listeners of events and Command encapsulates actions as objects, which is not shown here. Factory Method lets subclasses choose which object to instantiate and Adapter translates an incompatible interface, neither of which models nested groups or swappable execution policies.",
     },
   ]}
 />
 
 ### Diagram construction
 
-**Draw the class diagram for a coffee shop's order system** where (1) each drink's price is computed by a pricing rule that can change during happy hour, and (2) the kitchen screen and the customer's phone are both told when an order's status changes. Name the patterns and mark the interfaces.
+**Draw the class diagram for a coffee shop's order system** where (1) a pricing rule calculates the price of an order's drinks and can change during happy hour, and (2) the kitchen screen and the customer's phone both get notified when an order's status changes. Name the patterns and mark the interfaces.
 
 <ModelAnswer>
-- **Strategy** for pricing: `Order` has-a `PricingRule` (interface, `price(order)`), with `RegularPricing` and `HappyHourPricing` implementing it. At happy hour, `order.setPricingRule(new HappyHourPricing())`; `Order` is never edited.
+- **Strategy** for pricing: `Order` has-a `PricingRule` (interface, `price(order)` to price the drinks in the order), with `RegularPricing` and `HappyHourPricing` implementing it. At happy hour, `order.setPricingRule(new HappyHourPricing())`, and you never edit `Order`.
 - **Observer** for status: `Order` is the subject (`register`, `remove`, `notifyObservers`), with an `OrderObserver` interface (`statusChanged(order)`). `KitchenScreen` and `PhoneNotifier` implement it and register themselves.
 
-The diagram: `Order` with a has-a arrow to «interface» `PricingRule` (two dashed realization triangles below it), and an arrow labelled `0..* observers` to «interface» `OrderObserver` (two dashed realization triangles below it). Order is both a strategy context and a subject: patterns compose.
+The diagram: `Order` has a has-a arrow to `«interface»` `PricingRule` (`«interface»` is a UML stereotype marking the box as an interface, with two dashed realization triangles below it), plus an arrow labelled `0..* observers` (`0..*` multiplicity means zero or more registered observers) to `«interface»` `OrderObserver`. `Order` is both a strategy context and a subject, showing how patterns combine.
 </ModelAnswer>

@@ -3,18 +3,15 @@ import { Term, KeyTerms, BoxDiagram, SequenceDiagram, FloatAccumulator } from "@
 
 # Case Study: The AI-Generated PID Controller
 
-The [previous lesson](/courses/advanced-software-engineering/engineering-in-the-age-of-ai) argued that AI needs engineering around it. This lesson shows what happens when that engineering is missing, using one incident with two separate failures.
+The [previous lesson](/courses/advanced-software-engineering/engineering-in-the-age-of-ai) explained why AI needs engineering guardrails around it. This case study shows what happens when those guardrails are missing, through one incident with two separate failures.
 
 ## The setting
 
-- **Domain:** a high-reliability aerospace control subsystem.
-- **Task:** implement a <Term id="pid-controller">PID controller</Term> that quickly stabilizes altitude.
-- **Pressure:** the team was far behind schedule.
-- **Action:** a junior engineer used an AI coding assistant to write the controller's main loop.
+A team building a high-reliability aerospace control subsystem was far behind schedule. A junior engineer used an AI coding assistant to write the main loop for a <Term id="pid-controller">Proportional-Integral-Derivative (PID) controller</Term> that stabilizes altitude.
 
 ## How a feedback controller works
 
-A <Term id="feedback-loop">feedback loop</Term> keeps comparing *where you are* with *where you want to be*, and makes many small corrections. The difference between the two is the **error**.
+A <Term id="feedback-loop">feedback loop</Term> keeps comparing *where you are* with *where you want to be*. It sends commands to an **actuator** (the physical mechanism, such as a motor or aircraft control surface, that moves the system) to make small corrections. The difference between the two is the **error**.
 
 <BoxDiagram
   title="A closed feedback loop"
@@ -37,21 +34,19 @@ A <Term id="feedback-loop">feedback loop</Term> keeps comparing *where you are* 
   caption="Measure, compare, correct, and repeat many times a second."
 />
 
-The three letters are three "voices" that each suggest a correction:
+Each letter in PID handles a different part of the calculation:
 
 | Term | Looks at | Asks | Effect |
 | --- | --- | --- | --- |
 | **P**, proportional | the present | "How far off are we right now?" | an immediate push, bigger when the error is bigger |
-| **I**, integral | the past | "Have we been off-target for too long?" | a steady push that grows while a small error persists |
-| **D**, derivative | the future | "How fast are we closing the gap?" | brakes, so we don't overshoot |
+| **I**, integral | the past | "Have we been off-target for too long?" | a steady push that grows as long as a small error stays |
+| **D**, derivative | the current rate of change (to anticipate the future) | "How fast are we closing the gap?" | brakes to prevent overshooting the target |
 
-The **I** term is a running total: every cycle, it adds the current error to a sum. That sum is where this story goes wrong.
+The controller computes these three terms, multiplies each by a chosen tuning weight, and adds them together into one actuator command. The **I** term is a running total: every cycle, it adds the current error to a sum. That sum is where this story goes wrong.
 
 ## The setup
 
-The LLM produced a standard PID algorithm in Python. The syntax was perfect and the maths matched the textbook. Its unit tests, which the LLM also wrote, all passed. The engineer checked the logic against the textbook, approved the pull request, and the code went to a <Term id="hil-simulation">hardware-in-the-loop simulation</Term>.
-
-Before reading on, ask yourself: *what could go wrong?*
+The LLM produced a standard PID algorithm in Python. The syntax was valid and the equations matched the textbook. Its [unit tests](/courses/advanced-software-engineering/lab-6-software-testing#step-4-write-the-test-arrange-act-assert), which the LLM also wrote, all passed. The engineer checked the logic against the textbook, approved the pull request, and sent the code to a <Term id="hil-simulation">hardware-in-the-loop (HIL) simulation</Term>. That simulation tests the real control software against a virtual aircraft and sensors before touching physical hardware.
 
 <SequenceDiagram
   title="One control cycle, 12 hours in"
@@ -64,41 +59,42 @@ Before reading on, ask yourself: *what could go wrong?*
     { from: 1, to: 3, label: "command (0.0 correction)" },
     { note: "physical drift / loss", at: 3 },
   ]}
-  caption="The sequence from the lecture: the tiny error is added, vanishes, and the actuator receives no correction."
+  caption="The tiny error increment (error delta) is added to the running sum, vanishes in float32 rounding, and the accumulator returns an unchanged 100000.0 (0.0 new change from this step)."
 />
 
 ## The incident: a silent logic bug
 
-**The flaw:** the LLM stored the integral sum as a standard <Term id="float32">32-bit float</Term>.
+Python's built-in `float` is 64-bit (`float64`), but the generated Python code explicitly stored the integral sum as a <Term id="float32">32-bit float</Term> (using `numpy.float32` from **NumPy**, Python's numerical computing library) to save memory and match a C-style embedded interface.
 
-Over a 12-hour simulation, the sum grew very large. When the sensor reported microscopic errors, such as 0.0000001, adding them to the huge sum changed nothing at all. The lecture calls this *catastrophic cancellation (type truncation)*. The more precise name is <Term id="absorption">absorption</Term>, or swamping: the tiny number is below the precision a 32-bit float keeps at that size, so it is rounded away.
+Over a 12-hour simulation, the integral sum grew to around 100000.0. After the controller compared the measured altitude with the target, each cycle's tiny integral step contribution (`error × Δt`, labelled `error delta` in the trace above) was around 0.0000001. Adding that increment changed nothing at all: the accumulator kept returning 100000.0, contributing 0.0 **new** change to the integral sum for that step. You will sometimes hear this called *catastrophic cancellation* (or type truncation), though the exact name is <Term id="absorption">absorption</Term>, or swamping. At that size, the tiny number falls below the precision a [32-bit float](/courses/logic-design/codes-and-floating-point#single-precision-32-bit-format) can store, so it is rounded away.
 
-The controller effectively ignored every small correction. The result was a silent, unrecoverable loss of altitude.
+Because the integral sum froze at 100000.0, the controller stopped adapting to small, persistent altitude drift, causing a silent, unrecoverable loss of altitude.
 
-Try it. Pick how big the sum has already grown, and watch what each 0.0000001 actually adds:
+Pick a starting size for the sum and watch how much of 0.0000001 is added:
 
 <FloatAccumulator />
 
-**Why it happens, step by step:**
+Why that happens, step by step:
 
-1. A 32-bit float keeps 24 binary digits of precision, about 7 decimal digits.
-2. Near 100000, the gap between one float32 value and the next is 2⁻⁷ = 0.0078125.
-3. Adding 0.0000001 lands far closer to 100000 than to the next value up, so the result rounds back to 100000.
-4. No error is raised. Every test that used small, short runs passes, because the sum never got big.
+1. A 32-bit float allocates 1 sign bit, 8 exponent bits, and 23 stored fraction bits (plus 1 implicit leading `1`), giving 24 binary digits of precision, about 7 decimal digits.
+2. Because 2¹⁶ (65,536) < 100,000 < 2¹⁷ (131,072), writing 100,000 in binary needs bits `2⁰` through `2¹⁶`: 17 bits before the **binary point** (the binary equivalent of a decimal point), leaving 24 - 17 = 7 fractional bits.
+3. Near 100,000, the 7th bit after the binary point has place value 2⁻⁷ = 0.0078125, so that is the gap between one `float32` value and the next.
+4. Adding 0.0000001 lands far closer to 100000.0 than to 100000.0078125, so the result rounds back to 100000.0 (0.0 new change from that step).
+5. Neither Python nor NumPy raises an error. Short unit tests with small numbers all pass because the sum never grows large enough to drop digits.
 
-A 64-bit float (about 16 decimal digits) keeps the corrections here. Real controllers also clamp the integral term so it can't grow without limit (called *anti-windup*), which keeps the sum small in the first place.
+A 64-bit float (about 16 decimal digits) keeps these tiny increments from disappearing, though it only delays trouble if the sum grows forever. When persistent error causes the integral sum to pile up without limit, that buildup is called **windup**. Real controllers clamp (cap within safe min/max bounds) the integral term (**anti-windup**) so the sum cannot grow without limit.
 
-<Callout tone="orange" label="Source note">
-The lecture's term "catastrophic cancellation" usually means something else: losing precision when you *subtract* two nearly equal numbers. What happened here, a small number disappearing when *added* to a large one, is absorption. Both come from the same limit, the fixed number of digits a float keeps.
+<Callout tone="orange" label="Terminology note">
+"Catastrophic cancellation" is often used loosely for any floating-point precision loss, though strictly it means losing precision when you *subtract* two nearly equal numbers. What happened here, a small number disappearing when *added* to a large one, is absorption (swamping). Both come from the same limit: the fixed number of digits a float keeps.
 </Callout>
 
 ## The security flaw: an AI supply chain attack
 
 While investigating, the architecture team found a second, unrelated problem.
 
-To format the telemetry output, the LLM had written `import yaml_config_parser`. It was a <Term id="hallucination">hallucinated</Term> dependency: the model invented a plausible package name. The developer installed it with `pip` without checking.
+To format the **telemetry** output (live sensor and status measurements sent back from the aircraft), the LLM had written `import yaml_config_parser`. It was a <Term id="hallucination">hallucinated</Term> dependency: the model invented a package name that looked real. The developer installed it with `pip` (Python's package installer) without checking.
 
-The package was real, but it was a known malicious <Term id="typosquatting">typosquatting</Term> library that ran remote code as soon as it was imported. The AI had accidentally become the entry point for a <Term id="supply-chain-attack">supply chain attack</Term>.
+Someone had already published a malicious <Term id="typosquatting">typosquatting</Term> library under that invented name (an attack variant sometimes called **slopsquatting**). Because Python runs top-level code inside a module as soon as it is imported, importing that package executed the attacker's arbitrary code on the developer's machine. That turned the AI's suggestion into the entry point for a <Term id="supply-chain-attack">supply chain attack</Term>.
 
 <BoxDiagram
   title="How the malicious package got in"
@@ -117,17 +113,17 @@ The package was real, but it was a known malicious <Term id="typosquatting">typo
 
 ## What would have caught each failure
 
-Neither failure was a lack of intelligence in the model. Both were missing engineering.
+Both failures happened because engineering checks were missing around the model.
 
 | Failure | Why it got through | What engineering would have caught it |
 | --- | --- | --- |
-| Integral sum stops changing | The tests came from the same model that wrote the code and only covered short runs | Independent tests, long-duration simulation, reviewing the numeric types, not just the maths |
-| Malicious dependency | A suggested import was installed without question | Dependency allow-lists, lock files, and checking that a package is the one you meant |
+| Integral sum stops changing | The tests came from the same model that wrote the code and only covered short runs | Independent tests, long-duration simulation, and reviewing numeric types alongside the equations |
+| Malicious dependency | The developer installed a suggested package without verifying it | Dependency allow-lists, **lock files** (pinned files recording exact approved package versions and **checksums**, or file fingerprints), and checking that a package is the one you meant |
 
-This is the course's argument in miniature: AI writes code quickly, and engineering decides whether that code can be trusted.
+AI writes code quickly, and engineering checks decide whether that code can be trusted.
 
 <Callout tone="orange" label="Common mistake">
-"The maths matches the textbook, so the code is correct." The formula was right; the *implementation* (a 32-bit sum, a hallucinated import) was wrong. Also, switching to 64-bit floats only moves the limit further away. A real controller also clamps the integral term so it can't grow forever.
+"The maths matches the textbook, so the code is correct." Even when the formula is right, the *implementation* can fail through a 32-bit sum or a hallucinated import. Switching to 64-bit floats only delays the problem; a real controller clamps the integral term so it cannot grow forever.
 </Callout>
 
 ## Key terms

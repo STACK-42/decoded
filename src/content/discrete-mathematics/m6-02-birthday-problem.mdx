@@ -148,7 +148,7 @@ print(round(p_collision(38, 1000), 3))  # 0.509
 
 <ApplicationsGrid>
 <PracticalApplication title="Hash sizes" tool="Git, content addressing">
-Git, IPFS and Docker name content by its hash. Git is migrating from 160-bit SHA-1 to 256-bit SHA-256 so that the square-root threshold, $2^{128}$, stays far out of reach.
+Git, IPFS and [Docker](/courses/advanced-software-engineering/lab-3-docker#what-docker-is) name content by its hash. Git is migrating from 160-bit SHA-1 to 256-bit SHA-256 so that the square-root threshold, $2^{128}$, stays far out of reach.
 </PracticalApplication>
 <PracticalApplication title="Short IDs" tool="URL shorteners, git short hashes">
 Git's short commit hashes grow longer in big repositories for this reason: 7 hex digits is 28 bits, and $1.18\sqrt{2^{28}} \approx 19{,}300$, so collisions appear after about 19,000 objects.

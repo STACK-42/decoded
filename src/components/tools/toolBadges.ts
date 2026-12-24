@@ -54,6 +54,10 @@ import {
   siHaskell,
   siUnity,
   siGodotengine,
+  siGitlab,
+  siJunit5,
+  siSpringboot,
+  siMermaid,
 } from "simple-icons";
 import { Usb, Cpu, Hash, KeyRound, HardDrive, ShieldCheck } from "lucide-react";
 
@@ -166,6 +170,22 @@ export const TOOL_BADGES: Record<string, ToolBadge[]> = {
   "AI coding assistants": [
     { label: "GitHub Copilot", icon: siGithubcopilot, color: "#000000" },
     { label: "Claude", icon: siClaude, color: "#D97706" },
+  ],
+  "GitLab CI/CD and build pipelines": [
+    { label: "GitLab CI/CD", icon: siGitlab, color: "#FC6D26" },
+    { label: "Docker", icon: siDocker, color: "#2496ED" },
+  ],
+  "JUnit, PIT and automated testing": [
+    { label: "JUnit 5", icon: siJunit5, color: "#25A162" },
+    { label: "PIT / mutmut", lucideIcon: ShieldCheck, color: "#10B981" },
+  ],
+  "Spring Boot and API gateways": [
+    { label: "Spring Boot", icon: siSpringboot, color: "#6DB33F" },
+    { label: "Java", icon: siOpenjdk, color: "#EA2D2E" },
+  ],
+  "Mermaid, PlantUML and UML diagrams": [
+    { label: "Mermaid", icon: siMermaid, color: "#FF3670" },
+    { label: "Git", icon: siGit, color: "#F05032" },
   ],
   "Search queries and error messages": [
     { label: "Google Search", icon: siGoogle, color: "#4285F4" },

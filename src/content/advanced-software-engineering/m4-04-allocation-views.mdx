@@ -3,18 +3,18 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # Allocation Views: Deployment, Install and Work Assignment
 
-Module views show the code; C&C views show the running system. <Term id="allocation-view">Allocation views</Term> connect the software to **things that aren't software**: CPUs, file systems, networks, and the people who build it.
+Module views show the code; C&C views show the running system. <Term id="allocation-view">Allocation views</Term> connect the software to **things that aren't software**: CPUs, [file systems](/courses/computer-literacy/language-layer#the-file-system), networks, and the people who build it.
 
 ## What allocation views are
 
-Allocation structures embody decisions about how the system relates to non-software structures in its environment. They show the relationship between software elements and elements of one or more external environments where the software is created and runs.
+Allocation structures capture decisions about how the system relates to non-software things in its environment. They map software elements to elements of the external environments where the software is built and runs.
 
-Questions they answer:
+They answer questions like these:
 
 - What processor does each software element run on?
 - In which directories is each element stored during development, testing and system building?
 
-The style is defined by:
+Every allocation style has two parts:
 
 - **Elements:** a *software element* and an *environmental element*. A software element has properties it **requires** from the environment (for example, 2 GB of memory); an environmental element has properties it **provides** to the software (for example, 8 GB of memory).
 - **Relation:** *allocated-to*. A software element is mapped (allocated) to an environmental element.
@@ -27,12 +27,14 @@ The software elements can come from either a <Term id="module-view">module view<
 | <Term id="install-style">Install</Term> | runtime components (C&C) | files and folders in the production environment |
 | <Term id="work-assignment-style">Work assignment</Term> | modules (module view) | teams and people who build them |
 
+Mapping source files to directories during development, testing, and building (the second question above) belongs to a fourth style, the **implementation style**. This lesson focuses on the three styles in the table: Deployment, production Install, and Work assignment.
+
 ## The deployment style
 
 The deployment style maps components and connectors to the hardware they run on.
 
 - **Software elements:** from a C&C view.
-- **Environmental elements:** computers, devices, networks.
+- **Environmental elements:** computers, devices, and networks.
 - **Used for:** **performance** (put components that talk a lot on the same machine or a fast link) and **availability** (put replicas on different machines).
 
 <BoxDiagram
@@ -57,13 +59,13 @@ The deployment style maps components and connectors to the hardware they run on.
   caption="3-D boxes are nodes (hardware or execution environments). Lines between nodes are communication paths. Dashed «deploy» arrows put artifacts onto nodes."
 />
 
-An <Term id="artifact">artifact</Term> is a physical file produced by development, such as a `.jar` or `.ear` archive.
+An <Term id="artifact">artifact</Term> is a physical file produced by development. In Java systems, `.jar` (Java Archive, for a library or component), `.war` (Web Archive, for a web application), and `.ear` (Enterprise Archive, bundling a whole multi-module server application) are common artifacts.
 
-UML can also nest nodes, one inside another. The lecture's second example has four levels: a `«device» Sun Fire X4150 Server` → its `«OS» SUSE Linux Enterprise 10` → a `«JSP server» Apache Tomcat Server 5.5` → the deployed `«web archive» shopping.war`.
+UML can also nest nodes inside one another. To show how several platform layers stack beneath an app, the lecture's second example has four levels: a `«device» Sun Fire X4150 Server` containing its `«OS» SUSE Linux Enterprise 10`, which holds a `«JSP server» Apache Tomcat Server 5.5` (a server that runs JavaServer Pages, HTML templates mixed with Java code), which runs the deployed `«web archive» shopping.war`. Operating systems (`SUSE Linux`) and application or web servers (`WebSphere`, `Apache Tomcat`) appear as environmental nodes instead of application software because they form the execution platform that hosts and runs your deployed artifacts.
 
-**Can a deployment view help with memory capacity analysis?** Yes, if you record the right properties: properties of the physical units (how much memory each machine *provides*) and properties of the software elements (how much each component *requires*). Add up what's allocated to each machine and compare.
+A deployment view also helps with memory capacity analysis if you record the right properties: how much memory each machine *provides*, and how much memory each component *requires*. You can then add up the requirements on each machine and compare them to what it provides.
 
-A worked example. Two machines, each with 16 GB of memory, and five components:
+Consider a worked example with two machines, each with 16 GB of memory, and five components:
 
 | Component | Needs | Placed on |
 | --- | --- | --- |
@@ -73,20 +75,20 @@ A worked example. Two machines, each with 16 GB of memory, and five components:
 | Payment service | 3 GB | Machine B |
 | Database | 10 GB | Machine B |
 
-Machine A: 2 + 4 + 9 = **15 GB of 16**. Machine B: 3 + 10 = **13 GB of 16**. Both fit, but A has only 1 GB to spare, so the first busy day that grows the search index will push it into [swapping](/courses/operating-systems/memory-allocation#swapping). Moving the order service to B gives A 11 GB and B 17 GB, which no longer fits. The deployment view, with numbers on it, lets you see this before buying hardware, not after the outage.
+Machine A: 2 + 4 + 9 = **15 GB of 16**. Machine B: 3 + 10 = **13 GB of 16**. Both fit, but A has only 1 GB to spare, so the first busy day that grows the search index will push it into [swapping](/courses/operating-systems/memory-allocation#swapping). Moving the order service to B gives A 11 GB and B 17 GB, which no longer fits. Putting numbers on the deployment view lets you catch this problem before you buy hardware or suffer an outage.
 
 ## The install style
 
 The install style allocates components of a C&C view to a **file management system** in the production environment.
 
-Once the system is built, its files have to be packaged and installed on the target platform (a desktop computer, or a server running an application server). These files include libraries, executables, data files, log files, configuration and version-control files, license files, help files, deployment descriptors, scripts, and static content such as HTML files and images.
+Once the system is built, its files have to be packaged and installed on the target platform (a desktop computer, or a server running an application server). Those files include libraries, executables, data files, log files, production configuration files, license files, help files, scripts, and static content such as HTML and images. They also include **deployment descriptors** (config files telling the server how to wire and run the app).
 
 Any install-view notation must show:
 
-- the **components**,
-- the **files and folders**,
-- the **mapping** between them,
-- and the **tree structure** of the files and folders.
+- the components,
+- the files and folders,
+- the mapping between them,
+- and the [tree structure](/courses/discrete-mathematics/trees#rooted-trees) of the files and folders.
 
 <BoxDiagram
   title="Install view of a bank application (simplified)"
@@ -109,7 +111,7 @@ Any install-view notation must show:
     { from: "cus", to: "c2", dashed: true },
     { from: "tx", to: "c3", dashed: true },
   ]}
-  caption="The archive contains .jar files, and each .jar manifests (packages) runtime components. EJBs (Enterprise JavaBeans) are Java server-side components; .ear, .jar and .war are Java archive files for a whole application, a library or component, and a web application. The lecture's full figure also shows web-client.war (servlets, JSPs, static files) and app-client.jar."
+  caption="«manifest» means the archive lists and bundles the items below it: DukesBankApp.ear contains .jar files (account, customer, and tx for transaction handling), and each .jar packages runtime EJBs (Enterprise JavaBeans, server-side Java components). The lecture's full figure also shows web-client.war (servlets, which are Java classes handling web requests, plus JSPs and static files) and app-client.jar."
 />
 
 ## The work assignment style
@@ -153,7 +155,7 @@ Here's why the choice matters, on a smaller system. A food-delivery app has a ch
         { from: "t2", to: "py", dashed: true, head: "none" },
         { from: "ch", to: "py", both: true, label: "every order", bend: 50 },
       ],
-      caption: "Every change to the checkout/payment interface needs a meeting between two teams. Changes slow down, and the interface gets awkward.",
+      caption: "Every change to the checkout/payment interface needs a meeting between two teams. Changes slow down, and the interface becomes harder to maintain.",
     },
     {
       label: "Keep the pair together",
@@ -177,11 +179,11 @@ Here's why the choice matters, on a smaller system. A food-delivery app has a ch
 />
 
 <Callout tone="violet" label="Why work assignment is architecture">
-Teams build systems that mirror their communication structure. If two modules that must talk constantly are given to two teams that never meet, the interface between them will suffer. The [Single Responsibility Principle](/courses/advanced-software-engineering/design-principles-and-srp#responsibility--actor) makes the same point at class level: one module, one actor.
+Teams build systems that mirror their communication structure. If two modules that must interact constantly belong to two teams that never meet, the interface between them will suffer. The [Single Responsibility Principle](/courses/advanced-software-engineering/design-principles-and-srp#responsibility--actor) makes the same point at class level: one module, one actor.
 </Callout>
 
 <Callout tone="orange" label="Common mistake">
-Mixing up deployment and install views. Deployment maps running components to *hardware*; install maps them to *files and folders*. And work assignment maps *modules*, not components, to teams, because teams write code.
+Do not mix up deployment and install views. Deployment maps running components to *hardware*, while install maps them to *files and folders*. Because teams write code, work assignment maps *modules* to teams, not components.
 </Callout>
 
 ## Key terms
