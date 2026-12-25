@@ -3,7 +3,7 @@ import { LineStepper } from "@/components/mdx/GraphicsVisualizers";
 
 # Bresenham's Line Algorithm
 
-While [DDA](/courses/computer-graphics/dda) simplifies line drawing, it still requires floating-point additions and explicit rounding at every pixel. Jack Bresenham developed an algorithm that plots the exact same discrete pixels using **only integer arithmetic**: additions, subtractions, and [bit shifts](/courses/microprocessors/arithmetic-and-logic#shifts-and-rotates) (since doubling integers like $2\Delta y$ and $2\Delta x$ is a single 1-bit left shift on hardware). By avoiding floating-point units entirely, Bresenham's formulation delivered high performance on early hardware and remains the fundamental standard for rasterizing lines.
+While [DDA](/courses/computer-graphics/dda) simplifies line drawing, it still requires floating-point additions and explicit rounding at every pixel. Jack Bresenham developed an algorithm that plots the exact same discrete pixels using **only integer arithmetic**: additions, subtractions, and [bit shifts](/courses/microprocessors/arithmetic-and-logic#shifts-and-rotates) (since doubling integers like $2\Delta y$ and $2\Delta x$ is a single 1-bit left shift on hardware). By avoiding floating-point units completely, Bresenham's method ran fast on early hardware and is still a standard way to draw raster lines.
 
 ## The core decision
 
@@ -12,7 +12,7 @@ Consider a line with a gentle slope ($0 \le m \le 1$). As in DDA, the algorithm 
 - **Stay** on the current row: $(x_k + 1, y_k)$
 - **Move up** to the adjacent row: $(x_k + 1, y_k + 1)$
 
-The line cannot climb two rows in a single column step. The algorithm therefore evaluates a binary decision at each step: which candidate pixel center is closer to the continuous line? Equivalently, has the true line crossed the **midpoint** between the two candidate pixels?
+The line cannot climb two rows in a single column step. At each step, the algorithm therefore makes a yes-or-no choice: which candidate pixel center is closer to the continuous line? Equivalently, has the true line crossed the **midpoint** between the two candidate pixels?
 
 DDA resolves this by computing floating-point $y$ and rounding. Bresenham's algorithm instead tracks an integer **decision parameter** $p_k$, whose *sign* dictates the correct pixel selection.
 
@@ -29,7 +29,7 @@ At each successive step $k$:
 - If $p_k < 0$, the continuous line lies below the midpoint: **stay** on the current row ($y_{k+1} = y_k$), and update $p_{k+1} = p_k + 2\Delta y$.
 - If $p_k \ge 0$, the continuous line lies on or above the midpoint: **move up** one row ($y_{k+1} = y_k + 1$), and update $p_{k+1} = p_k + 2\Delta y - 2\Delta x$.
 
-Every quantity in this formulation is an integer. The constants $2\Delta y$ and $2\Delta y - 2\Delta x$ are precalculated once before the loop begins, reducing each per-pixel step to a single sign comparison and an integer addition.
+Every number in this rule is an integer. The constants $2\Delta y$ and $2\Delta y - 2\Delta x$ are calculated once before the loop begins, reducing each per-pixel step to one sign check and one integer addition.
 
 ## Derivation of the formula
 
@@ -104,11 +104,11 @@ $$
 
 In the interactive stepper, the two candidate pixels prior to each step are outlined in violet, with their midpoint indicated by a central dot. Once evaluated, the selected pixel illuminates in neon. Whenever the continuous line passes on or above the midpoint, $p_k \ge 0$ and the upper pixel is chosen. (Row $k = 10$ reaches the final endpoint `(30, 18)` from step 9's decision, so $p_{10} = 6$ is not used for another step.)
 
-The algorithm generates eleven discrete pixels connecting the endpoints using only integer arithmetic, avoiding all floating-point operations.
+The algorithm generates eleven discrete pixels connecting the endpoints using only integer math and no floating-point operations.
 
 ## Equivalence to DDA
 
-Evaluating endpoints $(5, 4)$ and $(12, 7)$ (the first DDA example) with Bresenham's formulation gives $\Delta x = 7$, $\Delta y = 3$, and $p_0 = 2(3) - 7 = -1$. The algorithm plots $(5, 4)$, $(6, 4)$, $(7, 5)$, $(8, 5)$, $(9, 6)$, $(10, 6)$, $(11, 7)$, $(12, 7)$, matching the exact pixel path produced by DDA. Bresenham's algorithm does not generate a different geometric path; it makes the identical nearest-pixel decision using exact integer logic without cumulative drift.
+Evaluating endpoints $(5, 4)$ and $(12, 7)$ (the first DDA example) with Bresenham's formulation gives $\Delta x = 7$, $\Delta y = 3$, and $p_0 = 2(3) - 7 = -1$. The algorithm plots $(5, 4)$, $(6, 4)$, $(7, 5)$, $(8, 5)$, $(9, 6)$, $(10, 6)$, $(11, 7)$, $(12, 7)$, matching the exact pixel path produced by DDA. Bresenham's algorithm does not choose a different path; it makes the same nearest-pixel decision using exact integer math with no rounding drift.
 
 ## Steep lines and general octants
 
@@ -133,7 +133,7 @@ For gentle lines ($\lvert\Delta x\rvert \ge \lvert\Delta y\rvert$), verify three
 Graphics literature also features the **Gupta-Sproull algorithm**, an extension of Bresenham's technique incorporating [antialiasing](/courses/computer-graphics/aliasing#antialiasing-partial-coverage-partial-color). As it advances along the line, Gupta-Sproull calculates perpendicular distances to neighboring pixels and shades them proportionally, producing smooth boundaries without jagged steps.
 
 <PracticalApplication title="Hardware implementations" tool="Plotters, printers, graphics libraries">
-Jack Bresenham developed this algorithm in 1962 for early digital pen plotters, whose stepping motors moved the pen in discrete grid steps. Today, Bresenham's principles power line rendering across 2D graphics libraries, raster printing engines, and embedded microcontrollers. The same midpoint decision strategy extends naturally to rasterizing circles (the midpoint circle algorithm) and ellipses.
+Jack Bresenham developed this algorithm in 1962 for early digital pen plotters, whose stepping motors moved the pen in discrete grid steps. Today, Bresenham's principles still run in 2D graphics libraries, raster printing engines, and embedded microcontrollers. The same midpoint decision strategy also works for circles (the midpoint circle algorithm) and ellipses.
 </PracticalApplication>
 
-You have now examined three progressive methods for rasterizing lines between coordinate endpoints, each solving the computational shortcomings of its predecessor. [Test your mastery](/courses/computer-graphics/lines-quiz) on line drawing and rasterization.
+You now have three line-drawing methods, from the slow slope equation to Bresenham's integer loop. [Test yourself on the quiz](/courses/computer-graphics/lines-quiz) to check your hand calculations.

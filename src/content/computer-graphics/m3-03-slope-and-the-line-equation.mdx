@@ -22,7 +22,7 @@ $$
 This line rises two-thirds of a pixel vertically for every single pixel it advances horizontally to the right.
 
 <Callout tone="orange" label="Order of coordinates in slope calculation">
-Slope is always the change in $y$ divided by the change in $x$, never the reverse. Furthermore, subtract the coordinates in consistent order in both numerator and denominator: $(14 - 10) / (11 - 5)$ and $(10 - 14) / (5 - 11)$ both correctly evaluate to $2/3$, but reversing the order in only one term, such as $(14 - 10) / (5 - 11)$, yields $-2/3$, inverting the slope.
+Slope is always the change in $y$ divided by the change in $x$, never the reverse. Also, subtract the coordinates in consistent order in both numerator and denominator: $(14 - 10) / (11 - 5)$ and $(10 - 14) / (5 - 11)$ both give $2/3$, but reversing the order in only one term, such as $(14 - 10) / (5 - 11)$, yields $-2/3$, flipping the slope sign.
 </Callout>
 
 ## What the slope tells you
@@ -44,7 +44,7 @@ Drag the endpoints in the visualizer below to observe how rise, run, and slope b
 <SlopeExplorer />
 
 <Callout tone="sky" label="The unit slope boundary">
-The threshold $\lvert m \rvert = 1$ is critical for raster line algorithms. When $\lvert m \rvert > 1$, the line rises more than one row per column, so stepping only along $x$ skips rows and leaves gaps. Whether the absolute slope is below or above 1 decides which axis to step along.
+The threshold $\lvert m \rvert = 1$ decides how raster line algorithms work. When $\lvert m \rvert > 1$, the line rises more than one row per column, so stepping only along $x$ skips rows and leaves gaps. Whether the absolute slope is below or above 1 decides which axis to step along.
 </Callout>
 
 ## The slope-intercept equation
@@ -91,7 +91,7 @@ Rounding the intercept $c = 6.667$ to $7$ before plotting shifts the entire line
 
 ### Rounding vs truncation
 
-Some software implementations cast floating-point coordinates to integer types, which **truncates** rather than rounds: it discards the fractional portion, converting both 10.99 and 10.01 to 10. Truncating this sample line yields:
+Some software implementations cast floating-point coordinates to integer types, which **truncates** instead of rounding: it drops the fraction, turning both 10.99 and 10.01 into 10. Truncating this sample line gives:
 
 | x | exact y | rounded | truncated |
 |---|---|---|---|
@@ -111,6 +111,6 @@ Evaluating $y = mx + c$ sequentially across $x$ has three drawbacks:
 
 1. **Steep lines ($\lvert m \rvert > 1$)**: For a line spanning 9 rows ($\Delta y = 8$) across only 3 columns ($\Delta x = 2$), such as from $(2, 1)$ to $(4, 9)$, stepping along $x$ plots only 3 pixels. The resulting line has large vertical gaps between rows. To render steep lines without gaps, the algorithm must step along $y$ by single units and solve for $x = (y - c) / m$.
 2. **Vertical lines**: When a line is purely vertical ($\Delta x = 0$), the slope $m = \Delta y / \Delta x$ requires division by zero, making the formulation undefined.
-3. **Computational overhead**: Every pixel calculation requires a [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) multiplication ($m \cdot x$), a floating-point addition, and a rounding operation. On graphics hardware rendering thousands of lines per frame, repetitive floating-point multiplication creates a performance bottleneck.
+3. **Computational overhead**: Every pixel calculation requires a [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) multiplication ($m \cdot x$), a floating-point addition, and a rounding operation. On graphics hardware drawing thousands of lines per frame, repeated floating-point multiplication slows down rendering.
 
 The [next lesson](/courses/computer-graphics/dda) introduces the Digital Differential Analyzer, resolving these limitations through incremental arithmetic.

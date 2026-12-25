@@ -3,7 +3,7 @@ import { CoordinatePicker } from "@/components/mdx/GraphicsVisualizers";
 
 # Pixel Coordinates
 
-Earlier modules stored pixels in a flat list and swept rows top to bottom. To draw lines and shapes, graphics software needs a **coordinate system** that names each pixel with a pair of numbers $(x, y)$: an **x-coordinate** (horizontal position) and a **y-coordinate** (vertical position).
+Earlier modules [stored pixels in a flat list](/courses/computer-graphics/pixels-and-the-image-grid#a-bitmap) and [swept rows top to bottom](/courses/computer-graphics/crt-and-raster-scan#the-raster-scan). To draw lines and shapes, graphics software needs a **coordinate system** that names each pixel with a pair of numbers $(x, y)$: an **x-coordinate** (horizontal position) and a **y-coordinate** (vertical position).
 
 ## Naming a pixel
 
@@ -12,7 +12,7 @@ A digital image is arranged as a two-dimensional grid of rows and columns. The p
 - **x represents the column index**, counted from left to right starting at 0.
 - **y represents the row index**, counted from 0 starting from either the top or bottom edge of the screen.
 
-By standard convention, the horizontal coordinate comes first: $(x, y)$ means $(\text{column}, \text{row})$.
+By convention, the horizontal coordinate comes first: $(x, y)$ means $(\text{column}, \text{row})$.
 
 ## Two conventions for y
 
