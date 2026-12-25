@@ -4,7 +4,7 @@ import { PlaceValueBits } from "@/components/mdx/LogicVisualizers";
 
 # Bits and Bytes
 
-Why doesn't a computer store the digits `0` through `9` directly as ten voltage levels on a wire? Inside a processor packed with billions of tiny switches, heat and electrical noise slightly shift every voltage. Telling ten close voltage levels apart billions of times a second breaks down easily. Telling two wide states apart, clearly on or clearly off, stays reliable even when the voltage shifts a little.
+Why doesn't a computer store the digits `0` through `9` directly as ten voltage levels on a wire? Inside a processor packed with billions of tiny switches, heat and [electrical noise](/courses/logic-design/signals#why-two-values) slightly shift every voltage. Telling ten close voltage levels apart billions of times a second breaks down easily. Telling two wide states apart, clearly on or clearly off, stays reliable even when the voltage shifts a little.
 
 Because every wire carries two states, a computer stores everything using two symbols, `0` and `1`. Each `0` or `1` is a **bit** (short for "binary digit"). The word **binary** comes from the Latin *binarius*, meaning "made of two". Inside a chip, a bit is held by a tiny electronic switch called a [transistor](/courses/logic-design/voltage-current-and-switches#from-a-wall-switch-to-a-transistor), or by a small electric charge, turned one way for `1` and the other way for `0`.
 
@@ -68,7 +68,7 @@ Pay attention to letter case when reading speeds and sizes: lowercase **b** mean
 A 100 Mbps internet plan cannot download a 100 MB file in 1 second. Since 1 byte holds 8 bits, $100\text{ MB} = 800\text{ Mb}$, so the transfer takes at least 8 seconds. Check whether the `b` is lowercase (bits) or uppercase (bytes) before you calculate.
 </Callout>
 
-A **word** is the chunk of data a CPU handles in one operation, usually a multiple of 8 bits (16 bits = 2 bytes, 32 bits = 4 bytes, or 64 bits = 8 bytes). Calling a processor "64-bit" describes its [word size](/courses/microprocessors/inside-the-8086): its main registers hold 64-bit (8-byte) numbers and addresses, not how many tasks it runs at once.
+A **word** is the chunk of data a CPU handles in one operation, usually a multiple of 8 bits (16 bits = 2 bytes, 32 bits = 4 bytes, or 64 bits = 8 bytes). Calling a processor "64-bit" describes its [word size](/courses/microprocessors/inside-the-8086): its main [registers](/courses/computer-organization/inside-the-cpu#the-registers-that-matter-most) hold 64-bit (8-byte) numbers and addresses. It says nothing about how many tasks the chip runs at once.
 
 ## Check yourself
 

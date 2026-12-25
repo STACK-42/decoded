@@ -31,7 +31,7 @@ Now step through the live machine below and watch each register and bus line lig
 
 ## What to notice
 
-**Memory doesn't know what's what.** Cell `0` and cell `4` both hold plain numbers. The only reason `LOAD 4` runs as an instruction is that `PC` pointed at cell `0` during a fetch. If a bug changed `PC` to `4`, the CPU would try to decode the number `2` as an instruction. That is how a stored-program machine works.
+**Memory doesn't know what's what.** Cell `0` and cell `4` both hold plain numbers. The only reason `LOAD 4` runs as an instruction is that `PC` pointed at cell `0` during a fetch. If a bug changed `PC` to `4`, the CPU would try to decode the number `2` as an instruction. That is how a [stored-program machine](/courses/computer-organization/whats-inside#the-idea-that-makes-it-all-work) works.
 
 **The PC moves before the instruction runs.** By the time `ADD 5` runs, `PC` already holds `2`. Moving `PC` forward during Fetch instead of after Execute is on purpose. Suppose an instruction at address `10` is `JMP 4` (jump to address 4). During Execute, `JMP 4` writes `4` into `PC`. If the CPU added 1 *after* Execute, `PC` would become `5` and skip address `4`. Moving `PC` early makes jumps land on their exact target, so every loop and `if` statement works.
 
@@ -42,7 +42,7 @@ Each small step above is timed by ticks of the CPU's [clock](/courses/logic-desi
 </Callout>
 
 <Callout tone="orange" label="Usual mistake: forgetting when PC increments">
-On trace questions, students often think `PC` stays equal to the current instruction's address until Execute finishes. In fact, `PC` moves to the *next* instruction during Fetch. While cell `1` (`ADD 5`) is decoding or running, `PC` already holds `2`.
+On trace questions, students often think `PC` stays equal to the current instruction's address until Execute finishes. `PC` moves to the *next* instruction during Fetch. While cell `1` (`ADD 5`) is decoding or running, `PC` already holds `2`.
 </Callout>
 
 The commands here (`LOAD`, `ADD`, `STORE`, `HALT`) come from a tiny six-instruction set. In the [Microprocessors course](/courses/microprocessors/first-program), you will write real assembly commands (`MOV`, `ADD`, `JMP`) for an Intel 8086 chip running this same cycle, and profilers like Linux `perf` let you measure how many clock ticks each instruction uses on modern chips.

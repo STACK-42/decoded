@@ -21,7 +21,7 @@ A **solid state drive (SSD)** stores data inside non-volatile [flash memory](/co
 
 Compare 200 random small-file reads during app startup to see why swapping an HDD for an SSD makes an old computer feel fast again: at `8 ms` each on an HDD, those reads take $200 \times 8 = 1{,}600\text{ ms}$ (`1.6 s`). At `0.1 ms` each on an SSD, they finish in $200 \times 0.1 = 20\text{ ms}$ (`0.02 s`), eighty times faster.
 
-The motherboard connection also sets an SSD's top speed. Older SSDs use **SATA**, capping sequential speeds near `600 MB/s`. Newer drives use **NVMe** (Non-Volatile Memory Express) directly over **PCIe** lanes, reaching several gigabytes per second (often on a narrow **M.2** circuit board instead of a 2.5-inch case).
+The motherboard connection also sets an SSD's top speed. Older SSDs use **SATA**, capping sequential speeds near `600 MB/s`. Newer drives use **NVMe** (Non-Volatile Memory Express) directly over [PCIe](/courses/computer-organization/buses) lanes, reaching several gigabytes per second (often on a narrow **M.2** circuit board instead of a 2.5-inch case).
 
 ### The controller
 
@@ -61,7 +61,7 @@ A hard disk uses separate concentric rings spinning at a fixed speed (**CAV**, c
 
 ## Check yourself
 
-A drive needs to read 500 small scattered blocks from storage. Compare the total read time on an HDD averaging `8 ms` per random read against an SSD averaging `0.1 ms` per random read, and explain why defragmenting helps the HDD rather than the SSD.
+A drive needs to read 500 small scattered blocks from storage. Compare the total read time on an HDD averaging `8 ms` per random read against an SSD averaging `0.1 ms` per random read, and explain why defragmenting helps the HDD and hurts the SSD.
 
 <ModelAnswer>
 - HDD total time: $500 \times 8\text{ ms} = 4{,}000\text{ ms} = 4.0\text{ seconds}$.

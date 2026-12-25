@@ -37,7 +37,7 @@ A blank platter has no built-in tracks or folders. Preparing it takes two steps:
 - **Low-level formatting** (done at the factory) marks out the physical tracks and sectors and writes guide signals for the head.
 - **High-level formatting** (what you run with `mkfs`, Windows Format, or macOS Disk Utility) creates the [file system](/courses/computer-literacy/language-layer#the-file-system)'s directory tables (such as NTFS, APFS, or ext4) so the OS can track files and folders.
 
-Because outer tracks are longer around than inner tracks, newer drives use **zoned bit recording** to pack more sectors onto outer rings. Rather than exposing physical cylinder, head, and sector numbers to software, drives use **logical block addressing (LBA)**, numbering every usable sector `0, 1, 2, ...` in a flat list while the drive's controller maps each LBA number to a real spot on the platter.
+Because outer tracks are longer around than inner tracks, newer drives use **zoned bit recording** to pack more sectors onto outer rings. Software does not track physical cylinder, head, and sector numbers directly; drives use **logical block addressing (LBA)**, numbering every usable sector `0, 1, 2, ...` in a flat list while the drive's controller maps each LBA number to a real spot on the platter.
 
 Saving and deleting files over time leaves empty gaps across the disk. A file split across scattered clusters suffers from **fragmentation**, forcing the mechanical arm to jump around just to read one file. Defragmenting moves those clusters back next to each other to cut down arm seeks.
 

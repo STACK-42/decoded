@@ -312,6 +312,7 @@ export const tools: Tool[] = [
     name: "Swap and running out of RAM",
     what: "How your computer keeps going with more programs open than fit in memory, and why it slows to a crawl.",
     lessons: [
+      { course: "computer-organization", lesson: "memory-hierarchy", mentions: "swap" },
       { course: "operating-systems", lesson: "memory-allocation", mentions: "swap" },
       { course: "operating-systems", lesson: "virtual-memory", mentions: "swap space" },
       { course: "operating-systems", lesson: "page-replacement-and-thrashing", mentions: "thrashing" },
@@ -321,6 +322,7 @@ export const tools: Tool[] = [
     name: "Assembly and debuggers",
     what: "What's left of your program by the time the processor runs it.",
     lessons: [
+      { course: "computer-organization", lesson: "inside-the-cpu", mentions: "gdb" },
       { course: "microprocessors", lesson: "first-program", mentions: "assembl" },
       { course: "microprocessors", lesson: "registers", mentions: "register" },
       { course: "microprocessors", lesson: "stack-and-procedures", mentions: "stack" },

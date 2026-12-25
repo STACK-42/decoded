@@ -9,7 +9,7 @@ To make caching work, hardware must answer two questions on every memory access:
 
 ## The Principle of Locality and Cache Blocks
 
-Caches work because running programs visit memory in predictable patterns, known as the principle of locality:
+Caches work because running programs visit memory in predictable patterns, known as the [principle of locality](/courses/computer-organization/memory-hierarchy#why-such-a-small-cache-works):
 
 1. **Temporal locality**: A memory location accessed right now is likely to be accessed again soon. Loop counters, call stacks, and running totals show strong temporal locality.
 2. **Spatial locality**: Memory locations near a recently accessed address are likely to be accessed soon. Stepping through an array or executing consecutive instructions shows strong spatial locality.

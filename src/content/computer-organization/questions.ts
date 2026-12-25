@@ -32,7 +32,7 @@ export const questions: Question[] = [
       { id: "d", text: "Programs can't be changed once loaded" },
     ],
     correctOptionId: "b",
-    explanation: "Keeping instructions as numbers in the same main memory as data lets one piece of hardware run any software when new numbers are loaded. Saving files to a hard disk is non-volatile storage, not the stored-program rule.",
+    explanation: "Keeping instructions as numbers in the same main memory as data lets one piece of hardware run any software when new numbers are loaded, so programs can be replaced anytime and do not need separate CPUs. Saving files to a hard disk is non-volatile storage, not the stored-program rule.",
   },
   {
     id: "computer-organization/final-quiz/q3",
@@ -92,7 +92,7 @@ export const questions: Question[] = [
       { id: "d", text: "All of them equally" },
     ],
     correctOptionId: "b",
-    explanation: "The CPU reads values from memory and writes values back to memory over the data bus, making it bidirectional. In normal CPU-to-memory transfers, only the CPU drives addresses onto the address bus.",
+    explanation: "The CPU reads values from memory and writes values back to memory over the data bus, making it bidirectional. In normal CPU-to-memory transfers, only the CPU drives addresses onto the address bus, and the control bus carries coordination signals like READ and WRITE.",
   },
   {
     id: "computer-organization/final-quiz/q7",
@@ -137,7 +137,7 @@ export const questions: Question[] = [
       { id: "d", text: "2,048,000 bytes" },
     ],
     correctOptionId: "b",
-    explanation: "Multiply all four values: $1000 \\times 4 \\times 100 \\times 512 = 204{,}800{,}000$ bytes. 400,000 leaves out the 512 bytes per sector (counting sectors rather than bytes), and 20,480,000 or 2,048,000 drop powers of 10.",
+    explanation: "Multiply all four values: $1000 \\times 4 \\times 100 \\times 512 = 204{,}800{,}000$ bytes. 400,000 leaves out the 512 bytes per sector (counting sectors instead of bytes), and 20,480,000 or 2,048,000 drop powers of 10.",
   },
   {
     id: "computer-organization/final-quiz/q10",
@@ -152,7 +152,7 @@ export const questions: Question[] = [
       { id: "d", text: "It stores data magnetically" },
     ],
     correctOptionId: "c",
-    explanation: "Blu-ray uses a 405 nm blue-violet laser instead of a CD's 780 nm infrared laser, focusing a smaller spot so more pits fit on the same 120 mm disc. Spin speed changes data rate rather than capacity, and optical discs use laser light, not magnetism.",
+    explanation: "Blu-ray uses a 405 nm blue-violet laser instead of a CD's 780 nm infrared laser, focusing a smaller spot so more pits fit on the same 120 mm disc. Spin speed changes data rate, not capacity, and optical discs use laser light, not magnetism.",
   },
   {
     id: "computer-organization/final-quiz/q11",
@@ -167,7 +167,7 @@ export const questions: Question[] = [
       { id: "d", text: "1.6 seconds" },
     ],
     correctOptionId: "b",
-    explanation: "80 Mbps (megabits per second) equals $80 \\div 8 = 10$ MB/s (megabytes per second). Dividing 50 MB by 10 MB/s gives 5 seconds. 0.625 seconds divides 50 MB by 80 Mbps directly without converting bytes to bits.",
+    explanation: "80 Mbps (megabits per second) equals $80 \\div 8 = 10$ MB/s (megabytes per second). Dividing 50 MB by 10 MB/s gives 5 seconds. 0.625 seconds divides 50 MB by 80 Mbps directly without converting bits to bytes, and 40 seconds multiplies by 8 instead of dividing.",
   },
   {
     id: "computer-organization/final-quiz/q12",
@@ -238,7 +238,7 @@ export const questions: Question[] = [
       { id: "d", text: "The maker counts 1 GB as 10⁹ bytes and the OS as 2³⁰ bytes" },
     ],
     correctOptionId: "d",
-    explanation: "500,000,000,000 bytes ÷ 1,073,741,824 bytes per GB ≈ 465.7. Nothing is missing: the same number of bytes is just counted in two different units.",
+    explanation: "500,000,000,000 bytes ÷ 1,073,741,824 bytes per GiB ≈ 465.7 GiB, which Windows labels 'GB'. Nothing is faulty, hidden in system files, or lost to formatting: the same number of bytes is just counted in a larger binary unit.",
   },
   {
     id: "computer-organization/bits-and-bytes/ascii-g",
@@ -294,7 +294,7 @@ export const questions: Question[] = [
       { id: "d", text: "MAR, the memory address register" },
     ],
     correctOptionId: "d",
-    explanation: "The MAR holds the address the CPU wants to use. The value that comes back from location 200 then arrives in the DR, the data register. Confusing the address with the data is the usual slip.",
+    explanation: "The MAR holds the memory address the CPU wants to use. The value that comes back from location 200 then arrives in the DR (the data register), while IR holds the current instruction and AC holds ALU results. Confusing the address with the data is the usual slip.",
   },
   {
     id: "computer-organization/inside-the-cpu/why-registers",
@@ -336,7 +336,7 @@ export const questions: Question[] = [
       { id: "d", text: "The instruction itself" },
     ],
     correctOptionId: "b",
-    explanation: "The PC moves on during the fetch, before the instruction runs, so while address 1 executes the PC already says 2. That's what makes a jump simple: it only has to overwrite the PC. The instruction itself is in the IR.",
+    explanation: "The PC moves on during the fetch, before the instruction runs, so while address 1 executes the PC already holds 2 (not 1 or 0). That makes a jump simple: it only has to overwrite the PC. The instruction itself sits in the IR.",
   },
   {
     id: "computer-organization/machine-cycle/instruction-or-data",
@@ -350,7 +350,7 @@ export const questions: Question[] = [
       { id: "d", text: "Instructions are always at even addresses" },
     ],
     correctOptionId: "c",
-    explanation: "Memory doesn't know what's what. A value is treated as an instruction only because the PC pointed at it during a fetch. That's the stored-program idea: instructions and data share memory, in the same form.",
+    explanation: "Memory doesn't know what's what: there is no separate instruction memory or special tag bit, and instructions can sit at any address. A value is treated as an instruction only because the PC pointed at it during a fetch, which is the stored-program rule.",
   },
   {
     id: "computer-organization/buses/address-width",
@@ -392,7 +392,7 @@ export const questions: Question[] = [
       { id: "d", text: "Two senders on the same wires would make their signals collide" },
     ],
     correctOptionId: "d",
-    explanation: "A bus is one set of shared wires, so two senders at once would mix their signals into nonsense. Deciding whose turn it is is called arbitration. The data bus is in fact two-way.",
+    explanation: "A bus is one set of shared wires, so two senders at once would mix their signals into nonsense. Deciding whose turn it is to send is called arbitration. The data bus carries values both ways, and it carries both instructions and data.",
   },
   {
     id: "computer-organization/ram-and-rom/words",
@@ -490,7 +490,7 @@ export const questions: Question[] = [
       { id: "d", text: "516 GB" },
     ],
     correctOptionId: "a",
-    explanation: "Multiply all four: 2000 × 8 × 63 × 512 = 516,096,000 bytes, which is 516,096,000 ÷ 1,048,576 ≈ 492 MB. 1,008,000 leaves out the 512 bytes per sector, which counts sectors, not bytes.",
+    explanation: "Multiply all four: 2000 × 8 × 63 × 512 = 516,096,000 bytes, which is 516,096,000 ÷ 1,048,576 ≈ 492 MB. 1,008,000 leaves out the 512 bytes per sector (counting sectors, not bytes), 8,064,000 multiplies by 8 instead of 512, and 516 GB is a thousand times too large.",
   },
   {
     id: "computer-organization/hard-disks/rpm",
@@ -555,11 +555,11 @@ export const questions: Question[] = [
     prompt: "A CD is read at a steady rate along its one spiral track. How must its spinning speed change?",
     options: [
       { id: "a", text: "It stays the same throughout" },
-      { id: "b", text: "It spins faster near the centre and slower near the edge" },
+      { id: "b", text: "It spins faster near the center and slower near the edge" },
       { id: "c", text: "It spins faster near the edge" },
       { id: "d", text: "It stops between tracks" },
     ],
     correctOptionId: "b",
-    explanation: "One turn near the centre covers less track than one turn near the edge, so to read at a steady rate the disc spins faster near the centre. That's constant linear velocity. A CD has one spiral, so there are no separate tracks to stop between.",
+    explanation: "One turn near the center covers less track than one turn near the edge, so to read at a steady rate the disc spins faster near the center. That's constant linear velocity. A CD has one spiral, so there are no separate tracks to stop between.",
   },
 ];
