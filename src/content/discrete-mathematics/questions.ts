@@ -66,7 +66,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Each variable has 2 choices (T or F), so 5 variables give 2⁵ = 32 rows. Option a (10 = 2 × 5) adds or multiplies by 2 instead of raising 2 to the 5th power; option b (25 = 5²) swaps base and exponent; option d (120 = 5!) counts orderings rather than binary assignments.",
+      "Each variable has 2 choices (T or F), so 5 variables give 2⁵ = 32 rows. Option a (10 = 2 × 5) adds or multiplies by 2 instead of raising 2 to the 5th power; option b (25 = 5²) swaps base and exponent; option d (120 = 5!) counts orderings instead of binary assignments.",
   },
   {
     id: "discrete-mathematics/logic-quiz/q5",
@@ -130,7 +130,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Each of the 4 elements is independently either in a subset or out, giving 2⁴ = 16 subsets (counting ∅ and the whole set). Option a (4) only counts the 1-element subsets or |A|; option b (8 = 2³) is for a 3-element set; option d (24 = 4!) counts ordered arrangements of all 4 letters rather than subsets.",
+      "Each of the 4 elements is independently either in a subset or out, giving 2⁴ = 16 subsets (counting ∅ and the whole set). Option a (4) only counts the 1-element subsets or |A|; option b (8 = 2³) is for a 3-element set; option d (24 = 4!) counts ordered arrangements of all 4 letters instead of subsets.",
   },
   {
     id: "discrete-mathematics/sets-quiz/q2",
@@ -178,7 +178,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation:
-      "If 2a₁ = 2a₂ then a₁ = a₂, so different inputs always give different outputs (injective). However, every output 2x is even, so odd integers like 1 in the codomain ℤ are never hit (not surjective, and therefore not bijective). It would become bijective only if the codomain were restricted to the even integers or expanded with domain/codomain ℝ.",
+      "If 2a₁ = 2a₂ then a₁ = a₂, so different inputs always give different outputs (injective, ruling out b and d). Every output 2x is even, so odd integers like 1 in the codomain ℤ are never hit (not surjective, ruling out c). It would become bijective only if the codomain were restricted to the even integers or expanded with domain/codomain ℝ.",
   },
   {
     id: "discrete-mathematics/sets-quiz/q5",
@@ -322,7 +322,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Only elements smaller than target are skipped, so Initialisation (option a) and Maintenance (option b) still hold. However, when lo = 4 and hi = 5, mid = ⌊9/2⌋ = 4, so lo = mid leaves lo = 4 unchanged and the loop hangs forever whenever a[4] < target (Halting breaks).",
+      "Only elements smaller than target are skipped, so Initialisation (option a) and Maintenance (option b) still hold. Yet when lo = 4 and hi = 5, mid = ⌊9/2⌋ = 4, so lo = mid leaves lo = 4 unchanged and the loop hangs forever whenever a[4] < target (Halting breaks, ruling out d).",
   },
   {
     id: "discrete-mathematics/counting-quiz/q1",
@@ -466,7 +466,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "The total degree sum in an undirected graph is 2m, which is even. Because the even degrees sum to an even number, the odd degrees must also sum to an even number, forcing an even count of odd-degree vertices. Extra edges (a) or disconnected components (d) still sum to 2m, and directed graphs (b) split degrees into in-degree and out-degree rather than one undirected degree.",
+      "The total degree sum in an undirected graph is 2m, which is even. Because the even degrees sum to an even number, the odd degrees must also sum to an even number, forcing an even count of odd-degree vertices. Extra edges (a) or disconnected components (d) still sum to 2m, and directed graphs (b) split degrees into in-degree and out-degree instead of one undirected degree.",
   },
   {
     id: "discrete-mathematics/graphs-quiz/q3",
@@ -546,7 +546,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "The minimum height is ⌊log₂ 100⌋ = 6. Under the edge-count convention, height 5 holds at most 2⁶ − 1 = 63 vertices (too few for 100, ruling out a), while height 6 holds up to 2⁷ − 1 = 127 vertices. Option c (7) counts nodes/levels instead of edges, and 50 is far larger than needed.",
+      "The minimum height is ⌊log₂ 100⌋ = 6. Under the edge-count convention, height 5 holds at most 2⁶ − 1 = 63 vertices (too few for 100, ruling out a), while height 6 holds up to 2⁷ − 1 = 127 vertices. Option c (7) counts nodes/levels instead of edges, and option d (50) is far larger than needed.",
   },
   {
     id: "discrete-mathematics/final-quiz/q1",
@@ -626,7 +626,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "In a birthday attack, the attacker looks for any pair of matching digests rather than matching one fixed hash, cutting the exponent in half to √(2¹²⁸) = 2⁶⁴ tries. All 128 bits hold hash output (not padding, a), word size doesn't set security (c), and 128 bits of strength (d) only applies to matching a single fixed target hash (preimage resistance).",
+      "In a birthday attack, the attacker looks for any pair of matching digests instead of matching one fixed hash, cutting the exponent in half to √(2¹²⁸) = 2⁶⁴ tries. All 128 bits hold hash output (not padding, a), word size doesn't set security (c), and 128 bits of strength (d) only applies to matching a single fixed target hash (preimage resistance).",
   },
   {
     id: "discrete-mathematics/final-quiz/q6",
@@ -884,7 +884,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Termination combines the invariant with the negated loop condition at exit to prove the final answer matches the specification. Option a is Initialisation, option b is Maintenance, and option d is time-complexity analysis rather than correctness.",
+      "Termination combines the invariant with the negated loop condition at exit to prove the final answer matches the specification. Option a is Initialisation, option b is Maintenance, and option d is time-complexity analysis instead of loop correctness.",
   },
   {
     id: "discrete-mathematics/sum-and-product-rules/plates",
@@ -1019,7 +1019,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Visiting every vertex once is a Hamiltonian path, which is NP-complete with no known fast test. Option a confuses vertices with edges (Euler path visits every edge once); option b applies to dependency DAGs rather than visiting towns once along road edges; option d produces a branching tree rather than a single route.",
+      "Visiting every vertex once is a Hamiltonian path, which is NP-complete with no known fast test. Option a confuses vertices with edges (Euler path visits every edge once); option b applies to dependency DAGs instead of visiting towns once along road edges; option d produces a branching tree instead of a single route.",
   },
   {
     id: "discrete-mathematics/trees/height-capacity",
@@ -1049,7 +1049,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation:
-      "E[X] = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 21 / 6 = 3.5. Expected value is a weighted average rather than a possible single outcome, so 3.5 is valid even though a die never shows 3.5 (ruling out a and b). Option c (6) is only the maximum face.",
+      "E[X] = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 21 / 6 = 3.5. Expected value is a weighted average, not a possible single outcome, so 3.5 is valid even though a die never shows 3.5 (ruling out a and b). Option c (6) is only the maximum face.",
   },
   {
     id: "discrete-mathematics/birthday-problem/pairs",
@@ -1128,7 +1128,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Adding shortcuts (1, 3) and (2, 4) creates the path 1 → 3 → 4, which also forces adding (1, 4). Together with the 3 original pairs, that gives 6 pairs: {(1,2), (2,3), (3,4), (1,3), (2,4), (1,4)}. Option a (5) stops after one pass and misses (1, 4); option c (3) forgets all shortcuts; option d (10) adds the 4 reflexive diagonal pairs, which belong to the reflexive closure rather than transitive closure.",
+      "Adding shortcuts (1, 3) and (2, 4) creates the path 1 → 3 → 4, which also forces adding (1, 4). Together with the 3 original pairs, that gives 6 pairs: {(1,2), (2,3), (3,4), (1,3), (2,4), (1,4)}. Option a (5) stops after one pass and misses (1, 4); option c (3) forgets all shortcuts; option d (10) adds the 4 reflexive diagonal pairs, which belong to the reflexive closure, not the transitive closure.",
   },
   {
     id: "discrete-mathematics/proof-quiz/strong-induction-stamps",
@@ -1255,7 +1255,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Knowing the roll is at least 4 shrinks the sample space to B = {4, 5, 6}, so P(A | B) = (1/6) / (3/6) = 1/3. Option a (1/6) ignores the hint; option c (1/2) assumes only 2 outcomes remain; option d (2/3) is the probability of rolling 4 or 5 rather than 6.",
+      "Knowing the roll is at least 4 shrinks the sample space to B = {4, 5, 6}, so P(A | B) = (1/6) / (3/6) = 1/3. Option a (1/6) ignores the hint; option c (1/2) assumes only 2 outcomes remain; option d (2/3) is the probability of rolling 4 or 5 instead of 6.",
   },
   {
     id: "discrete-mathematics/final-quiz/birthday-threshold-formula",

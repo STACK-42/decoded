@@ -82,7 +82,7 @@ Notice that those three sets have no elements in common and together cover $\{1,
 Load "a ≡ b (mod 3)" in the lab above to see the classes `{1, 4}`, `{2, 5}`, and `{3, 6}` listed below the properties. (If you reordered rows and columns by class, the matrix would form three solid square blocks along the diagonal.) This is [congruence](/courses/computational-mathematics/modular-arithmetic#congruence), and the reason modular arithmetic works is that you can compute with a whole class at once by picking any member. The [union-find](/courses/data-structures/union-find) data structure tracks equivalence classes as you merge pairs.
 
 <Callout tone="orange" label="Don't skip reflexive or transitive">
-Students often check symmetry and assume they have an equivalence relation, or skip reflexivity thinking it is automatic. Both mistakes fail on simple examples. "Shares a neighbor" or "knows" on people is symmetric (if everyone counts as knowing themselves, it is also reflexive), yet fails transitivity: Alice knows Bob and Bob knows Carol does not mean Alice knows Carol. Even trickier, $R = \{(1,1), (1,2), (2,1), (2,2)\}$ on $\{1, 2, 3\}$ is both symmetric and transitive, yet fails reflexivity because $(3, 3) \notin R$. Always check all three properties.
+Students often check symmetry and assume they have an equivalence relation, or skip reflexivity thinking it is automatic. Both mistakes fail on simple examples. "Shares a neighbour" or "knows" on people is symmetric (if everyone counts as knowing themselves, it is also reflexive), yet fails transitivity: Alice knows Bob and Bob knows Carol does not mean Alice knows Carol. Even trickier, $R = \{(1,1), (1,2), (2,1), (2,2)\}$ on $\{1, 2, 3\}$ is both symmetric and transitive, yet fails reflexivity because $(3, 3) \notin R$. Always check all three properties.
 </Callout>
 
 ## Partial orders
@@ -110,7 +110,7 @@ Because a partial order $\preceq$ is reflexive, $a \le a$ and $A \subseteq A$ qu
 
 ## Closures
 
-If a relation lacks reflexivity, symmetry, or transitivity, adding the fewest possible pairs needed to satisfy it produces a **closure** (antisymmetry has no closure, because adding pairs can only introduce two-way arrows rather than remove them):
+If a relation lacks reflexivity, symmetry, or transitivity, adding the fewest possible pairs needed to satisfy it produces a **closure** (antisymmetry has no closure, because adding pairs can only introduce two-way arrows, never remove them):
 
 - The **reflexive closure** adds $(a, a)$ for every $a \in A$ where it was missing.
 - The **symmetric closure** adds $(b, a)$ whenever $(a, b) \in R$ and $(b, a) \notin R$.

@@ -63,7 +63,7 @@ A password is a sequence of characters. The sum rule gives the number of choices
 
 <PasswordSpace />
 
-Length beats variety. Eight lowercase letters give $26^8 \approx 2.09 \times 10^{11}$ passwords. Switching to all 62 letters and digits gives $62^8 \approx 2.18 \times 10^{14}$, about $(62/26)^8 \approx 1{,}046$ times as many. Adding two more lowercase letters multiplies by $26^2 = 676$. That gives $26^{10} \approx 1.41 \times 10^{14}$ for 10 lowercase letters, and $26^{11} \approx 3.67 \times 10^{15}$ for 11, already beating 8 characters from all 62 symbols. Each extra character multiplies the count; each new character class only adds to the base.
+Length beats variety. Eight lowercase letters give $26^8 \approx 2.09 \times 10^{11}$ passwords. Switching to all 62 symbols (26 lowercase, 26 uppercase, and 10 digits) gives $62^8 \approx 2.18 \times 10^{14}$, about $(62/26)^8 \approx 1{,}046$ times as many. Adding two more lowercase letters multiplies by $26^2 = 676$. That gives $26^{10} \approx 1.41 \times 10^{14}$ for 10 lowercase letters, and $26^{11} \approx 3.67 \times 10^{15}$ for 11, already beating 8 characters from all 62 symbols. Each extra character multiplies the count; each new character class only adds to the base.
 
 Exponential growth works against you in search problems too. The same $n^k$ that protects a long password makes brute-force algorithms hopeless: checking every [subset](/courses/discrete-mathematics/sets#power-sets) of 60 items means $2^{60} \approx 1.15 \times 10^{18}$ cases, so problems like the [knapsack problem](/courses/algorithm-design-and-analysis/dynamic-programming) need better algorithms than trying every option.
 

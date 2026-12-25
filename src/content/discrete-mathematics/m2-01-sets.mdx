@@ -160,7 +160,7 @@ $$
 
 Each of the $|A|$ choices for the first coordinate pairs with each of the $|B|$ choices for the second coordinate, so $|A \times B| = |A| \cdot |B|$. Here $2 \cdot 3 = 6$ pairs. If either $A = \varnothing$ or $B = \varnothing$, you cannot form any pair, so $A \times B = \varnothing$ ($|A| \cdot 0 = 0$).
 
-More generally, the $n$-way Cartesian product $A_1 \times A_2 \times \dots \times A_n$ is the set of all $n$-tuples $(a_1, a_2, \dots, a_n)$ with each $a_i \in A_i$. A database table is a subset of a multi-column product such as $\text{IDs} \times \text{Names} \times \text{Emails}$, where each row is a 3-tuple, and a SQL `CROSS JOIN` computes the full Cartesian product of two tables.
+More generally, the $n$-way Cartesian product $A_1 \times A_2 \times \dots \times A_n$ is the set of all $n$-tuples $(a_1, a_2, \dots, a_n)$ with each $a_i \in A_i$. In the relational model, a database table with unique rows is a subset of a multi-column product such as $\text{IDs} \times \text{Names} \times \text{Emails}$, where each row is a 3-tuple, and a SQL `CROSS JOIN` computes the full Cartesian product of two tables.
 
 <Callout tone="orange" label="A × B is not B × A">
 Because pairs are ordered, swapping the sets changes the product whenever $A \ne B$ and neither set is empty. In our example, $(1, x) \in \{1, 2\} \times \{x, y, z\}$, while $\{x, y, z\} \times \{1, 2\}$ contains $(x, 1)$ instead and does not contain $(1, x)$.
