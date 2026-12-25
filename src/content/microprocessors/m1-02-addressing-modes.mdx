@@ -24,14 +24,16 @@ The 8086 microarchitecture provides eight primary addressing modes:
 3. **Direct addressing**: the effective address of the memory operand is an explicit 16-bit constant stored directly inside the instruction bytes.
    - Example: `MOV AL, [0300h]` (reads the byte at offset `0300h` within the data segment).
 
-4. **Register indirect addressing**: the effective address is held inside a base register (`BX` or `BP`) or an index register (`SI` or `DI`). The square brackets indicate that the register contents serve as a memory pointer rather than data.
+4. **Register indirect addressing**: the effective address is held inside a base register (`BX` or `BP`) or an index register (`SI` or `DI`). The square brackets tell the CPU to treat the register contents as a memory address instead of a plain value.
    - Example: `MOV AL, [BX]` (reads the byte located at the offset stored in `BX`).
 
-5. **Based addressing**: the effective address is computed by adding an explicit constant offset to the contents of a base register (`BX` or `BP`).
+From mode 5 onward, instructions can add a **displacement**, a signed 8-bit or 16-bit numeric constant embedded in the machine instruction.
+
+5. **Based addressing**: the effective address is computed by adding an explicit displacement to the contents of a base register (`BX` or `BP`).
    - Formula: $\text{EA} = \text{base} + \text{disp}$
    - Example: `MOV AL, [BX+4]` (adds 4 to the base address in `BX` and reads the byte at that offset).
 
-6. **Indexed addressing**: the effective address is computed by adding an explicit constant offset to the contents of an index register (`SI` or `DI`).
+6. **Indexed addressing**: the effective address is computed by adding an explicit displacement to the contents of an index register (`SI` or `DI`).
    - Formula: $\text{EA} = \text{index} + \text{disp}$
    - Example: `MOV AL, [SI+4]` (adds 4 to the index in `SI` and reads the byte at that offset).
 
@@ -39,11 +41,11 @@ The 8086 microarchitecture provides eight primary addressing modes:
    - Formula: $\text{EA} = \text{base} + \text{index}$
    - Example: `MOV AL, [BX+SI]` (sums `BX` and `SI` to form the offset).
 
-8. **Based-indexed with displacement addressing**: the effective address is computed by summing one base register, one index register, and an explicit constant displacement.
+8. **Based-indexed with displacement addressing**: the effective address is computed by summing one base register, one index register, and an explicit displacement.
    - Formula: $\text{EA} = \text{base} + \text{index} + \text{disp}$
    - Example: `MOV AL, [BX+SI+4]` (sums `BX`, `SI`, and the constant 4 to form the offset).
 
-The **displacement** is a signed 8-bit or 16-bit numeric constant embedded in the machine instruction. Combining these terms yields the general formula for any memory offset in the 8086:
+Combining all three terms gives the general formula for any memory offset in the 8086:
 
 $$
 \text{EA} = \text{base} + \text{index} + \text{displacement}
@@ -56,7 +58,7 @@ The 8086 includes a dedicated instruction called **Load Effective Address** (LEA
 - `MOV AX, [BX+SI+4]` calculates the effective address ($\text{BX} + \text{SI} + 4$), combines it with the data segment register (`DS`) to form a 20-bit physical address, accesses system RAM, and copies the 16-bit word stored at that memory location into register `AX`.
 - `LEA AX, [BX+SI+4]` calculates the effective address ($\text{BX} + \text{SI} + 4$) using the processor's internal address generation hardware and writes that calculated offset directly into register `AX`. It never accesses memory and never reads data from RAM.
 
-Assembly programmers frequently use `LEA` as a fast arithmetic instruction for adding two registers and a constant together in a single clock cycle without altering processor status flags.
+Assembly programmers frequently use `LEA` as a fast arithmetic instruction for adding two registers and a constant together in a single clock cycle without altering processor [status flags](/courses/microprocessors/flags).
 
 ## The rules
 
@@ -73,12 +75,12 @@ The 8086 address generation hardware implements strict architectural constraints
 When an instruction computes an effective address, the Bus Interface Unit chooses which segment register to pair with that offset based on which pointer registers appear in the instruction:
 
 - If the base register is **BX**, or if only index registers (**SI** or **DI**) appear, the processor defaults to the **Data Segment (DS)**.
-- If the base register is **BP**, the processor defaults to the **Stack Segment (SS)**!
+- If the base register is **BP**, the processor defaults to the **Stack Segment (SS)**.
 
 This rule exists because `BP` (the base pointer) is designed specifically to navigate stack frames. In high-level languages, function arguments and local variables are pushed onto the stack; `BP` points to the base of the active stack frame so code can read local variables with positive or negative displacements.
 
 <Callout tone="orange" label="Trap: BP defaults to the stack segment">
-When you write `MOV AX, [BP+4]`, the physical address is calculated using `SS:BP`, not `DS:BP`. If your data resides in the data segment rather than on the stack, you must explicitly supply a segment override prefix: `MOV AX, DS:[BP+4]`.
+When you write `MOV AX, [BP+4]`, the physical address is calculated using `SS:BP`, not `DS:BP`. If your data resides in the data segment instead of on the stack, you must explicitly supply a segment override prefix: `MOV AX, DS:[BP+4]`.
 </Callout>
 
 <Callout tone="orange" label="Trap: using invalid pointer registers">
@@ -92,7 +94,7 @@ When copying an immediate number directly into memory, such as `MOV [BX], 5`, th
 To resolve this ambiguity, you must provide a **size directive**:
 
 - **BYTE PTR**: informs the assembler to treat the destination address as an 8-bit byte. `MOV BYTE PTR [BX], 5` writes the single byte `05h` into address `DS:BX`.
-- **WORD PTR**: informs the assembler to treat the destination address as a 16-bit word. `MOV WORD PTR [BX], 5` writes the two-byte word `0005h` into memory (`05h` at address `DS:BX` and `00h` at address `DS:BX+1`, according to little-endian byte ordering).
+- **WORD PTR**: informs the assembler to treat the destination address as a 16-bit word. `MOV WORD PTR [BX], 5` writes the two-byte word `0005h` into memory (`05h` at address `DS:BX` and `00h` at address `DS:BX+1`), following **little-endian** byte ordering (where the low byte sits at the lower address and the high byte at the next address).
 
 <Callout tone="orange" label="Trap: ambiguous operand size without PTR">
 Leaving the size directive off an instruction with an immediate source and a memory destination (`MOV [BX], 5`) results in an assembler error ("operation size not specified"). When neither operand specifies the operand width, you must explicitly write `BYTE PTR` or `WORD PTR`.
@@ -100,7 +102,7 @@ Leaving the size directive off an instruction with an immediate source and a mem
 
 ## See them work
 
-This assembly program demonstrates several addressing modes walking through an array. Notice how `db` reserves consecutive bytes in memory, and how `LEA` loads an address rather than reading data:
+This assembly program demonstrates several addressing modes walking through an array. Notice how `db` reserves consecutive bytes in memory, and how `LEA` loads an address instead of reading data:
 
 <AsmRunner watch source={`table db 10, 20, 30, 40, 50
 LEA BX, table         ; BX = where the table starts
@@ -150,7 +152,7 @@ Follow the segment pairing rules and the effective address formula:
    - Result: EA is **`0150h`**; physical address is **`20150h`**.
 
 2. **Instruction B: `MOV AX, [BP+SI+10h]`**:
-   - **Default segment**: Because the base register is `BP`, the processor defaults to the Stack Segment (**SS**), not DS!
+   - **Default segment**: Because the base register is `BP`, the processor defaults to the Stack Segment (**SS**), not DS.
    - **Effective address**:
      $$\text{EA} = \text{BP} + \text{SI} + 10_h = 0200_h + 0040_h + 0010_h = 0250_h$$
    - **Physical address**:

@@ -18,7 +18,7 @@ Each line can have four parts:
 3. Operands follow the mnemonic. On the 8086, the destination operand sits on the left and receives the result of the operation: `destination, source`.
 4. A **comment** is a note for human readers that begins with a semicolon `;`. The assembler ignores everything from the semicolon to the end of the line.
 
-Assembly programs also contain statements written for the assembler tool itself rather than for the processor. A **directive** (or pseudo-operation) tells the assembler how to organize memory, define variables, or configure segments, but it does not generate a CPU machine instruction. Common directives include `db` (define byte) to allocate data in memory and `segment` to mark program boundaries.
+Assembly programs also contain statements written for the assembler tool itself, not the processor. A **directive** (or pseudo-operation) tells the assembler how to organize memory, define variables, or configure segments, without generating a CPU machine instruction. Common directives include `db` (define byte) to allocate data in memory and `segment` to mark program boundaries.
 
 ## Hello, world
 
@@ -35,7 +35,7 @@ INT 21h          ; call DOS`} />
 
 Walking through the program line by line:
 
-1. `msg db "Hello, World$"`: The `db` directive allocates consecutive bytes in memory holding the ASCII character values for each letter, ending with the dollar sign character `$`.
+1. `msg db "Hello, World$"`: The `db` directive allocates consecutive bytes in memory holding the [ASCII](/courses/logic-design/codes-and-floating-point#ascii-text) character values for each letter, ending with the dollar sign character `$`.
 2. `LEA DX, msg`: The Load Effective Address instruction calculates the 16-bit offset of `msg` in the data segment and places it into register `DX`.
 3. `MOV AH, 09h`: The high byte of the accumulator register, `AH`, holds the service number. Setting `AH = 09h` requests the DOS string display routine.
 4. `INT 21h`: The processor triggers the DOS interrupt. The DOS interrupt service routine reads the service number in `AH`, inspects the pointer in register pair `DS:DX`, and streams bytes one by one to the console display until it encounters the terminator character `$` (ASCII value `24h`).
@@ -72,8 +72,8 @@ data segment
 data ends
 
 code segment
-    assume cs:code, ds:data
-    mov ax, data         ; DS cannot take an immediate number directly,
+    assume cs:code, ds:data ; tell the assembler which segments CS and DS refer to
+    mov ax, data            ; DS cannot take an immediate number directly,
     mov ds, ax           ; so route the address through AX
 
     mov ah, 01h          ; read a key into AL
@@ -106,7 +106,7 @@ In a `.COM` program where data sits right after instructions, the microprocessor
 
 ## Types of instruction
 
-The 8086's instructions fall into a few families. The rest of this module covers the ones you'll actually use:
+The 8086's instructions fall into eight families:
 
 | Family | Examples |
 |---|---|

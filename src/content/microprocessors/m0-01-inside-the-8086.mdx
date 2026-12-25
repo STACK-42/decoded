@@ -5,11 +5,11 @@ import { BiuEuQueue, FetchExecuteCompare } from "@/components/mdx/Microprocessor
 
 <Epigraph quote="The microprocessor is the old idea of computer recast in a single silicon chip." by="Federico Faggin" source="Silicon, 2019" />
 
-In early computers, building a central processing unit required dozens of circuit boards wired together inside a cabinet. Placing an entire processor onto a single silicon chip changed computing forever. That single-chip CPU is a **microprocessor**.
+In early computers, a central processing unit filled dozens of circuit boards wired together inside a cabinet. Shrinking that entire CPU onto a single silicon chip created the **microprocessor**.
 
-This course uses the Intel 8086, released in 1978, as its foundation. The 8086 established the x86 architecture that powers desktop PCs, cloud servers, and gaming rigs today. It is small enough to study down to every pin and register, yet capable enough that modern 64-bit processors still preserve its instruction patterns.
+The Intel 8086, released in 1978, established the x86 architecture that still runs desktop PCs, cloud servers, and gaming rigs today. It is small enough to study down to every pin and register, yet modern 64-bit processors still preserve its instruction patterns.
 
-Before the 8086, 8-bit processors like the Intel 8085 handled one byte at a time. The 8086 changed computing by widening the core datapath:
+Before the 8086, 8-bit processors like the Intel 8085 handled one byte at a time. The 8086 widened the core datapath:
 
 | Feature | 8085 (8-bit) | 8086 (16-bit) |
 |---|---|---|
@@ -19,12 +19,12 @@ Before the 8086, 8-bit processors like the Intel 8085 handled one byte at a time
 | Instruction queue | None | 6 bytes FIFO |
 | Execution style | Single-stage serial | Two-stage pipelined |
 
-The **word size** is the number of bits a processor manipulates in parallel during one operation. On the 8086, the word size is 16 bits (two bytes). That width applies throughout the core: the internal registers store 16-bit values, and the **ALU** (arithmetic logic unit), which is the internal combinational circuit that computes arithmetic and logic operations, processes 16 bits in a single step.
+The **word size** is the number of bits a processor manipulates in parallel during one operation. On the 8086, the word size is 16 bits (two bytes). That width applies throughout the core: the internal registers store 16-bit values, and the **[ALU](/courses/computer-organization/inside-the-cpu)** (arithmetic logic unit), the internal [combinational circuit](/courses/logic-design/logic-gates) that computes arithmetic and logic operations, processes 16 bits in a single step.
 
 Communication with memory uses two dedicated [buses](/courses/computer-organization/buses):
 
-- The **data bus** consists of 16 bidirectional lines ($D_{15}$ through $D_0$). It transfers data words or instruction bytes between the processor and external memory or I/O chips.
-- The **address bus** consists of 20 unidirectional output lines ($A_{19}$ through $A_0$). It carries the physical location the processor wants to access.
+- The **data bus** consists of 16 bidirectional (two-way) lines ($D_{15}$ through $D_0$). It transfers data words or instruction bytes between the processor and external memory or input/output (I/O) chips.
+- The **address bus** consists of 20 unidirectional (one-way) output lines ($A_{19}$ through $A_0$). It carries the physical location the processor wants to access.
 
 ### Calculating memory reach from address lines
 
@@ -43,11 +43,11 @@ T = \frac{1}{5\text{ MHz}} = \frac{1}{5 \times 10^6\text{ s}^{-1}} = 0.2\text{ \
 $$
 
 <Callout tone="orange" label="Trap: confusing register width with address space">
-A common misconception is that a 16-bit processor can only address $2^{16} = 64\text{ KB}$ of RAM. That confuses internal data width with external address width. The 8086 registers and ALU are 16 bits wide, but its address bus has 20 pins. A special segment-offset adder inside the processor produces 20-bit physical addresses from pairs of 16-bit registers, reaching a full 1 MB.
+A common misconception is that a 16-bit processor can only address $2^{16} = 64\text{ KB}$ of RAM. That confuses internal data width with external address width. The 8086 registers and ALU are 16 bits wide, but its address bus has 20 pins. A special [segment-offset adder](/courses/microprocessors/segments-and-addresses) inside the processor produces 20-bit physical addresses from pairs of 16-bit registers, reaching a full 1 MB.
 </Callout>
 
 <Callout tone="orange" label="Trap: clock speed alone does not decide throughput">
-Comparing two processors by clock frequency alone is misleading. An 8085 running at 5 MHz requires several bus cycles to fetch a 16-bit number because its data bus is only 8 bits wide. An 8086 at the same 5 MHz clock fetches the full 16-bit word in one bus cycle, doubling memory bandwidth while overlapping instruction fetch with execution.
+Comparing two processors by clock frequency alone is misleading. An 8085 running at 5 MHz requires several [bus cycles](/courses/microprocessors/bus-cycles) to fetch a 16-bit number because its data bus is only 8 bits wide. An 8086 at the same 5 MHz clock fetches the full 16-bit word in one bus cycle, doubling memory bandwidth while overlapping instruction fetch with execution.
 </Callout>
 
 ## Two units instead of one
@@ -57,9 +57,9 @@ In earlier processors, the hardware followed a strictly serial [machine cycle](/
 The 8086 eliminated this bottleneck by dividing the processor into two independent hardware units that run simultaneously:
 
 - **Bus Interface Unit (BIU)**: The unit that manages external communication. The BIU drives the 20-bit address bus, fetches instruction bytes from memory, transfers data to and from memory or I/O ports, and manages the segment registers.
-- **Execution Unit (EU)**: The unit that decodes and executes instructions. The EU houses the 16-bit ALU, the flags register, and the general-purpose registers. The EU has no direct connection to the external address or data pins. It receives instruction bytes from the BIU and hands data back to the BIU when memory writes are required.
+- **Execution Unit (EU)**: The unit that decodes and executes instructions. The EU houses the 16-bit ALU, the [flags register](/courses/microprocessors/flags), and the [general-purpose registers](/courses/microprocessors/registers). The EU has no direct connection to the external address or data pins. It receives instruction bytes from the BIU and hands data back to the BIU when memory writes are required.
 
-Between these two units sits an **instruction queue**: a 6-byte first-in, first-out (FIFO) storage buffer. The BIU acts as a supplier: whenever at least two bytes in the queue are empty, the BIU reads the next instruction bytes from memory across the bus and pushes them into the back of the queue. This proactive reading is called **prefetching**.
+Between these two units sits an **instruction queue**: a 6-byte [first-in, first-out (FIFO)](/courses/data-structures/queues-and-deques#the-interface) storage buffer. The BIU acts as a supplier: whenever at least two bytes in the queue are empty, the BIU reads the next instruction bytes from memory across the bus and pushes them into the back of the queue. This proactive reading is called **prefetching**.
 
 <BiuEuQueue />
 
@@ -76,11 +76,11 @@ Consider what happens over several clock cycles when the EU runs register math w
 
 ## This is pipelining
 
-Overlapping the fetch of future instructions with the execution of the current instruction is called **pipelining**. The 8086 implements a two-stage pipeline: fetch in the BIU and execute in the EU.
+Overlapping the fetch of future instructions with the execution of the current instruction is called **[pipelining](/courses/computer-architecture/pipelining)**. The 8086 implements a two-stage pipeline: fetch in the BIU and execute in the EU.
 
 <FetchExecuteCompare />
 
-Under normal linear execution, the queue keeps the EU supplied without memory wait states. However, programs do not always run in a straight line.
+Under normal linear execution, the queue keeps the EU supplied without memory [wait states](/courses/microprocessors/bus-cycles#the-memory-wall) (idle cycles waiting for slow RAM). Programs do not always run in a straight line.
 
 ### Branch penalties and queue flushes
 
@@ -90,12 +90,12 @@ When the program executes a jump, call, or return instruction (`JMP`, `CALL`, `R
 2. **Queue invalidation**: The 6 bytes already sitting in the queue were prefetched from the old sequential addresses immediately following the jump. Because the program will not execute those instructions, every byte in the queue is invalid.
 3. **Queue flush**: The processor performs a **queue flush**, discarding all contents of the 6-byte FIFO buffer.
 4. **Target fetch**: The BIU sends the new target address `0450h` to memory over the address bus and waits for the memory to return the first instruction byte.
-5. **EU stall**: While the BIU fetches the new target, the EU has no instructions to decode and must remain idle. This period of wasted clock cycles is a **pipeline hazard**, and the lost execution time is called the **branch penalty**.
+5. **EU stall**: While the BIU fetches the new target, the EU has no instructions to decode and must remain idle. This period of wasted clock cycles is a **pipeline hazard**, and the lost execution time is the **[branch penalty](/courses/computer-architecture/pipeline-hazards#control-hazards)**.
 
 Once the first instruction byte from the new address arrives, the EU resumes execution, and the BIU begins prefetching subsequent sequential bytes to refill the queue.
 
 <Callout tone="violet" label="How to run these programs">
-You do not need original 8086 hardware to experiment. The interactive visualizers in this course simulate real 8086 instructions directly in your browser. For standalone work on your own machine, open-source tools such as NASM inside DOSBox or emu8086 allow you to assemble and step through the same machine code.
+You do not need original 8086 hardware to experiment. The interactive visualizers in the lessons below simulate real 8086 instructions directly in your browser. For standalone work on your own machine, open-source tools such as NASM inside DOSBox or emu8086 allow you to assemble and step through the same machine code.
 </Callout>
 
 ## Practice by hand
@@ -129,7 +129,7 @@ Explain step by step what happens to the instruction queue, the BIU, and the EU.
 Step-by-step sequence:
 
 1. **Queue flush**: The instruction `JMP 0250h` changes the execution target. The six bytes currently stored in the queue (from addresses `0104h` to `0109h`) belong to the discarded fall-through path. The BIU flushes (empties) the queue.
-2. **Address update**: The instruction pointer (IP) is updated to the jump target address `0250h`.
+2. **Address update**: The [instruction pointer (IP)](/courses/microprocessors/registers#ip-and-flags) is updated to the jump target address `0250h`.
 3. **Bus fetch**: The BIU initiates an external memory bus cycle, placing the physical address corresponding to `0250h` on the address bus.
 4. **EU stall**: The EU cannot execute any instructions because the queue is empty. It sits stalled for the duration of the memory read cycle (typically 4 clock cycles plus any wait states).
 5. **Resume**: As soon as the first byte from `0250h` arrives, it bypasses or enters the queue to be decoded by the EU. The BIU then resumes background prefetching for addresses `0251h`, `0252h`, and so forth.
