@@ -434,7 +434,6 @@ export const courses: Course[] = [
     description:
       "Sorting, searching, graphs, greedy choices and dynamic programming. The classic university algorithms course, decoded: every algorithm is animated step by step next to its Java code, every lesson explains why it works and what it costs, and each one ends with easy LeetCode problems to lock it in.",
     accent: "sky",
-    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
@@ -747,7 +746,6 @@ export const courses: Course[] = [
     description:
       "A top-down tour of a computer with the history left out. Step a working CPU through a program, follow a read across the buses, cut the power on RAM, and spin a hard disk to see why it's the slowest part of the machine.",
     accent: "sky",
-    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
@@ -1057,7 +1055,6 @@ export const courses: Course[] = [
     description:
       "Exams test mental endurance and strategy as much as knowledge. This course covers how memory works, how to plan the week before, and how to handle stress in the exam room and on the day itself.",
     accent: "sky",
-    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
@@ -1087,7 +1084,6 @@ export const courses: Course[] = [
     description:
       "Logic, sets, proof, counting, graphs and probability: the foundation the other courses lean on. Build truth tables, turn relations into equivalence classes, watch induction climb a staircase and binary search keep its invariant, then see the same ideas run package managers, hash tables and password crackers.",
     accent: "sky",
-    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
@@ -1263,7 +1259,6 @@ export const courses: Course[] = [
     description:
       "Pixels, color depth and image size, resolution and pixel density, how CRT, LCD and LED displays light a picture, raster against vector images, and the algorithms that decide which pixels a straight line should light. Sweep a CRT beam, mix a pixel's bytes, zoom into jaggies and step through DDA and Bresenham pixel by pixel.",
     accent: "sky",
-    rounds: 8,
     status: "available",
     rounds: 8,
     authors: [ahmedAlghali],
