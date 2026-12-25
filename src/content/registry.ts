@@ -436,7 +436,6 @@ export const courses: Course[] = [
     accent: "sky",
     rounds: 8,
     status: "available",
-    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
@@ -749,7 +748,6 @@ export const courses: Course[] = [
     accent: "sky",
     rounds: 8,
     status: "available",
-    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
@@ -1059,7 +1057,6 @@ export const courses: Course[] = [
     accent: "sky",
     rounds: 8,
     status: "available",
-    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
@@ -1089,7 +1086,6 @@ export const courses: Course[] = [
     accent: "sky",
     rounds: 8,
     status: "available",
-    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
@@ -1265,7 +1261,6 @@ export const courses: Course[] = [
     accent: "sky",
     rounds: 8,
     status: "available",
-    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
