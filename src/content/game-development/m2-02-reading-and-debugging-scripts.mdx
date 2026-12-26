@@ -3,23 +3,30 @@ import { ScriptTraceExplorer } from "@/components/mdx/GameDevVisualizers";
 
 # Reading and Debugging Unity Scripts
 
-On theoretical game programming exams, code questions usually take one of two forms: explain a script step by step, or find and fix the bug stopping it from compiling or working at runtime. Both become straightforward once you know the four core scripts of the rabbit game and the handful of mistakes Unity beginners repeat.
+When a Unity script refuses to run, or your rabbit falls straight through the floor or flies off the screen, you need two skills: telling **compile errors** (C# syntax or naming mistakes caught before Play Mode can even start) apart from **runtime errors** (mistakes that break while the game is playing), and reading scripts line by line. Both get much easier once you trace the four core scripts of the rabbit game and practice spotting six mistakes Unity beginners repeat.
 
 ## Step-by-step script explorer
+
+Before opening the explorer below, note four Unity details used inside the scripts:
+
+- `using TMPro;` and `TMP_Text` belong to **TextMeshPro**, Unity's standard UI text component.
+- Setting `transform.localScale = new Vector3(-1, 1, 1)` flips a 2D sprite to face left, while `(1, 1, 1)` faces right.
+- Setting `rb.linearVelocity = new Vector2(move * speed, rb.linearVelocity.y)` controls horizontal speed directly while keeping `rb.linearVelocity.y` so gravity still works; continuous pushes (`rb.AddForce(...)`) belong in `FixedUpdate()`.
+- The `Coin.cs` tab uses `FindObjectOfType<ScoreManager>()` to locate the scene's score manager; in Unity 6 projects, prefer the newer `FindFirstObjectByType<ScoreManager>()`. (The `RabbitMovement.cs` and `CameraFollow.cs` tabs also omit their outer class wrapper and `Update()` header to keep only the gameplay lines on screen.)
 
 Switch between `ScoreManager.cs`, `Coin.cs`, `RabbitMovement.cs`, and `CameraFollow.cs` below, and click any line to read its exact role:
 
 <ScriptTraceExplorer />
 
-<Callout tone="sky" label="Unity 6 velocity naming">
-Unity 6 renamed `Rigidbody2D.velocity` to **`Rigidbody2D.linearVelocity`**. Older Unity versions and older lecture snippets still write `body.velocity`; both set the 2D velocity vector `(x, y)`.
+<Callout tone="orange" label="Unity 6 velocity naming">
+Unity 6 renamed `Rigidbody2D.velocity` to **`Rigidbody2D.linearVelocity`**. Older Unity versions write `rb.velocity` instead; both set the 2D velocity vector `(x, y)`.
 </Callout>
 
 ## Six classic bugs to spot and fix
 
-Read each broken snippet, decide what is wrong, then open the model fix to verify your diagnosis.
+Read each broken snippet, decide what is wrong before looking, then open the model answer to check your diagnosis.
 
-### Bug 1: 2D vs 3D trigger mismatch
+### Snippet 1
 
 ```csharp
 void OnTriggerEnter(Collider other)
@@ -31,11 +38,15 @@ void OnTriggerEnter(Collider other)
 }
 ```
 
-<ModelAnswer prompt="Why does this 2D coin never disappear, and how do you fix it?">
+**Why does this 2D coin never disappear when the player touches it, and how do you fix it?**
+
+<ModelAnswer>
 It uses the 3D callback `OnTriggerEnter(Collider other)` instead of the 2D callback. In a 2D game with `Collider2D` and `Rigidbody2D`, change the signature to `void OnTriggerEnter2D(Collider2D other)`.
 </ModelAnswer>
 
-### Bug 2: NullReferenceException on a missing reference
+### Snippet 2
+
+Here **`null`** means an empty reference pointing to no object, and **`GetComponent<Rigidbody2D>()`** searches the same GameObject for its `Rigidbody2D` component.
 
 ```csharp
 public class RabbitMovement : MonoBehaviour
@@ -49,11 +60,15 @@ public class RabbitMovement : MonoBehaviour
 }
 ```
 
-<ModelAnswer prompt="What runtime error does this throw, and how do you fix it?">
-It throws a **`NullReferenceException`** because `rb` was never assigned. Add a `Start()` method that caches the component: `void Start() { rb = GetComponent<Rigidbody2D>(); }`. (For `public` fields such as `scoreText` or `target`, a `NullReferenceException` usually means you forgot to drag the object into the Inspector slot.)
+**What runtime error does this throw when you press Play, and how do you fix it?**
+
+<ModelAnswer>
+It throws a **`NullReferenceException`** because `rb` is still `null` (never assigned). Add a `Start()` method that caches the component once: `void Start() { rb = GetComponent<Rigidbody2D>(); }`. (For `public` fields such as `scoreText` or `target`, a `NullReferenceException` usually means you forgot to drag the object into the Inspector slot.)
 </ModelAnswer>
 
-### Bug 3: Infinite mid-air jumping
+### Snippet 3
+
+Here **`&&`** means logical AND (both conditions must be true at the same time).
 
 ```csharp
 if (Input.GetKeyDown(KeyCode.Space))
@@ -62,11 +77,13 @@ if (Input.GetKeyDown(KeyCode.Space))
 }
 ```
 
-<ModelAnswer prompt="Why can the player jump forever in mid-air, and how do you fix it?">
-The condition never checks whether the rabbit is standing on the ground. Change it to `if (Input.GetKeyDown(KeyCode.Space) && isGrounded)` where `isGrounded` is updated every frame using `Physics2D.OverlapCircle(groundCheck.position, checkRadius, groundLayer)`.
+**Why can the player jump forever in mid-air, and how do you fix it?**
+
+<ModelAnswer>
+The condition never checks whether the rabbit is standing on the ground. Change it to `if (Input.GetKeyDown(KeyCode.Space) && isGrounded)` where `isGrounded` is updated every frame using `Physics2D.OverlapCircle(groundCheck.position, checkRadius, groundLayer)` (with `checkRadius` as a small float such as `0.2f`).
 </ModelAnswer>
 
-### Bug 4: Frame-rate dependent movement
+### Snippet 4
 
 ```csharp
 void Update()
@@ -77,11 +94,13 @@ void Update()
 }
 ```
 
-<ModelAnswer prompt="Why does this character move twice as fast on a 120 FPS monitor as on a 60 FPS monitor?">
+**Why does this character move twice as fast on a 120 FPS monitor as on a 60 FPS monitor?**
+
+<ModelAnswer>
 It is missing `* Time.deltaTime`. Change the movement line to `transform.position += dir * speed * Time.deltaTime;` so the speed is measured in units per second regardless of frame rate.
 </ModelAnswer>
 
-### Bug 5: Class name, inheritance and syntax errors
+### Snippet 5
 
 ```csharp
 // File name: Movement.cs
@@ -91,13 +110,16 @@ public class PlayerMove
 }
 ```
 
-<ModelAnswer prompt="Find all three errors stopping this script from attaching and compiling.">
+**Find all four errors stopping this script from attaching and compiling.**
+
+<ModelAnswer>
 1. The class name `PlayerMove` does not match the file name `Movement.cs`; rename it to `public class Movement`.
-2. It does not inherit from `MonoBehaviour`; add `: MonoBehaviour` (and `using UnityEngine;`).
-3. Missing semicolon `;` at the end of `Debug.Log("Hi");`.
+2. It does not inherit from `MonoBehaviour`; add `: MonoBehaviour`.
+3. `MonoBehaviour` and `Debug` require `using UnityEngine;` at the top of the file.
+4. Missing semicolon `;` at the end of `Debug.Log("Hi");`.
 </ModelAnswer>
 
-### Bug 6: Physics in Update and parameter casing
+### Snippet 6
 
 ```csharp
 void Update()
@@ -107,9 +129,11 @@ void Update()
 }
 ```
 
-<ModelAnswer prompt="What are the two mistakes in this snippet?">
-1. Applying physics force with `rb.AddForce()` belongs inside **`FixedUpdate()`**, not `Update()`.
+**What are the two mistakes in this snippet?**
+
+<ModelAnswer>
+1. Applying continuous physics force with `rb.AddForce()` belongs inside **`FixedUpdate()`**, not `Update()`, so the force is independent of frame rate.
 2. Animator parameter names are case-sensitive: `"isrunning"` must match `"IsRunning"` exactly.
 </ModelAnswer>
 
-Next, [From 2D Scenes to 3D Worlds](/courses/game-development/from-2d-to-3d) extends these same concepts into three dimensions with Z-axis depth, perspective cameras, lighting, and 3D physics.
+Next: [From 2D Scenes to 3D Worlds](/courses/game-development/from-2d-to-3d) extends these ideas into three dimensions with Z-axis depth, perspective cameras, lighting, and 3D physics.

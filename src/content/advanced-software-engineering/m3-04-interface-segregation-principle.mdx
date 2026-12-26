@@ -5,7 +5,7 @@ import { Term, KeyTerms, DiagramTabs, BoxDiagram } from "@/components/mdx/Softwa
 
 > **Clients should not be forced to depend on methods they do not use.**
 
-or, as Robert C. Martin also puts it: *"Many client-specific interfaces are better than one general-purpose interface."* This is the <Term id="isp">Interface Segregation Principle</Term>. A **client** here is any code that uses an interface.
+In Robert C. Martin's words, *"Many client-specific interfaces are better than one general-purpose interface."* This is the <Term id="isp">Interface Segregation Principle</Term>. A **client** here is any code that uses an interface.
 
 ## Fat versus segregated interfaces
 
@@ -15,11 +15,11 @@ or, as Robert C. Martin also puts it: *"Many client-specific interfaces are bett
 | implementers are forced into dummy methods (`throw`, `return null`) | implementers provide only what they really support |
 | any change forces recompiling and re-testing every client | a change affects only the clients of that one interface |
 
-Why it matters in cars:
+Why this matters in cars:
 
-- **Mixed criticality.** A QM (non-safety) infotainment app must never depend on an interface that exposes <Term id="asil">ASIL-rated</Term> motion control.
-- **Cybersecurity (ISO/SAE 21434).** Bloated interfaces enlarge the <Term id="attack-surface">attack surface</Term>. Small interfaces enforce <Term id="least-privilege">least privilege</Term>.
-- **Service-oriented cars.** Modern car software (the AUTOSAR Adaptive standard is the common one) is built as many small services, each offering a small interface, not one vehicle-wide "god interface". The services talk over car network protocols such as SOME/IP and DDS.
+- A QM (non-safety) infotainment app must never depend on an interface that exposes <Term id="asil">ASIL-rated</Term> motion control.
+- Oversized interfaces widen the <Term id="attack-surface">attack surface</Term> under ISO/SAE 21434, whereas small interfaces enforce <Term id="least-privilege">least privilege</Term>.
+- Modern car platforms such as **AUTOSAR Adaptive** (the service-oriented automotive standard for high-performance vehicle computers) split software into small services. Those services communicate over protocols like **SOME/IP** (Scalable service-Oriented MiddlewarE over IP) and **DDS** (Data Distribution Service), each exposing a focused interface instead of one vehicle-wide "god interface".
 
 ## A smaller example first: the office printer
 
@@ -39,7 +39,7 @@ class CheapPrinter implements Machine {
 }
 ```
 
-Two things are wrong. The cheap printer lies: its type says "I can scan", and the first caller who believes it crashes at run time. And the code that only prints, such as a "print invoice" button, now depends on `scan` and `fax` too, so a change to the fax method's parameters forces it to recompile.
+This design has two problems. First, the cheap printer claims it can scan, so any caller that tries to scan crashes at runtime. Second, code that only prints, such as a "print invoice" button, imports `Machine` and depends on `scan` and `fax`. A change to the `fax` method's parameters forces the invoice button to recompile.
 
 The fix splits by what each client needs:
 
@@ -57,11 +57,11 @@ class InvoiceButton {
 }
 ```
 
-Now `CheapPrinter` can't be passed where a `Scanner` is needed: the compiler refuses. The invoice button works with either machine and never notices if the fax method changes. The car example below is the same move, with much higher stakes.
+The compiler now blocks you from passing `CheapPrinter` where a `Scanner` is needed. The invoice button works with either machine and ignores changes to `fax`. The car example next uses the same split, where a mistake affects safety.
 
 ## The violation: a fat VehicleOperator
 
-**Scenario:** a Level 3 car has two possible operators, the human driver and the autonomous driving stack.
+An **SAE Level 3** (conditional automation) car drives itself under certain conditions and hands control back to the human when those conditions end. It therefore has two possible operators: the human driver and the autonomous driving stack.
 
 ```java
 public interface VehicleOperator {
@@ -79,12 +79,14 @@ public interface VehicleOperator {
 }
 ```
 
-This "god interface" bundles motion actuators, biometric driver monitoring and OTA software deployment into one. Both implementations are forced into fakes:
+This "god interface" packs motion actuators, biometric driver monitoring, and OTA software updates into one contract. Both implementations must add fake methods:
 
 ```java
 public class HumanDriverModel implements VehicleOperator {
     public void steer(double a) { /* read steering-wheel input */ }
+    /* accelerate(), brake() ... */
     public double getDrowsinessLevel() { return dmsCamera.estimateDrowsiness(); }
+    /* getGazeDirection(), areHandsOnWheel() ... */
     public HealthStatus runSelfDiagnosis() { return null; }        // humans have no self-diagnosis!
     public void installOtaUpdate(SoftwarePackage p) {
         throw new UnsupportedOperationException();                  // can't OTA-update a human!
@@ -93,7 +95,9 @@ public class HumanDriverModel implements VehicleOperator {
 
 public class AutomatedDrivingStack implements VehicleOperator {
     public void steer(double a) { /* trajectory controller output */ }
+    /* accelerate(), brake() ... */
     public HealthStatus runSelfDiagnosis() { /* watchdog, sensor checks */ }
+    /* installOtaUpdate() ... */
     public double getDrowsinessLevel() { return 0.0; }              // AI "never gets tired"?
     public GazeDirection getGazeDirection() { return null; }        // → NullPointerException later!
     public boolean areHandsOnWheel() { return false; }              // triggers a false hands-off alarm!
@@ -105,12 +109,12 @@ public class AutomatedDrivingStack implements VehicleOperator {
 | Client | Really needs | Is forced to depend on | Risk |
 | --- | --- | --- | --- |
 | `DriverMonitoringSystem` | drowsiness, gaze, hands | the whole interface, OTA included | re-tested whenever OTA code changes |
-| `VehicleMotionController` | steer, accelerate, brake | DMS and OTA methods | churn in safety-critical code |
+| `VehicleMotionController` | steer, accelerate, brake | DMS and OTA methods | unnecessary edits in safety-critical code |
 | `OtaUpdateManager` | install update, diagnostics | `steer`, `brake` | serious security hole |
 
-- **Silent logic bugs:** `areHandsOnWheel() == false` from the AD stack triggers a spurious emergency alert.
-- **Attack surface:** the OTA manager can call steering and braking directly.
-- **Verification <Term id="coupling">coupling</Term>:** changing the DMS gaze format forces recompiling and re-certifying the motion controllers.
+- **Hidden logic bugs:** `areHandsOnWheel() == false` from the AD stack triggers a false emergency alert.
+- **Larger attack surface:** the OTA manager can call steering and braking directly.
+- **Verification <Term id="coupling">coupling</Term>:** changing the DMS gaze format forces engineers to recompile and re-certify the motion controllers.
 
 <BoxDiagram
   title="Who is affected when the gaze format changes?"
@@ -134,8 +138,8 @@ public class AutomatedDrivingStack implements VehicleOperator {
 ```java
 public interface MotionControl {          // client: VehicleMotionController (ASIL-rated)
     void steer(double angleDeg);
-    void accelerate(double mps2);
-    void brake(double mps2);
+    void accelerate(double mps2);         // mps2 = meters per second squared
+    void brake(double mps2);              // mps2 = meters per second squared (deceleration)
 }
 public interface AttentionMonitorable {   // client: DriverMonitoringSystem
     double getDrowsinessLevel();
@@ -224,18 +228,14 @@ public class VehicleMotionController {
 | Problem before | Now |
 | --- | --- |
 | dummy returns (`null`, `0.0`, `false`) and exceptions | gone, enforced by the compiler's type checks |
-| spurious hands-off alarms | the AD stack isn't `AttentionMonitorable`, so wiring it to the DMS won't compile |
+| false hands-off alarms | the AD stack isn't `AttentionMonitorable`, so wiring it to the DMS won't compile |
 | OTA manager could reach steering and braking | it sees only `OtaUpdatable`: minimal attack surface |
 | DMS changes forced motion re-verification | interfaces change on independent lifecycles |
 
-**Level 3 handover becomes clean:** `VehicleMotionController` just switches which `MotionControl` it receives, human or AD stack. That substitution is type-safe and [LSP-compliant](/courses/advanced-software-engineering/liskov-substitution-principle).
-
-<Callout tone="orange" label="ISP vs SRP">
-They sound alike but look from different sides. [SRP](/courses/advanced-software-engineering/design-principles-and-srp) is about a *class*: it should answer to one actor. ISP is about an *interface's clients*: none should depend on methods it doesn't use.
-</Callout>
+Handing control between the human driver and the AD stack becomes clean. `VehicleMotionController` simply switches which `MotionControl` it receives, human or AD stack, and that swap is type-safe and [LSP-compliant](/courses/advanced-software-engineering/liskov-substitution-principle).
 
 <Callout tone="orange" label="Common mistake">
-Splitting an interface into one-method pieces for its own sake. Split by *client*: each interface is what one kind of client needs (MotionControl for the motion controller, OtaUpdatable for the OTA manager). And don't confuse ISP with SRP: ISP looks from the client's side.
+Do not confuse ISP with SRP, and do not split an interface into single-method pieces just to make it smaller. [SRP](/courses/advanced-software-engineering/design-principles-and-srp) looks at who requests changes to a *class* (one actor), while ISP looks at what each *client* calls on an interface. Split by client so each interface holds what one kind of client needs (`MotionControl` for the motion controller, `OtaUpdatable` for the OTA manager).
 </Callout>
 
 ## Key terms

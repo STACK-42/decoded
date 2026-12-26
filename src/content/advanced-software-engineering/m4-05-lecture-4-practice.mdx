@@ -47,11 +47,11 @@ This course has no past exams. These questions were written for this course from
       options: [
         { id: "a", text: "A decomposition view" },
         { id: "b", text: "A uses view" },
-        { id: "c", text: "A deployment view (allocation)" },
-        { id: "d", text: "A work assignment view" },
+        { id: "c", text: "A work assignment view" },
+        { id: "d", text: "A deployment view (allocation)" },
       ],
-      correctOptionId: "c",
-      explanation: "3-D nodes, communication paths and «deploy» arrows put software onto hardware: a UML deployment view, one of the allocation styles.",
+      correctOptionId: "d",
+      explanation: "3-D hardware nodes, communication paths, and «deploy» arrows mapping shop.war onto a Web server define a UML deployment view, one of the allocation styles. A decomposition view breaks static code into nested modules. A uses view tracks code dependencies between modules. A work assignment view maps modules to engineering teams.",
     },
     {
       id: "d2",
@@ -76,12 +76,12 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "Nothing" },
-        { id: "b", text: "Utils has two parents; in decomposition each module has exactly one parent" },
-        { id: "c", text: "System should be part of Billing" },
+        { id: "b", text: "System should be part of Billing" },
+        { id: "c", text: "Utils has two parents; in decomposition each module except the root has at most one parent" },
         { id: "d", text: "Packages can't be decomposed" },
       ],
-      correctOptionId: "b",
-      explanation: "A module can be part of only one parent. If both Billing and Orders depend on Utils, that's a uses relation, which belongs in a uses view, not in the decomposition.",
+      correctOptionId: "c",
+      explanation: "A decomposition view must form a strict tree where each module except the root has at most one parent. Marking Utils as 'part of' both Billing and Orders breaks that rule, because shared dependencies belong in a uses view. Claiming nothing is wrong misses this invalid multi-parent link. System is the root container, so making it part of Billing reverses the containment hierarchy. Packages are a standard notation for showing modules in a decomposition view.",
     },
     {
       id: "d3",
@@ -104,29 +104,29 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "Arrows must always point upward" },
-        { id: "b", text: "A plain arrow doesn't say which side provides and which requires the interface; lollipop/socket notation does" },
+        { id: "a", text: "A plain arrow doesn't say which side provides and which requires the interface; lollipop/socket (or interface-dependency) notation does" },
+        { id: "b", text: "Arrows must always point upward" },
         { id: "c", text: "C&C diagrams can't contain a controller" },
         { id: "d", text: "The labels should be class names" },
       ],
-      correctOptionId: "b",
-      explanation: "In UML, components connect through provided (lollipop) and required (socket) interfaces at ports. Sensor, Actuator and GUI provide; the Controller requires.",
+      correctOptionId: "a",
+      explanation: "In a UML component-and-connector (C&C) diagram, plain arrows hide which side offers an interface and which consumes it; lollipop (provided) and socket (required) notation (or a dashed dependency arrow pointing to a lollipop) makes those roles clear. Arrow layout direction (upward or downward) is a visual choice, not a UML rule. Controllers are common components in C&C diagrams. C&C diagrams show runtime components and connectors, not static source-level class names.",
     },
     {
       id: "d4",
       prompt: "Diagram construction: you must show which .jar file each running EJB component is packaged in, and the folder tree on the server. Which view do you draw?",
       options: [
         { id: "a", text: "Deployment view" },
-        { id: "b", text: "Install view" },
-        { id: "c", text: "Uses view" },
-        { id: "d", text: "Generalization view" },
+        { id: "b", text: "Uses view" },
+        { id: "c", text: "Generalization view" },
+        { id: "d", text: "Install view" },
       ],
-      correctOptionId: "b",
-      explanation: "The install style maps C&C components to files and folders in production, and its notation must show the file tree. Deployment maps components to hardware instead.",
+      correctOptionId: "d",
+      explanation: "The install style maps runtime C&C components to files, archives, and directory trees in production. A deployment view maps components to hardware machines and network links. A uses view shows code-level dependencies between static modules. A generalization view shows inheritance between modules.",
     },
     {
       id: "d5",
-      prompt: "Missing component: in this install view, what goes in the box marked ?",
+      prompt: "Missing component: in this install view, which packaged archive (.jar artifact) goes in the box marked ?",
       figure: (
         <BoxDiagram
           width={560}
@@ -146,24 +146,24 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "A server machine" },
-        { id: "b", text: "account-ejb.jar, the archive that packages the account components" },
-        { id: "c", text: "The development team" },
+        { id: "b", text: "The development team" },
+        { id: "c", text: "account-ejb.jar, the archive that packages the account components" },
         { id: "d", text: "A message queue" },
       ],
-      correctOptionId: "b",
-      explanation: "An install view maps components to files. The .ear contains .jar files, and account-ejb.jar manifests AccountController and AccountEJB. Machines belong in a deployment view; teams in work assignment.",
+      correctOptionId: "c",
+      explanation: "In this install view, the .ear archive manifests .jar files, and the missing box packages AccountController and AccountEJB, so it must be account-ejb.jar. A server machine belongs in a deployment view, not inside an application archive tree. The development team belongs in a work assignment view. A message queue is a runtime connector in a C&C view, not a packaged archive file.",
     },
     {
       id: "d6",
       prompt: "Relationship identification: one Client module runs as ten client processes talking to one server. What is the relationship between the module and the processes?",
       options: [
-        { id: "a", text: "One module, many components" },
-        { id: "b", text: "Many modules, one component" },
+        { id: "a", text: "Many modules, one component" },
+        { id: "b", text: "One module, many components" },
         { id: "c", text: "Exactly one module per component" },
         { id: "d", text: "Generalization" },
       ],
-      correctOptionId: "a",
-      explanation: "This is the lecture's decomposition-vs-client-server figure: a single module becomes many runtime components. That's why a module view alone can't answer performance questions.",
+      correctOptionId: "b",
+      explanation: "One static Client module in the codebase launches as ten separate runtime client processes, which is a one-module-to-many-components mapping. Many-modules-to-one-component happens when several source modules bundle into one runtime process, the reverse of this case. Exactly one module per component assumes a one-to-one match, which breaks whenever a module runs in multiple instances. Generalization is inheritance between modules, not a module-to-runtime mapping.",
     },
     {
       id: "d7",
@@ -186,13 +186,13 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "One user PC" },
-        { id: "b", text: "The app server: it is the only one, so it is a single point of failure" },
+        { id: "a", text: "The app server: it is the only one, so it is a single point of failure" },
+        { id: "b", text: "One user PC" },
         { id: "c", text: "The primary database" },
         { id: "d", text: "None; everything is replicated" },
       ],
-      correctOptionId: "b",
-      explanation: "The database is replicated, so it survives losing one copy. The single app server is not. This is the kind of availability question deployment views answer.",
+      correctOptionId: "a",
+      explanation: "Every user's traffic passes through the single App server, so losing it stops all users at once. Losing one user PC affects only that individual user, not everyone. The database has both a primary DB (the main database handling live traffic) and a replica, so losing the primary fails over (automatically switches traffic to the replica) without stopping every user. Everything is not replicated because the App server has only one instance.",
     },
   ]}
 />

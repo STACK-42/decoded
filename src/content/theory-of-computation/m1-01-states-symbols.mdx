@@ -28,7 +28,7 @@ $$
 \Sigma = \{a,\ b\}
 $$
 
-**$\delta$** is the **transition function** (the arrows). Here $Q \times \Sigma$ is the set of all pairs $(q, a)$ built from one state $q \in Q$ and one symbol $a \in \Sigma$. The function takes one such pair and returns the single next state:
+**$\delta$** is the **transition function** (the arrows). Here $Q \times \Sigma$ is the [Cartesian product](/courses/discrete-mathematics/sets#cartesian-products), the set of all pairs $(q, a)$ built from one state $q \in Q$ and one symbol $a \in \Sigma$. The function takes one such pair and returns the single next state:
 
 $$
 \delta : Q \times \Sigma \rightarrow Q
@@ -193,7 +193,7 @@ Now fill the four transitions one by one:
 - From $q_0$ on $a$: we just saw an $a$, so move to $q_1$.
 - From $q_0$ on $b$: we still haven't seen an $a$, so stay in $q_0$.
 - From $q_1$ on $a$: we already saw at least one $a$, and seeing another doesn't undo that, so stay in $q_1$.
-- From $q_1$ on $b$: we still have seen at least one $a$, so stay in $q_1$.
+- From $q_1$ on $b$: we already saw at least one $a$, so stay in $q_1$.
 
 $$
 \begin{array}{c|cc}

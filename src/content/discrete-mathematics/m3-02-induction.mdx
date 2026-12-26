@@ -1,97 +1,155 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { InductionStairs } from "@/components/mdx/DiscreteVisualizers";
 
 # Mathematical Induction
 
-How do you prove something about every natural number when there are infinitely many of them? You can't check them one by one. Induction gets around it with a trick you already trust from writing recursive functions: handle the smallest case, and show that each case follows from the one before.
+Suppose you replace a loop that sums `1 + 2 + ... + n` with the one-line formula `n * (n + 1) // 2`. You test every `n` from `1` to `10,000` and both give the same answer. How do you know they still agree at `n = 10,001`, or for *every* natural number when there are infinitely many? You can't run infinitely many tests. Induction solves this by proving two finite pieces: the smallest case works, and each case forces the next one to work too.
 
 ## The domino idea
 
-Picture an endless line of dominoes. You know two things:
+Picture an endless line of dominoes numbered $1, 2, 3, \dots$ You know two things:
 
 1. The first domino falls.
-2. Whenever a domino falls, it knocks over the next one.
+2. Whenever any domino falls, it knocks over the next one.
 
 Then every domino falls. Nobody has to watch all of them; the two facts together leave no domino standing.
 
-**Induction** is that argument for statements $P(n)$ about natural numbers:
+**Mathematical induction** (usually called **induction**) turns that picture into a proof method for a [predicate](/courses/discrete-mathematics/predicates-and-quantifiers#predicates) $P(n)$ about integers from some starting value $n_0$ onward (usually $n_0 = 0$ or $n_0 = 1$):
 
-1. **Base case:** prove $P(1)$ (or $P(0)$, wherever the claim starts).
-2. **Inductive step:** prove that for every $k \ge 1$, **if** $P(k)$ is true **then** $P(k+1)$ is true.
+1. The **base case** proves $P(n_0)$ directly at the starting value.
+2. The **inductive step** takes an arbitrary integer $k \ge n_0$, assumes $P(k)$ holds, and proves that $P(k+1)$ must also hold. That proves the implication $P(k) \to P(k+1)$ for every $k \ge n_0$.
 
-Together, these prove $P(n)$ for every $n \ge 1$. In the inductive step, the assumption "$P(k)$ is true" is called the **inductive hypothesis**. You don't prove it there; you *use* it, to get $P(k+1)$.
+Together, these prove $P(n)$ for every integer $n \ge n_0$. Inside the inductive step, the temporary assumption "$P(k)$ is true" is called the **inductive hypothesis**.
 
-<Callout tone="violet" label="Why assuming P(k) isn't cheating">
-The inductive step proves an implication, $P(k) \to P(k+1)$, and [to prove an implication](/courses/discrete-mathematics/direct-and-indirect-proof#direct-proof) you assume its left side. You never claim $P(k)$ is true on its own. That comes from the base case, passed along the chain.
+<Callout tone="violet" label="Why assuming P(k) isn't circular">
+The inductive step proves the implication $P(k) \to P(k+1)$, not $P(k)$ by itself. By [direct proof](/courses/discrete-mathematics/direct-and-indirect-proof#direct-proof), proving "if $A$ then $B$" starts by assuming $A$. Once the base case proves $P(n_0)$ (for instance $P(1)$) is true, the step implies $P(2)$ is true, then $P(3)$, and so on without a gap.
+</Callout>
+
+<Callout tone="orange" label="Don't plug in a number for k, and don't treat P(k) as unconditionally true">
+Two common errors break the inductive step. First, never treat the inductive hypothesis $P(k)$ as a fact already proved for all $k$: it is only an assumption for one arbitrary $k$ while you prove $P(k+1)$. Second, never pick a concrete number like $k = 3$ and check $P(3) \to P(4)$: $k$ must stay a symbol so the implication holds for *every* $k \ge n_0$.
 </Callout>
 
 ## A first proof
 
-**Claim.** For every $n \ge 1$,
+*Claim.* For every integer $n \ge 1$,
 
 $$
 1 + 2 + \cdots + n = \frac{n(n+1)}{2}.
 $$
 
-**Base case.** For $n = 1$ the left side is $1$ and the right side is $\frac{1 \cdot 2}{2} = 1$. They match.
+Let $P(n)$ be the statement "$1 + 2 + \cdots + n = \frac{n(n+1)}{2}$."
 
-**Inductive step.** Assume $1 + 2 + \cdots + k = \frac{k(k+1)}{2}$ for some $k \ge 1$. Add $k + 1$ to both sides:
+*Base case ($n = 1$).* Check $P(1)$. The left side has just one term, $1$. The right side is $\frac{1 \cdot (1 + 1)}{2} = \frac{2}{2} = 1$. Both sides equal $1$, so $P(1)$ holds.
+
+*Inductive step.* Let $k \ge 1$ be an arbitrary integer.
+
+- *Inductive hypothesis:* assume $P(k)$ holds, meaning
 
 $$
-1 + 2 + \cdots + k + (k+1) = \frac{k(k+1)}{2} + (k+1) = \frac{k(k+1) + 2(k+1)}{2} = \frac{(k+1)(k+2)}{2}.
+1 + 2 + \cdots + k = \frac{k(k+1)}{2}.
 $$
 
-That's the formula with $n = k + 1$. So $P(k)$ implies $P(k+1)$, and by induction the formula holds for all $n \ge 1$. $\blacksquare$
+- *Goal:* show $P(k+1)$ holds, meaning
 
-The picture below is the same proof. The sum is a staircase of blocks; each inductive step adds the next column and checks both sides still agree.
+$$
+1 + 2 + \cdots + k + (k+1) = \frac{(k+1)((k+1)+1)}{2} = \frac{(k+1)(k+2)}{2}.
+$$
+
+Start from the left side of $P(k+1)$ and rewrite it step by step:
+
+$$
+\begin{aligned}
+1 + 2 + \cdots + k + (k+1)
+&= (1 + 2 + \cdots + k) + (k+1) && \text{group the first } k \text{ terms} \\
+&= \frac{k(k+1)}{2} + (k+1) && \text{substitute the inductive hypothesis } P(k) \\
+&= \frac{k(k+1)}{2} + \frac{2(k+1)}{2} && \text{write over common denominator } 2 \\
+&= \frac{k(k+1) + 2(k+1)}{2} && \text{add the fractions} \\
+&= \frac{(k+1)(k+2)}{2} && \text{factor out } (k+1).
+\end{aligned}
+$$
+
+That matches the right side of $P(k+1)$. Since $P(1)$ is true and $P(k) \to P(k+1)$ for every $k \ge 1$, the formula holds for all $n \ge 1$ by induction. $\blacksquare$
+
+Step through the staircase below to watch each inductive step add one column and keep both sides equal.
 
 <InductionStairs />
 
-This sum is what you get when you count the comparisons in [selection sort](/courses/algorithm-design-and-analysis/selection-and-bubble-sort): $(n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2}$, which is why it's $\Theta(n^2)$.
+This sum is what you get when you count the comparisons in [selection sort](/courses/algorithm-design-and-analysis/selection-and-bubble-sort): $(n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2}$ (the same formula with $n - 1$ in place of $n$), which is why selection sort takes [$\Theta(n^2)$](/courses/algorithm-design-and-analysis/counting-steps#the-three-notations) comparisons.
 
 ## A second proof: all ones in binary
 
-Adding up the powers of two, $1 + 2 + 4 + \cdots$, always gives one less than the next power of two. This sum comes back in the lessons on trees and the pigeonhole principle, so it's worth proving once.
+Adding the powers of two, $1 + 2 + 4 + \cdots$, always gives one less than the next power of two. You will use this sum again for trees and the pigeonhole principle.
 
-**Claim.** For every $n \ge 1$, $\;1 + 2 + 4 + \cdots + 2^{n-1} = 2^n - 1$.
+*Claim.* For every integer $n \ge 1$, $\;1 + 2 + 4 + \cdots + 2^{n-1} = 2^n - 1$.
 
-In binary this says $\underbrace{11\ldots1}_{n} = 2^n - 1$, which is why the largest 8-bit number is 255.
+In binary this says $\underbrace{11\ldots1}_{n} = 2^n - 1$, which is why the largest 8-bit unsigned integer is $2^8 - 1 = 256 - 1 = 255$.
 
-**Base case.** $n = 1$: the left side is $1$, the right is $2^1 - 1 = 1$.
+Let $P(n)$ be the statement "$1 + 2 + \cdots + 2^{n-1} = 2^n - 1$."
 
-**Inductive step.** Assume $1 + 2 + \cdots + 2^{k-1} = 2^k - 1$. Then
+*Base case ($n = 1$).* The left side is $2^{1-1} = 2^0 = 1$, and the right side is $2^1 - 1 = 2 - 1 = 1$. Both sides equal $1$, so $P(1)$ holds.
+
+*Inductive step.* Let $k \ge 1$ be arbitrary, and assume $P(k)$:
 
 $$
-1 + 2 + \cdots + 2^{k-1} + 2^k = (2^k - 1) + 2^k = 2 \cdot 2^k - 1 = 2^{k+1} - 1. \quad\blacksquare
+1 + 2 + \cdots + 2^{k-1} = 2^k - 1.
 $$
 
-The same sum explains why a [binary tree](/courses/discrete-mathematics/trees#height) with $h + 1$ full levels has $2^{h+1} - 1$ nodes, and why doubling an array each time it fills up costs $O(1)$ per insertion on average: all the copying together is less than twice the final size.
+We want to prove $P(k+1)$: $1 + 2 + \cdots + 2^{k-1} + 2^k = 2^{k+1} - 1$. (Setting $n = k + 1$ in the last term $2^{n-1}$ gives $2^{(k+1)-1} = 2^k$.) Start from the left side of $P(k+1)$:
+
+$$
+\begin{aligned}
+1 + 2 + \cdots + 2^{k-1} + 2^k
+&= (1 + 2 + \cdots + 2^{k-1}) + 2^k && \text{group the first } k \text{ terms} \\
+&= (2^k - 1) + 2^k && \text{substitute } P(k) \\
+&= 2 \cdot 2^k - 1 && \text{combine } 2^k + 2^k \\
+&= 2^{k+1} - 1 && \text{since } 2^1 \cdot 2^k = 2^{k+1}.
+\end{aligned}
+$$
+
+That matches the right side of $P(k+1)$, so $P(n)$ holds for all $n \ge 1$ by induction. $\blacksquare$
+
+The same sum explains why a [binary tree](/courses/discrete-mathematics/trees#height) with $h + 1$ full levels has $2^0 + 2^1 + \cdots + 2^h = 2^{h+1} - 1$ nodes. It also explains why doubling a [dynamic array](/courses/data-structures/dynamic-arrays#why-doubling-is-o1-per-append) (`std::vector` or Python `list`) each time it fills up costs [$O(1)$](/courses/algorithm-design-and-analysis/counting-steps#the-three-notations) per insertion on average: copying at sizes $1, 2, 4, \dots, 2^{k-1}$ moves $2^k - 1$ elements in total, which is less than twice the final capacity $2^k$.
 
 ## How induction proofs go wrong
 
-**Skipping the base case.** "If $P(k)$ then $P(k+1)$" can be true for a false statement. Take $P(n)$: "$n = n + 1$." Adding 1 to both sides of $k = k + 1$ gives $k + 1 = k + 2$, so the step works. But $P(1)$, "1 = 2," is false, so no domino ever falls.
+An inductive step can hold even for a completely false statement if you skip the base case. Take $P(n)$: "$n = n + 1$." Assuming $k = k + 1$ and adding $1$ to both sides gives $k + 1 = k + 2$, so the inductive step is valid for every $k$. Yet $P(1)$, "$1 = 2$," is false, so no domino ever falls.
 
-**A step that fails for one $k$.** The classic false proof that all horses are the same colour: in a group of $k + 1$ horses, remove one, and the remaining $k$ are the same colour by hypothesis; put it back and remove another, and those $k$ are too, so all $k + 1$ match. The flaw is at $k = 1$: two horses, remove either and the two groups of one *don't overlap*, so nothing links their colours. The step has to work for every $k$, including the smallest.
+An induction proof also breaks if the step fails for one value of $k$. Consider the classic false proof that all horses have the same colour. The base case $n = 1$ holds: any single horse has one colour. Now suppose any $k$ horses share a colour, and take $k + 1$ horses $H_1, H_2, \dots, H_{k+1}$. Remove $H_{k+1}$: the remaining $k$ horses $\{H_1, \dots, H_k\}$ share one colour by the inductive hypothesis. Put $H_{k+1}$ back and remove $H_1$: the remaining $k$ horses $\{H_2, \dots, H_{k+1}\}$ also share one colour. Because the two groups overlap, all $k + 1$ must match.
+
+Where does that break? At $k = 1$. With $k + 1 = 2$ horses $\{H_1, H_2\}$, removing $H_2$ leaves $\{H_1\}$, and removing $H_1$ leaves $\{H_2\}$. Those two groups have no horse in common, so nothing forces $H_1$ and $H_2$ to match. For $k \ge 2$ the overlap exists (both groups contain $H_2$), so the argument works from $k = 2$ onward, yet the broken link at $k = 1 \to 2$ stops the whole chain.
 
 <Callout tone="orange" label="Check the step at the base">
-Before trusting an inductive step, run it by hand from the base case to the next one. Most broken induction proofs break exactly there.
+Before trusting an inductive step, test the step by hand from the base case to the next value ($n_0 \to n_0 + 1$). Broken induction proofs almost always fail right at that first step.
 </Callout>
 
 ## Strong induction
 
-Sometimes $P(k+1)$ needs more than $P(k)$. **Strong induction** lets the inductive hypothesis be "$P(j)$ holds for **every** $j$ from the base up to $k$." It proves exactly the same things as ordinary induction; it just lets you reach further back.
+Sometimes proving $P(k+1)$ needs earlier cases further back than $P(k)$. **Strong induction** (also called **complete induction**) still proves $P(n)$ from a base case $n_0$ onward, except the inductive hypothesis assumes $P(j)$ holds for every integer $j$ from $n_0$ up to $k$, not just $j = k$.
 
-**Claim.** Every integer $n \ge 2$ is a product of primes.
+1. *Base case:* prove $P(n_0)$ (plus any extra starting values the step relies on).
+2. *Inductive step:* for arbitrary $k \ge n_0$, assume $P(n_0), P(n_0 + 1), \dots, P(k)$ are all true, and prove $P(k+1)$.
 
-**Base case.** $2$ is prime, so it's a product of one prime.
+Why is assuming more not cheating? If dominoes $n_0, n_0 + 1, \dots, k$ have all already fallen, *every* one of them is lying flat when you check domino $k + 1$. Strong induction proves the same class of statements as ordinary induction; it just lets you reach further back. Algorithms like [merge sort](/courses/algorithm-design-and-analysis/merge-sort#merge-sort-in-one-paragraph) rely on it: sorting an array of size $k + 1$ calls itself on halves of size roughly $(k + 1)/2$, which are far below $k$.
 
-**Inductive step.** Assume every integer from 2 to $k$ is a product of primes, and look at $k + 1$. If it's prime, done. If not, $k + 1 = a \cdot b$ with $2 \le a, b \le k$. By the hypothesis each of $a$ and $b$ is a product of primes, so their product is too. $\blacksquare$
+*Claim.* Every integer $n \ge 2$ can be written as a product of primes (where a single prime counts as a product of one prime).
 
-Ordinary induction couldn't do that, because $a$ and $b$ can be anywhere below $k + 1$, not just at $k$.
+*Base case ($n = 2$).* $2$ is prime, so it is a product of one prime.
+
+*Inductive step.* Let $k \ge 2$ be arbitrary, and assume every integer $j$ with $2 \le j \le k$ is a product of primes. Now consider $k + 1$:
+
+- *Case 1:* $k + 1$ is prime. Then $k + 1$ is already a product of one prime.
+- *Case 2:* $k + 1$ is [composite](/courses/discrete-mathematics/direct-and-indirect-proof#proof-by-contradiction). Because it is greater than $1$ and not prime, it has a divisor $a$ other than $1$ and itself, so $k + 1 = a \cdot b$ for some integers $a$ and $b$ with $1 < a < k + 1$ and $1 < b < k + 1$. Since $a$ and $b$ are integers, that means $2 \le a \le k$ and $2 \le b \le k$.
+- Because both $a$ and $b$ sit between $2$ and $k$, the strong inductive hypothesis applies to both: $a$ is a product of primes and $b$ is a product of primes. Multiplying those two products gives $k + 1 = a \cdot b$ as a product of primes. $\blacksquare$
+
+Ordinary induction couldn't do that directly, because for $12 = 3 \times 4$ the factors $3$ and $4$ sit well below $k = 11$.
+
+<Callout tone="orange" label="Missing base cases and trivial splits">
+When an inductive step reaches further back, check two things. First, if proving $P(k+1)$ uses $P(k - 1)$ (as when proving properties of sequences where each term adds the previous two), you must prove *two* base cases, $P(0)$ and $P(1)$; otherwise at $k = 0$ the step tries to reach $P(-1)$, which was never proved. Second, when factoring $k + 1$, never split it as $1 \cdot (k + 1)$: $1$ is below the base case $2$, and $k + 1$ is the case you are trying to prove.
+</Callout>
 
 ## Recursion is induction
 
-A recursive function has a **base case** and a **recursive case** that trusts the function on a smaller input. That's an induction proof waiting to be written. To argue that
+Every recursive function has a base case and a recursive case that trusts the function on a smaller input. Proving a recursive function correct is induction on the input size:
 
 ```python
 def total(xs):
@@ -102,16 +160,26 @@ def total(xs):
 print(total([3, 1, 4, 1, 5]))  # 14
 ```
 
-sums any list, use induction on the length: it's right for the empty list, and if it's right for lists of length $k$, then for a list of length $k + 1$ it adds the first element to the correct total of the remaining $k$. The same reasoning is how you'd solve a [recurrence](/courses/advanced-algorithms/solving-recurrences) like $T(n) = 2T(n/2) + n$ and then check the answer.
+To prove `total(xs)` returns the sum of any list `xs` of length $n \ge 0$:
+
+- *Base case ($n = 0$):* `xs` is `[]`, `not xs` is `True`, and `total([])` returns `0`, the sum of zero numbers.
+- *Inductive hypothesis:* assume `total(ys)` returns the true sum for every list `ys` of length $k$ (for some $k \ge 0$).
+- *Inductive step:* let `xs` have length $k + 1$. Since $k + 1 \ge 1$, `not xs` is `False`, so `total` computes `xs[0] + total(xs[1:])`. Because `xs[1:]` has length $k$, the inductive hypothesis says `total(xs[1:])` returns the sum of the last $k$ elements. Adding `xs[0]` gives the sum of all $k + 1$ elements of `xs`. $\blacksquare$
+
+The same reasoning solves and checks [recurrences](/courses/advanced-algorithms/solving-recurrences) such as $T(n) = 2T(n/2) + n$.
+
+<Callout tone="orange" label="Recursive calls must shrink toward the base">
+If a recursive call does not strictly reduce the size toward a covered base case (say `total(xs)` instead of `total(xs[1:])`, or calling `f(n - 2)` on an odd `n` when the base case only checks `n == 0`), the induction breaks and Python crashes with `RecursionError`.
+</Callout>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Recursive algorithms" tool="Merge sort, tree traversals">
-Every proof that a recursive algorithm is correct, from [merge sort](/courses/algorithm-design-and-analysis/merge-sort#merge-sort-in-one-paragraph) to tree traversals, is an induction on the input size.
+Every proof that a recursive algorithm is correct, from [merge sort](/courses/algorithm-design-and-analysis/merge-sort#merge-sort-in-one-paragraph) to [tree traversals](/courses/data-structures/binary-trees#four-orders-to-visit-every-node), is an induction on the input size.
 </PracticalApplication>
 <PracticalApplication title="Running-time bounds" tool="Algorithm analysis">
-Guessing a bound such as $T(n) \le c\,n \log n$ and confirming it is the substitution method, which is an induction proof.
+Guessing a bound such as $T(n) \le c\,n \log n$ and confirming it is the [substitution method](/courses/advanced-algorithms/solving-recurrences#2-the-substitution-method), which is an induction proof.
 </PracticalApplication>
 <PracticalApplication title="Type checkers and compilers" tool="Structural induction">
 Proving something about every program means induction on the program's structure: true for the smallest expressions, and preserved when you combine them.
@@ -121,6 +189,85 @@ A loop is an induction over its iterations. The [next lesson](/courses/discrete-
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+### Problem 1: Sum of the first $n$ odd numbers
+
+Prove by ordinary induction that for every integer $n \ge 1$,
+
+$$
+1 + 3 + 5 + \cdots + (2n - 1) = n^2.
+$$
+
+<ModelAnswer>
+Let $P(n)$ be the statement "$1 + 3 + 5 + \cdots + (2n - 1) = n^2$."
+
+1. **Base case ($n = 1$):**
+   The left side has one term, $2(1) - 1 = 1$. The right side is $1^2 = 1$. Both sides equal $1$, so $P(1)$ holds.
+
+2. **Inductive step:**
+   Let $k \ge 1$ be an arbitrary integer.
+   - *Inductive hypothesis:* assume $P(k)$ holds, so
+
+$$
+1 + 3 + 5 + \cdots + (2k - 1) = k^2.
+$$
+
+   - *Goal:* prove $P(k + 1)$ holds. Setting $n = k + 1$ in the last term $2n - 1$ gives $2(k + 1) - 1 = 2k + 1$, so we want to show:
+
+$$
+1 + 3 + 5 + \cdots + (2k - 1) + (2k + 1) = (k + 1)^2.
+$$
+
+   - Start from the left side of $P(k + 1)$ and simplify step by step:
+
+$$
+\begin{aligned}
+1 + 3 + 5 + \cdots + (2k - 1) + (2k + 1)
+&= \bigl(1 + 3 + 5 + \cdots + (2k - 1)\bigr) + (2k + 1) && \text{group the first } k \text{ terms} \\
+&= k^2 + (2k + 1) && \text{substitute the inductive hypothesis } P(k) \\
+&= k^2 + 2k + 1 \\
+&= (k + 1)^2 && \text{factor the quadratic.}
+\end{aligned}
+$$
+
+3. **Conclude:**
+   Since $P(1)$ is true and $P(k) \to P(k + 1)$ for every $k \ge 1$, the formula holds for all integers $n \ge 1$ by induction. $\blacksquare$
+</ModelAnswer>
+
+### Problem 2: Postage with 3-cent and 5-cent stamps
+
+Use strong induction to prove that every postage amount of $n \ge 8$ cents can be made using only 3-cent and 5-cent stamps. Explain why you need three base cases ($n = 8, 9, 10$) before using the step $k + 1 = (k - 2) + 3$.
+
+<ModelAnswer>
+Let $P(n)$ be the statement "postage of $n$ cents can be formed using only 3-cent and 5-cent stamps."
+
+1. **Base cases ($n = 8, 9, 10$):**
+   - $n = 8$: $3 + 5 = 8$ (one 3-cent stamp and one 5-cent stamp). So $P(8)$ holds.
+   - $n = 9$: $3 + 3 + 3 = 9$ (three 3-cent stamps). So $P(9)$ holds.
+   - $n = 10$: $5 + 5 = 10$ (two 5-cent stamps). So $P(10)$ holds.
+
+2. **Why three base cases are needed:**
+   The inductive step builds $k + 1$ cents by taking a combination for $k - 2$ cents and adding one 3-cent stamp. For $k - 2$ to be at least $8$ (the smallest valid amount), we need $k + 1 \ge 11$, or $k \ge 10$. That leaves $n = 8, 9, 10$ outside the step, so all three must be checked directly.
+
+3. **Inductive step:**
+   Let $k \ge 10$ be an arbitrary integer.
+   - *Strong inductive hypothesis:* assume $P(j)$ holds for every integer $j$ with $8 \le j \le k$.
+   - *Goal:* prove $P(k + 1)$ holds.
+   - Since $k \ge 10$, we have $k - 2 \ge 8$ and $k - 2 < k$, so $8 \le k - 2 \le k$.
+   - By the strong inductive hypothesis applied to $j = k - 2$, postage of $k - 2$ cents can be made using 3-cent and 5-cent stamps.
+   - Add one 3-cent stamp to that combination. The new total is:
+
+$$
+(k - 2) + 3 = k + 1 \text{ cents.}
+$$
+
+   - Because we added only a 3-cent stamp, $k + 1$ cents is made using only 3-cent and 5-cent stamps, so $P(k + 1)$ holds.
+
+4. **Conclude:**
+   Since $P(8)$, $P(9)$, and $P(10)$ hold and $P(k + 1)$ follows whenever $P(8), \dots, P(k)$ hold for $k \ge 10$, $P(n)$ holds for all integers $n \ge 8$ by strong induction. $\blacksquare$
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-A way to prove a claim for infinitely many cases with two finite arguments, the stronger version for when one step back isn't enough, and the link between induction and recursion.
+A way to prove a claim for infinitely many cases with two finite arguments, the strong version for when one step back isn't enough, and the link between induction and recursion.
 </Callout>

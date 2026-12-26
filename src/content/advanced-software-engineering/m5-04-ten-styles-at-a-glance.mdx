@@ -3,31 +3,30 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # Ten Architecture Styles at a Glance
 
-Lecture 5 comes with a one-page summary of all ten styles: a short definition, a real-life example, and the key pro and con of each. This lesson puts them side by side, then covers the five not yet explained in detail: implicit invocation, publish-subscribe, event-based, <Term id="web-services">web services</Term> and <Term id="microservices">microservices</Term>.
+All ten styles from this module sit side by side below, with a short definition, a real example, and the main trade-off of each. The rest of the lesson covers the six styles not yet explained in detail: layered architecture, implicit invocation, publish-subscribe, event-based, <Term id="web-services">web services</Term>, and <Term id="microservices">microservices</Term>.
 
 ## The summary table
 
-| # | Style | In one line | Real-life example | Key pro | Key con |
+| # | Style | In one line | Real-life example | Main pro | Main con |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Layered (n-tier)** | stacked layers; each uses only the one below | Android OS stack | separation of concerns | overhead and rigid layers |
 | 2 | **Client-server** | clients request; a central server responds | the Web, email | central control and security | single point of failure |
 | 3 | **Peer-to-peer** | equal peers share resources directly | BitTorrent, Bitcoin | scalable, no central failure point | hard to secure and manage |
-| 4 | **Pipe-and-filter** | data flows through chained transform steps | Unix pipes, GCC | reusable, composable filters | poor for interactive apps |
+| 4 | **Pipe-and-filter** | data flows through chained transform steps | Unix pipes, GCC (GNU Compiler Collection pipeline) | reusable, composable filters | poor for interactive apps |
 | 5 | **Messaging** | async messages through broker queues | LinkedIn Kafka, order queues | loose coupling, reliable delivery | broker complexity, hard debugging |
-| 6 | **Implicit invocation** | announced events trigger registered procedures | browser DOM events, DB triggers | easy to extend | unpredictable execution order |
+| 6 | **Implicit invocation** | announced events trigger registered procedures | browser DOM (Document Object Model) events, DB (database) triggers | easy to extend | unpredictable execution order |
 | 7 | **Publish-subscribe** | publishers post to topics; subscribers receive | Spotify on Cloud Pub/Sub | scales to many consumers | hard to trace message flow |
-| 8 | **Event-based** | plug-ins react to platform events | Eclipse IDE, VS Code | highly extensible | complex control flow |
-| 9 | **Web services** | services exposed over HTTP (SOAP / REST) | Google Maps API, Expedia | interoperable, platform-independent | network latency and payload overhead |
+| 8 | **Event-based** | plug-ins react to platform events | Eclipse IDE (Integrated Development Environment), VS Code | highly extensible | complex control flow |
+| 9 | **Web services** | services exposed over [HTTP](/courses/computer-networks/http-and-https#requests-and-responses) (SOAP / REST, below) | Google Maps API, Expedia | interoperable, platform-independent | [network latency](/courses/computer-networks/delay-and-throughput#latency-round-trips-and-throughput) and payload overhead |
 | 10 | **Microservices** | small independent services, each owning its data | Netflix | independent deploy and scaling | distributed-system complexity |
 
 ## Layered architecture
 
-The system is organized into horizontal layers (for example, presentation, business, data). **Each layer only uses the services of the layer directly below it.** The Android platform is layered: apps → Java API framework → native libraries and Android Runtime → hardware abstraction layer → Linux kernel. The TCP/IP network stack follows the same idea.
+A layered architecture organizes the system into horizontal layers, such as presentation, business logic, and data. Each layer uses only the services of the layer directly below it. For example, Android stacks apps on top of the Java API framework, native libraries and Android Runtime, the hardware abstraction layer, and the Linux kernel. The [TCP/IP](/courses/computer-networks/layers-and-packets#the-four-layers) network stack uses the same pattern.
 
-- **Pros:** clear separation of concerns; easy to test and maintain per layer; layers are replaceable and reusable.
-- **Cons:** performance overhead crossing layers; changes may ripple through all layers; can become monolithic.
+Splitting a system into layers separates concerns, makes each layer easier to test and replace, and lets teams reuse layers. In return, crossing layers adds performance overhead, and a change can ripple through every layer until the app behaves like a single **monolith** (one tightly coupled deployable unit).
 
-N-tier client-server, from [the previous lesson](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer), is the layered style spread over machines.
+N-tier client-server, from [an earlier lesson](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer), separates logical layers into distinct tiers that can run across different machines, though all tiers can also run on one machine.
 
 ## Implicit invocation and its two flavors
 
@@ -100,28 +99,27 @@ N-tier client-server, from [the previous lesson](/courses/advanced-software-engi
   ]}
 />
 
-**<Term id="implicit-invocation">Implicit invocation</Term>.** Instead of calling procedures directly, a component announces an event; other components register interest and are invoked automatically when it occurs. *Examples:* JavaScript handlers added with `addEventListener("click", …)` run when you click; database triggers run when a row is inserted or updated.
+In <Term id="implicit-invocation">implicit invocation</Term>, a component announces an event instead of calling a procedure directly. Other components register for that event, and the system invokes them automatically when the event occurs. For example, a JavaScript handler attached with `addEventListener("click", ...)` runs when a user clicks, and a database trigger runs when a row is inserted or updated.
 
-- **Pros:** strong decoupling; easy to add components; supports reuse and evolution.
-- **Cons:** no control over the order handlers run in; hard to reason about correctness; hard to debug.
+Because callers do not name the handlers, components stay loosely coupled and easy to add or reuse. However, you have no control over the order handlers run in, which makes debugging and checking correctness harder.
 
-**<Term id="publish-subscribe">Publish-subscribe</Term>** (lecture example: Spotify). Publishers send messages to **topics** without knowing who receives them; subscribers receive every message on the topics they follow. Spotify moved this pipeline to Google Cloud Pub/Sub in 2016.
+In <Term id="publish-subscribe">publish-subscribe</Term>, publishers send messages to **topics** without knowing who receives them, and subscribers get every message on the topics they follow. Spotify uses this pattern in its event pipeline, which it moved to Google Cloud Pub/Sub in 2016.
 
-- **Pros:** publishers and subscribers fully decoupled; scales to many consumers; subscribers can be added at any time.
-- **Cons:** delivery and ordering guarantees vary; hard to trace the message flow; managing topics and schemas is overhead.
+Publishers and subscribers stay fully decoupled, so the system scales to many consumers and lets you add new subscribers at any time. Tracing a message through the pipeline is harder, delivery and ordering guarantees vary, and managing topics and **schemas** (the agreed data structure for each message) adds extra work.
 
-**<Term id="event-based">Event-based</Term>** (lecture example: the Eclipse IDE). Components produce and react to events. Eclipse plug-ins register listeners and extension points and react to editor, workspace and UI events. VS Code is similar: it loads extensions on "activation events."
+In an <Term id="event-based">event-based</Term> architecture, components produce and react to events across an entire application or platform. In the Eclipse IDE, plug-ins register listeners and **extension points** (hooks where the platform lets outside code plug in) to react to editor, workspace, and UI events. VS Code works the same way, loading extensions on activation events.
 
-- **Pros:** highly extensible (plug-ins); responsive behavior; components developed independently.
-- **Cons:** complex, non-linear control flow; testing event chains is hard; risk of event storms and leaks.
+Plug-ins can be developed independently and respond quickly to user actions, which makes the platform easy to extend. The trade-offs are harder-to-follow control flow and tougher testing across event chains. Systems can also suffer from **event storms** (cascades of events triggering more events) and **memory leaks** (dangling listener references that keep unused objects alive).
+
+In practice, these three styles sit on a spectrum. **Implicit invocation** is the general callback and listener pattern inside a program or subsystem. **Publish-subscribe** routes topic messages across distributed services through a broker. **Event-based** architecture uses application-wide events and extension hooks across independent plug-ins or services.
 
 <Callout tone="orange" label="Messaging vs publish-subscribe">
-Both use a broker. In [messaging](/courses/advanced-software-engineering/pipe-and-filter-and-messaging#messaging), each message in a queue is removed by *one* receiver. In publish-subscribe, *every* subscriber to a topic gets its own copy.
+Both styles use a broker. In [messaging](/courses/advanced-software-engineering/pipe-and-filter-and-messaging#messaging), *one* receiver takes each message from a queue. In publish-subscribe, *every* subscriber to a topic gets its own copy.
 </Callout>
 
 ## Web services
 
-Functionality is exposed as services over standard web protocols: HTTP with SOAP/WSDL (XML messages, described by a WSDL file), or REST/JSON (plain HTTP requests carrying JSON). Programs on any platform, in any language, can call them. *Examples:* Expedia and Skyscanner pull flight and hotel data from airline and hotel services; Uber and many others call the Google Maps API.
+A web-services architecture exposes functions over standard web protocols. Teams use either HTTP with **SOAP** (Simple Object Access Protocol) and **WSDL** (Web Services Description Language, describing **XML** [Extensible Markup Language] messages), or **REST** (Representational State Transfer) with **OpenAPI** descriptions and **JSON** (JavaScript Object Notation) over plain HTTP. Programs on any platform, in any language, can call them. For example, Expedia and Skyscanner pull flight and hotel data from airline and hotel services, and Uber calls the Google Maps API. This model is often drawn as the **SOA** (Service-Oriented Architecture) triangle, where a provider registers its interface in a directory such as **UDDI** (Universal Description, Discovery, and Integration) or an API catalog, and a consumer looks it up before calling the service.
 
 <BoxDiagram
   title="The SOA triangle"
@@ -137,15 +135,14 @@ Functionality is exposed as services over standard web protocols: HTTP with SOAP
     { from: "con", to: "reg", label: "2. find" },
     { from: "con", to: "pro", label: "3. bind / invoke" },
   ]}
-  caption="The provider publishes a description of its service, the consumer finds it in the registry, then binds to and calls the provider over SOAP or REST."
+  caption="The SOA (Service-Oriented Architecture) triangle: the provider publishes a description (WSDL for SOAP or OpenAPI for REST), the consumer finds it in the registry (such as UDDI, a classic SOAP directory, or an API catalog), then binds (connects to the provider's address and contract) and calls it."
 />
 
-- **Pros:** platform- and language-independent; standard, interoperable protocols; services reused across apps.
-- **Cons:** network latency; payload overhead (XML/JSON); versioning and security challenges.
+Standard protocols let apps across different languages and platforms reuse the same services. You pay for that interoperability with network latency, payload overhead from XML or JSON, and extra work on versioning and security.
 
 ## Microservices
 
-The application is a set of small, independently deployable services. **Each owns its data and one business capability** (the [Single Responsibility Principle](/courses/advanced-software-engineering/design-principles-and-srp#responsibility--actor) at service scale: one service, one reason to change), and they talk through APIs or messaging. *Example:* after a major database outage in 2008, Netflix split its monolith into hundreds of microservices on AWS (streaming, billing, recommendations), each deployed and scaled on its own. Amazon and Uber work the same way.
+In microservices, the application is a set of small services that teams can deploy independently. Each service owns its own data and one business capability, applying the [Single Responsibility Principle](/courses/advanced-software-engineering/design-principles-and-srp#responsibility--actor) at service scale so each service has one reason to change. Services talk through APIs or messaging. After a major database outage in 2008, Netflix split its monolith into hundreds of microservices on **AWS** (Amazon Web Services) for streaming, billing, and recommendations, each deployed and scaled on its own. Amazon and Uber work the same way.
 
 <BoxDiagram
   title="Microservices with an API gateway"
@@ -170,21 +167,24 @@ The application is a set of small, independently deployable services. **Each own
     { from: "u", to: "udb" },
     { from: "p", to: "pdb" },
   ]}
-  caption="Database per service: no service reads another's database. gRPC is a fast remote-call protocol, an alternative to REST. The API gateway is the single entry point for clients."
+  caption="Database per service: no service reads another's database. gRPC (Google Remote Procedure Call) is a fast binary remote-call protocol, an alternative to REST. The API gateway is the single entry point for clients."
 />
 
-Clients reach the services through an <Term id="api-gateway">API gateway</Term>, which routes each request to the right service.
+Clients reach the services through an <Term id="api-gateway">API gateway</Term>, which routes each request to the right service over REST or **gRPC** (Google Remote Procedure Call, a compact binary protocol).
 
-- **Pros:** independent deployment and scaling; technology freedom per service; fault isolation.
-- **Cons:** distributed-system complexity; keeping data consistent across services is hard (often only <Term id="eventual-consistency">eventual consistency</Term>); high DevOps and monitoring effort.
+Teams can deploy, scale, and pick different technologies for each service, and a failure in one service stays isolated. In return, you take on distributed-system complexity, heavier **DevOps** (combined development and deployment operations) and monitoring work, and harder data consistency across services, which often rely on <Term id="eventual-consistency">eventual consistency</Term>.
 
 <Callout tone="orange" label="Remember the First Law">
-Lecture 2 used microservices as its example of the [First Law](/courses/advanced-software-engineering/the-architects-role#the-laws-of-software-architecture): independent scaling, paid for with network latency, distributed transaction failures and deployment complexity. And the [2002 data center case](/courses/advanced-software-engineering/the-architects-role#two-case-studies-architecture-depends-on-context) explains why this style only became common once containers made services cheap.
+Microservices illustrate the [First Law](/courses/advanced-software-engineering/the-architects-role#the-laws-of-software-architecture): you gain independent scaling at the cost of network latency, **distributed transaction** failures (coordinating all-or-nothing updates across separate databases), and deployment complexity. The [2002 data center case](/courses/advanced-software-engineering/the-architects-role#two-case-studies-architecture-depends-on-context) shows why this style became common only after containers made running many services cheap.
 </Callout>
 
 <Callout tone="orange" label="Common mistake">
-Mixing up messaging and publish-subscribe. In a queue, each message is taken by one receiver; in pub/sub, every subscriber gets a copy. And drawing "microservices" that share one database: that couples them, so they can't change or deploy independently.
+Do not mix up messaging and publish-subscribe: in a queue, one receiver takes each message, while in pub/sub every subscriber gets a copy. Also avoid drawing microservices that share one database, because a shared database couples the services so they cannot change or deploy independently.
 </Callout>
+
+## Readings for this lecture
+
+*Essential Software Architecture* (Gorton), chapters 7 and 8.
 
 ## Key terms
 

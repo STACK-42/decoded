@@ -1,15 +1,15 @@
-import { Callout } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { Term, KeyTerms, BoxDiagram } from "@/components/mdx/SoftwareEngineeringVisualizers";
 
 # Facade and Template Method
 
-Two problems in this lesson. First, a home theater where watching one film takes thirteen method calls. Second, a coffee recipe and a tea recipe that are almost the same code, copied twice. The first is fixed by hiding complexity behind one simple class; the second by putting the shared steps in one place and letting only the different steps vary.
+Two problems in this lesson. First, a home theater where watching one film takes thirteen method calls. Second, a coffee recipe and a tea recipe that are almost the same code, copied twice. You solve the first by hiding complexity behind one simple class, and the second by putting the shared steps in one place while letting only the different steps vary.
 
 ## Facade
 
 ### The crisis: thirteen calls to watch one movie
 
-A home theater has a popcorn popper, lights, a screen, a projector, an amplifier and a streaming player. Each has its own class and its own methods. Here's what the client has to write to watch a film:
+A home theater has a popcorn popper, lights, a screen, a projector, an amplifier and a streaming player. Each has its own class and its own methods. To watch a film, the client has to write:
 
 ```java
 // Client: "I just want to watch a movie"
@@ -26,7 +26,7 @@ amp.setSurroundSound();
 amp.setVolume(5);
 player.on();
 player.play(movie);
-// ...and ending the movie needs all of it again, in reverse
+// ...and ending the movie shuts down those same devices
 ```
 
 Every client that wants a film must know all six devices, all thirteen calls and their order. If the projector is replaced by a new model with different methods, every client breaks.
@@ -55,7 +55,15 @@ public class HomeTheaterFacade {
         player.on(); player.play(movie);
     }
 
-    public void endMovie() { /* the same devices, switched off in reverse order */ }
+    public void endMovie() {
+        popper.off();
+        lights.on();
+        screen.up();
+        projector.off();
+        amp.off();
+        player.stop();
+        player.off();
+    }
 }
 
 // Client:
@@ -112,16 +120,18 @@ float t = station.getTemperature();
 
 In the first version our code knows about the station **and** the thermometer, and breaks if the station ever stores temperature differently. In the second, we know one friend, not its friends.
 
+Do not confuse a Demeter train wreck with a fluent chain such as `list.stream().filter(...).toList()` or `sb.append("a").append("b")`. A fluent builder or stream returns the same object or a transformed sequence of the same type at each step. A Demeter violation reaches through one object into a hidden internal component (`station -> thermometer -> temperature`).
+
 ### Facade, Adapter and Decorator: three wrappers
 
-All three wrap other objects, so they're easy to confuse. Tell them apart by their intent:
+All three wrap other objects, so they are easy to confuse. A **Facade** simplifies a whole subsystem, and an **Adapter** translates one interface into another. A **[Decorator](/courses/advanced-software-engineering/lab-7-design-patterns-catalogue#decorator-wrap-to-add)** wraps one object with the same interface to add behaviour (such as logging or caching) without callers noticing. Tell them apart by their intent:
 
 | | Facade | Adapter | Decorator |
 | --- | --- | --- | --- |
 | Intent | simplify an interface | convert one interface into another | add responsibilities |
 | Wraps | many objects (a subsystem) | one object, usually | one object, keeping the same interface |
 | Interface the client sees | new and simpler | the one the client already expects | unchanged |
-| Home theater example | `watchMovie()` | an old projector behind the new remote's API | logging around the amplifier's calls |
+| Home theater example | `watchMovie()` | an old projector behind a new unified controller API | logging around the amplifier's calls |
 
 You met <Term id="adapter">adapters</Term> in the [Dependency Inversion lesson](/courses/advanced-software-engineering/dependency-inversion-principle), plugging a supplier's sensor API into your own interface.
 
@@ -129,22 +139,31 @@ You met <Term id="adapter">adapters</Term> in the [Dependency Inversion lesson](
 
 - **API gateway:** one entry point in front of many microservices. See [the API gateway](/courses/advanced-software-engineering/ten-styles-at-a-glance) in Lecture 5.
 - **Backend for Frontend (BFF):** a separate facade for each client app (mobile, web), each shaped to what that app needs.
-- **Cloud SDKs:** `s3.putObject()` hides request signing, retries and HTTP.
-- **Spring's JdbcTemplate:** hides opening the connection, preparing the statement, closing everything and translating exceptions.
+- **Cloud SDKs:** Software Development Kits such as the AWS S3 client let you call `s3.putObject()` and hide cryptographic request signing, retries and [HTTP](/courses/computer-networks/http-and-https#requests-and-responses).
+- **Spring's JdbcTemplate:** a database helper that hides opening the connection, preparing the statement, closing everything and translating exceptions.
 
 ## Template Method
 
 ### The crisis: same recipe, two copies
 
 ```java
-class Coffee {                        class Tea {
-    void prepareRecipe() {                void prepareRecipe() {
-        boilWater();                          boilWater();
-        brewCoffeeGrinds();                   steepTeaBag();
-        pourInCup();                          pourInCup();
-        addSugarAndMilk();                    addLemon();
-    }                                     }
-}                                     }
+class Coffee {
+    void prepareRecipe() {
+        boilWater();
+        brewCoffeeGrinds();
+        pourInCup();
+        addSugarAndMilk();
+    }
+}
+
+class Tea {
+    void prepareRecipe() {
+        boilWater();
+        steepTeaBag();
+        pourInCup();
+        addLemon();
+    }
+}
 ```
 
 Spot the duplication:
@@ -153,7 +172,7 @@ Spot the duplication:
 - `brewCoffeeGrinds()` and `steepTeaBag()` are **the same step with different names**: put hot water through something.
 - `addSugarAndMilk()` and `addLemon()` are also the same step: add condiments.
 
-The algorithm (boil, brew, pour, add) is identical. Only two steps vary. Generalise their names to `brew()` and `addCondiments()`, and the two recipes become one.
+The algorithm (boil, brew, pour, add) is identical. Only two steps vary. Generalize their names to `brew()` and `addCondiments()`, and the two recipes become one.
 
 ### The pattern
 
@@ -186,8 +205,14 @@ public class Coffee extends CaffeineBeverage {
 
     @Override
     boolean customerWantsCondiments() {
-        return askUser().startsWith("y");
+        return askUser().startsWith("y");        // placeholder helper prompting for "y" or "n"
     }
+}
+
+public class Tea extends CaffeineBeverage {
+    protected void brew()          { System.out.println("Steeping the tea"); }
+    protected void addCondiments() { System.out.println("Adding lemon"); }
+    // does not override customerWantsCondiments(), so it uses the default: true
 }
 ```
 
@@ -199,7 +224,7 @@ Trace `new Coffee().prepareRecipe()` when the user answers "no":
 2. `boilWater()`: the shared version prints "Boiling water".
 3. `brew()`: abstract in the base, so `Coffee`'s version runs: "Dripping coffee through filter".
 4. `pourInCup()`: shared, "Pouring into cup".
-5. `customerWantsCondiments()`: `Coffee` overrode the hook, asks the user, gets "no", returns false. So `addCondiments()` is skipped.
+5. `customerWantsCondiments()`: `Coffee` overrode the hook, asks the user, gets "no", and returns false. So `prepareRecipe()` skips `addCondiments()`.
 
 <BoxDiagram
   title="Template Method: the skeleton is final, the steps are not"
@@ -225,19 +250,19 @@ Trace `new Coffee().prepareRecipe()` when the user answers "no":
 | **Abstract** | abstract | yes | `brew()`, `addCondiments()` |
 | **Hook** | implemented with an empty or default body | optional | `customerWantsCondiments()` |
 
-A <Term id="hook-method">hook</Term> gives subclasses a chance to react to a point in the algorithm, or change one decision, without being forced to.
+A <Term id="hook-method">hook</Term> gives subclasses a chance to react to a point in the algorithm, or change one decision, without requiring them to override it.
 
 ### The Hollywood Principle
 
-Notice who calls whom. `Coffee` never calls `prepareRecipe()`'s steps itself. The base class calls `Coffee`'s `brew()` when it's time. This is the <Term id="hollywood-principle">Hollywood Principle</Term>: **"Don't call us, we'll call you."** High-level components call low-level ones, never the reverse. It prevents "dependency rot", where high-level and low-level classes call each other in a tangle.
+Notice who calls whom. `Coffee` never calls `prepareRecipe()`'s steps itself. The base class calls `Coffee`'s `brew()` when it's time. This is the <Term id="hollywood-principle">Hollywood Principle</Term>: **"Don't call us, we'll call you."** High-level components call low-level ones, never the reverse. It prevents "dependency rot", where high-level and low-level classes call each other back and forth in circles.
 
 You've seen it in every framework:
 
 | Framework | The template method | Your step |
 | --- | --- | --- |
-| `HttpServlet` | `service()` | your `doGet()` / `doPost()` |
-| JUnit | the runner calls setUp, the test, tearDown, in that order | your test method |
-| `Arrays.sort` | `sort()` owns the algorithm | your `compareTo()` |
+| `HttpServlet` (Java's standard server-side HTTP handler) | `service()` | your `doGet()` / `doPost()` |
+| [JUnit](/courses/advanced-software-engineering/lab-6-software-testing#step-4-write-the-test-arrange-act-assert) | the runner calls setUp, the test, tearDown, in that order | your test method |
+| `Arrays.sort` (on objects) | `sort()` owns the algorithm | your `compareTo()` (Contrast with `List.sort(Comparator)`, where swapping the external ordering object is Strategy) |
 | Android | the framework calls `onCreate`, `onStart`, `onResume` | your overrides |
 
 ### Template Method or Strategy?
@@ -246,7 +271,7 @@ Both let part of an algorithm vary. Imagine them arguing:
 
 > **Template Method:** I define the outline of an algorithm and let my subclasses fill in the steps.
 >
-> **Strategy:** I hand the **whole** algorithm to whoever wants it, and you can swap me at runtime.
+> **[Strategy](/courses/advanced-software-engineering/why-patterns-and-strategy#the-strategy-pattern):** I hand the **whole** algorithm to whoever wants it, and you can swap me at runtime.
 >
 > **Template Method:** I keep control of the structure. Less duplicated code, because the shared steps live in me.
 >
@@ -266,18 +291,28 @@ Both let part of an algorithm vary. Imagine them arguing:
 
 **Exam tip:** when asked to choose, name the **mechanism** (inheritance or composition) **and** the **variation point** (a step, or the whole algorithm).
 
-**Connecting the dots:** Factory Method is a special case of Template Method. `orderPizza()` in the [factory lesson](/courses/advanced-software-engineering/factory-patterns) is a template method: a fixed skeleton (prepare, bake, cut, box) with one step deferred to subclasses. That deferred step just happens to create an object: `createPizza()`.
+Factory Method is a special case of Template Method. `orderPizza()` in the [factory lesson](/courses/advanced-software-engineering/factory-patterns) is a template method: a fixed skeleton (prepare, bake, cut, box) with one step deferred to subclasses. That deferred step just happens to create an object: `createPizza()`.
+
+## Check yourself
+
+1. Inside a shipping calculator you see `String zip = order.getCustomer().getAddress().getPostalCode();`. Which principle does this break, and how should you fix it?
+2. An importer framework must run `openFile()`, `validate()`, `parseRows()`, and `closeFile()` in that exact order. `validate()` is optional and does nothing unless a specific importer overrides it. Should you use Facade, Strategy, or Template Method, and which method is the hook?
+
+<ModelAnswer>
+1. **Law of Demeter (Principle of Least Knowledge).** The shipping calculator reaches through `order` to `customer` and then to `address` (a train wreck). Fix it by adding `order.getShippingPostalCode()` (which asks `customer`, which asks `address`), so the calculator talks only to `order`.
+2. **Template Method.** The step order (`openFile`, `validate`, `parseRows`, `closeFile`) is fixed in a `final` template method on the base class, `parseRows()` is `abstract` for each format to implement, and `validate()` is the **hook** (an empty default body that subclasses may override).
+</ModelAnswer>
 
 <Callout tone="orange" label="Common mistake">
-Forgetting `final` on the template method. Without it, a subclass can override `prepareRecipe()` itself and reorder or skip steps, and the "fixed skeleton" is gone. A related slip with Facade: letting it grow until it holds business logic for everything. A facade should only **forward and sequence** calls. When it starts making decisions that belong in the subsystem, it's turning into a god class.
+Forgetting `final` on the template method. Without it, a subclass can override `prepareRecipe()` itself and reorder or skip steps, and the "fixed skeleton" is gone. A related slip with Facade: letting it grow until it holds business logic for everything. A facade should only **forward and sequence** calls. When it starts making decisions that belong in the subsystem, it is turning into a [god class](/courses/advanced-software-engineering/design-principles-and-srp#what-is-a-responsibility) (one class doing unrelated jobs).
 </Callout>
 
 <Callout tone="mint" label="Recap">
 - Facade: one simple class in front of a complicated subsystem; clients call `watchMovie()` instead of thirteen methods.
 - Law of Demeter: talk only to your immediate friends; avoid train-wreck call chains.
 - Facade simplifies, Adapter converts, Decorator adds.
-- Template Method: a final method fixes the steps; abstract steps must be filled in; hooks may be.
-- Hollywood Principle: the framework calls your code, not the other way round.
+- Template Method: a final method fixes the steps, subclasses must implement abstract steps, and hooks are optional.
+- Hollywood Principle: the framework calls your code instead of your code calling the framework.
 </Callout>
 
 <KeyTerms ids={["facade-pattern", "law-of-demeter", "adapter", "template-method", "hook-method", "hollywood-principle"]} />

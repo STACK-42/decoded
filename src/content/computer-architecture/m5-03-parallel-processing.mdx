@@ -94,7 +94,7 @@ MIMD hardware falls into two main structural topologies:
 
 1. **Shared-memory systems**: All processors access a unified physical address space:
    - **Symmetric Multiprocessing (SMP) / Uniform Memory Access (UMA)**: Multiple processors connect to a centralized main memory through a shared system bus or crossbar switch. Access latency to any memory location is identical for every CPU (typically around $60\text{ ns}$).
-   - **Non-Uniform Memory Access (NUMA)**: Memory is physically partitioned among processor sockets, but remains unified under a single global address space. A CPU accesses its local socket memory rapidly ($\approx 60\text{ ns}$), while accessing remote memory across point-to-point coherent interconnects (such as Intel Ultra Path Interconnect [UPI] or AMD Infinity Fabric) takes longer ($\approx 140\text{ ns}$). Operating system thread schedulers must be NUMA-aware, pinning threads to the specific socket where their data structures reside.
+   - **Non-Uniform Memory Access (NUMA)**: Memory is physically partitioned among processor sockets, but remains unified under a single global address space. A CPU accesses its local socket memory rapidly ($\approx 60\text{ ns}$), while accessing remote memory across point-to-point coherent interconnects (such as Intel Ultra Path Interconnect [UPI] or AMD Infinity Fabric) takes longer ($\approx 140\text{ ns}$). Operating system [thread schedulers](/courses/operating-systems/round-robin-and-beyond#processor-affinity) must be NUMA-aware, pinning threads to the specific socket where their data structures reside.
 2. **Distributed-memory systems (clusters)**: Independent computers (nodes) connected over a high-speed network (such as InfiniBand or 100 GbE). Each node has its own private address space; processors coordinate exclusively by sending explicit messages across the network (using protocols like MPI).
 
 ### Hardware multithreading
@@ -615,7 +615,7 @@ $$\text{Cycles}_{\text{scalar}} = 2048 + 1024 = 3,072\text{ clock cycles}$$
 **Part 2: SIMD execution with branch divergence:**
 
 - Total 16-element vectors = $1,024 / 16 = 64$ vectors.
-- Probability that all 16 elements in a vector are $> 0.5\text{f}$:
+- Probability that all 16 elements in a vector are $> 0.5\text{f}$ (treating pixels as [independent](/courses/discrete-mathematics/probability-and-expectation#independence)):
   $$P(\text{all Path A}) = (0.5)^{16} \approx 0.000015\ (0.0015\%)$$
 - Probability that all 16 elements are $\le 0.5\text{f}$:
   $$P(\text{all Path B}) = (0.5)^{16} \approx 0.000015\ (0.0015\%)$$

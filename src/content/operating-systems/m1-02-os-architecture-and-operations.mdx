@@ -3,7 +3,7 @@ import { MultiprogrammingDemo, DualModeSwitch, TimerInterrupt } from "@/componen
 
 # Inside the OS: Architecture, Operations and Environments
 
-The last lesson looked at the hardware. This one looks at the OS itself: how many processors it may have to drive, how it juggles many programs at once, how it protects itself, what it's responsible for managing, and the very different places an OS can live, from your phone to the cloud.
+A single CPU core and a single program would be easy to manage, but real machines have multiple cores, dozens of running apps, and users who expect instant responses. This lesson covers how an OS coordinates multiple processors, shares one CPU across many programs, protects itself from misbehaving code, and adapts to phones, servers, and virtual machines.
 
 ## Computer-system architecture
 
@@ -13,11 +13,11 @@ The last lesson looked at the hardware. This one looks at the OS itself: how man
 
 ### Multiprocessor systems
 
-**Multiprocessor** systems are growing in use and importance. They're also called **parallel** or **multicore** systems. Their advantages:
+**Multiprocessor** systems are growing in use and importance. They are also called **parallel** or **[multicore](/courses/computer-architecture/parallel-processing#why-chips-went-multicore)** systems. Their three advantages:
 
-1. **Increased throughput.** More processors get more work done in less time.
-2. **Economy of scale.** They can share peripherals, memory and power supplies, so they cost less than many single-processor machines.
-3. **Increased reliability.** If one processor fails, the rest keep going, just a bit slower. This is called **graceful degradation**, or **fault tolerance**.
+1. **Increased throughput** (more work completed per unit of time). More processors finish more jobs in less time.
+2. **Economy of scale.** Processors share **peripherals** (external devices like disks and printers), memory, and power supplies, so one multiprocessor machine costs less than many separate single-processor machines.
+3. **Increased reliability.** If one processor fails, the rest keep running at reduced speed. This is called **graceful degradation**, or **fault tolerance**.
 
 There are two types:
 
@@ -30,7 +30,7 @@ There are two types:
 
 A **dual-core design** puts two cores on one chip. A few design choices to know:
 
-- **UMA vs. NUMA.** In **uniform memory access**, every CPU reaches every part of memory equally fast. In **non-uniform memory access**, some memory is closer (faster) to some CPUs.
+- **UMA vs. NUMA.** In **uniform memory access**, every CPU reaches every part of memory equally fast. In **[non-uniform memory access](/courses/computer-architecture/parallel-processing#shared-memory-vs-distributed-memory)**, some memory is closer (faster) to some CPUs.
 - **Multiple chips with one core each**, vs. **multiple cores on a single chip**. Cores on one chip talk to each other faster and use less power.
 - **Blade servers**: a chassis holding multiple independent multiprocessor systems (blades) in one box.
 
@@ -62,7 +62,7 @@ A single user can't keep the CPU and I/O devices busy all the time. While your p
 
 **Timesharing** is a logical extension of multiprogramming. The CPU switches between jobs **so often** that users can **interact** with each job while it runs. This is **interactive computing**.
 
-- **Response time** should be short, typically **under 1 second**.
+- **Timesharing** lets **multiple users** or tasks share the CPU interactively; **response time** should stay short, typically **under 1 second**.
 - Each user has at least one program executing in memory. A program in execution is called a **process**.
 - If several jobs are ready to run at the same time, the OS must choose: that's **CPU scheduling**.
 - If processes don't fit in memory, **[swapping](/courses/operating-systems/memory-allocation#swapping)** moves them in and out of memory to run.
@@ -91,7 +91,11 @@ The OS is **[interrupt](/courses/microprocessors/interrupts) driven**:
 
 <DualModeSwitch />
 
-Many CPUs now support **more than two modes**. For example, a **virtual machine manager (VMM)** mode for running guest operating systems.
+<Callout tone="orange" label="Common mistake: which mode switch is privileged">
+Calling a **system call** (a trap from user mode into kernel mode) is **not** a privileged instruction; any user program must be able to ask the OS for services, and the hardware forces control to enter a trusted OS handler. Switching **back** from kernel mode to user mode *is* privileged, because only the kernel may decide when to give control back. Also remember the bit convention: `0` is kernel mode and `1` is user mode.
+</Callout>
+
+Many CPUs now support **more than two modes**, such as a **virtual machine manager (VMM)** mode for running guest operating systems.
 
 ### The timer
 
@@ -114,8 +118,8 @@ A **process** is a **program in execution**. It's a **unit of work** within the 
 - A process needs **resources** to do its task: CPU, memory, I/O, files, and initialization data.
 - When a process **terminates**, the OS must **reclaim** any reusable resources.
 - A **single-threaded** process has **one [program counter](/courses/computer-organization/inside-the-cpu#the-registers-that-matter-most)**, pointing at the next instruction to execute. It runs instructions one at a time, in order, until it finishes.
-- A **multi-threaded** process has **one program counter per thread**.
-- A system usually has **many processes**, some user and some system, running **concurrently** on one or more CPUs. Concurrency comes from **multiplexing** the CPUs among the processes and threads.
+- A **multi-threaded** process has **one program counter per [thread](/courses/operating-systems/lab-java-threads#programs-processes-and-threads)** (a thread is a single execution path inside a process, covered in Module 2).
+- A system usually has **many processes**, some user and some system, running **concurrently** on one or more CPUs. Concurrency comes from **multiplexing** (rapidly switching) the CPUs among the processes and threads.
 
 The OS is responsible for:
 
@@ -148,7 +152,7 @@ The OS gives a **uniform, logical view** of stored information. It hides the phy
 
 - Files are usually organized into **directories**.
 - **Access control** decides who can access what.
-- OS activities: **creating and deleting** files and directories, **primitives** to manipulate them, **mapping files** onto secondary storage, and **backing up** files onto stable (nonvolatile) media.
+- OS activities: **creating and deleting** files and directories, **primitives** (basic built-in operations) to manipulate them, **mapping files** onto secondary storage, and **backing up** files onto stable (nonvolatile) media.
 
 **Mass-storage management:**
 
@@ -193,10 +197,10 @@ Systems first tell users apart, to decide **who can do what**:
 | --- | --- |
 | **Traditional** | stand-alone general-purpose machines, though almost all are now connected (the Internet). **Portals** give web access to internal systems. **Network computers (thin clients)** are like web terminals, for more security or easier maintenance. Even home systems use **firewalls**. |
 | **Mobile** | smartphones and tablets. Extra OS features like **GPS**, **gyroscope**, camera and video, which allow new apps like **augmented reality**. Connect through **IEEE 802.11 wireless** or **cellular data**. Leaders: **Apple iOS** and **Google Android**. |
-| **Distributed** | separate, possibly different, systems **networked together** (TCP/IP is most common) over a **LAN**, **WAN**, **MAN** or **PAN**. A **network operating system** adds features like file sharing across the network and gives the impression of a single system. |
-| **Client-server** | smart PCs replaced dumb terminals. **Servers** respond to requests from **clients**. A **compute server** offers services (like a database); a **file server** stores and returns files. |
-| **Peer-to-peer (P2P)** | no clients and servers: **all nodes are peers**, and each can act as client, server or both. A node joins by **registering with a central lookup service**, or by **broadcasting** requests and answering others through a **discovery protocol**. Examples: Voice over IP apps. |
-| **Virtualization** | lets operating systems **run as applications inside other OSs**. A **VMM** (virtual machine manager) provides the virtualization services. |
+| **Distributed** | separate, possibly different, systems **networked together** ([TCP/IP](/courses/computer-networks/layers-and-packets#the-four-layers) is most common) over a **LAN** (local-area network), **WAN** (wide-area network), **MAN** (metropolitan-area network), or **PAN** (personal-area network). A **network operating system** adds features like file sharing across the network and makes separate machines feel like one system. |
+| **[Client-server](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer#client-server)** | smart PCs replaced dumb terminals. **Servers** respond to requests from **clients**. A **compute server** runs computations on request (like a database query); a **file server** stores and returns files. |
+| **[Peer-to-peer (P2P)](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer#peer-to-peer)** | no dedicated clients or servers: **all nodes are peers**, and each can act as client, server, or both. A node joins by **registering with a central lookup service**, or by **broadcasting** requests and answering others through a **discovery protocol** (a rule for finding nearby nodes on the network). Examples: Voice over IP apps. |
+| **[Virtualization](/courses/advanced-software-engineering/lab-3-docker#how-we-got-here-three-stages)** | lets operating systems **run as applications inside other OSs**. A **VMM** (virtual machine manager) provides the virtualization services. |
 | **Cloud computing** | delivers **computing, storage and even apps as a service** across a network. It's a logical extension of virtualization. |
 | **Real-time embedded** | the **most common** computers of all, inside devices and cars. Special-purpose, limited OSs, often **real-time OSs**, usually with little or no user interface. |
 
@@ -392,9 +396,9 @@ These questions are copied from the exam papers. The wording is unchanged. Where
 <ModelAnswer>
 **(Midterm 2015, Q2) Which of the following instructions should be privileged? Explain your answer.** (a) set the value of the timer; (b) read the clock; (c) handle a trap; (d) clear memory; (e) turn off interrupts; (f) switch from user to kernel mode.
 
-Privileged instructions can change the system's control, so only the kernel may run them. Setting the timer, handling a trap, clearing memory, turning off interrupts and switching modes are all privileged. Reading the clock only reads a value and can't harm the system, so it is **not** privileged.
+Privileged instructions can change the system's control, so only the kernel may run them. Setting the timer, handling a trap inside the kernel, clearing memory, turning off interrupts, and switching from kernel mode back to user mode are all privileged. Reading the clock only reads a value and cannot harm the system, so it is **not** privileged.
 
-The 2015 key gives the same answers.
+Note on `(f)`: the 2015 key lists switching from user to kernel mode as privileged too, though strictly speaking a user program initiates the entry into kernel mode with a non-privileged trap/system-call instruction (as tested in Midterm 2022 above), while the **return** to user mode is the privileged instruction.
 </ModelAnswer>
 
 <ModelAnswer>
@@ -404,13 +408,17 @@ The hardware has a mode bit. In kernel mode the CPU can run any instruction and 
 </ModelAnswer>
 
 <ModelAnswer>
-**(Midterm 2022, Q2) Complete the following statements.** *(Our answers. The 2022 key is a scan that has not been checked yet.)*
+**(Midterm 2022, Q2) Complete the following statements.** *(Our answers. The 2022 key is a scan that has not been checked yet; item 2 is placed in Lesson 4.)*
 
 1. The one program running at all times on the computer is called the **kernel**.
 3. **Asymmetric** and **symmetric** multiprocessing are the two types of multiprocessor systems.
 4. Mapping files onto secondary storage is one of the activities of the **file-management** component of the OS.
 </ModelAnswer>
 
+
+### Part 2: Final exam questions
+
+*(Note: item 40 below also previews GUI vs. CLI from the next lesson.)*
 
 <Quiz
   courseSlug="operating-systems"
@@ -444,7 +452,7 @@ The hardware has a mode bit. In kernel mode the CPU can run any instruction and 
       prompt: "(Final 2023, MCQ item 36) What is the difference between multiprogramming and time-sharing?",
       options: [{ id: "a", text: "Multiprogramming allows multiple processes to run concurrently on a single CPU, while time-sharing allows multiple users to share a single CPU" }, { id: "b", text: "Multiprogramming allows multiple processes to run concurrently on a single CPU by switching among them, while time-sharing allows multiple processes to share a single CPU by using a timer interrupt" }, { id: "c", text: "Multiprogramming allows multiple processes to run concurrently on multiple CPUs, while time-sharing allows multiple processes to run concurrently on a single CPU" }, { id: "d", text: "Multiprogramming allows multiple processes to share a single CPU by using a timer interrupt, while time-sharing allows multiple processes to run concurrently on a single CPU by switching among them" }],
       correctOptionId: "a",
-      explanation: "Option a gives the usual textbook contrast; b also describes switching, so it is the closest alternative. (Our answer.)",
+      explanation: "Option a gives the classic textbook contrast (multiprogramming keeps multiple processes in memory on one CPU, while time-sharing lets multiple users share one CPU interactively). Option b also describes timer-driven switching, making it the closest alternative. (Our answer.)",
     },
     {
       id: "f2023-mcq-40",
@@ -492,7 +500,6 @@ The hardware has a mode bit. In kernel mode the CPU can run any instruction and 
     },
   ]}
 />
-### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"

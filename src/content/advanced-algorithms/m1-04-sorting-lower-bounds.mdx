@@ -4,9 +4,11 @@ import { DecisionTree, CountingSortVisualizer, RadixSortVisualizer } from "@/com
 
 # Sorting Lower Bounds and Linear-Time Sorting
 
+Merge sort achieves $O(n \lg n)$ in the worst case, and randomized quicksort achieves $O(n \lg n)$ on average. Can any sorting algorithm break past $n \lg n$?
+
 ## How fast can we sort?
 
-Every sorting algorithm we've seen so far is a **comparison sort**: the only way it learns about the order of the elements is by **comparing** two of them. [Insertion sort](/courses/advanced-algorithms/analysis-of-algorithms#insertion-sort), [merge sort](/courses/advanced-algorithms/analysis-of-algorithms#merge-sort-recursion-first), [quicksort](/courses/advanced-algorithms/quicksort#divide-and-conquer) and heapsort all work this way.
+Every sorting algorithm we've seen so far is a **comparison sort**: the only way it learns about the order of the elements is by **comparing** two of them. [Insertion sort](/courses/advanced-algorithms/analysis-of-algorithms#insertion-sort), [merge sort](/courses/advanced-algorithms/analysis-of-algorithms#merge-sort-recursion-first) and [quicksort](/courses/advanced-algorithms/quicksort#divide-and-conquer) all work this way (and so does [heapsort](/courses/data-structures/heaps), which sorts using a binary heap).
 
 The best worst-case running time we've seen is $O(n \lg n)$. **Is $O(n \lg n)$ the best we can do?** This lesson answers in two parts:
 
@@ -20,9 +22,9 @@ A decision tree draws every comparison an algorithm *could* make.
 - Each **internal node** is labelled $i{:}j$ for $i, j \in \{1, 2, \dots, n\}$, meaning "compare $a_i$ with $a_j$".
 - The **left** subtree shows the comparisons that come next if $a_i \le a_j$.
 - The **right** subtree shows the comparisons that come next if $a_i \ge a_j$.
-- Each **leaf** holds a permutation $\langle \pi(1), \pi(2), \dots, \pi(n) \rangle$, meaning the ordering $a_{\pi(1)} \le a_{\pi(2)} \le \dots \le a_{\pi(n)}$ has been established.
+- Each **leaf** holds a [permutation](/courses/discrete-mathematics/permutations-and-combinations#permutations) $\langle \pi(1), \pi(2), \dots, \pi(n) \rangle$, meaning the ordering $a_{\pi(1)} \le a_{\pi(2)} \le \dots \le a_{\pi(n)}$ has been established.
 
-Here's the tree for sorting three numbers. The lecture's example is $\langle a_1, a_2, a_3 \rangle = \langle 9, 4, 6 \rangle$: $9 \ge 4$ (go right), $9 \ge 6$ (go right), $4 \le 6$ (go left). That reaches $\langle 2, 3, 1 \rangle$, meaning $a_2 \le a_3 \le a_1$, which is $4 \le 6 \le 9$.
+Here's the tree for sorting three numbers. Try $\langle a_1, a_2, a_3 \rangle = \langle 9, 4, 6 \rangle$: $9 \ge 4$ (go right), $9 \ge 6$ (go right), $4 \le 6$ (go left). That reaches $\langle 2, 3, 1 \rangle$, meaning $a_2 \le a_3 \le a_1$, which is $4 \le 6 \le 9$.
 
 <DecisionTree initial={[9, 4, 6]} />
 
@@ -48,8 +50,8 @@ $$
 \begin{aligned}
 n! &\le 2^h \\
 h &\ge \lg(n!) && \lg \text{ is monotonically increasing} \\
-  &\ge \lg\left((n/e)^n\right) && \text{Stirling's formula: } n! \ge (n/e)^n \\
-  &= n \lg n - n \lg e \\
+  &\ge \lg\left((n/e)^n\right) && \text{Stirling's formula: } n! \ge (n/e)^n,\text{ where } e \approx 2.718 \\
+  &= n \lg n - n \lg e && n \lg n \text{ dominates the linear } n \lg e \text{ term} \\
   &= \Omega(n \lg n)
 \end{aligned}
 $$
@@ -70,7 +72,7 @@ To beat $n \lg n$, we need to stop comparing elements against each other.
 
 **Counting sort makes no comparisons between elements.** Instead, it uses the keys as **array indexes**.
 
-- **Input:** $A[1 \dots n]$, where every $A[j] \in \{1, 2, \dots, k\}$.
+- **Input:** $A[1 \dots n]$, where every $A[j] \in \{1, 2, \dots, k\}$ (or $0$ to $k - 1$ using 0-based counters `C[0..k-1]`).
 - **Output:** $B[1 \dots n]$, sorted.
 - **Auxiliary storage:** $C[1 \dots k]$, one counter per possible key.
 
@@ -93,7 +95,7 @@ The four loops:
 3. Turn the counts into **running totals**. Now $C[i]$ is the number of keys $\le i$, which is the position of the *last* $i$ in the sorted output.
 4. Walk $A$ **from right to left**, putting each element where $C$ says, then moving that counter one slot to the left.
 
-Step through the lecture's example, $A = \langle 4, 1, 3, 4, 3 \rangle$ with $k = 4$:
+Step through $A = \langle 4, 1, 3, 4, 3 \rangle$ with $k = 4$:
 
 <CountingSortVisualizer A={[4, 1, 3, 4, 3]} k={4} />
 
@@ -124,13 +126,13 @@ Loop 4, from $j = 5$ down to 1:
 
 #### Running time
 
-If $k = O(n)$, counting sort takes **$\Theta(n)$** time. But sorting takes $\Omega(n \lg n)$ time! **Where's the fallacy?**
+If $k = O(n)$, counting sort takes **$\Theta(n)$** time. That looks like a contradiction with the $\Omega(n \lg n)$ bound. **Where's the fallacy?**
 
 **Answer:**
 
 - *Comparison* sorting takes $\Omega(n \lg n)$ time.
 - Counting sort is **not** a comparison sort.
-- In fact, not a single comparison between elements happens!
+- It never compares elements against each other at all.
 
 The lower bound only applies to algorithms that learn about the order *by comparing*. Counting sort uses the key's **value** directly, as an array index, so the decision-tree argument doesn't apply to it.
 
@@ -144,6 +146,15 @@ Counting sort is a **stable** sort: it keeps the input order among equal element
 
 **Exercise:** what other sorts have this property? (Think about insertion sort, merge sort and quicksort from the earlier lessons.)
 
+<details>
+<summary>Show the answer</summary>
+
+- **Insertion sort:** stable (only shifts keys past `key` when `A[i] > key`, strictly greater).
+- **Merge sort:** stable (takes from the left half on ties, `L[i] <= R[j]`).
+- **Quicksort (Lomuto partition):** **not** stable, because swapping `A[i]` with `A[j]` can jump equal elements past each other.
+
+</details>
+
 ## Radix sort
 
 - **Origin:** Herman Hollerith's card-sorting machine for the 1890 U.S. Census. (See the appendix.)
@@ -153,7 +164,7 @@ Counting sort is a **stable** sort: it keeps the input order among equal element
 
 Why is most-significant-first bad? Sorting on the first digit splits the cards into 10 piles, and each pile must then be sorted on its own, **without mixing it with the others**. Each of those splits into 10 more, so a 3-digit sort needs up to $10 + 100 + 1000$ separate piles to keep track of. Least-significant-first keeps the whole deck as **one** pile: each pass deals it into 10 bins and stacks them back up in order. Stability is what makes that safe.
 
-Step through the lecture's example. Each pass sorts on one column, from right to left:
+Step through `[329, 457, 657, 839, 436, 720, 355]`. Each pass sorts on one column, from right to left:
 
 <RadixSortVisualizer input={[329, 457, 657, 839, 436, 720, 355]} />
 
@@ -176,7 +187,7 @@ Look at the tens pass: 720 and 329 both have tens digit 2, and 720 stays first b
 - Two numbers that **differ in digit $t$** end up in the right order, because the sort just put them in order by that digit.
 - Two numbers that are **equal in digit $t$** are kept in the same order as the input, because the sort is *stable*. And by the hypothesis, that input order is already correct for the low $t - 1$ digits. ⇒ correct order.
 
-Stability is essential. With an unstable sort per digit, each pass would scramble the work of the passes before it.
+Stability is required. With an unstable sort per digit, each pass would scramble the work of the passes before it.
 
 ### Analysis of radix sort
 
@@ -194,23 +205,23 @@ T(n, b) = \Theta\!\left(\frac{b}{r}\left(n + 2^r\right)\right)
 $$
 
 - Increasing $r$ means **fewer passes**.
-- But once $r \gg \lg n$, the $2^r$ term takes over and the time grows **exponentially**.
+- But once $r$ grows much larger than $\lg n$, the $2^r$ term outgrows $n$ rapidly and dominates the running time.
 
 ### Choosing $r$
 
-You can minimise $T(n, b)$ by differentiating and setting the derivative to 0. Or just observe that we don't want $2^r \gg n$, and there's no harm asymptotically in choosing $r$ as large as possible subject to that. **Choosing $r = \lg n$** makes $2^r = n$, so
+You can minimise $T(n, b)$ with calculus, or simply pick $r$ as large as possible without letting $2^r$ outgrow $n$. **Choosing $r = \lfloor \lg n \rfloor$** keeps $2^r \le n$, so
 
 $$
 T(n, b) = \Theta\!\left(\frac{b}{\lg n}(n + n)\right) = \Theta\!\left(\frac{bn}{\lg n}\right)
 $$
 
-For numbers in the range $0$ to $n^d - 1$, we have $b = d \lg n$, so **radix sort runs in $\Theta(dn)$ time**. When $d$ is a constant, that's linear.
+In general, if you sort $n$ numbers of $d$ digits in base $k$ (each digit in $0 \dots k - 1$) using counting sort per digit, the $d$ passes take $\Theta(d(n + k))$. For numbers in the range $0$ to $n^d - 1$, we have $b = d \lg n$, so **radix sort runs in $\Theta(dn)$ time**. When $d$ is a constant, that's linear.
 
 ## Conclusions
 
 In practice, radix sort is **fast for large inputs**, and simple to code and maintain.
 
-- Example (32-bit numbers): it needs **at most 3 passes** when sorting 2000 or more numbers.
+- Example (32-bit numbers): when sorting $n \ge 2000$ numbers, $\lceil \lg 2000 \rceil = 11$, so splitting 32 bits into 11-bit digits needs **at most $\lceil 32 / 11 \rceil = 3$ passes**.
 - Merge sort and quicksort need at least $\lceil \lg 2000 \rceil = 11$ passes.
 
 **Downside:** unlike quicksort, radix sort has little **locality of reference** (it jumps all over memory when distributing into buckets). So a well-tuned quicksort does better on modern processors, which have steep memory hierarchies: fast caches, slow RAM.
@@ -245,7 +256,7 @@ In practice, radix sort is **fast for large inputs**, and simple to code and mai
 
 **Origin of radix sort.** Hollerith's 1889 patent describes a **most**-significant-digit-first sort: sort the cards by the first item, then re-sort each group by the second item, and so on. **Least**-significant-digit-first radix sort seems to have been a folk invention by the machine operators. They found an easier way. After each pass, they collected the bins in order and ran the whole deck through again, one column at a time from the right. That was far simpler than juggling lots of separate groups.
 
-**The "modern" IBM card** had one character per column and 80 columns. *That's why text windows and terminals traditionally have 80 columns!*
+**The "modern" IBM card** had one character per column and 80 columns. That is why text windows and terminals traditionally have 80 columns.
 
 <LeetCodeProblems
   note="solve them in C++"
@@ -281,7 +292,7 @@ Loop 4 walks the input from right to left, putting each key at position $C[key]$
 $k = 4$. Counts: $C = [2, 2, 2, 1]$. Running totals: $C = [2, 4, 6, 7]$. Walking from the right: 4 goes to position 7; the second 3 to 6, the first 3 to 5; the 2s to 4 and 3; the 1s to 2 and 1. Output: **1 1 2 2 3 3 4**, and each pair of equal keys keeps its original order. That is stability, and it's why loop 4 runs from the right.
 </ModelAnswer>
 
-**3.** *(Midterms 2016, 2017, 2018)* Give the worst-case running time of: binary search, insertion sort, merge sort, counting sort, heap sort, and the operations of a red-black tree.
+**3.** *(Midterms 2016, 2017, 2018)* Give the worst-case running time of: binary search, insertion sort, merge sort, counting sort, [heap sort](/courses/data-structures/heaps), and the operations of a [red-black tree](/courses/advanced-algorithms/balanced-search-trees).
 
 <ModelAnswer>
 | algorithm | worst case |

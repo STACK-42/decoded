@@ -3,33 +3,41 @@ import { CongestionChart } from "@/components/mdx/NetworkVisualizers";
 
 # Congestion Control
 
-In October 1986 the link between two universities a few hundred metres apart dropped from 32 kilobits per second to 40 bits per second, a thousand times slower. Nothing was broken. Every computer was resending lost packets as fast as it could, and the resends were what filled the routers' queues and caused more loss. That **congestion collapse** led to the most consequential few lines of code on the internet: TCP's congestion control, which has every sender back off when the network is overloaded.
+In October 1986, the link between two university labs a few hundred metres apart collapsed from 32 kilobits per second to 40 bits per second, nearly a thousand times slower. No hardware had broken. Every computer was resending lost packets as fast as it could, and those retransmissions kept filling the router queues and causing even more drops. That **congestion collapse** led to TCP's **congestion control**, a small set of rules that makes every sender slow down whenever the network starts filling up.
 
 ## The problem
 
-A sender doesn't know how much capacity is free on the path. It's shared with millions of other flows that start and stop all the time. Send too slowly and the link sits idle. Send too fast and routers' [queues](/courses/data-structures/queues-and-deques) overflow, packets are dropped, retransmissions add even more load, and everyone suffers.
+A sender has no direct way to ask every router on the path how much spare capacity is left, because millions of other connections start and stop every second. Send too slowly and the link sits idle; send too fast and router [queues](/courses/data-structures/queues-and-deques) overflow, packets drop, and retransmissions pile onto an already full pipe.
 
-TCP's answer is to treat **packet loss as a signal** that the network is congested, and to adjust a **congestion window** (cwnd): how many segments the sender allows itself to have in flight. Its sending rate is roughly cwnd per round-trip time.
+Classic TCP treats **packet loss as a congestion signal** and caps its bytes in flight using a **congestion window** (`cwnd`), measured here in full-sized segments (each up to the **maximum segment size**, or **MSS**, typically `1,460` bytes over 1,500-byte Ethernet after subtracting 20-byte IP and 20-byte TCP headers). A sender's average rate is roughly `cwnd` segments per round-trip time.
 
 ## Slow start, then additive increase
 
-- **Slow start.** A new connection starts with a small cwnd and **doubles** it every round trip (each ACK adds one segment). Despite the name, that's exponential growth, finding the right order of magnitude in a few round trips.
-- **Congestion avoidance.** Once cwnd reaches the **slow-start threshold** (ssthresh), growth becomes **additive**: one more segment per round trip, gently probing for spare capacity.
+TCP probes for free capacity in two phases, separated by a boundary called the **slow-start threshold** (`ssthresh`):
+
+- **Slow start:** A new connection starts small (often `cwnd = 1` in textbooks, or `10` segments in modern kernels) and increases `cwnd` by `1` segment for every ACK received. Because sending `cwnd` segments brings back `cwnd` ACKs in one round trip, adding `1` per ACK **doubles** `cwnd` each round trip: `1`, `2`, `4`, `8`, `16`. That exponential climb quickly finds the scale of the path without flooding an unknown link on packet one.
+- **Congestion avoidance:** Once `cwnd` reaches `ssthresh` (for example `16` segments in the chart below), TCP switches to **additive increase**, growing `cwnd` by `1` segment per round trip (`16`, `17`, `18`, ...) to probe carefully for the link's true limit.
+
+<Callout tone="orange" label="Slow start is exponential, not linear">
+Students often read the name "slow start" and guess that `cwnd` grows slowly by `+1` per round trip. In fact, slow start doubles `cwnd` every round trip (exponential growth), and it only earns the name "slow" because it starts near `1` segment instead of blasting at full line speed right away. Linear `+1` growth is **congestion avoidance**.
+</Callout>
 
 ## Backing off
 
-- **Three duplicate ACKs**: a segment was lost, but later ones are arriving, so the network is still delivering. TCP Reno halves cwnd and continues from there: **multiplicative decrease**.
-- **Timeout**: nothing came back at all, a sign of serious congestion. cwnd drops to 1 segment and slow start begins again, with ssthresh set to half the old window.
+How far **TCP Reno** (the classic congestion-control algorithm) pulls back depends on how severe the loss looks:
 
-Compare the three cases:
+- **Three duplicate ACKs (mild loss):** Later segments are still getting through, so the link is not dead. TCP Reno sets `ssthresh = cwnd / 2`, halves `cwnd` to that new `ssthresh` (**multiplicative decrease**), and continues linearly in congestion avoidance (a step known as **fast recovery**). For example, if `cwnd = 20` when three duplicate ACKs arrive, `ssthresh` and `cwnd` both drop to `10`, then climb `11`, `12`, ...
+- **Timeout (heavy loss):** Nothing came back before the timer expired, so the path may be badly congested. TCP Reno sets `ssthresh = cwnd / 2`, drops `cwnd` all the way down to `1` segment, and restarts **slow start** from `1` until it reaches the new `ssthresh`.
+
+Compare the three cases in the chart below:
 
 <CongestionChart />
 
-The resulting zigzag, **additive increase, multiplicative decrease (AIMD)**, is the sawtooth you'd see in a graph of almost any long TCP transfer.
+In steady state, repeating linear climbs (`+1`) followed by halving on loss (`/ 2`) produces the classic sawtooth curve called **additive increase, multiplicative decrease (AIMD)**.
 
 ## Why AIMD is fair
 
-AIMD has a surprising property: flows sharing a bottleneck converge to **equal shares**, whoever started first. When both add one per round trip, the gap between them stays the same; when both halve on loss, the gap halves. Over time the gap shrinks to nothing:
+AIMD has a neat geometric property: two connections sharing one bottleneck link converge toward **equal shares**, even if one started long before the other. Every additive step (`+1` each) leaves the gap between their windows unchanged, while every multiplicative step (`/ 2` each) cuts that gap in half. Watch a flow at `10` and a flow at `70` converge over 200 rounds on a 100-segment link:
 
 ```python
 def aimd(a, b, capacity=100, rounds=200):
@@ -45,36 +53,36 @@ print(round(b - a, 2))  # 0.23
 print(round(a), round(b))  # 31 31
 ```
 
-Two flows that started at 10 and 70 end up within a quarter of a unit of each other. With additive increase and **additive** decrease instead, the gap would never close.
+Each time `a + b` crosses `100`, both halve together, shrinking the initial gap of `60` down to `30`, `15`, `7.5`, and so on until both sawtooth together between roughly `25` right after a halving step and `50` before the next drop (by round 200, six rounds after halving near `25`, both reach `31`). If TCP used additive decrease (`-1`) instead of halving, the gap of `60` would never shrink.
 
 <Callout tone="violet" label="Cooperation by convention">
-Nothing forces a sender to back off. Congestion control works because nearly every TCP implementation agrees to. A sender that ignores it gets more than its share, which is why ISPs watch for misbehaving flows and why new protocols are tested for being "TCP-friendly".
+Nothing inside an IP router forces a sender to obey AIMD. Congestion control holds the internet together because almost every TCP stack follows the same rules. A sender that refuses to back off steals bandwidth from polite flows, which is why new protocols are tested to ensure they stay "TCP-friendly".
 </Callout>
 
 ## Modern variants
 
-Reno is the textbook algorithm. Real systems have moved on:
+Reno explains the core logic, while modern kernels and data centres refine how they detect and react to full queues:
 
-- **CUBIC**, Linux's default since 2006, grows cwnd along a cubic curve so it refills fast, long-distance links more quickly after a loss.
-- **BBR**, developed at Google, doesn't wait for loss at all: it estimates the bottleneck bandwidth and minimum RTT directly and paces packets to match, keeping queues short.
+- **CUBIC** (the default in Linux since 2006) replaces the straight linear ramp after a loss with a cubic curve so high-speed, long-distance links recover their full rate much faster without waiting hundreds of round trips.
+- **BBR** (developed at Google) avoids waiting for packet loss at all. It periodically measures the bottleneck bandwidth and minimum RTT, then paces outgoing packets to match that rate so router queues never build up in the first place.
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Large downloads" tool="Speed tests, file transfers">
-A speed test's first second is slow start ramping up; the steady rate after that is congestion avoidance holding near the bottleneck.
+The quick ramp in the first second of a download is slow start; the steady speed after that is congestion avoidance hovering near the bottleneck rate.
 </PracticalApplication>
 <PracticalApplication title="Video streaming" tool="YouTube, Netflix">
-Adaptive streaming measures the throughput congestion control achieves and switches video quality to match it.
+Adaptive streaming players measure the throughput TCP or QUIC achieves under congestion control and switch video bitrate up or down to match.
 </PracticalApplication>
 <PracticalApplication title="Data centres" tool="DCTCP, cloud networks">
-Data centres use variants that react to queues filling up (ECN marks) before any packet is lost, keeping latency low.
+Data-centre stacks enable **ECN** (Explicit Congestion Notification), letting switches mark packet headers as queues grow so senders back off before any packet is dropped.
 </PracticalApplication>
 <PracticalApplication title="Linux tuning" tool="sysctl net.ipv4.tcp_congestion_control">
-You can see and change a Linux machine's algorithm with one setting; servers often switch to BBR.
+You can inspect or switch a Linux server's active congestion algorithm with `sysctl` (the [kernel](/courses/operating-systems/what-an-os-does#so-what-exactly-counts-as-the-os) parameter tool), such as moving from `cubic` to `bbr`.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-Why senders must slow down, slow start and additive increase, the two kinds of back-off, why AIMD shares bandwidth fairly, and the variants in use today. The [quiz](/courses/computer-networks/transport-quiz) covers the transport layer.
+Why TCP slows down when packets drop, how slow start differs from additive increase, how duplicate ACKs and timeouts trigger different back-offs, why AIMD shares a bottleneck fairly, and what CUBIC and BBR change. The [quiz](/courses/computer-networks/transport-quiz) tests the transport layer.
 </Callout>

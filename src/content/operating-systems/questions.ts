@@ -258,7 +258,35 @@ export const questions: Question[] = [
       { id: "d", text: "Runs more only if ls fails" },
     ],
     correctOptionId: "c",
-    explanation: "A pipe connects one command's output to the next command's input, so a long listing can be read a page at a time.",
+    explanation: "A pipe connects one command's output to the next command's input, so a long listing can be read a page at a time. Saving output to a file uses `>` rather than `|`, and running a second command only on failure uses `||` in bash.",
+  },
+  {
+    id: `${L}/lab-linux-commands/rmdir-vs-rm`,
+    lesson: "lab-linux-commands",
+    section: "creating-and-removing",
+    prompt: "You run `rmdir project` on a directory that still contains `notes.txt`, and it fails. Which command removes `project` and everything inside it?",
+    options: [
+      { id: "a", text: "`rm project`" },
+      { id: "b", text: "`rm -r project`" },
+      { id: "c", text: "`rmdir -a project`" },
+      { id: "d", text: "`touch -r project`" },
+    ],
+    correctOptionId: "b",
+    explanation: "`rm -r` removes a directory recursively along with all files and subdirectories inside it. `rmdir` only removes empty directories, plain `rm` without `-r` refuses directories, and `touch` creates empty files.",
+  },
+  {
+    id: `${L}/lab-linux-commands/cp-target`,
+    lesson: "lab-linux-commands",
+    section: "copying-and-moving",
+    prompt: "What happens when you run `cp a.txt b.txt notes.txt` where `notes.txt` is a regular file, not a directory?",
+    options: [
+      { id: "a", text: "`cp` concatenates `a.txt` and `b.txt` into `notes.txt`" },
+      { id: "b", text: "`cp` replaces `notes.txt` with `b.txt` only" },
+      { id: "c", text: "`cp` fails with an error because the last argument must be a directory when copying multiple files" },
+      { id: "d", text: "`cp` creates a new directory named `notes.txt` and puts both files inside" },
+    ],
+    correctOptionId: "c",
+    explanation: "When `cp` is given more than two names, the final argument must be an existing directory; otherwise it exits with `target ... is not a directory`. Concatenating files is `cat a.txt b.txt > notes.txt`.",
   },
 
   /* ---------------- Processes and Threads ---------------- */
@@ -316,7 +344,7 @@ export const questions: Question[] = [
       { id: "d", text: "4" },
     ],
     correctOptionId: "d",
-    explanation: "The first fork makes 2 processes; both run the second fork, making 4. In general n forks give 2ⁿ processes.",
+    explanation: "The first fork makes 2 processes; both run the second fork, making 4. Choosing 3 forgets that the first child also executes the second fork(), and 8 would need three consecutive forks (2ⁿ processes for n forks).",
   },
   {
     id: `${L}/processes/fork-return`,
@@ -330,7 +358,7 @@ export const questions: Question[] = [
       { id: "d", text: "−1" },
     ],
     correctOptionId: "b",
-    explanation: "fork() returns twice: 0 in the child and the child's pid in the parent. −1 means the fork failed.",
+    explanation: "fork() returns twice: 0 in the child (so the child knows it is the new copy) and the child's positive pid in the parent (so the parent can track or wait for it). −1 means creation failed.",
   },
   {
     id: `${L}/interprocess-communication/two-models`,
@@ -400,7 +428,7 @@ export const questions: Question[] = [
       { id: "d", text: "A compile error" },
     ],
     correctOptionId: "c",
-    explanation: "start() creates a new thread, which then calls run(). Calling run() yourself is just a normal method call.",
+    explanation: "start() creates a new thread, which then calls run(). Calling run() yourself is just a normal method call in the caller's thread, and it is completely valid Java so there is no compile error.",
   },
   {
     id: `${L}/lab-java-threads/join`,
@@ -414,7 +442,35 @@ export const questions: Question[] = [
       { id: "d", text: "Gives t a higher priority" },
     ],
     correctOptionId: "a",
-    explanation: "join() blocks the caller until the thread ends, which is how main waits for worker threads before using their results.",
+    explanation: "join() blocks the caller until t exits, which is how main waits for worker threads before reading their results. Starting t is start(), and changing priority is setPriority().",
+  },
+  {
+    id: `${L}/lab-java-threads/runnable-vs-thread`,
+    lesson: "lab-java-threads",
+    section: "1-implement-the-runnable-interface",
+    prompt: "Why is implementing `Runnable` usually preferred over extending `Thread` in Java?",
+    options: [
+      { id: "a", text: "Java allows a class to extend only one superclass, so implementing `Runnable` leaves it free to inherit from another class" },
+      { id: "b", text: "`Thread` subclasses cannot call `sleep()` or `join()`" },
+      { id: "c", text: "`Runnable` automatically runs tasks in parallel without calling `start()`" },
+      { id: "d", text: "Extending `Thread` disables thread priorities" },
+    ],
+    correctOptionId: "a",
+    explanation: "Java has single class inheritance: once you write `extends Thread`, your class cannot extend anything else. Implementing `Runnable` separates the task from the thread runner, and you still pass it to `new Thread(...)` and call `start()`.",
+  },
+  {
+    id: `${L}/lab-java-threads/isalive-vs-join`,
+    lesson: "lab-java-threads",
+    section: "checking-whether-a-thread-is-running",
+    prompt: "Why is `t1.join()` better than `while (t1.isAlive());` when waiting for `t1` to finish?",
+    options: [
+      { id: "a", text: "`isAlive()` returns `false` while the thread is sleeping" },
+      { id: "b", text: "The empty `while` loop spins and wastes CPU cycles, whereas `join()` lets the waiting thread sleep until `t1` exits" },
+      { id: "c", text: "`while (t1.isAlive());` skips `t1`'s `run()` method" },
+      { id: "d", text: "`join()` forces `t1` to run at `MAX_PRIORITY`" },
+    ],
+    correctOptionId: "b",
+    explanation: "Polling `isAlive()` in a tight loop burns CPU time checking over and over. `join()` puts the waiting thread to sleep without spinning, and `isAlive()` remains `true` even while `t1` is sleeping.",
   },
 
   /* ---------------- Process Synchronization ---------------- */
@@ -556,7 +612,35 @@ export const questions: Question[] = [
       { id: "d", text: "join() and interrupt()" },
     ],
     correctOptionId: "b",
-    explanation: "wait() releases the lock and sleeps until another thread calls notify() (or notifyAll()) on the same object.",
+    explanation: "wait() releases the lock and sleeps until another thread calls notify() (or notifyAll()) on the same object. sleep() keeps any locks held, and join() waits for a thread to terminate rather than a condition signal.",
+  },
+  {
+    id: `${L}/lab-java-synchronization/fine-grained-locks`,
+    lesson: "lab-java-synchronization",
+    section: "synchronized-blocks",
+    prompt: "A class has two independent counters `c1` and `c2`. Why use two separate lock objects (`synchronized (lock1)` and `synchronized (lock2)`) instead of making both methods `synchronized`?",
+    options: [
+      { id: "a", text: "Method-level `synchronized` does not protect `long` fields" },
+      { id: "b", text: "With two separate locks, one thread can update `c1` at the same time another updates `c2` instead of blocking on `this`" },
+      { id: "c", text: "`synchronized (this)` cannot be called from multiple threads" },
+      { id: "d", text: "Using separate lock objects removes the need for mutual exclusion" },
+    ],
+    correctOptionId: "b",
+    explanation: "Two `synchronized` instance methods both lock `this`, forcing updates to unrelated fields to wait for each other. Separate lock objects preserve mutual exclusion for each field independently while removing unnecessary blocking.",
+  },
+  {
+    id: `${L}/lab-java-synchronization/wait-requires-lock`,
+    lesson: "lab-java-synchronization",
+    section: "2-cooperation",
+    prompt: "What happens if a thread calls `obj.wait()` when it does not hold `obj`'s lock?",
+    options: [
+      { id: "a", text: "The JVM automatically acquires `obj`'s lock first and then waits" },
+      { id: "b", text: "The call silently returns right away without waiting" },
+      { id: "c", text: "Java throws `IllegalMonitorStateException` because `wait()` and `notify()` may only run inside a `synchronized` method or block on `obj`" },
+      { id: "d", text: "The thread enters busy waiting until `notify()` is called" },
+    ],
+    correctOptionId: "c",
+    explanation: "`wait()` must release the object's lock as it enters the wait set, so Java requires the thread to own that lock already and throws `IllegalMonitorStateException` if it does not.",
   },
 
   /* ---------------- CPU Scheduling ---------------- */
@@ -642,7 +726,7 @@ export const questions: Question[] = [
       { id: "d", text: "18" },
     ],
     correctOptionId: "c",
-    explanation: "P1 runs 0–4, P2 runs 4–8 and finishes, then P1 runs its remaining 6 from 8 to 14.",
+    explanation: "P1 runs from 0 to 4, P2 runs from 4 to 8 and finishes, then P1 runs its remaining 6 from 8 to 14. 10 is P1's total burst if it never shared the CPU, and 12 and 18 miscount the remaining slice.",
   },
   {
     id: `${L}/round-robin-and-beyond/quantum-size`,
@@ -770,7 +854,7 @@ export const questions: Question[] = [
       { id: "d", text: "8,000" },
     ],
     correctOptionId: "a",
-    explanation: "3,000 = page 2, offset 3,000 − 2,048 = 952. Physical = frame × page size + offset = 5 × 1,024 + 952 = 6,072.",
+    explanation: "3,000 = page 2 (2 × 1,024 = 2,048), with offset 3,000 − 2,048 = 952. Physical = frame × page size + offset = 5 × 1,024 + 952 = 6,072. 5,952 uses 5 × 1,000 + 952 instead of 1,024.",
   },
   {
     id: `${L}/paging/internal-fragmentation`,

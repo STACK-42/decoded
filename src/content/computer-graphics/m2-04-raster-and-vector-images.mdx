@@ -3,12 +3,12 @@ import { VectorVsRaster } from "@/components/mdx/GraphicsVisualizers";
 
 # Raster and Vector Images
 
-Every image file in Module 0 was stored as a grid of pixels. In fact, digital images are stored in two distinct ways, directly reflecting the two display paradigms from the [previous lessons](/courses/computer-graphics/random-scan):
+Every image file in Module 0 was stored as a grid of pixels. Digital images can be stored in two ways, matching the two display methods from the [previous lessons](/courses/computer-graphics/random-scan):
 
-- A **raster image** (or **bitmap**) is a rectangular grid of pixels, where each pixel has an explicit recorded color value. In essence, it is a frame buffer saved to a file.
-- A **vector image** is a collection of geometric shapes (**primitives**) defined by mathematical equations: points, lines, curves, polygons, and fill properties. In essence, it is a display file saved to disk.
+- A **raster image** (or **bitmap**) is a rectangular grid of pixels, where each pixel holds a recorded color value. It is a frame buffer saved to a file.
+- A **vector image** is a collection of geometric shapes (**primitives**) defined by math equations: points, lines, curves, polygons, and fill properties. It is a display file saved to disk.
 
-To store a green circle, a raster file records a color value for every pixel in its bounding rectangle, both inside the circle and in the background around it. A vector file records only the recipe: a circle centered at $(8, 8)$ with radius $8$ and a solid green fill. Both approaches render the same visual circle on screen, but their underlying representations are fundamentally different.
+To store a green circle, a raster file records a color value for every pixel in its bounding rectangle, both inside the circle and in the background around it. A vector file records only the recipe: a circle centered at $(8, 8)$ with radius $8$ and a solid green fill. Both produce the same circle on screen, but their stored formats work in completely different ways.
 
 File size illustrates the distinction. When stored as an uncompressed 16 × 16 true-color raster, the 256-pixel grid requires $16 \times 16 \times 3 = 768$ bytes. To render that circle sharply across a 1600 × 1600 grid, the raster requires $1600 \times 1600 \times 3 = 7{,}680{,}000$ bytes (about 7.3 MB). In contrast, the vector definition stores the same small set of numbers (center coordinates, radius, and fill color) whether the circle is drawn across 256 pixels ($16 \times 16$) or over 2.5 million pixels ($1600 \times 1600$).
 
@@ -20,22 +20,22 @@ The demonstration below stores a single circle under both formats. Zoom into the
 
 The vector boundary remains perfectly smooth at every magnification level because the rendering system recalculates the curve from its mathematical equation at the new scale. The raster representation consists strictly of its original pixel grid; magnifying the image simply enlarges each square pixel until the underlying stair-step pattern becomes visible.
 
-This illustrates the central rule: **vector images scale indefinitely without loss of detail, whereas raster images lose fidelity when enlarged**.
+This gives the main rule: **vector images scale to any size without losing detail, while raster images turn blocky or blurry when enlarged**.
 
 ## Raster images
 
 Photographic images are naturally rasterized because digital camera sensors are physical grids of light-sensitive cells that capture one color reading per pixel.
 
-- **Strengths**: Excels at capturing continuous tones, subtle gradations, and intricate surface textures. Any standard image editor can modify individual pixel values directly.
-- **Weaknesses**: Fixed pixel dimensions. Enlarging a raster image either reveals blocky pixel borders or requires averaging neighboring pixels (**interpolation**), which blurs edges. File sizes grow directly with higher pixel dimensions and increased [bit depth](/courses/computer-graphics/bit-depth).
+- **Strengths**: Good at continuous tones, smooth shading, and fine surface textures. Any standard image editor can modify individual pixel values directly.
+- **Weaknesses**: Fixed pixel dimensions. Enlarging a raster image either shows blocky pixel borders or requires averaging neighboring pixels (**interpolation**), which blurs edges. File sizes grow directly with higher pixel dimensions and higher [bit depth](/courses/computer-graphics/bit-depth).
 - **Common formats**: JPEG, PNG, GIF, BMP, TIFF, and WebP.
 
 ## Vector images
 
 A vector file stores numeric shape descriptions, such as center `(8, 8)` and radius `8` for the circle $(x - 8)^2 + (y - 8)^2 = 8^2$, accompanied by styling attributes for borders and fills.
 
-- **Strengths**: Infinite scalability. A single vector logo scales cleanly from a business card to a billboard without re-exporting. Storage requirements are typically small because simple shapes require only a few numerical parameters. Every shape remains an editable independent object.
-- **Weaknesses**: Cannot efficiently represent photographs. Approximating the subtle color changes in human skin or natural scenery with vector polygons requires millions of tiny shapes, resulting in unwieldy files.
+- **Strengths**: Scales to any size. A single vector logo scales cleanly from a business card to a billboard without re-exporting. File sizes are usually small because simple shapes need only a few numbers. Every shape stays an independent object you can edit.
+- **Weaknesses**: Cannot represent photographs well. Approximating the subtle color changes in human skin or natural scenery with vector polygons takes millions of tiny shapes, creating huge files.
 - **Common formats**: SVG (Scalable Vector Graphics, the web standard), EPS (Encapsulated PostScript, common in commercial print), AI (Adobe Illustrator format), and PDF (which can encapsulate both vector paths and embedded raster data).
 
 ## Converting between them
@@ -47,7 +47,7 @@ A vector file stores numeric shape descriptions, such as center `(8, 8)` and rad
 <Callout tone="orange" label="Resolution applies only to rasters">
 Pixel dimensions and PPI apply exclusively to raster graphics. Because vector primitives contain no pixels, a vector file has no fixed pixel dimensions or native PPI until it is rasterized onto a specific display or printer grid.
 
-Embedding a JPEG photograph inside an SVG or PDF document does not convert the image into vectors. The file format simply wraps the raster pixel array in an outer container, and the photograph blurs identically when magnified.
+Embedding a JPEG photograph inside an SVG or PDF document does not convert the image into vectors. The file format simply wraps the raster pixel array in an outer container, and the photograph still blurs when magnified.
 </Callout>
 
 <ApplicationsGrid>

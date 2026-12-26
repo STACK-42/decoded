@@ -103,7 +103,7 @@ Why do those four restrictions separate four different machines?
 
 Each row is a wider family than the row above it. Every [regular language](/courses/theory-of-computation/kleenes-theorem) is context-free, every [context-free language](/courses/theory-of-computation/context-free-grammars) is context-sensitive, and every context-sensitive language is unrestricted. The examples in the last column sit one level up each time: $a^nb^n$ is context-free and not regular, and $a^nb^nc^n$ (equal counts of $a$'s, $b$'s, and $c$'s in order) is context-sensitive and not context-free.
 
-This table is also a map of this course. Module 1 covers type 3 and Module 2 covers type 2. Types 1 and 0, and the Turing machine, belong to later courses on computability.
+This table is also a map of this course. Module 1 covers type 3 and Module 2 covers type 2. Types 1 and 0, along with the Turing machine, are outside this course.
 
 <Callout tone="orange" label="Why the left-hand side matters">
   "Context-free" means a rule like $A \rightarrow \beta$ can be applied wherever $A$ appears, whatever surrounds it. A context-sensitive rule such as $aAb \rightarrow aab$ only fires when $A$ sits between an $a$ and a $b$. That dependence on the neighbors is the "context".
@@ -133,7 +133,7 @@ Run `aab` through it step by step: start in `S`, read `a` and loop to `S` ($S \R
 **"What language does this grammar generate?"** Derive the three or four shortest strings, look for the pattern, then check that every rule preserves it and that no stray strings slip in.
 1. For $S \rightarrow aSb \mid \varepsilon$: applying the base rule once gives $\varepsilon$; using $S \rightarrow aSb$ once then $\varepsilon$ gives $ab$; twice gives $aabb$; three times gives $aaabbb$.
 2. Every step adds one $a$ on the left and one $b$ on the right, so the count of $a$'s always equals the count of $b$'s, and no $b$ can ever appear before an $a$.
-3. Therefore $L(G) = \{a^nb^n \mid n \ge 0\}$. Checking a counterexample such as `aab` or `ba` confirms neither can be derived because $S$ never places a $b$ to the left of an $a$ or adds $a$ without $b$.
+3. Therefore $L(G) = \{a^nb^n \mid n \ge 0\}$. Checking a [counterexample](/courses/discrete-mathematics/direct-and-indirect-proof#disproof-by-counterexample) such as `aab` or `ba` confirms neither can be derived because $S$ never places a $b$ to the left of an $a$ or adds $a$ without $b$.
 
 **"Write a grammar for this language."** Work out what has to stay balanced or ordered, and let one variable carry that job. For "strings over $\{a, b\}$ with an even number of symbols":
 1. Every valid string has length $0, 2, 4, \ldots$, so start from length $0$ with $S \rightarrow \varepsilon$.

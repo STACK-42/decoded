@@ -189,7 +189,7 @@ export const questions: Question[] = [
     lesson: "language-layer",
     section: "prompt-literacy",
     difficulty: 2,
-    prompt: "You want to use an AI assistant to understand why a relative path fails in your terminal without hurting your own learning. Which approach follows the amplification rule?",
+    prompt: "You want to use an AI assistant to understand why a relative path fails in your terminal without hurting your own learning. Which approach keeps you doing the thinking?",
     options: [
       { id: "a", text: "Type 'Explain paths' with no extra detail so the model picks the simplest answer" },
       { id: "b", text: "Ask the AI to generate the entire command and project layout before you try" },
@@ -215,7 +215,7 @@ export const questions: Question[] = [
       { id: "d", text: "Move the script into a browser tab so local directories no longer matter" },
     ],
     correctOptionId: "a",
-    explanation: "Correct: diagnosis works backward from what failed on screen to the part of the system that caused it (such as a broken path after moving a folder). Option B hides or avoids the cause instead of finding it. Option C resets UI layout without fixing the moved folder. Option D ignores that browser tabs cannot run local scripts directly against your disk.",
+    explanation: "Correct: diagnosis works backward from what failed on screen to the part of the system that caused it (such as a broken path after moving a folder). Option B restarts the machine without finding what broke the path. Option C resets UI layout without fixing the moved folder. Option D ignores that browser tabs cannot run local scripts directly against your disk.",
   },
   {
     id: `${L}/systems-layer/errors`,
@@ -231,7 +231,7 @@ export const questions: Question[] = [
       { id: "d", text: "An error type or code, a plain-text reason, and a stack trace of files and lines" },
     ],
     correctOptionId: "d",
-    explanation: "Correct: error reports carry up to three structured parts: the error type/code (such as 404 or FileNotFoundError), the explanation text, and the stack trace showing the active file names and line numbers. Options A and B misstate what error reports output. Option C is false because most errors come from a specific missing path, permission, or bug in one line of code.",
+    explanation: "Correct: error reports carry up to three structured parts: the error type/code (such as 404 or FileNotFoundError), the explanation text, and the stack trace showing the active file names and line numbers. Option A is wrong because useful error reports identify what failed and where instead of only telling you to restart. Option B is wrong because a traceback lists the call chain, not the contents of every file in your directory. Option C is false because most errors come from a specific missing path, permission, or bug in one line of code.",
   },
   {
     id: `${L}/systems-layer/traceback-first-step`,
@@ -263,7 +263,7 @@ export const questions: Question[] = [
       { id: "d", text: "Native desktop apps store files on servers, while web apps store them on disk" },
     ],
     correctOptionId: "a",
-    explanation: "Correct: browsers isolate web apps in a sandbox so websites cannot scan your disk unless you explicitly pick or upload a file; native apps installed on the OS can access local directories you approve. Option B is wrong because the limit comes from browser sandboxing, not login status. Option C is wrong because it is a security boundary, not a network-speed rule. Option D reverses how web and native local storage work.",
+    explanation: "Correct: browsers isolate web apps in a sandbox so websites cannot scan your disk unless you explicitly pick or upload a file; native apps installed on the OS can access local directories you approve. Option B is wrong because the limit comes from browser sandboxing, not login status. Option C is wrong because it is a security boundary, not a wired-network rule. Option D reverses how web and native local storage work.",
   },
   {
     id: `${L}/systems-layer/saved-vs-synced`,

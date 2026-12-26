@@ -1,35 +1,40 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { LinkedListLab } from "@/components/mdx/DataStructureVisualizers";
 
 # Linked Lists
 
-An array keeps its items side by side, so inserting in the middle means shifting everything after it. A **linked list** gives up being side by side. Each item lives wherever memory is free and carries a **pointer** to the next one. Inserting or removing then means changing a pointer or two, with nothing shifted, but you lose the ability to jump straight to item $i$.
+An array keeps its items side by side, so inserting in the middle forces every item after it to shift. A **linked list** trades away contiguous storage. Each item sits wherever free memory happens to be and carries a **pointer** (a memory address) to the next item. Inserting or removing an element then means changing one or two pointers without shifting anything, at the cost of losing direct jumping to index $i$.
 
 ## Nodes and pointers
 
-A linked list is a chain of **nodes**. Each node holds a value and a reference to the next node. The list itself only remembers the first node, the **head**. The last node's next pointer is empty: `None` in Python, `null` in Java, `nullptr` in C++.
+A linked list is a chain of **nodes**. Each node holds a value and a reference to the next node. The list itself stores a reference to the first node, called the **head**. The last node's next pointer is empty: `None` in Python, `null` in Java, `nullptr` in C++.
 
-Try it: push to the front, append to the end, and remove values. Watch which nodes get walked past.
+Try pushing to the front, appending to the end, and removing values below. Watch which nodes the list walks past.
 
 <LinkedListLab />
 
-Notice the asymmetry. **Push front** never walks: it points the new node at the old head and moves `head`. **Append** walks the whole chain to find the end, unless you also keep a **tail** pointer. **Remove** walks until it finds the value, then makes the node before it skip over it.
+Look at the difference between operations. **Push front** never walks: it creates a node pointing to the old `head` and updates `head` to the new node. **Append** walks the whole chain to reach the last node, unless the list also maintains a **tail** pointer to that last node. **Remove** walks from `head` until it finds the target value, keeping track of the node just before it (`prev`), then updates `prev.next` to skip over the removed node (or updates `head` directly when removing the first node).
+
+Walk through `remove(3)` on the list `8 -> 3 -> 5`:
+1. Start at `prev = None`, `node = 8`. `8 != 3`, so advance: `prev = 8`, `node = 3`.
+2. Now `node.value == 3`. Because `prev` is `8` (not `None`), set `8.next = 3.next` (which points to `5`).
+3. The chain is now `8 -> 5`. Nodes `8` and `5` never moved in memory.
 
 ## The costs, compared with an array
 
 | Operation | Dynamic array | Singly linked list |
 |---|---|---|
-| Read item $i$ | **O(1)** | O(i): walk from the head |
+| Read item $i$ | **O(1)** | O(i): walk $i$ steps from head (O(n) worst case) |
 | Insert or remove at the front | O(n): shift everything | **O(1)** |
 | Insert or remove after a node you already hold | O(n) | **O(1)** |
 | Append at the end | O(1) amortized | O(1) with a tail pointer |
 | Find a value | O(n) | O(n) |
 | Memory per item | the value | the value **plus a pointer** |
 
-A linked list wins only when you insert and remove in the middle **and already have a reference to the spot**. If you have to search for the spot first, that search is O(n) anyway.
+A linked list only wins when you insert and remove in the middle **and already hold a reference to that node**. Searching for the position first takes O(n) either way.
 
 <Callout tone="orange" label="Linked lists are slower than Big-O suggests">
-Each node is a separate allocation, somewhere random in memory. Walking a list means a [cache miss](/courses/data-structures/arrays-and-memory#why-contiguous-is-fast-in-practice) at almost every step, while an array streams through memory. In benchmarks, a dynamic array often beats a linked list even at middle insertions for lists of thousands of items. Reach for a linked list when you need its specific trick, not by default.
+Each node is a separate allocation at an arbitrary address in memory. Walking a list causes a [cache miss](/courses/data-structures/arrays-and-memory#why-contiguous-is-fast-in-practice) on nearly every step, while an array streams straight through cache lines. In real benchmarks, a dynamic array often beats a linked list even on middle insertions for lists of thousands of items. Reach for a linked list only when its pointer trick directly fits the problem.
 </Callout>
 
 ## Building one
@@ -126,10 +131,10 @@ void push_front(int value) {      // O(1)
 }
 
 bool remove(int value) {
-    std::unique_ptr<Node>* link = &head;      // the pointer that points at the node
+    std::unique_ptr<Node>* link = &head;      // pointer to the link pointing at the node
     while (*link && (*link)->value != value) link = &(*link)->next;
     if (!*link) return false;
-    *link = std::move((*link)->next);         // unlink; the node is freed here
+    *link = std::move((*link)->next);         // unlink; the removed node is freed here
     return true;
 }
 
@@ -143,33 +148,51 @@ int main() {
 
 </CodeTabs>
 
-The C++ version shows what the others hide. `unique_ptr` means each node **owns** the next one, so removing a node frees its memory automatically. In Python and Java the garbage collector does that once nothing refers to the node. In C with raw pointers you'd call `free` yourself, and forgetting is a memory leak.
+The C++ version shows what the other two languages handle behind the scenes. `unique_ptr` means each node owns the next one, so unlinking a node frees its memory right away. In Python and Java, a **garbage collector** (the runtime system that finds and frees unreachable objects) reclaims the unlinked node later. In C with raw `malloc` and `free`, forgetting to free an unlinked node causes a **memory leak**, where allocated memory can never be reused while the program runs.
 
-The C++ `remove` uses a classic trick: instead of tracking the previous node, it holds a pointer to **the link itself**. Removing the head and removing any other node become the same operation.
+The C++ `remove` also avoids a special case for `head`: instead of tracking `prev`, it holds a pointer to **the link itself** (`&head` is the address of `head`, and `*link` is the pointer stored there), so updating `*link` works identically for the first node and every node after it.
 
 ## Doubly linked lists
 
-Give each node a **prev** pointer as well and you get a **doubly linked list**. Now you can walk both ways and remove a node you hold in O(1) without knowing its predecessor. It costs one more pointer per node.
+Give each node a **prev** pointer alongside **next** and you have a **doubly linked list**. You can now walk both forward and backward, and remove a node `x` that you already hold in O(1) by wiring its two neighbors directly to each other:
 
-That's the structure behind Java's `LinkedList`, C++'s `std::list`, Python's `collections.OrderedDict`, and the classic **LRU cache**: a hash map finds a node in O(1), and the doubly linked list moves it to the front, or evicts the back, in O(1).
+1. `x.prev.next = x.next` (skip `x` going forward)
+2. `x.next.prev = x.prev` (skip `x` going backward)
+
+(With checks when `x` is the head or tail.) A singly linked list cannot do that in O(1) because finding `x.prev` requires walking from `head`. The price is one extra pointer per node.
+
+This is the structure behind Java's `LinkedList`, C++'s `std::list`, Python's `collections.OrderedDict`, and the classic **LRU cache** (least recently used cache): a [hash map](/courses/data-structures/hash-maps#keys-into-indexes) locates any cached entry's node in O(1), and a doubly linked list moves it to the front (or drops the oldest entry from the back) in O(1).
+
+## Practice
+
+<ModelAnswer prompt="You start with an empty singly linked list and call `push_front(10)`, `push_front(20)`, `push_front(30)`, then `remove(20)`. What is the list after each call, and how many `next` pointers change during `remove(20)`?">
+1. `push_front(10)` gives `10`.
+2. `push_front(20)` gives `20 -> 10`.
+3. `push_front(30)` gives `30 -> 20 -> 10`.
+4. `remove(20)` walks `node = 30` (`prev = None`), then `node = 20` (`prev = 30`). It changes one pointer (`30.next = 10`), leaving `30 -> 10`.
+</ModelAnswer>
+
+<ModelAnswer prompt="Suppose you hold a direct pointer `x` to a middle node in a list of 100,000 items. Why can you delete `x` in O(1) in a doubly linked list, while deleting `x` in a singly linked list takes O(n)?">
+To unlink `x`, the node before `x` must update its `next` pointer to `x.next`. A doubly linked list stores `x.prev`, so reaching that predecessor takes 1 step (`O(1)`). A singly linked list has no `prev` pointer, so finding the predecessor forces a walk from `head` (`O(n)` in the worst case).
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="LRU caches" tool="Redis, CPU caches, browsers">
-A hash map plus a doubly linked list gives O(1) lookup and O(1) "move to most recent", the textbook LRU cache.
+A hash map plus a doubly linked list gives O(1) lookup and O(1) "move to most recent", the standard LRU cache.
 </PracticalApplication>
 <PracticalApplication title="The OS kernel" tool="Linux list_head">
-Linux keeps process lists, wait queues and free memory blocks in doubly linked lists embedded inside the structures themselves.
+Linux keeps [process lists](/courses/operating-systems/processes#the-process-control-block-pcb), [wait queues](/courses/operating-systems/processes#process-scheduling), and free memory blocks in doubly linked lists embedded directly inside the [kernel](/courses/operating-systems/what-an-os-does#so-what-exactly-counts-as-the-os) structs.
 </PracticalApplication>
 <PracticalApplication title="Hash table chaining" tool="Java HashMap">
-Each bucket of a chained [hash table](/courses/advanced-algorithms/collision-resolution#separate-chaining) is a short linked list of the keys that collided there.
+Each slot of a chained [hash map](/courses/data-structures/hash-maps#keys-into-indexes) (covered later in Module 2) starts as a short linked list of keys that mapped to the same index.
 </PracticalApplication>
 <PracticalApplication title="Undo and history" tool="Editors, browsers">
-Back and forward navigation is a walk along a doubly linked list of pages.
+Back and forward navigation walks along a doubly linked list of visited pages.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-Nodes and pointers, the cost table that tells you when a linked list beats an array (rarely, and for a specific reason), and the doubly linked list that powers LRU caches. The [quiz](/courses/data-structures/lists-quiz) checks the module.
+Nodes and pointers, the cost table showing when a linked list beats an array, and the doubly linked list behind LRU caches. The [quiz](/courses/data-structures/lists-quiz) checks Module 1.
 </Callout>

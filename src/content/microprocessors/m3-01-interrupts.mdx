@@ -21,7 +21,7 @@ The total elapsed time between the moment a peripheral asserts an interrupt requ
 
 ### The hardware interrupt sequence
 
-When an interrupt request reaches the 8086 processor, the hardware performs an eight-step sequence before running the first line of the handler:
+When an interrupt request reaches the 8086 processor, the hardware runs an eight-step sequence from request to return:
 
 1. **Complete current instruction**: The CPU finishes executing the active machine instruction. The processor never stops midway through an instruction cycle, with the exception of repeatable string instructions (`REP MOVS`), which suspend cleanly after the current iteration and save their state.
 2. **Push flags**: The processor decrements the stack pointer (`SP`) by 2 and pushes the 16-bit `FLAGS` register onto the stack.
@@ -46,13 +46,13 @@ The 8086 recognizes three distinct categories of interrupts depending on what tr
 | Software interrupt | Explicit execution of the `INT n` instruction | Synchronous to program execution | `INT 21h` system service call in DOS |
 | CPU exception | Execution unit detects an invalid condition | Synchronous to program execution | Divide by zero (`INT 00h`), overflow check (`INTO`) |
 
-A **hardware interrupt (external)** arrives from physical circuitry outside the processor chip via physical pins. Because peripherals operate on their own clocks, external hardware interrupts are asynchronous: they can arrive at any arbitrary moment during program execution.
+A **hardware interrupt (external)** arrives from physical circuitry outside the processor chip via physical pins. Because peripherals operate on their own clocks, external hardware interrupts are asynchronous: they can arrive at any moment during program execution.
 
-A **software interrupt** is generated synchronously by the program itself through instructions such as `INT n`, where $n$ is the requested interrupt number. Software interrupts provide a clean gateway for user applications to invoke operating system functions and BIOS routines without needing to know their fixed memory addresses at build time.
+A **software interrupt** is generated synchronously by the program itself through instructions such as `INT n`, where $n$ is the requested interrupt number. Software interrupts give user applications a clean way to invoke operating system functions and **BIOS** (Basic Input/Output System) routines without hardcoding their memory addresses.
 
-A **CPU exception** is an internal condition generated directly by the execution unit when it encounters an operational anomaly. Exceptions fall into two specific classes:
-- A **fault** is reported before the offending instruction finishes execution. The saved return address points directly to the instruction that caused the fault. If the operating system corrects the underlying problem (such as loading a missing memory page from disk), the instruction can be restarted and continue seamlessly. Examples include divide-by-zero errors (`INT 00h`) and page faults.
-- A **trap** is reported immediately after the instruction finishes execution. The saved return address points to the following instruction. Examples include single-step traps for debuggers (`INT 01h`) and arithmetic overflow traps initiated by `INTO` (`INT 04h`).
+A **CPU exception** is an internal condition raised by the execution unit when an instruction hits an error. Exceptions fall into two classes:
+- A **fault** is reported before the offending instruction finishes execution. The saved return address points directly to the instruction that caused the fault. If the operating system fixes the problem (such as loading a missing memory page from disk), the instruction restarts and finishes normally. Examples include divide-by-zero errors (`INT 00h`) and [page faults](/courses/operating-systems/virtual-memory#page-fault).
+- A **[trap](/courses/operating-systems/what-an-os-does#interrupts)** is reported immediately after the instruction finishes execution. The saved return address points to the following instruction. Examples include single-step traps for debuggers (`INT 01h`) and arithmetic overflow traps triggered by `INTO` (Interrupt on Overflow, `INT 04h`).
 
 ### The Interrupt Vector Table (IVT)
 
@@ -73,15 +73,14 @@ Consider software interrupt `INT 21h`, used by DOS applications to invoke operat
    - `00087h`: High byte of `CS`
 3. The processor loads the 16-bit word at `00084h` into register `IP` and the 16-bit word at `00086h` into register `CS`, then branches to `CS:IP`.
 
-```
-Physical Address     Contents
-00084h               Offset Low Byte   (IP low)
-00085h               Offset High Byte  (IP high)
-00086h               Segment Low Byte  (CS low)
-00087h               Segment High Byte (CS high)
-```
+| Physical Address | Contents |
+|---|---|
+| `00084h` | Offset Low Byte (`IP` low) |
+| `00085h` | Offset High Byte (`IP` high) |
+| `00086h` | Segment Low Byte (`CS` low) |
+| `00087h` | Segment High Byte (`CS` high) |
 
-Because memory is organized in little-endian order, the lower-order byte is always stored at the lower physical address.
+Because memory is organized in [little-endian](/courses/microprocessors/addressing-modes#ambiguous-memory-operands-and-size-directives) order, the lower-order byte is always stored at the lower physical address.
 
 ## Maskable and non-maskable
 
@@ -98,7 +97,7 @@ The 8086 has two dedicated physical pins for receiving external hardware interru
 
 A **maskable interrupt (INTR)** allows software to defer handling when executing sensitive operations. When the processor executes `CLI` (Clear Interrupt Flag), it sets `IF = 0`. The processor ignores any high signal on the INTR pin until software runs `STI` (Set Interrupt Flag), which sets `IF = 1`. INTR is level-triggered: external hardware must hold the pin high until the CPU samples it at the end of an instruction.
 
-A **non-maskable interrupt (NMI)** cannot be masked or disabled by software. It is edge-triggered: a low-to-high transition latches the request inside the CPU regardless of `IF`. The processor assigns NMI fixed vector Type `02h` internally, so it requires no external vector number. NMI handles hardware emergencies where continuing normal execution could corrupt data or damage equipment.
+A **non-maskable interrupt (NMI)** cannot be masked or disabled by software. It is [edge-triggered](/courses/logic-design/flip-flops): a low-to-high transition latches the request inside the CPU regardless of `IF`. The processor assigns NMI fixed vector Type `02h` internally, so it requires no external vector number. NMI handles hardware emergencies where continuing normal execution could corrupt data or damage equipment.
 
 ### The interrupt acknowledge cycle (INTA) and the 8259A PIC
 
@@ -109,10 +108,10 @@ When the CPU accepts a request on INTR, it generates two consecutive active-low 
 1. **First INTA pulse**: Signals external hardware that the CPU has accepted the interrupt request. During this pulse, an external controller resolves competing priorities and locks the winning device.
 2. **Second INTA pulse**: Causes the external controller to place the 8-bit vector number (from 0 to 255) onto the lower data bus lines ($D_7\text{--}D_0$). The CPU reads this byte and multiplies it by 4 to locate the vector in the IVT.
 
-In practical IBM PC compatible systems, multiple devices share the single INTR pin through a dedicated chip: the **Programmable Interrupt Controller (PIC 8259A)**. The 8259A acts as an advanced priority encoder. It connects to eight peripheral request lines (IRQ0 through IRQ7), resolves which device has the highest priority, drives the CPU's INTR pin high, and supplies the programmed vector number during the second `INTA` pulse.
+In practical IBM PC compatible systems, multiple devices share the single INTR pin through a dedicated chip: the **Programmable Interrupt Controller (PIC 8259A)**. The 8259A acts as a [priority encoder](/courses/logic-design/comparators-decoders-encoders#priority-encoders). It connects to eight peripheral request lines (IRQ0 through IRQ7), resolves which device has the highest priority, drives the CPU's INTR pin high, and supplies the programmed vector number during the second `INTA` pulse.
 
 <Callout tone="violet" label="Why timer interrupts drive multitasking">
-A single CPU core can run only one instruction stream at any instant. Modern operating systems create the illusion of simultaneous program execution by programming an external hardware timer to fire an interrupt several hundred times per second. Each timer interrupt preempts the currently running thread, saves its register state, and hands the CPU to the operating system scheduler, which selects another thread to execute. Without hardware interrupts, a runaway loop in a user program would freeze the entire machine.
+A single CPU core can run only one instruction stream at any instant. Modern operating systems create the illusion of simultaneous [multitasking](/courses/operating-systems/os-architecture-and-operations#timesharing-multitasking) by programming an external hardware timer to fire an interrupt several hundred times per second. Each timer interrupt preempts the currently running [thread](/courses/operating-systems/lab-java-threads#programs-processes-and-threads), saves its register state, and hands the CPU to the [operating system scheduler](/courses/operating-systems/cpu-scheduling-basics#the-cpu-scheduler), which selects another thread to execute. Without hardware interrupts, a runaway loop in a user program would freeze the entire machine.
 </Callout>
 
 <Callout tone="orange" label="Trap: assuming CLI disables all interrupts">

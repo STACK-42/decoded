@@ -24,7 +24,7 @@ An algorithm is a tool for solving a **computational problem**. The problem and 
 Here is the sorting problem, written the way textbooks state it:
 
 - **Input:** a sequence of $n$ numbers $\langle a_1, a_2, \ldots, a_n \rangle$. The angle brackets $\langle \dots \rangle$ denote an ordered sequence or list.
-- **Output:** a permutation (a reordering) $\langle a'_1, a'_2, \ldots, a'_n \rangle$ of those same numbers, such that $a'_1 \le a'_2 \le \cdots \le a'_n$. The prime mark on $a'_i$ (read "a-prime-$i$" or "$a_i$ prime") denotes the new value at position $i$ after sorting, distinguishing it from the original unsorted $a_i$.
+- **Output:** a [permutation](/courses/discrete-mathematics/permutations-and-combinations#permutations) (a reordering) $\langle a'_1, a'_2, \ldots, a'_n \rangle$ of those same numbers, such that $a'_1 \le a'_2 \le \cdots \le a'_n$. The prime mark on $a'_i$ (read "a-prime-$i$" or "$a_i$ prime") denotes the new value at position $i$ after sorting, distinguishing it from the original unsorted $a_i$.
 
 Textbook mathematics conventionally writes 1-based indices from $a_1$ to $a_n$. In Java and most programming languages, array indices start at zero, spanning `a[0]` through `a[n - 1]`. Keep that difference in mind when translating textbook equations to code.
 
@@ -290,7 +290,7 @@ The process follows six stages in order:
    - *Exact vs approximate solving:* decide whether an exact optimum is required or a heuristic approximation suffices for hard problems.
    - *Algorithm design technique:* choose brute force, divide and conquer, greedy, or dynamic programming, alongside appropriate data structures.
 3. **Design an algorithm:** formulate clear pseudocode or procedural steps.
-4. **Prove correctness:** prove the procedure halts with the right answer for every valid input instance (using mathematical induction or loop invariants).
+4. **Prove correctness:** prove the procedure halts with the right answer for every valid input instance (using [mathematical induction](/courses/discrete-mathematics/induction#the-domino-idea) or loop invariants).
 5. **Analyze efficiency:** determine time and space complexity as functions of input size $n$.
 6. **Code the algorithm:** translate the verified logic into a programming language like Java.
 

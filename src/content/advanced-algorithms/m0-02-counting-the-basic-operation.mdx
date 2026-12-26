@@ -10,6 +10,8 @@ To analyze an algorithm without a stopwatch, we pick its **basic operation**: th
 
 ## Five small algorithms
 
+In the C++ pseudocode below, `keytype`, `index` and `number` are placeholder types (`index&` passes `location` by reference, and `N` is a fixed column bound). These first five algorithms use 1-based indexing (`1` to `n`) to match classic textbook pseudocode; `fib2` later uses standard 0-based C++ arrays.
+
 **Sequential search.** Is the key `x` in the array `S` of `n` keys? Return its position, or 0 if it isn't there.
 
 ```cpp
@@ -57,8 +59,8 @@ void matrixmult(int n, const number A[][N], const number B[][N], number C[][N]) 
 }
 ```
 
-<Callout tone="sky" label="Two typos in some printed versions">
-Some copies of exchange sort show `j = i + l` (the letter l) instead of `j = i + 1`. Some copies of matrix multiplication show the outer loop as `for (i = 1; j <= n; j++)`, which tests and increments the wrong variable. The code above is corrected: each loop tests and increments its own index.
+<Callout tone="sky" label="Two typos to watch for in printed pseudocode">
+Some printed copies of exchange sort show `j = i + l` (the letter l) instead of `j = i + 1`. Some printed copies of matrix multiplication show the outer loop as `for (i = 1; j <= n; j++)`, which tests and increments the wrong variable. The code above is corrected: each loop tests and increments its own index.
 </Callout>
 
 **Binary search.** If the array is *sorted*, look at the middle. If `x` is smaller, throw away the right half, and if it's bigger, throw away the left half. Repeat.
@@ -89,7 +91,7 @@ Both answer the same question, but look at the comparisons they need in the wors
 
 Every time the array doubles, sequential search does twice the work, but binary search does only **one more** comparison. That's the difference between $n$ and $\lg n$.
 
-Where do 8, 11, 21 and 33 come from? Each comparison halves what's left, so after $k$ comparisons at most $n / 2^k$ keys remain. For $n = 1024 = 2^{10}$ it takes 10 halvings to get down to one key, plus **one more** comparison to look at that last key: $\lg n + 1 = 11$. The same gives $7 + 1 = 8$ for $128 = 2^7$, $20 + 1 = 21$ for $2^{20}$, and $32 + 1 = 33$ for $2^{32}$.
+Where do 8, 11, 21 and 33 come from? Counting each `if / else if` probe on `S[mid]` as one 3-way comparison (smaller, equal, larger), each step halves what's left, so after $k$ probes at most $n / 2^k$ keys remain. For $n = 1024 = 2^{10}$ it takes 10 halvings to get down to one key, plus **one more** probe to check that last key: $\lg n + 1 = 11$. (If `x == S[mid]` and `x < S[mid]` are counted as two separate comparisons, the worst case is at most $2(\lg n + 1) = 22$.) The same count gives $7 + 1 = 8$ for $128 = 2^7$, $20 + 1 = 21$ for $2^{20}$, and $32 + 1 = 33$ for $2^{32}$.
 
 <SearchVisualizer algorithm="binary" />
 
@@ -111,7 +113,7 @@ Count the **basic operation**, not every line. For exchange sort the answer is t
 
 ## When there is no every-case
 
-Sequential search is different. If `x` is in the first slot, it stops after one comparison. If `x` is missing, it checks all $n$. So we look at three separate numbers.
+Sequential search is different. Take the key comparison `S[location] != x` as the basic operation. If `x` is in the first slot, it stops after one comparison. If `x` is missing, it checks all $n$ keys (plus one extra `location <= n` loop check at the end). So we look at three separate numbers.
 
 **Worst case $W(n)$.** The basic operation runs at most $n$ times, when `x` is the last item or isn't in the array at all:
 
@@ -147,8 +149,10 @@ Try it below: search for the first number, the last number, and a number that is
 
 <SearchVisualizer algorithm="linear" />
 
+When we aren't talking about one particular algorithm, we write a general **complexity function** like $f(n) = n$ or $f(n) = n^2$ to describe how work grows with input size $n$.
+
 <Callout tone="sky" label="Complexity functions">
-A **complexity function** is any function that maps positive integers (input sizes) to non-negative reals (amount of work). When we aren't talking about one particular algorithm, we use plain names like $f(n) = n$ or $f(n) = n^2$.
+Formally, a complexity function maps positive integers (input sizes) to non-negative reals (amount of work).
 </Callout>
 
 ## Fibonacci: the same problem, two very different algorithms
@@ -176,23 +180,23 @@ $$
 T(n) = 1 + T(n-1) + T(n-2)
 $$
 
-Check it on the table: $T(4) = 1 + 5 + 3 = 9$. Since $T(n-1)$ is bigger than $T(n-2)$, we can replace it by $T(n-2)$ and the right side only gets smaller: $T(n) > T(n-2) + T(n-2) = 2\,T(n-2)$. So the number of calls more than doubles every time $n$ grows by 2:
+Check it on the table: $T(4) = 1 + 5 + 3 = 9$. Since $T(n-1)$ is bigger than $T(n-2)$, we can replace it by $T(n-2)$ and the right side only gets smaller: $T(n) > T(n-2) + T(n-2) = 2\,T(n-2)$. Assuming $n$ is even, the number of calls more than doubles every time $n$ grows by 2:
 
 $$
 T(n) > 2\,T(n-2) > 2 \cdot 2\,T(n-4) > \dots > \underbrace{2 \cdot 2 \cdots 2}_{n/2 \text{ times}}\, T(0)
 $$
 
-Since $T(0) = 1$, this gives $T(n) > 2^{n/2}$ (you can prove it properly by induction). That's **exponential**.
+Since $T(0) = 1$, this gives $T(n) > 2^{n/2}$ (for odd $n$, stopping at $T(1) = 1$ gives $T(n) > 2^{(n-1)/2}$; you can prove both by [induction](/courses/discrete-mathematics/induction#the-domino-idea)). That's **exponential**.
 
 The fix is to keep each term in an array, so every term is computed exactly once:
 
 ```cpp
 int fib2(int n) {
-    int f[n + 1];
+    vector<int> f(n + 1);
     f[0] = 0;
     if (n > 0) {
         f[1] = 1;
-        for (index i = 2; i <= n; i++)
+        for (int i = 2; i <= n; i++)
             f[i] = f[i - 1] + f[i - 2];
     }
     return f[n];
@@ -238,10 +242,7 @@ So for inputs under 1,000 the "worse" algorithm wins, but for anything bigger th
 
 ## Order
 
-That principle lets us group functions by how they behave **eventually**.
-
-- $5n^2$ and $5n^2 + 100$ are **pure quadratic** functions: they have no linear term.
-- $0.1n^2 + n + 100$ is a **complete quadratic** function: it has a linear term too.
+That principle lets us group functions by how they behave **eventually**. Some textbooks call $5n^2$ and $5n^2 + 100$ **pure quadratic** functions (no linear term) and $0.1n^2 + n + 100$ a **complete quadratic** function (with a linear term too).
 
 Watch what happens as $n$ grows:
 
@@ -284,9 +285,9 @@ $$
 C(n) = 1 + C(n-1) + C(n-3)
 $$
 
-Since $C(n-1) > C(n-3)$, we get $C(n) > 2\,C(n-3)$. The count more than doubles every time $n$ grows by 3, so $C(n) > 2^{n/3}$. That's **exponential**. (More precisely it grows like $1.466^n$, where 1.466 solves $x^3 = x^2 + 1$.)
+Since $C(n-1) > C(n-3)$, we get $C(n) > 2\,C(n-3)$. The count more than doubles every time $n$ grows by 3, so $C(n) > 2^{n/3}$ (for $n \ge 4$). That's **exponential**. (More precisely, each step multiplies calls by about $1.466$, because $1.466^3 \approx 1.466^2 + 1$.)
 
-**Yes, it can be reduced.** The same values are computed again and again. Store each $F(i)$ in an array, bottom-up from $F(0)$ to $F(n)$. Each value then costs one addition: $O(n)$ time.
+**Yes, it can be reduced.** The same values are computed again and again. Store each $F(i)$ in an array, bottom-up from $F(0)$ to $F(n)$. Each value then costs one addition: linear time.
 
 ```cpp
 long long F(int n) {
@@ -301,12 +302,14 @@ long long F(int n) {
 **2.** *(Midterm 2018)* The same question for $F(n) = n$ when $0 \le n \le 2$, and $F(n) = F(n-1) + F(n-2)$ otherwise. (The printed paper says "$n > 32$", a typo for "otherwise".)
 
 <ModelAnswer>
-This is the Fibonacci recursion. As in the lesson, the number of calls more than doubles every time $n$ grows by 2, so it's more than $2^{n/2}$: **exponential** time.
+This is the Fibonacci recursion. As in the lesson, the number of calls more than doubles every time $n$ grows by 2, so from $n = 3$ on it's more than $2^{n/2}$: **exponential** time.
 
-Reduce it the same way: keep the values in an array (dynamic programming) and compute each one once, from the two before it. That's $O(n)$ time.
+Reduce it the same way: keep the values in an array (dynamic programming) and compute each one once, from the two before it. That's linear time.
 </ModelAnswer>
 
 ### Part 2: Final exam questions
+
+(These final-exam questions use [Big-O notation](/courses/advanced-algorithms/asymptotic-notation#big-o) from the next lesson: $O(1)$ means constant time, $O(\log n)$ logarithmic, and $O(n)$ linear.)
 
 <Quiz
   courseSlug="advanced-algorithms"

@@ -6,7 +6,7 @@ import { BoxDiagram, FeatureCostChart } from "@/components/mdx/SoftwareEngineeri
 # Lecture 2 Practice
 
 <Callout tone="violet" label="About these questions">
-This course has no past exams. These questions were written for this course from the Lecture 2 material. They are practice, not original exam questions.
+This course has no past exams. We wrote these practice questions from the Lecture 2 material.
 </Callout>
 
 ## Practice quiz
@@ -40,12 +40,12 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "Move B upward into A: become an expert in everything" },
-        { id: "b", text: "Move B downward into C: turn unknown unknowns into known unknowns" },
-        { id: "c", text: "Shrink A to make room for C" },
+        { id: "b", text: "Shrink A to make room for C" },
+        { id: "c", text: "Push the boundary between B and C downward: turn unknown unknowns into stuff you know you don't know (known unknowns)" },
         { id: "d", text: "Ignore C; it can't be changed" },
       ],
-      correctOptionId: "b",
-      explanation: "The lecture's goal: keep pushing the middle tier (breadth) down into the bottom tier. You can't choose a pattern you don't know exists. Becoming expert in everything (depth) isn't possible or the goal.",
+      correctOptionId: "c",
+      explanation: "Architectural thinking pushes the boundary between B and C downward so you learn what options exist, turning unknown unknowns into stuff you know you don't know (known unknowns). Moving B upward into A means mastering everything in depth, which is neither possible nor the architect's goal. Shrinking what you know (A) to expand C would mean knowing less. Ignoring C leaves blind spots where you cannot even look up options you do not know exist.",
     },
     {
       id: "d2",
@@ -67,12 +67,12 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "Rules: always the default, no exceptions" },
-        { id: "b", text: "ML: rules change fast, data exists, scale is massive, and errors are tolerable thanks to review" },
-        { id: "c", text: "ML, because ML is always more accurate" },
-        { id: "d", text: "Neither; fraud can't be detected" },
+        { id: "b", text: "ML, because ML is always more accurate" },
+        { id: "c", text: "Neither; fraud can't be detected" },
+        { id: "d", text: "ML: rules change fast, data exists, scale is massive, and errors are tolerable thanks to review" },
       ],
-      correctOptionId: "b",
-      explanation: "It passes the lecture's checks: dynamic rules, massive scale, data available, errors tolerable. 'Default to rules' means until evidence shows rules can't keep up, which is the case here. ML isn't always more accurate.",
+      correctOptionId: "d",
+      explanation: "This case passes all three ML checks from the decision path: simple rules cannot keep up because fraud patterns change weekly (at millions of transactions a day), years of labelled data exist, and human review tolerates occasional wrong flags. Rules are the default only until evidence shows they cannot keep up, which weekly shifts prove here. ML is not always more accurate than rules, especially when data is scarce or patterns are static. Claiming fraud cannot be detected ignores that both rules and ML models detect fraud when matched to the problem.",
     },
     {
       id: "d3",
@@ -89,13 +89,13 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "Nothing; Scrum guarantees good architecture" },
-        { id: "b", text: "These are process, not engineering practices; only practices like fitness functions, CI and linters protect structure" },
+        { id: "a", text: "These are process, not engineering practices; only practices like fitness functions, continuous integration (CI) and linters protect structure" },
+        { id: "b", text: "Nothing; Scrum guarantees good architecture" },
         { id: "c", text: "Sprints should be one week" },
         { id: "d", text: "They need a project manager" },
       ],
-      correctOptionId: "b",
-      explanation: "The architectural axiom: process frameworks track who does what and when; they can't repair or preserve a decoupled architecture. Only disciplined engineering practices can.",
+      correctOptionId: "a",
+      explanation: "Sprints, stand-ups, and retrospectives are process ceremonies that coordinate people and schedules, not engineering practices; only technical guardrails like fitness functions, continuous integration (CI) checks, and linters protect structure. Scrum makes no guarantee about code decoupling on its own. Shortening sprints to one week still changes only cadence, not code dependencies. Adding a project manager adds coordination, not automated structural checks.",
     },
     {
       id: "d4",
@@ -108,7 +108,7 @@ This course has no past exams. These questions were written for this course from
         { id: "d", text: "Rising cost is normal and can't be avoided" },
       ],
       correctOptionId: "b",
-      explanation: "The lecture's goal: the 100th feature should cost what the 1st did. A rising curve means the cost of change depends on shape, which is architecture decaying. It can be avoided by keeping the structure clean.",
+      explanation: "An upward-sloping cost curve shows that the architecture is decaying, because earlier shortcuts create coupling that makes every later feature harder to build. If the team were getting faster, feature cost would stay flat or fall rather than climb. If features were getting smaller, their cost would go down, not up. Rising feature cost is not inevitable; clean modular structure keeps the 100th feature near the cost of the 1st.",
     },
     {
       id: "d5",
@@ -127,24 +127,24 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "Customer complaints" },
-        { id: "b", text: "Architecture and structural integrity (important, not urgent)" },
-        { id: "c", text: "Marketing campaigns" },
-        { id: "d", text: "Sprint retrospectives" },
+        { id: "b", text: "Marketing campaigns" },
+        { id: "c", text: "Sprint retrospectives" },
+        { id: "d", text: "Architecture and structural integrity" },
       ],
-      correctOptionId: "b",
-      explanation: "Quadrant 2 is important but not urgent: architecture. Because it is never urgent, it is the one that gets pushed aside by Quadrant 3.",
+      correctOptionId: "d",
+      explanation: "Quadrant 2 holds work that is important but not urgent, which is architecture and structural integrity; because it never shouts for attention, Quadrant 3 work constantly pushes it aside. Customer complaints are urgent and usually fall into Q1 or Q3. Marketing campaigns sit outside engineering's structural work in this model. Sprint retrospectives are recurring team ceremonies, not the architectural integrity quadrant.",
     },
     {
       id: "d6",
       prompt: "Diagram construction: you're drawing the lecture's architect/developer figure. Which three items go on the architect's side?",
       options: [
-        { id: "a", text: "Class design, user interface, source code" },
-        { id: "b", text: "Architecture characteristics, style, component structure" },
+        { id: "a", text: "Architecture characteristics, style, component structure" },
+        { id: "b", text: "Class design, user interface, source code" },
         { id: "c", text: "Sprint plan, backlog, retrospective" },
-        { id: "d", text: "Database schema, CSS, unit tests" },
+        { id: "d", text: "Database schema, CSS (Cascading Style Sheets), unit tests" },
       ],
-      correctOptionId: "b",
-      explanation: "In the figure the architect decides characteristics, style and component structure; the developer decides class design, UI and source code. The lecture's point is that these form one continuum, not a wall.",
+      correctOptionId: "a",
+      explanation: "In the lecture's figure, the architect focuses on architecture characteristics, style, and component structure, while working along one continuum with developers rather than behind a wall. Class design, user interface, and source code sit on the developer side of that continuum. Sprint plans, backlogs, and retrospectives are project process artifacts, not part of this technical diagram. Database schema, CSS (Cascading Style Sheets), and unit tests are implementation-level work on the developer side rather than the three architect items.",
     },
   ]}
 />

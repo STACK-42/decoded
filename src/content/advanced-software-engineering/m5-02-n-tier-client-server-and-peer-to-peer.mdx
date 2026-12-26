@@ -3,11 +3,11 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # N-Tier, Client-Server and Peer-to-Peer
 
-Three styles that differ in one big question: **who serves whom?** In client-server, one side always asks and the other always answers. In peer-to-peer, everyone does both.
+These three styles differ on two questions: who serves whom, and how is server work layered? In n-tier client-server, clients ask, servers answer, and work is arranged in stacked tiers. In peer-to-peer, every node both asks and answers.
 
 ## The n-tier client-server pattern
 
-The <Term id="n-tier">n-tier</Term> style is a layered architecture: the system is split into **tiers**, each with one job.
+The <Term id="n-tier">n-tier</Term> style arranges a client-server system into **tiers** (runtime layers such as web, business logic, and database servers, extending [layered code structure](/courses/advanced-software-engineering/ten-styles-at-a-glance#layered-architecture)), each with one job.
 
 <DiagramTabs
   title="N-tier: logical tiers and physical machines"
@@ -61,13 +61,11 @@ The <Term id="n-tier">n-tier</Term> style is a layered architecture: the system 
   ]}
 />
 
-The browser here is a <Term id="thin-client">thin client</Term>: almost all the work happens on the servers.
+The browser is a <Term id="thin-client">thin client</Term>: almost all the work happens on the servers. A classic **3-tier** design splits a system into presentation, business logic, and data management. Web applications often use **4 tiers** (as shown above) by splitting presentation into two: the client tier (the browser) and the web server tier (serving pages and HTTP requests).
 
 ## Client-server
 
-Operating Systems covers the mechanisms underneath, sockets, RPC and pipes, in [communication in client-server systems](/courses/operating-systems/interprocess-communication#communication-in-client-server-systems). Here we look at client-server as an architectural style.
-
-In <Term id="client-server">client-server</Term>, client processes interact with individual server processes, usually on a separate computer, to access data or a resource. **A server may in turn use the services of other servers**, so the same process can be a server to one side and a client to the other.
+Sockets, **RPC** (Remote Procedure Call), and operating-system IPC pipes implement these calls underneath (distinct from the [pipe-and-filter](/courses/advanced-software-engineering/pipe-and-filter-and-messaging#pipe-and-filter) architectural style; see [communication in client-server systems](/courses/operating-systems/interprocess-communication#communication-in-client-server-systems)). As an architectural style, <Term id="client-server">client-server</Term> describes how [processes](/courses/operating-systems/processes#the-process-concept) divide work: client processes talk to server processes, usually on a separate computer, to read data or use a resource. A server can also call other servers, so one process can act as a server to its clients and as a client to another service.
 
 <BoxDiagram
   title="Client-server: processes on computers"
@@ -90,24 +88,24 @@ In <Term id="client-server">client-server</Term>, client processes interact with
   caption="The middle server answers clients and is itself a client of another server. Each box is a process on its own computer."
 />
 
-**Examples** (from the lecture's styles summary): browsers such as Chrome request pages from web servers such as Apache or Nginx over HTTP; email clients talk to mail servers over SMTP/IMAP.
+For example, browsers such as Chrome request pages from web servers such as Apache or Nginx over [HTTP](/courses/computer-networks/http-and-https#requests-and-responses). Email clients also talk to mail servers over **SMTP** (Simple Mail Transfer Protocol, for sending mail) or **IMAP** (Internet Message Access Protocol, for reading mail).
 
 ### Key properties
 
-- **<Term id="separation-of-concerns">Separation of concerns</Term>:** each tier handles one concern (display, business rules, data).
-- **<Term id="synchronous-communication">Synchronous communication</Term>:** requests flow in a single direction, from the client tier through the web and business-logic tiers to the data tier, and each caller waits for the answer.
-- **Flexible deployment** (which tier runs where is a [deployment view](/courses/advanced-software-engineering/allocation-views#the-deployment-style) question from Lecture 4): there are no restrictions on how a multi-tier application is deployed. All tiers can run on one machine, or, at the other extreme, each tier on its own machine.
+- **<Term id="separation-of-concerns">Separation of concerns</Term>:** each tier handles one job, such as display, business rules, or data.
+- **<Term id="synchronous-communication">Synchronous communication</Term>:** requests travel down from the client tier through the web and business-logic tiers to the data tier, replies return back up the same path, and each caller waits for a reply.
+- **Flexible deployment:** there is no fixed rule for where each tier runs (a [deployment view](/courses/advanced-software-engineering/allocation-views#the-deployment-style) choice from Lecture 4). All tiers can run on one machine, or each tier can run on its own machine.
 
 ### Addressing quality attributes
 
 | Quality | How n-tier client-server handles it |
 | --- | --- |
-| **Availability** | Servers in each tier can be <Term id="replication">replicated</Term>, so one failure doesn't stop the tier. |
-| **Modifiability** | Separation of concerns: change the UI without touching the data tier. |
-| **Performance** | Depends on the speed of the connections between tiers, and on how much data is transferred across them. Every tier boundary adds a network hop. |
-| **Scalability** | Does the tier type matter? Yes: stateless tiers (web, application) scale by adding servers; the data tier is the hard one, because copies of data must stay consistent. |
+| **Availability** | You can <Term id="replication">replicate</Term> servers in a tier so one failure does not stop the tier. |
+| **Modifiability** | Separation of concerns lets you change the UI without touching the data tier. |
+| **Performance** | Performance depends on network speed between tiers and how much data crosses them. Every tier boundary adds a network hop. |
+| **Scalability** | **Stateless** tiers (web and application, which do not store client session state between requests) scale when you add servers. The data tier is harder to scale because copies of data must stay consistent. |
 
-### Pros and cons (from the styles summary)
+### Pros and cons
 
 | Pros | Cons |
 | --- | --- |
@@ -116,12 +114,12 @@ In <Term id="client-server">client-server</Term>, client processes interact with
 | thin clients, easy updates | depends on the network |
 
 <Callout tone="orange" label="The weak spot">
-A single server is a <Term id="single-point-of-failure">single point of failure</Term> and can become a bottleneck. That's why replication is the first availability tactic in this style.
+A single server is a <Term id="single-point-of-failure">single point of failure</Term> and can become a bottleneck. That is why replication is the first availability tactic in this style.
 </Callout>
 
 ## Peer-to-peer
 
-In <Term id="peer-to-peer">peer-to-peer</Term> (P2P), **all processes play similar roles**, cooperating as peers to perform distributed activities or computations, with no distinction between clients and servers. Each peer is both: it asks for resources and serves them.
+In <Term id="peer-to-peer">peer-to-peer</Term> (P2P), all processes have the same role and cooperate as peers, with no separate clients and servers. Each peer both requests resources and serves them to others.
 
 <BoxDiagram
   title="Peer-to-peer"
@@ -142,12 +140,12 @@ In <Term id="peer-to-peer">peer-to-peer</Term> (P2P), **all processes play simil
     { from: "p3", to: "p5", both: true },
     { from: "p3", to: "p4", both: true },
   ]}
-  caption="Each peer runs the same application and shares its own objects. Any peer can talk to any other."
+  caption="Each peer runs the same application and shares its own files or resources. Any peer can talk to any other."
 />
 
-**Examples:** BitTorrent (every downloader also uploads pieces to others) and Bitcoin (nodes share transactions and blocks without a central server).
+Examples include BitTorrent, where every downloader also uploads file pieces to others, and Bitcoin, where nodes share transactions and blocks without a central server.
 
-**A hybrid: P2P with a centralized index server**, as in the original Napster. Peers transfer files directly to each other, but a central server keeps the index of who has what. Searching is easy, but the index server is a single point of failure again.
+A hybrid design pairs P2P transfers with a central index server, as in the original Napster. Peers transfer files directly to each other, while one server tracks who has which file. Searching becomes easy, but that index server is a single point of failure again.
 
 ### Pros and cons
 
@@ -158,7 +156,7 @@ In <Term id="peer-to-peer">peer-to-peer</Term> (P2P), **all processes play simil
 | resources spread across the peers | performance and availability vary with which peers are online |
 
 <Callout tone="orange" label="Common mistake">
-Thinking n tiers need n machines. A tier is a logical layer; the lecture says all tiers can run on one machine or each on its own. Tier count is a design choice; machine count is a deployment choice.
+Do not assume n tiers require n machines. A tier is a logical layer, so all tiers can run on one machine or each tier can run on its own machine. Tier count is a design choice, and machine count is a deployment choice.
 </Callout>
 
 ## Key terms

@@ -16,7 +16,7 @@ $$
 Camera sensors state their total pixel count in **megapixels**, where one megapixel equals one million pixels. A photograph measuring 2048 × 1536 contains $2048 \times 1536 = 3{,}145{,}728$ pixels. Dividing by one million yields $3{,}145{,}728 \div 1{,}000{,}000 \approx 3.1$, so it is marketed as a 3.1 megapixel camera.
 
 <Callout tone="orange" label="Two easy slips">
-Width always comes first in image dimension pairs. Dimensions of 1920 × 1080 mean 1920 columns across and 1080 rows down. Written backwards, it would describe a tall vertical frame. Also, megapixels use ordinary decimal millions (1,000,000), not powers of two ($2^{20} = 1{,}048{,}576$): computer memory capacities use powers of two, whereas pixel counts always use decimal notation.
+Width always comes first in image dimension pairs. Dimensions of 1920 × 1080 mean 1920 columns across and 1080 rows down. Written backwards, it would describe a tall vertical frame. Also, megapixels use ordinary decimal millions (1,000,000), not powers of two ($2^{20} = 1{,}048{,}576$): computer memory capacities use powers of two, while pixel counts always use decimal millions.
 </Callout>
 
 <Callout tone="sky" label="Pixels don't have a fixed size">
@@ -45,7 +45,7 @@ Because array indexing starts at 0, position 1283 is the 1,284th pixel in the gr
 
 ## Why the file must store its dimensions
 
-Once the pixel grid is flattened into a single sequence of numbers, the values themselves do not reveal where each row ends. A list of 144 values could represent a 12 × 12 square, a 16 × 9 rectangle, or a 144 × 1 strip. An image file must therefore begin with a descriptive header block called **metadata** (data about data): at minimum the image width and height, along with the color format and how many bits each pixel uses.
+Once the pixel grid is flattened into a single sequence of numbers, the values themselves do not show where each row ends. A list of 144 values could represent a 12 × 12 square, a 16 × 9 rectangle, or a 144 × 1 strip. An image file must start with a descriptive header block called **metadata** (data about data): at minimum the image width and height, along with the color format and how many bits each pixel uses.
 
 Without the correct width, the reading software loads the right pixel values into the wrong rows. The interactive demo below stores a 144-pixel binary (on-or-off) image of a house. Move the slider to see how changing the assumed row width alters the image:
 

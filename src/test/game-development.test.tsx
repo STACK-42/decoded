@@ -8,7 +8,17 @@ describe("game-development course", () => {
     const course = getCourse("game-development");
     expect(course).toBeTruthy();
     expect(course?.status).toBe("available");
+    expect(course?.rounds).toBe(8);
     expect(flattenLessons(course!).length).toBe(10);
+  });
+
+  it("renders every lesson without errors", async () => {
+    const course = getCourse("game-development")!;
+    for (const lesson of flattenLessons(course)) {
+      const { container, unmount } = await renderLesson(lesson);
+      expect(container.querySelector("h1")?.textContent).toBe(lesson.title);
+      unmount();
+    }
   });
 
   it("renders the opening lesson with its epigraph and GameLoopStepper", async () => {

@@ -8,6 +8,7 @@ export const questions: Question[] = [
     id: "computer-organization/final-quiz/q1",
     quiz: "final-quiz",
     lesson: "inside-the-cpu",
+    section: "inside-the-cpu",
     prompt: "What makes up the CPU?",
     options: [
       { id: "a", text: "The control unit, ALU and registers" },
@@ -16,7 +17,7 @@ export const questions: Question[] = [
       { id: "d", text: "RAM and ROM" },
     ],
     correctOptionId: "a",
-    explanation: "The control unit directs, the ALU calculates and registers hold what's being worked on.",
+    explanation: "The control unit directs, the ALU calculates, and registers hold what is being worked on inside the chip. Main memory, RAM, ROM, disks, and I/O units sit outside the CPU and connect to it over external buses.",
   },
   {
     id: "computer-organization/final-quiz/q2",
@@ -31,7 +32,7 @@ export const questions: Question[] = [
       { id: "d", text: "Programs can't be changed once loaded" },
     ],
     correctOptionId: "b",
-    explanation: "That's what lets the same hardware run any software.",
+    explanation: "Keeping instructions as numbers in the same main memory as data lets one piece of hardware run any software when new numbers are loaded, so programs can be replaced anytime and do not need separate CPUs. Saving files to a hard disk is non-volatile storage, not the stored-program rule.",
   },
   {
     id: "computer-organization/final-quiz/q3",
@@ -46,12 +47,13 @@ export const questions: Question[] = [
       { id: "d", text: "The number of instructions executed" },
     ],
     correctOptionId: "b",
-    explanation: "The instruction running now is in the IR, and results go in the AC.",
+    explanation: "The PC (program counter) holds the memory address of the next instruction. The instruction running now sits in the IR, and calculation results go in the AC; PC does not count total instructions executed.",
   },
   {
     id: "computer-organization/final-quiz/q4",
     quiz: "final-quiz",
     lesson: "machine-cycle",
+    section: "the-machine-cycle",
     prompt: "What's the correct order of the machine cycle?",
     options: [
       { id: "a", text: "Decode, fetch, execute, store" },
@@ -60,7 +62,7 @@ export const questions: Question[] = [
       { id: "d", text: "Execute, store, fetch, decode" },
     ],
     correctOptionId: "c",
-    explanation: "The CPU can't decode what it hasn't fetched, or execute what it hasn't decoded.",
+    explanation: "The CPU must fetch an instruction from memory before it can decode what opcode it is, decode it before executing the operation, and execute before storing the result.",
   },
   {
     id: "computer-organization/final-quiz/q5",
@@ -75,12 +77,13 @@ export const questions: Question[] = [
       { id: "d", text: "1 MB" },
     ],
     correctOptionId: "b",
-    explanation: "2²⁴ = 16,777,216 bytes, which is 16 MB.",
+    explanation: "Each address line doubles the locations you can name, so 24 lines reach $2^{24} = 16{,}777{,}216$ bytes = 16 MiB (commonly written 16 MB). 24 MB confuses line count with megabytes; 1 MB is $2^{20}$ (20 lines) and 4 GB is $2^{32}$ (32 lines).",
   },
   {
     id: "computer-organization/final-quiz/q6",
     quiz: "final-quiz",
     lesson: "buses",
+    section: "buses-the-computers-roads",
     prompt: "Which bus carries values in both directions?",
     options: [
       { id: "a", text: "The address bus" },
@@ -89,7 +92,7 @@ export const questions: Question[] = [
       { id: "d", text: "All of them equally" },
     ],
     correctOptionId: "b",
-    explanation: "The CPU both reads and writes data, while it alone normally puts addresses on the address bus.",
+    explanation: "The CPU reads values from memory and writes values back to memory over the data bus, making it bidirectional. In normal CPU-to-memory transfers, only the CPU drives addresses onto the address bus, and the control bus carries coordination signals like READ and WRITE.",
   },
   {
     id: "computer-organization/final-quiz/q7",
@@ -104,7 +107,7 @@ export const questions: Question[] = [
       { id: "d", text: "DRAM is faster, so it is saved for large memories" },
     ],
     correctOptionId: "a",
-    explanation: "SRAM is also volatile. The choice comes down to speed against cost.",
+    explanation: "SRAM uses around six transistors per bit, making it fast enough for cache without refreshing, while DRAM uses one transistor and one capacitor so gigabytes fit cheaply in main memory. Both SRAM and DRAM are volatile and lose data when power is cut.",
   },
   {
     id: "computer-organization/final-quiz/q8",
@@ -119,7 +122,7 @@ export const questions: Question[] = [
       { id: "d", text: "Parallelism" },
     ],
     correctOptionId: "b",
-    explanation: "It reuses the same loop instructions (temporal) and reads neighbouring elements (spatial).",
+    explanation: "Locality of reference makes cache work: the loop counter and instructions are reused soon (temporal locality), and neighboring array elements sit together in the same cache line (spatial locality). Volatility means losing data at power-off, and random access means equal access time to any address.",
   },
   {
     id: "computer-organization/final-quiz/q9",
@@ -134,7 +137,7 @@ export const questions: Question[] = [
       { id: "d", text: "2,048,000 bytes" },
     ],
     correctOptionId: "b",
-    explanation: "1000 × 4 × 100 × 512 = 204,800,000 bytes.",
+    explanation: "Multiply all four values: $1000 \\times 4 \\times 100 \\times 512 = 204{,}800{,}000$ bytes. 400,000 leaves out the 512 bytes per sector (counting sectors instead of bytes), and 20,480,000 or 2,048,000 drop powers of 10.",
   },
   {
     id: "computer-organization/final-quiz/q10",
@@ -149,7 +152,51 @@ export const questions: Question[] = [
       { id: "d", text: "It stores data magnetically" },
     ],
     correctOptionId: "c",
-    explanation: "405 nm against 780 nm. Smaller pits mean more of them in the same area.",
+    explanation: "Blu-ray uses a 405 nm blue-violet laser instead of a CD's 780 nm infrared laser, focusing a smaller spot so more pits fit on the same 120 mm disc. Spin speed changes data rate, not capacity, and optical discs use laser light, not magnetism.",
+  },
+  {
+    id: "computer-organization/final-quiz/q11",
+    quiz: "final-quiz",
+    lesson: "bits-and-bytes",
+    section: "how-much-is-a-lot",
+    prompt: "At a steady 80 Mbps download speed, how long does it take to download a 50 MB file?",
+    options: [
+      { id: "a", text: "0.625 seconds" },
+      { id: "b", text: "5 seconds" },
+      { id: "c", text: "40 seconds" },
+      { id: "d", text: "1.6 seconds" },
+    ],
+    correctOptionId: "b",
+    explanation: "80 Mbps (megabits per second) equals $80 \\div 8 = 10$ MB/s (megabytes per second). Dividing 50 MB by 10 MB/s gives 5 seconds. 0.625 seconds divides 50 MB by 80 Mbps directly without converting bits to bytes, and 40 seconds multiplies by 8 instead of dividing.",
+  },
+  {
+    id: "computer-organization/final-quiz/q12",
+    quiz: "final-quiz",
+    lesson: "memory-hierarchy",
+    section: "cache-the-desk-next-to-the-cpu",
+    prompt: "An L1 cache takes 1 ns and hits 90% of the time; main RAM takes an extra 100 ns on a miss. What is the average access time?",
+    options: [
+      { id: "a", text: "11.0 ns" },
+      { id: "b", text: "1.0 ns" },
+      { id: "c", text: "50.5 ns" },
+      { id: "d", text: "90.1 ns" },
+    ],
+    correctOptionId: "a",
+    explanation: "90% of lookups finish in 1 ns ($0.90 \\times 1 = 0.9$ ns), and the remaining 10% check L1 then wait 100 ns in RAM ($0.10 \\times 101 = 10.1$ ns), totaling $0.9 + 10.1 = 11.0$ ns. 50.5 ns averages 1 ns and 100 ns evenly (50% hit rate), while 90.1 ns swaps the hit and miss weights.",
+  },
+  {
+    id: "computer-organization/whats-inside/memory-vs-storage",
+    lesson: "whats-inside",
+    section: "the-five-units",
+    prompt: "A laptop has 8 GB of RAM and a 512 GB SSD, and slows down when 40 browser tabs are open. Which resource ran short?",
+    options: [
+      { id: "a", text: "Secondary storage on the SSD" },
+      { id: "b", text: "Main memory (RAM), which holds active running programs" },
+      { id: "c", text: "The ALU inside the CPU" },
+      { id: "d", text: "The output unit" },
+    ],
+    correctOptionId: "b",
+    explanation: "Open tabs and running apps live in main memory (RAM) while powered on, so 8 GB fills up before the 512 GB SSD does. Storage holds saved files, the ALU runs math operations, and the output unit only displays pixels or audio.",
   },
   {
     id: "computer-organization/whats-inside/five-units",
@@ -191,7 +238,7 @@ export const questions: Question[] = [
       { id: "d", text: "The maker counts 1 GB as 10⁹ bytes and the OS as 2³⁰ bytes" },
     ],
     correctOptionId: "d",
-    explanation: "500,000,000,000 bytes ÷ 1,073,741,824 bytes per GB ≈ 465.7. Nothing is missing: the same number of bytes is just counted in two different units.",
+    explanation: "500,000,000,000 bytes ÷ 1,073,741,824 bytes per GiB ≈ 465.7 GiB, which Windows labels 'GB'. Nothing is faulty, hidden in system files, or lost to formatting: the same number of bytes is just counted in a larger binary unit.",
   },
   {
     id: "computer-organization/bits-and-bytes/ascii-g",
@@ -247,7 +294,7 @@ export const questions: Question[] = [
       { id: "d", text: "MAR, the memory address register" },
     ],
     correctOptionId: "d",
-    explanation: "The MAR holds the address the CPU wants to use. The value that comes back from location 200 then arrives in the DR, the data register. Confusing the address with the data is the usual slip.",
+    explanation: "The MAR holds the memory address the CPU wants to use. The value that comes back from location 200 then arrives in the DR (the data register), while IR holds the current instruction and AC holds ALU results. Confusing the address with the data is the usual slip.",
   },
   {
     id: "computer-organization/inside-the-cpu/why-registers",
@@ -289,7 +336,7 @@ export const questions: Question[] = [
       { id: "d", text: "The instruction itself" },
     ],
     correctOptionId: "b",
-    explanation: "The PC moves on during the fetch, before the instruction runs, so while address 1 executes the PC already says 2. That's what makes a jump simple: it only has to overwrite the PC. The instruction itself is in the IR.",
+    explanation: "The PC moves on during the fetch, before the instruction runs, so while address 1 executes the PC already holds 2 (not 1 or 0). That makes a jump simple: it only has to overwrite the PC. The instruction itself sits in the IR.",
   },
   {
     id: "computer-organization/machine-cycle/instruction-or-data",
@@ -303,7 +350,7 @@ export const questions: Question[] = [
       { id: "d", text: "Instructions are always at even addresses" },
     ],
     correctOptionId: "c",
-    explanation: "Memory doesn't know what's what. A value is treated as an instruction only because the PC pointed at it during a fetch. That's the stored-program idea: instructions and data share memory, in the same form.",
+    explanation: "Memory doesn't know what's what: there is no separate instruction memory or special tag bit, and instructions can sit at any address. A value is treated as an instruction only because the PC pointed at it during a fetch, which is the stored-program rule.",
   },
   {
     id: "computer-organization/buses/address-width",
@@ -345,7 +392,7 @@ export const questions: Question[] = [
       { id: "d", text: "Two senders on the same wires would make their signals collide" },
     ],
     correctOptionId: "d",
-    explanation: "A bus is one set of shared wires, so two senders at once would mix their signals into nonsense. Deciding whose turn it is is called arbitration. The data bus is in fact two-way.",
+    explanation: "A bus is one set of shared wires, so two senders at once would mix their signals into nonsense. Deciding whose turn it is to send is called arbitration. The data bus carries values both ways, and it carries both instructions and data.",
   },
   {
     id: "computer-organization/ram-and-rom/words",
@@ -443,7 +490,7 @@ export const questions: Question[] = [
       { id: "d", text: "516 GB" },
     ],
     correctOptionId: "a",
-    explanation: "Multiply all four: 2000 × 8 × 63 × 512 = 516,096,000 bytes, which is 516,096,000 ÷ 1,048,576 ≈ 492 MB. 1,008,000 leaves out the 512 bytes per sector, which counts sectors, not bytes.",
+    explanation: "Multiply all four: 2000 × 8 × 63 × 512 = 516,096,000 bytes, which is 516,096,000 ÷ 1,048,576 ≈ 492 MB. 1,008,000 leaves out the 512 bytes per sector (counting sectors, not bytes), 8,064,000 multiplies by 8 instead of 512, and 516 GB is a thousand times too large.",
   },
   {
     id: "computer-organization/hard-disks/rpm",
@@ -508,11 +555,11 @@ export const questions: Question[] = [
     prompt: "A CD is read at a steady rate along its one spiral track. How must its spinning speed change?",
     options: [
       { id: "a", text: "It stays the same throughout" },
-      { id: "b", text: "It spins faster near the centre and slower near the edge" },
+      { id: "b", text: "It spins faster near the center and slower near the edge" },
       { id: "c", text: "It spins faster near the edge" },
       { id: "d", text: "It stops between tracks" },
     ],
     correctOptionId: "b",
-    explanation: "One turn near the centre covers less track than one turn near the edge, so to read at a steady rate the disc spins faster near the centre. That's constant linear velocity. A CD has one spiral, so there are no separate tracks to stop between.",
+    explanation: "One turn near the center covers less track than one turn near the edge, so to read at a steady rate the disc spins faster near the center. That's constant linear velocity. A CD has one spiral, so there are no separate tracks to stop between.",
   },
 ];

@@ -29,8 +29,6 @@ FileNotFoundError: [Errno 2] No such file or directory: 'data/scores.csv'
 2. **Find your own file and line number.** Reading up from the bottom, ignore built-in library files like `/usr/lib/python3.12/pathlib.py` at first and stop at your own code: `File "report.py", line 4` points directly to the line in your script (`Path("data/scores.csv").read_text()`) that asked for the file.
 3. **Check what the program expected.** The script looked for `data/scores.csv` relative to your [current working directory](/courses/computer-literacy/language-layer#the-file-system). From there you have three checks: does the `data` directory exist here, is the filename spelled the exact same way, and did you run the command from the directory that holds `data`?
 
-Each time you read an error as a clue, the next failure gets easier to diagnose.
-
 <Callout tone="orange" label="Usual mistake: closing the message or skipping the summary">
 Closing an error popup without reading it, or searching "my code crashed" instead of the error text, throws away the exact clue the machine gave you. Even when a traceback is twenty lines long, start by reading the error summary line and the first file path that belongs to you.
 </Callout>
@@ -45,7 +43,7 @@ Many everyday computer problems happen when people mix up three boundaries:
 
 Walk through a situation where mixing these up causes panic: you edit a document in a desktop app on a train with no internet connection, press `Ctrl+S`, see "Saved," and close your laptop. When you open your desktop computer at home, the new paragraphs are gone. Nothing was deleted. Your edits were **saved** locally on the laptop's disk, while the **sync** step waited for an internet connection.
 
-Once you see those boundaries, you stop feeling lost when something behaves strangely, because you know where your data lives. The program managing files, memory, permissions, and running apps on your device is the [operating system](/courses/operating-systems/what-an-os-does#what-is-an-operating-system), which has its own course.
+Once you see those boundaries, you stop feeling lost when something behaves strangely, because you know where your data lives. The [operating system](/courses/operating-systems/what-an-os-does#what-is-an-operating-system) manages files, memory, permissions, and running apps on your device.
 
 <Callout tone="orange" label="Usual mistake: treating saved and synced as the same thing">
 Assuming that pressing Save puts your file everywhere leads to missing work and duplicate "conflicted copy" files when you switch devices offline, because editing on two devices before syncing leaves two different versions that the sync tool refuses to overwrite.
@@ -106,4 +104,4 @@ Which line tells you what failed, which file and line in your code threw the err
 Across these three lessons you built one working loop: touch typing and shortcuts keep your hands out of your way (**physical layer**), exact search queries, paths, terminal commands, regex patterns, and structured prompts tell software what you want (**language layer**), and tracebacks, local-versus-cloud boundaries, and shared UI patterns let you diagnose failures and pick up new tools quickly (**systems layer**).
 </Callout>
 
-To turn these digital workflows into reliable long-term study and exam habits, continue to [The Exam Mind](/courses/the-exam-mind/the-problem-with-how-you-study), which applies cognitive science to memory consolidation, retrieval practice, and exam pressure.
+Next, [The Exam Mind](/courses/the-exam-mind/the-problem-with-how-you-study) applies [retrieval practice](/courses/the-exam-mind/the-problem-with-how-you-study#how-memory-actually-works) and spaced study blocks to exam preparation.

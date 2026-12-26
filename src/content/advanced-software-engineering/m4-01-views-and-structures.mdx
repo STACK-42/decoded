@@ -3,30 +3,32 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # Views and Structures
 
-A real system is too rich to show in one picture. Lecture 4 is about how architects describe it with several pictures instead, each called a **view**.
+A real system has too many details to show in one picture. Lecture 4 is about how architects describe it with several pictures instead, each called a **view**.
 
 ## One architecture, many views
 
-The lecture opens with an equation drawn as books:
+The lecture opens with this equation:
 
 > **Documentation of an architecture = the relevant views + documentation that applies beyond any one view.**
 
-Which views are "relevant"? It depends on what you and the other stakeholders care about most:
+The second half, **documentation that applies beyond any one view**, covers material the whole team needs across all diagrams. That includes a system overview, a shared glossary of terms, mappings between elements in different views, and the reasoning behind design decisions (such as [ADRs](/courses/advanced-software-engineering/the-architects-role#the-laws-of-software-architecture)).
 
-- **different views expose different <Term id="quality-attribute">quality attributes</Term> to different degrees.** A deployment view (which software runs on which machine) tells you a lot about performance and availability, and almost nothing about how easy the code is to change;
-- **different views support different goals,** and highlight different elements and relations.
+Which views are "relevant"? That depends on what you and the other stakeholders care about most:
 
-**Can a single view represent an architecture?** No. Recall the definition from [Lecture 2](/courses/advanced-software-engineering/complexity-architecture-and-design#what-is-software-architecture): architecture is the *set of structures* needed to reason about the system. "Set" is plural on purpose.
+- Different views expose different <Term id="quality-attribute">quality attributes</Term> to different degrees. A deployment view (which software runs on which machine) tells you a lot about performance and availability, and almost nothing about how easy the code is to change.
+- Different views support different goals, and show different elements and relations.
+
+One view cannot represent an architecture on its own. Recall the definition from [Lecture 2](/courses/advanced-software-engineering/complexity-architecture-and-design#what-is-software-architecture): architecture is the *set of structures* needed to reason about the system, so there is more than one.
 
 ## Structures versus views
 
-- A **<Term id="structure">structure</Term>** is the set of elements itself, as it exists in the system (the code, the running processes, the hardware).
+- A **<Term id="structure">structure</Term>** is the set of elements itself, as it exists in the system (the code, the running [processes](/courses/operating-systems/processes#the-process-concept), the hardware).
 - A **<Term id="view">view</Term>** is a *representation* of a coherent set of architectural elements: it shows a set of elements and the relations among them.
 
-So **a view is a representation of one or more structures.** A structure is the territory; a view is a map of it.
+So **a view is a representation of one or more structures.** A structure is what exists in the system, and a view is a map of it.
 
 <Callout tone="orange" label="Same word, different meaning">
-Lecture 2 used "structure" for one of software's two values: [structure vs behavior](/courses/advanced-software-engineering/the-economics-of-architecture#two-values-behavior-and-structure), meaning how easy the system is to change. Here a structure is a concrete set of elements in the system (the modules, or the running processes). Both are about architecture, but they answer different questions.
+Lecture 2 used "structure" for one of software's two values: [structure vs behavior](/courses/advanced-software-engineering/the-economics-of-architecture#two-values-behavior-and-structure), meaning how easy the system is to change. Here, a structure is a concrete set of elements in the system, such as the modules or the running processes. Both uses are about architecture, but they refer to different things.
 </Callout>
 
 The lecture illustrates "one system, many views" with the cover of *Gödel, Escher, Bach*: one carved block casts the shadow "G" from one side, "E" from another and "B" from a third. Each shadow holds *some* of the information; only the block holds *all* of it.
@@ -39,23 +41,23 @@ Architectural structures fall into three groups, matching three broad kinds of d
 | --- | --- | --- |
 | **Module structures** | units of implementation (packages, classes, files) | How is the code divided up, and who uses what? |
 | **Component-and-connector (C&C) structures** | runtime units (processes, servers, data stores) and their interactions | How does the system behave while it runs? |
-| **Allocation structures** | software elements mapped to non-software things (hardware, files, teams) | Where does the software run, live and get built? |
+| **Allocation structures** | software elements mapped to non-software things (hardware, files, teams) | Where does the software run, where is it stored, and who builds it? |
 
-A building is a good comparison. Its architect doesn't hand over one drawing. The electrician gets the wiring plan, the plumber gets the pipe plan, the buyer gets the floor plan. Same building, different maps, because each person asks a different question. Software works the same way. Here are questions people actually ask about a food-delivery app, and the kind of view that answers each one:
+A building is a good comparison. Its architect does not hand over one drawing. The electrician gets the wiring plan, the plumber gets the pipe plan, and the buyer gets the floor plan. All three plans show the same building, because each person asks a different question. Software works the same way. Here are questions people ask about a food-delivery app, and the kind of view that answers each one:
 
 | Who asks | The question | View that answers it |
 | --- | --- | --- |
-| a new developer | "If I change how discounts work, which packages might break?" | module (uses) |
-| a tech lead | "Can the payments code be built and tested without the map code?" | module (decomposition) |
+| a new developer | "If I change how discounts work, which packages might break?" | module (uses: which module depends on which) |
+| a tech lead | "Can the payments code be built and tested without the map code?" | module (decomposition: how code splits into sub-modules) |
 | a performance engineer | "What happens at runtime when a customer taps Pay?" | C&C |
-| an operations engineer | "If the server running the order service dies, what else goes down?" | allocation (deployment) |
-| a manager | "Which team owns the restaurant dashboard?" | allocation (work assignment) |
+| an operations engineer | "If the server running the order service dies, what else goes down?" | allocation (deployment: which software runs on which hardware) |
+| a manager | "Which team owns the restaurant dashboard?" | allocation (work assignment: which team owns which module) |
 
 No single diagram could answer all five without becoming unreadable. Each view leaves out what its reader doesn't need.
 
 The next three lessons take one kind each: [module views](/courses/advanced-software-engineering/module-views), [C&C views](/courses/advanced-software-engineering/component-and-connector-views) and [allocation views](/courses/advanced-software-engineering/allocation-views).
 
-Here is one small system, a vehicle climate-control system from the lecture, seen three ways:
+Consider one small system, a vehicle climate-control system from the lecture, seen three ways. These preview sketches use informal labels (`checks`, `updates`, and plain arrows) to introduce the three worlds. In **UML (Unified Modeling Language)**, solid lines with a hollow triangle show generalization (`is-a`), while dashed lines with a hollow triangle show realization (`implements`). [Module views](/courses/advanced-software-engineering/module-views) and [C&C views](/courses/advanced-software-engineering/component-and-connector-views) cover the strict UML rules, including why those plain C&C arrows need replacing. (Note: the allocation tab places `Controller` and `Sensor` on the engine/climate ECU and `GUI` on the **Head unit**, the car's dashboard infotainment computer.)
 
 <DiagramTabs
   title="One climate-control system, three views"
@@ -126,15 +128,15 @@ Here is one small system, a vehicle climate-control system from the lecture, see
 
 ## Module versus component
 
-This distinction trips people up, so the lecture asks a series of questions:
+People often confuse modules and components, so the lecture asks a series of questions to separate them:
 
 - **Static or dynamic?** A <Term id="module">module</Term> is static: it exists in the code. A <Term id="component">component</Term> is dynamic: it exists while the system runs.
-- **Unit of implementation or runtime entity?** Module = unit of implementation. Component = runtime entity.
-- **Where do source code, XML files, config files and parser grammar files fit?** They are implementation artifacts, so they belong to the module world.
-- **An executable binary?** It sits in between: it is produced from modules, and when it runs it becomes one or more components. Allocation views (the install style) describe exactly this mapping.
-- **"Every module becomes exactly one component at runtime, so who cares?"** **No.** The mapping isn't one-to-one:
-  - **one module can become many components.** One `Server` module can run as many server processes at once;
-  - **many modules can become one component.** A dozen packages compile into a single running client.
+- **Unit of implementation or runtime entity?** A module is a unit of implementation, and a component is a runtime entity.
+- **Where do source code, XML files, config files and parser [grammar](/courses/theory-of-computation/context-free-grammars#context-free-grammars) files fit?** During development, they are static implementation artifacts in the codebase, so they belong to the module world. (Once packaged for release, the install view maps packaged runtime artifacts and production config files onto production directories.)
+- **An executable binary?** It sits between the two: the build creates it from modules, and when it runs it becomes one or more components. Allocation views (specifically the **install style**, which maps runtime software to production files and folders) describe this mapping.
+- **Does every module become one component at runtime?** No. The mapping is not [one-to-one](/courses/discrete-mathematics/functions#three-properties):
+  - One module can become many components. For example, one `Server` module can run as many server processes at once.
+  - Many modules can become one component. For example, a dozen packages can compile into a single running client.
 
 <BoxDiagram
   title="Decomposition view vs client-server view of the same system"
@@ -164,15 +166,15 @@ This distinction trips people up, so the lecture asks a series of questions:
     { from: "c7", to: "s1", both: true },
     { from: "c8", to: "s1", both: true },
   ]}
-  caption="Left: two modules, Client and Server. Right: at runtime the one Client module runs as many client components (C1…C8, up to C10 in the lecture's figure), all talking to server S1 by request-reply."
+  caption="Left: two modules, Client and Server. Right: at runtime the one Client module runs as eight client components (C1 through C8, though real systems can run any number of copies), all talking to server S1 by request-reply (each client sends a request and waits for a reply)."
 />
 
 <Callout tone="violet" label="Who cares?">
-You do, as soon as you ask about performance or availability. Those depend on how many components run and where, which the module view doesn't show. Modifiability depends on how the code is divided, which the C&C view doesn't show. That's why you need both.
+Performance and availability depend on how many components run and where they run, which the module view does not show. Modifiability depends on how the code is divided, which the C&C view does not show. You need both views to answer both kinds of questions.
 </Callout>
 
 <Callout tone="orange" label="Common mistake">
-Treating one diagram as "the architecture," or treating module and component as synonyms. A module is code you build; a component is something that runs. One Client module can run as ten client components.
+Treating one diagram as "the architecture," or treating module and component as synonyms. A module is code you build; a component is something that runs. One Client module can run as multiple client components at runtime.
 </Callout>
 
 ## Key terms

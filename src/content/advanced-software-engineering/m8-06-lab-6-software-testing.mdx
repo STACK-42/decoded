@@ -3,13 +3,13 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # Lab 6: Software Testing
 
-CampusCart is a small shop that sells notebooks to students. One notebook costs 50 EGP, and an order of 100 EGP or more gets 10% off. A student buys two notebooks, so the subtotal is exactly 100 EGP, and the receipt says **100 EGP**. It should say 90.
+CampusCart is a small shop that sells notebooks to students. One notebook costs 50 EGP (Egyptian pounds), and an order of 100 EGP or more gets 10% off. A student buys two notebooks, so the subtotal is exactly 100 EGP, and the receipt says **100 EGP**. It should say 90.
 
-Nobody typed a wrong number. One character in the code was wrong, and no test noticed. This lab follows that one bug from start to finish: how to write the rule down, which values to test, how to write the test, how to read a red result, and how to check tests that an AI wrote for you.
+Nobody typed a wrong number. One character in the code was wrong, and no test noticed. This lab tracks that one bug from start to finish: you will write the rule down, pick test values, write the test, read a failing result, and check tests written by an AI.
 
 ## Step 1: write the rule down first
 
-A test compares what the code **does** with what it **should** do. Before you can test anything, "what it should do" must be written down in a form nobody can argue with. CampusCart keeps its rules in a file called `SPEC.md`, one numbered rule per line:
+A test compares what the code **does** with what it **should** do. Before you can test anything, you must write down what the code should do in a form nobody can argue with. CampusCart keeps its rules in a file called `SPEC.md`, one numbered rule per line:
 
 | ID | Rule |
 | --- | --- |
@@ -17,8 +17,8 @@ A test compares what the code **does** with what it **should** do. Before you ca
 | CC-02 | A subtotal of 100.00 EGP or more gets 10% off. Below 100, no discount. |
 | CC-03 | A quantity of 0 or less is refused. No receipt is saved. |
 | CC-04 | A successful checkout saves exactly one receipt. |
-| CC-05 | The command `CartCli 2` prints the quantity and the total. |
-| CC-06 | There is no maximum quantity. 6 is allowed (270.00 EGP). |
+| CC-05 | The command `CartCli 2` (running the shop's command-line program with quantity `2`) prints the quantity and the total. |
+| CC-06 | There is no maximum quantity. 6 is allowed (`6 * 50 * 0.90 = 270.00` EGP). |
 
 The IDs matter. Every test names the rule it checks, so when a test fails you know which rule is at stake. The source of the expected answer has a name: the <Term id="test-oracle">test oracle</Term>. For CampusCart, the oracle is `SPEC.md`, never the code.
 
@@ -32,7 +32,7 @@ Quantity can be any whole number. You can't test them all, so you pick a few tha
 
 ### Equivalence partitioning
 
-<Term id="equivalence-partitioning">Equivalence partitioning</Term> splits all possible inputs into groups that the rules treat the same way. If the code handles one value in a group correctly, it almost certainly handles the rest of that group too, so one value per group is enough.
+<Term id="equivalence-partitioning">Equivalence partitioning</Term> splits all possible inputs into [groups](/courses/discrete-mathematics/relations#equivalence-relations) that the rules treat the same way. If the code handles one value in a group correctly, it almost certainly handles the rest of that group too, so one value per group is enough.
 
 <BoxDiagram
   title="Three groups of quantities"
@@ -56,7 +56,7 @@ Bugs gather at the edges between groups, because that's where a programmer choos
 | invalid / no discount | CC-03 (0 or less refused) | 0 | 1 |
 | no discount / discount | CC-02 (100 EGP = 2 notebooks) | 2 | 1 |
 
-Combine the two steps and you get the smallest set that covers every group and every edge: **0, 1, 2**. Then check whether any other rule still has no test. CC-06 ("no maximum") does, so add **6**. Four tests in total:
+Combining both techniques gives the smallest set covering every group and every edge: **0, 1, 2**. `CC-03` refuses `<= 0`, so `0` is the highest invalid integer and `1` is the lowest valid one (`-1` falls in the same invalid group as `0`, though testing `-1` too is cheap). For `CC-02`, `2` notebooks reach 100.00 EGP (`2 * 50 * 0.90 = 90.00`) while `1` notebook stays below (`50.00`). Finally, check whether any rule still has no test: `CC-06` ("no maximum") does, so add **6** (`6 * 50 * 0.90 = 270.00`). Four tests in total:
 
 | Quantity | Expected | Rule |
 | --- | --- | --- |
@@ -69,20 +69,25 @@ Ten random values like 3, 7, 15 and 40 would all land inside the discount group 
 
 ## Step 3: the one-character bug
 
-Here is the code that shipped:
+The code that shipped:
 
 ```java
-// SPEC CC-02: discount from 100.00 EGP
-double total(int quantity) {
-    double subtotal = quantity * 50.00;
-    if (subtotal > 100.00) {          // bug: should be >=
-        subtotal = subtotal * 0.90;
+// SPEC CC-02 and CC-03: refuse <= 0, discount from 100.00 EGP
+public class PricePolicy {
+    double total(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be positive");
+        }
+        double subtotal = quantity * 50.00;
+        if (subtotal > 100.00) {      // bug: should be >=
+            subtotal = subtotal * 0.90;
+        }
+        return subtotal;
     }
-    return subtotal;
 }
 ```
 
-With two notebooks, `subtotal` is exactly 100.00. `100.00 > 100.00` is false, so no discount. Three notebooks (150) still get the discount, which is why casual testing missed it. Only the boundary value 2 exposes it.
+The `quantity <= 0` guard at the top implements `CC-03` so invalid quantities are refused before any subtotal is calculated. With two notebooks, `subtotal` is exactly 100.00. `100.00 > 100.00` is false, so there is no discount. Three notebooks (150) still get the discount, which is why casual testing missed it. Only the boundary value 2 exposes it.
 
 ### Black box and white box
 
@@ -90,7 +95,13 @@ You found the test values above without reading a line of code. That's <Term id=
 
 ## Step 4: write the test (Arrange, Act, Assert)
 
-A good unit test has three short parts, called AAA:
+A good unit test has three short parts, called **AAA**:
+
+1. **Arrange:** create the objects and input values the test needs.
+2. **Act:** call the single method or behaviour you are testing.
+3. **Assert:** compare the actual output against the expected value from the SPEC.
+
+In JUnit, `@Test` marks the method as a test case. `assertEquals(expected, actual, tolerance)` takes the expected value first, the actual return value second, and the allowed [rounding](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) tolerance (`0.001`) third, because binary floating-point numbers cannot represent every decimal fraction exactly:
 
 ```java
 @Test
@@ -106,7 +117,7 @@ void twoNotebooksGetTheDiscount() {      // CC-02
 }
 ```
 
-The `0.001` is the allowed rounding difference for decimal numbers. In Python with pytest the same assertion is `assert policy.total(2) == pytest.approx(90.00)`.
+In Python with pytest the same assertion is `assert policy.total(2) == pytest.approx(90.00)`. To test the negative rule `CC-03`, assert that calling `policy.total(-1)` raises the expected exception (`assertThrows(IllegalArgumentException.class, () -> policy.total(-1))` in JUnit).
 
 Run it against the buggy code:
 
@@ -114,7 +125,7 @@ Run it against the buggy code:
 RED   expected: <90.0> but was: <100.0>
 ```
 
-The test says 90. CC-02 says 90. Test and rule agree, so the **code** is wrong. Change `>` to `>=`, run again, and the same unchanged test turns green. Keep the test forever: if anyone brings the bug back, it fails again. A test kept for that reason is a regression test.
+The test says 90. CC-02 says 90. Test and rule agree, so the **code** is wrong. Change `>` to `>=`, run again, and the same unchanged test turns green. Keep the test forever: if anyone brings the bug back later, it fails again. A test kept to guard against old bugs returning is a **regression test**.
 
 ## Unit, integration and system tests
 
@@ -153,7 +164,7 @@ void checkoutReturnsAndSavesTheReceipt() {     // CC-02, CC-04
 }
 ```
 
-The integration test asserts **both** effects. A checkout that prices correctly but forgets to save would pass a unit test and fail here.
+The integration test asserts **both** effects. Here `InMemoryReceiptStore` is a lightweight in-memory fake (stored in [RAM](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip) instead of a real database) so the test checks how `Checkout`, `PricePolicy` and the store work together in milliseconds. A checkout that prices correctly but forgets to save would pass a unit test and fail here.
 
 ### How many of each? The test pyramid
 
@@ -203,7 +214,7 @@ These three are often mixed up. They answer different questions, so you can use 
   caption="Never write code without a failing test that asks for it."
 />
 
-<Term id="bdd">Behavior-driven development (BDD)</Term> writes each rule as an example in plain sentences, so the owner can check it before anyone codes:
+<Term id="bdd">Behavior-driven development (BDD)</Term> writes each rule as an example in plain sentences so the owner can check it before anyone codes. It uses **Gherkin** syntax (**Given** the starting state, **When** the action, **Then** the expected outcome):
 
 ```gherkin
 # CC-02: discount starts at 100
@@ -213,10 +224,10 @@ Scenario: two notebooks get the discount
   Then the total is 90.00 EGP
 ```
 
-And [CI](/courses/advanced-software-engineering/lab-4-ci-cd) runs all of it on every push, so the `>` bug turns the build red minutes after it's written instead of weeks later at a customer's till.
+And [CI](/courses/advanced-software-engineering/lab-4-ci-cd) runs all of it on every push, so the `>` bug turns the build red minutes after it's written instead of weeks later when a customer pays.
 
 <Callout tone="orange" label="Common mistake">
-Treating coverage as proof. A test can run every line of `total()` and still check nothing. `assertTrue(policy.total(2) > 0)` is green for 90 **and** for 100, so it can never fail, yet the coverage report says 100%. Coverage answers "which lines ran?", not "would the test notice a wrong answer?". Always assert the exact value from the SPEC.
+Treating **code coverage** (the percentage of lines or branches executed while tests run) as proof. A test can run every line of `total()` and still check nothing. `assertTrue(policy.total(2) > 0)` is green for 90 **and** for 100, so it can never fail, yet the coverage report says 100%. Coverage answers "which lines ran?", not "would the test notice a wrong answer?". Always assert the exact value from the SPEC.
 </Callout>
 
 ## Testing with AI
@@ -336,7 +347,18 @@ The lab builds all of this with a chain of prompts, each using the [five-part pr
   caption="Approve means open the file, check it, fix it. Only then run the next prompt."
 />
 
-Why files? From then on every prompt reads only approved files, never your memory of the chat. When the SPEC prompt is told "use only R1 to R6, no new rule, limit or number", there's nowhere for an invented maximum of 5 to sneak in, and if one does, you catch it at the approval step instead of in a red test three steps later.
+In this eight-step chain (`P0` to `P7`), each prompt produces one file:
+
+- `P0`: initial unstructured requirements (six rules)
+- `P1`: numbered `SPEC.md` rules (`CC-01` to `CC-06`)
+- `P2`: equivalence groups and boundary values
+- `P3`: concrete test cases
+- `P4`: executable test code
+- `P5`: `PricePolicy` implemented under TDD
+- `P6`: triage of any red tests against the SPEC
+- `P7`: final review
+
+Using files forces every prompt to read only approved files, never your memory of the chat. When the SPEC prompt says "use only the six requirements from `P0`, no new rule, limit or number", an invented maximum of 5 has nowhere to enter. If one does appear, you catch it at the approval step instead of in a red test three steps later.
 
 ## Quick check
 
@@ -355,7 +377,7 @@ Why files? From then on every prompt reads only approved files, never your memor
         { id: "d", text: "12 only" },
       ],
       correctOptionId: "b",
-      explanation: "The edge is between 11 (free) and 12 (pays). One value on each side covers both groups and the boundary.",
+      explanation: "The edge is between 11 (free) and 12 (pays), so 11 and 12 test both groups and the boundary. 5 and 30 test both groups but miss the boundary where > vs >= bugs hide; 0, 6, 11, 12, 13, 50 repeats the same groups unnecessarily; and 12 only never checks the free group.",
     },
     {
       id: "t2",
@@ -367,7 +389,7 @@ Why files? From then on every prompt reads only approved files, never your memor
         { id: "d", text: "Ask the AI which is right" },
       ],
       correctOptionId: "b",
-      explanation: "The expected value has no rule behind it and contradicts CC-06, so the test is wrong. The code stays as it is.",
+      explanation: "The expected value contradicts CC-06, so the test is wrong and you fix or delete it. Changing the code adds a real bug; skipping hides a broken test; asking the same AI isn't verification when you already have the SPEC.",
     },
     {
       id: "t3",
@@ -379,16 +401,16 @@ Why files? From then on every prompt reads only approved files, never your memor
         { id: "d", text: "Coverage is too high" },
       ],
       correctOptionId: "b",
-      explanation: "A surviving mutant means no test checks the value where > and >= differ. Add a test at the boundary.",
+      explanation: "A surviving mutant (all tests stay green, so it was not killed) means no test checks the exact value where >= and > differ. That points to a gap in the tests, not proof the code is right or that coverage is too high.",
     },
   ]}
 />
 
 ## Your turn
 
-<ModelAnswer title="Task: test a library late fee">
+**Task: test a library late fee.** **The rule (LIB-01):** a book returned up to 14 days after borrowing has no fee. From day 15, the fee is 2 EGP per late day. **LIB-02:** a negative number of days is refused. Choose the test values, give the expected result for each, and write one AAA test in JUnit for the boundary.
 
-**The rule (LIB-01):** a book returned up to 14 days after borrowing has no fee. From day 15, the fee is 2 EGP per late day. **LIB-02:** a negative number of days is refused. Choose the test values, give the expected result for each, and write one AAA test in JUnit for the boundary.
+<ModelAnswer>
 
 **Groups:** invalid (negative), no fee (0 to 14), fee (15 and up).
 
@@ -397,7 +419,7 @@ Why files? From then on every prompt reads only approved files, never your memor
 | Days | Expected | Why |
 | --- | --- | --- |
 | -1 | refused | across the invalid edge (LIB-02) |
-| 0 | 0 EGP | on the invalid edge |
+| 0 | 0 EGP | on the valid edge (unlike CampusCart, 0 is allowed here) |
 | 14 | 0 EGP | last day with no fee (LIB-01) |
 | 15 | 2 EGP | first late day (LIB-01) |
 

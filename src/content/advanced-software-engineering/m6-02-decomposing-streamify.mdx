@@ -3,11 +3,11 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # Streamify, Stage 2: Decomposing the System
 
-With the requirements from [Stage 1](/courses/advanced-software-engineering/requirements-and-quality-scenarios), the next question is how to cut Streamify into parts. Stage 2 answers it, and insists on one rule: **a decomposition only makes sense in light of its criteria.** You must be able to say *why* each box is separate.
+With the requirements from [Stage 1](/courses/advanced-software-engineering/requirements-and-quality-scenarios) ready, the next step is splitting Streamify into parts. Stage 2 follows one rule: **every split needs a clear reason.** You must be able to explain why each box is separate.
 
 ## System context (C4 level 1)
 
-The <Term id="c4-model">C4 model</Term> draws a system at four zoom levels: **C**ontext, **C**ontainers, **C**omponents and **C**ode. Level 1, the context, shows the whole platform as one box and only *who* it talks to, not how it works inside.
+The <Term id="c4-model">C4 model</Term> draws a system at four zoom levels: **C**ontext, **C**ontainers, **C**omponents and **C**ode. Level 1, the context diagram, treats the whole platform as one box and shows the external people and systems it talks to.
 
 <BoxDiagram
   title="Streamify system context"
@@ -35,19 +35,19 @@ The <Term id="c4-model">C4 model</Term> draws a system at four zoom levels: **C*
 
 ## Decomposition criteria
 
-The lecture uses five criteria. Each one is a question you ask about a possible split:
+Five criteria guide how to split a system into subsystems (`S1` to `S12`, listed in full in the next section). For example, `S3` handles identity, `S6` handles playlists, `S7` delivers audio, and `S10` runs the data platform. Each criterion is a question you ask about a boundary:
 
 | # | Criterion | Question it answers | Streamify example |
 | --- | --- | --- | --- |
-| 1 | Business capability / <Term id="bounded-context">bounded context</Term> (Domain-Driven Design) | Which part of the domain does this own, with its data? | S6 Playlists owns playlists; S3 Identity owns accounts |
-| 2 | <Term id="information-hiding">Information hiding</Term> (Parnas, 1972) | Which design decisions are likely to change? | codecs, recommendation algorithms and the DRM vendor sit behind stable interfaces |
-| 3 | Different quality profiles | Do these parts need very different qualities? | latency-critical S7 Audio Delivery vs throughput-oriented S10 Data Platform |
+| 1 | Business capability / <Term id="bounded-context">bounded context</Term> (**Domain-Driven Design**, modeling software around distinct business domains) | Which part of the domain does this own, with its data? | S6 Playlists owns playlists; S3 Identity owns accounts |
+| 2 | <Term id="information-hiding">Information hiding</Term> (Parnas, 1972) | Which design decisions are likely to change? | **codecs** (audio encoders/decoders), recommendation algorithms and the DRM vendor sit behind stable interfaces |
+| 3 | Different quality profiles | Do these parts need very different qualities? | low-latency S7 Audio Delivery vs high-throughput S10 Data Platform |
 | 4 | Rate of change and team ownership (<Term id="conways-law">Conway's Law</Term>) | Who changes it, and how often? | Spotify's teams ("squads") own services end to end (QA6) |
-| 5 | <Term id="data-gravity">Data gravity</Term> | Where does the data live? | big batch jobs run where the data lake is |
+| 5 | <Term id="data-gravity">Data gravity</Term> | Where does the data live? | big batch jobs run where the **data lake** (central store of raw and processed datasets) is |
 
-**Good decomposition:** every box can be explained by at least one criterion. **Bad decomposition:** boxes split by technology layer ("the DB box", "the Java box") with no criterion behind them. That isn't a decomposition argument.
+In a good decomposition, at least one criterion justifies each box. Splitting by technology layer ("the DB box", "the Java box") fails this test because no criterion explains those boundaries.
 
-Here is the difference on a small slice of Streamify: accounts, playlists and search.
+Compare both approaches on a small slice of Streamify: accounts, playlists and search.
 
 <DiagramTabs
   title="Splitting the same slice two ways"
@@ -80,7 +80,7 @@ Here is the difference on a small slice of Streamify: accounts, playlists and se
   ]}
 />
 
-Criterion 2 is the module-level version of Lecture 3's advice to [encapsulate what varies](/courses/advanced-software-engineering/design-principles-and-srp).
+Criterion 2 is the module-level version of Lecture 3's advice to [encapsulate what varies](/courses/advanced-software-engineering/design-principles-and-srp). In practice, capability ownership splits across client and server: `S1` hosts the unified client app shell and playback UI, while each backend capability subsystem (`S3` Identity, `S5` Search, `S6` Playlists) owns its backend logic, data store, and feature APIs or screen definitions.
 
 ## The twelve subsystems
 
@@ -88,10 +88,10 @@ Criterion 2 is the module-level version of Lecture 3's advice to [encapsulate wh
 
 | # | Subsystem | Responsibility | Main qualities | FRs |
 | --- | --- | --- | --- | --- |
-| S1 | Client applications | UI, local playback engine, cache, offline storage, DRM decryption | performance, usability | FR2–FR5, FR10 |
-| S2 | Edge / API gateway | authentication, routing, rate limiting, protocol translation | security, availability | all |
-| S3 | Identity and subscription | accounts, auth tokens, plans, payments | security, reliability | FR1 |
-| S4 | Catalog and metadata | tracks, albums, artists, licensing and geo rules | availability, read performance | FR2, FR7 |
+| S1 | Client applications | UI, local playback engine, cache, offline storage, DRM decryption | performance, usability | FR2-FR5, FR10 |
+| S2 | Edge / API gateway | authentication, routing, **rate limiting** (capping requests per client to stop overload), **protocol translation** (converting external HTTP calls into internal gRPC calls) | security, availability | all |
+| S3 | Identity and subscription | accounts, auth tokens, plans, payments | security, reliability | FR1 (supports FR3 auth) |
+| S4 | Catalog and metadata | tracks, albums, artists, licensing and geo rules | availability, read performance | FR2, FR7 (supports FR3, FR6) |
 | S5 | Search | full-text and fuzzy search, autocompletion | latency | FR2 |
 | S6 | Playlist and library | user collections, playlists, follows | consistency, availability | FR4 |
 
@@ -100,18 +100,18 @@ Criterion 2 is the module-level version of Lecture 3's advice to [encapsulate wh
 | # | Subsystem | Responsibility | Main qualities | FRs |
 | --- | --- | --- | --- | --- |
 | S7 | Audio delivery | serving encrypted audio chunks, key service, CDN / P2P | latency, scalability, cost | FR3, FR5 |
-| S8 | Content ingestion | receiving, validating, transcoding, normalising, publishing audio | throughput, correctness | FR7 |
-| S9 | Event delivery | collecting client and backend events reliably | reliability, scalability | FR8 |
-| S10 | Data platform and recommendations | batch and stream processing, ML features, personal playlists | throughput, modifiability | FR6, FR8 |
-| S11 | Ads | ad selection, insertion, impression reporting | latency, accuracy | FR9 |
+| S8 | Content ingestion | receiving, validating, **transcoding** (converting audio formats/bitrates), **normalising** (evening out loudness), publishing audio | throughput, correctness | FR7 |
+| S9 | Event delivery | collecting client and backend events reliably | reliability, scalability | FR8 (supports FR3, FR6) |
+| S10 | Data platform and recommendations | batch and **stream processing** (continuous event computation, distinct from audio streaming), **ML features** (model input signals), personal playlists | throughput, modifiability | FR6, FR8 |
+| S11 | Ads | ad selection, insertion, **impression reporting** (recording when ads were played) | latency, accuracy | FR9 |
 | S12 | Royalty and reporting | turning plays into payouts and label reports | correctness, auditability | FR8 |
 
-The criteria at work:
+How the five criteria shape these twelve subsystems:
 
 - **S3, S4 and S6 are separate bounded contexts.** Each owns its own data.
-- **S1 is heavy on purpose:** playback, cache, offline storage, DRM. At this scale the client is an active participant in the architecture, not a [thin client](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer#the-n-tier-client-server-pattern).
-- **S7 and S10 have different quality profiles.** S7 is about milliseconds, S10 about petabytes overnight. One subsystem would force a compromise on both.
-- **FR8 crosses four subsystems:** S1 logs the play → S9 carries it → S10 analyses it → S12 pays for it. Recording a play is a data flow, not one feature.
+- **S1 is heavy on purpose:** unlike a [thin client](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer#the-n-tier-client-server-pattern) that only renders UI, S1 is an active participant that handles playback, caching, offline storage and DRM.
+- **S7 and S10 have different quality profiles.** S7 needs millisecond latency, while S10 processes petabytes overnight. Merging them would force a compromise on both.
+- **FR8 crosses four subsystems:** S1 logs the play → S9 carries it → S10 analyses it → S12 pays for it. Recording a play is a data flow across four subsystems.
 
 <BoxDiagram
   title="FR8: one play, four subsystems"
@@ -128,6 +128,8 @@ The criteria at work:
 />
 
 ## The decomposition diagram (C4 level 2)
+
+In C4 level 2, a **Container** is a separately runnable application or data store (such as a mobile app, backend service, or database). Before splitting each part into individual runnable containers in Stage 3, this diagram maps out Streamify's twelve logical subsystems (`S1` to `S12`).
 
 <BoxDiagram
   title="Streamify's twelve subsystems (simplified)"
@@ -168,7 +170,7 @@ The criteria at work:
 
 ## Checking the decomposition: a traceability matrix
 
-Does every requirement have an owner? A **<Term id="traceability-matrix">traceability matrix</Term>** checks. ● is primary responsibility, ○ is contributes.
+Does every requirement have an owner? A **<Term id="traceability-matrix">traceability matrix</Term>** checks (this subset highlights the architecturally significant requirements plus key cross-cutting FRs). ● is primary responsibility, ○ is contributes. The subsystems table above lists each subsystem's main functional requirements, and this matrix adds shared flows: `S3` checks subscription status and `S4` checks track rights during `FR3 Stream`, `S4` and `S9` feed `FR6 Recommend`, and `S9` logs plays during `FR3`.
 
 | | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 | S11 | S12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -179,10 +181,10 @@ Does every requirement have an owner? A **<Term id="traceability-matrix">traceab
 | QA1 Latency | ● | ● | | ○ | | | ● | | | | | |
 | QA5 No event loss | ● | | | | | | | | ● | | | ● |
 
-The lecture's discussion prompt: is any requirement unowned? Is any subsystem doing too much? S1 appears in five of the six rows. That is intentional: the client is an active participant at this scale.
+Use this table to check two things: is any requirement unowned, and is any subsystem doing too much? S1 appears in five of the six rows because the client handles playback, caching and event logging locally.
 
 <Callout tone="orange" label="Common mistake">
-Drawing boxes without saying why they're separate, or splitting by technology ("the database box"). Each box needs a criterion: a bounded context, a decision you're hiding, a different quality profile, a different team, or where the data lives.
+Avoid drawing boxes without a clear reason, or splitting by technology ("the database box"). Justify every box with a criterion: a bounded context, a hidden design decision, a distinct quality profile, team ownership, or data location.
 </Callout>
 
 ## Key terms

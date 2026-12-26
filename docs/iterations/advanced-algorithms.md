@@ -36,12 +36,12 @@ Modules: **M0** Foundations of Analysis · **M1** Divide and Conquer · **M2** H
   - [x] M3
   - [x] M4
 - [x] 7. Connections (whole course)
-- [ ] 8. Student read-through
-  - [ ] M0
-  - [ ] M1
-  - [ ] M2
-  - [ ] M3
-  - [ ] M4
+- [x] 8. Student read-through
+  - [x] M0
+  - [x] M1
+  - [x] M2
+  - [x] M3
+  - [x] M4
 - [ ] 9. Real readers (whole course)
 
 **Done before this checklist, informally (not to the round's full bar):** the course was linked to Algorithm Design and Analysis, Discrete Mathematics and Logic Design (round 7, partly).
@@ -497,3 +497,15 @@ Counted links out of every lesson: 10 of the 24 linked nowhere outside the cours
 **Found but not fixed:** no course teaches Bellman–Ford, so its two mentions stay unlinked. Heaps and heapsort are used but taught only in Data Structures; the links point there.
 
 **Not checked:** the 4 failing tests in `lesson-preview.test.ts` fail on a clean checkout too; no new failures.
+
+### Round 8, student read-through: whole course (M0–M4)
+
+Fresh read-through subagents reviewed every lesson in order across **M0** Foundations of Analysis, **M1** Divide and Conquer, **M2** Hashing and Search Trees, **M3** Design Strategies, and **M4** Hard Problems, plus `questions.ts`. Key fixes made:
+
+- **M0 (`m0-01` to `m0-06`, `questions.ts`):** Added Knuth's sourced `<Epigraph>` and a problem-first opening to `m0-01`; replaced `robust`, unnamed textbook/lecture/lab-sheet references, and forward `O(...)` notation uses before `m0-03`; aligned `n log n` rounding (`12` at `n = 5`) and `n_0` symbols; guarded `rightRotate`/`leftRotate` against `d = 0` UB, fixed `isPowerOfTwo` for `INT_MIN`, initialized `struct rec r = {0, 0, 0}`, and fixed `n^(log n)` (quasipolynomial, not exponential); added `<ModelAnswer>` solutions for `m0-03` and `m0-06` Exercise 3; aligned `questions.ts` (`insertion-worst`, `sequential-worst`).
+- **M1 (`m1-01` to `m1-05`, `questions.ts`):** Rewrote `m1-01` to open with a problem, added base cases to powering, explained Binet's formula and the H-tree $2 \times 2$ grid geometry, and moved the matrix-multiplication link to its first use; avoided overloading `n` in `m1-02` and added the 2D local-minimum solution to Exercise 3; unified `PARTITION(A, p, r)` parameters and fixed the trace table and loop-invariant bound (`> x`) in `m1-03`; added stability exercise answers and radix-sort pass arithmetic in `m1-04`; fixed $\le$ in `RAND-SELECT` upper bounds, added `SELECT` base case and $7n/10$ vs $3n/4$ reconciliation in `m1-05` and `questions.ts`.
+- **M2 (`m2-01` to `m2-07`, `questions.ts`):** Standardized `$m$` (table size) and `$k$` (key), defined **hash table** before use, added power-of-2 modulo bit-dropping and $A \approx (\sqrt{5}-1)/2$ explanations, and fixed `n = 1` / $\Phi_0$ edge cases in `m2-01`; updated `HASH-INSERT` for `DELETED` slots and explained both curves in `m2-02`; fixed `std::string` and universe examples in `m2-03`; fixed the BST-buckets link and defined rotation labels $A, B, \alpha, \beta, \gamma$ in `m2-04`; removed orphaned diagram references, added a concrete starting tree, and spelled out Deletion Case (4) in `m2-05`; added an `OS-RANK` trace and fixed the **Interval Tree `DELETE`** maintenance error (must recompute $m$ bottom-up, not top-down like `INSERT`) in `m2-06`; fixed the Search `≥` vs `=` contradiction and C++ array out-of-bounds snippet in `m2-07`, and aligned high-probability phrasing with `questions.ts`.
+- **M3 (`m3-01` to `m3-05`):** Explained $\varphi$ in $\Theta(\varphi^n)$ and right-to-left space optimization, fixed the LCS visualizer caption mismatch (`president`/`providence` vs `algorithm`/`alignment`), and documented backtracing table $P$ in `m3-01`; fixed the **Dijkstra-described-as-Prim factual error** and MST complexity in `m3-02`; resolved the vertex-set vs edge-set `$A$` collision in `m3-03`; simplified greedy proof steps and fixed strict `"after"` vs `"at or after"` in `m3-04`; added the no-negative-cycles precondition and fixed the `#optimal-substructure` link target in `m3-05`.
+- **M4 (`m4-01`, `questions.ts`):** Rewrote the opening around polynomial vs exponential algorithms instead of bare definitions; fixed the **Search space** definition, removed the **Class NP contradiction** (defining NP via polynomial-time verification of decision problems), clarified TSP optimization (NP-hard) vs decision (NP-complete), defined *tractable*, *intractable*, *literal*, *undecidable*, *approximation*, and $R \le_p Q$, removed duplicate clauses and slide leaks, and verified the polynomial-time graph size check in `3-CNF SAT → CLIQUE`.
+
+Updated `rounds: 8` (**Refined**) in `src/content/registry.ts`. Round 5 visualizations were previously completed; Round 9 awaits real student feedback.

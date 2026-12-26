@@ -4,49 +4,58 @@ import { Diagram } from "@/components/mdx/Diagram";
 
 # The Architecture Process and Architectural Styles
 
-You've been handed the requirements for a new system. Where do you start? Picking the framework you like best is tempting, and it's how many projects go wrong. Lecture 5 moves from *describing* an architecture to *building* one. It gives an order to work in. Find the requirements that shape the architecture. Choose proven styles that fit them. Then check the design against those requirements, and go round again.
+You receive the requirements for a new system. Picking your favorite software library or tool first is tempting, and many projects start that way and run into trouble. Lecture 5 moves from *describing* an architecture to *building* one in an explicit order. First, find the requirements that shape the architecture. Next, pick proven styles that fit them. Then check the design against those requirements and revise as needed.
 
 ## Terminology review: views and styles
 
-**What is an architectural view?** Views reflect three broad ways an architect looks at a system (from [Lecture 4](/courses/advanced-software-engineering/views-and-structures#three-kinds-of-structures)):
+An architectural view is one of three ways an architect looks at a system (from [Lecture 4](/courses/advanced-software-engineering/views-and-structures#three-kinds-of-structures)):
 
-- units of implementation → **module views**,
-- runtime units → **C&C views**,
-- relation to non-software structures → **allocation views**.
+- **module views** show units of implementation,
+- **C&C views** show runtime units,
+- **allocation views** show how software relates to non-software structures.
 
-**Architectural styles vs. architectural views.** Choosing a view still leaves many choices open:
+Choosing a view still leaves open what kinds of relationships the view allows and what constraints it enforces.
 
-- what kinds of **relationships** are allowed?
-- what kinds of **constraints** are enforced?
-
-**Different choices lead to different <Term id="architectural-style">architectural styles</Term>.** So a style can describe modules, runtime units, or software and non-software elements, depending on the kind of view it lives in. A style is a reusable, named package of such choices.
+Different choices lead to different <Term id="architectural-style">architectural styles</Term>. Lecture 4's views tell you *which kind of structure* you are looking at (code modules, runtime components, or hardware allocation), while a style is a reusable, named set of rules inside a view that says which elements may exist and how they connect.
 
 ## Basic properties of a style
 
 Every style defines three things:
 
-1. **A vocabulary of design elements:** the <Term id="component">component</Term> and connector types and data elements it uses. *E.g. pipes, filters, objects, servers.*
-2. **A set of configuration rules:** <Term id="topology">topological</Term> constraints that decide which compositions of elements are allowed. *E.g. a component may be connected to at most two other components.*
-3. **A semantic interpretation:** compositions of design elements have well-defined meanings. *E.g. in pipe-and-filter, an arrow always means "this data stream flows here."*
+1. **A vocabulary of design elements:** the <Term id="component">component</Term> types, connector types, and data elements it uses (for example, byte streams, messages, or events). In Lecture 4, a component meant a runtime unit in a C&C view. Here, a style's vocabulary names whatever elements belong to that style: servers, **filters** (components that transform a data stream), **pipes** (connectors that carry data streams between filters), or generic "objects" and modules.
+2. **A set of configuration rules:** <Term id="topology">topological</Term> constraints that decide which elements may connect, such as limiting a component to at most two neighbors.
+3. **A semantic interpretation:** a clear meaning for valid combinations of elements. For example, in pipe-and-filter, an arrow always means "this data stream flows here."
 
 ### Topologies
 
-Topology is the *shape* of the connections. The lecture shows seven:
+Topology is the shape of the connections. The lecture shows seven:
 
 <Topologies />
 
+Each topology fixes a different connection pattern:
+
+- **Ring:** each node connects to two neighbors in a closed loop.
+- **Mesh:** nodes share partial links with several neighbors, giving multiple paths without linking every pair.
+- **Star:** every node connects to one central hub (like client-server around a server).
+- **Fully connected:** every pair of nodes has a direct link.
+- **Line:** nodes connect one after another in a single chain.
+- **Tree:** nodes branch out from a root without cycles.
+- **Bus:** all nodes attach to one shared communication line.
+
+Note that while the diagram caption mentions lines and trees, pipe-and-filter can form a line, tree, or directed graph of filters (as in the branching pipeline you will see in [pipe-and-filter and messaging](/courses/advanced-software-engineering/pipe-and-filter-and-messaging#one-system-two-views)).
+
 ## The role of the software architect
 
-The architect's job is to:
+The architect works with four groups:
 
-- **work with the requirements team**: the explicit requirements;
-- **work with the application's stakeholders**: to find out *why* (the qualities that matter to them, which are often unstated);
-- **lead the technical design team**;
-- **work with the project team** (planning, schedule, staffing).
+- the requirements team, on the explicit requirements;
+- the application's stakeholders, to learn which qualities matter to them (since those goals are often unstated);
+- the **technical design team** (the senior engineers who turn the architecture into detailed component designs), which the architect leads;
+- the **project team** (the developers, testers, and managers running delivery), on planning, schedule, and staffing.
 
 ## The architecture process
 
-The process has three steps, and it's **iterative**: validation sends you back to revise the requirements or the design.
+The process has three steps and repeats in a loop: validation sends you back to revise the requirements or the design.
 
 <Diagram
   direction="LR"
@@ -65,16 +74,16 @@ The process has three steps, and it's **iterative**: validation sends you back t
 
 ### Step 1: determine architectural requirements
 
-Architecture requirements, also called **<Term id="architecturally-significant-requirements">architecturally significant requirements</Term>** or **architecture use cases**, are mostly the quality and <Term id="non-functional-requirement">non-functional requirements</Term> of the application. They come from two sources: the **functional requirements** and the **stakeholder requirements**.
+Architecture requirements, also called **<Term id="architecturally-significant-requirements">architecturally significant requirements</Term>** (ASRs), are mostly the quality and <Term id="non-functional-requirement">non-functional requirements</Term> of the application. They come from two sources: functional requirements (when scale, speed, or reliability limits are attached) and stakeholder quality needs.
 
-*Example:* "show the account balance" is a functional requirement. "Show it within 1 second for 10,000 simultaneous users" is architecturally significant: it decides caching, replication and the choice of style.
+A functional requirement on its own rarely determines the architecture, but it becomes architecturally significant when scale, latency, or reliability constraints are attached to it. For example, "show the account balance" is a functional requirement. "Show it within 1 second for 10,000 concurrent users" is architecturally significant because it decides caching, replication, and the choice of style.
 
 ### Step 2: architecture design
 
-Its **input** is the architecture requirements; its **outputs** are the **architecture views** and the **architecture document**. In between are two sub-steps:
+Step 2 takes the architecture requirements as input and produces the architecture views and the **architecture document** (the written specification recording the views, design decisions, and rationale). It has two sub-steps:
 
-- **Step 2a, choose the architecture framework:** choose an overall strategy, based on proven **architecture patterns** (also called **architectural styles**).
-- **Step 2b, allocate components:** specify the individual components that make up the application, show how they fit into the overall framework, and assign them responsibilities.
+- **Step 2a, choose the architectural pattern:** pick an overall strategy based on proven **architectural styles**.
+- **Step 2b, allocate components:** create the individual software components in the application, show how they fit into that pattern, and assign their responsibilities. (Here "allocate" means creating components and assigning responsibilities, distinct from Lecture 4's [allocation views](/courses/advanced-software-engineering/allocation-views), which map already-designed software onto hardware or teams.)
 
 <BoxDiagram
   title="Step 2 inputs and outputs"
@@ -97,38 +106,36 @@ Its **input** is the architecture requirements; its **outputs** are the **archit
 
 ### Step 2a in practice
 
-- **Reusing known solutions lowers risk:** an established style reduces the chance that the application fails because of an unsuitable architecture.
-- **Patterns have clear pros and cons** with respect to specific <Term id="quality-attribute">quality attributes</Term>. That's what makes them useful: you pick a style *because of* the qualities you need.
-- **Small applications:** one pattern, like n-tier client-server, may be enough.
-- **Complex applications:** the design combines several known patterns, and the architect specifies how they fit together into the whole.
+Reusing an established style lowers the risk that the application fails because of a poor architecture. Every pattern has known pros and cons for specific <Term id="quality-attribute">quality attributes</Term>, so you pick a style for the qualities you need. A small application may need only one pattern, such as n-tier client-server. A complex application combines several patterns, and the architect specifies how they fit together.
 
-The styles the lecture covers:
+The styles covered in this lecture (which expand into the ten styles in [ten styles at a glance](/courses/advanced-software-engineering/ten-styles-at-a-glance)):
 
-- **Layered architecture (n-tier)**, including client-server
-- **Peer-to-peer**
-- **Pipe-and-filter**
-- **Messaging**
-- **Implicit invocation**, including publish-subscribe (for example, Spotify) and event-based (for example, the Eclipse IDE)
-- **Web services**
-- **Microservices**
-- also: traditional language-influenced styles (main program and subroutines; object-oriented/abstract data types) and **shared data**
+- Layered architecture (#1) and client-server (#2)
+- Peer-to-peer (#3)
+- Pipe-and-filter (#4)
+- Messaging (#5)
+- Implicit invocation (#6), including publish-subscribe (#7, such as Spotify) and event-based (#8, such as the Eclipse IDE)
+- Web services (#9)
+- Microservices (#10)
+
+Traditional language-influenced styles (main program and subroutines; object-oriented and abstract data types) and shared-data repositories are also classic textbook styles, though they are outside this lecture's scope.
 
 The next lessons cover [n-tier, client-server and peer-to-peer](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer), [pipe-and-filter and messaging](/courses/advanced-software-engineering/pipe-and-filter-and-messaging), and [all ten styles at a glance](/courses/advanced-software-engineering/ten-styles-at-a-glance).
 
 ## The whole process on one small system
 
-The steps are easier to follow on a real case. A cafeteria wants an app so students can order lunch ahead and skip the queue.
+These steps are easier to follow on a small example. A cafeteria wants an app so students can order lunch ahead and avoid waiting in line.
 
-**Step 1: requirements.** The functional ones are simple: browse today's menu, order, pay, get a pickup number. Talking to the cafeteria manager turns up the ones that shape the architecture:
+**Step 1: requirements.** The functional requirements are simple: browse today's menu, order, pay, and get a pickup number. Talking to the cafeteria manager brings out the requirements that shape the architecture:
 
 | Requirement | Kind | Why it's architecturally significant |
 | --- | --- | --- |
 | Show the menu | functional | not by itself |
-| Between 12:00 and 12:15, 2,000 students order at once | quality (performance) | the system must survive a 15-minute spike, then sit almost idle |
-| An order must never be charged twice | quality (reliability) | payment needs a careful, retry-safe design |
-| The kitchen screen must keep working if the payment provider is slow | quality (availability) | kitchen and payment can't wait on each other |
+| Between 12:00 and 12:15, 2,000 students order at once | quality (performance) | the system must handle a 15-minute spike, then sit mostly idle |
+| An order must never be charged twice | quality (reliability) | payment needs a **retry-safe** (**idempotent**) design: repeating the same request after a timeout charges the student at most once |
+| The kitchen screen must keep working if the payment provider is slow | quality (availability) | kitchen and payment cannot wait on each other |
 
-**Step 2a: choose styles.** A 3-tier client-server design fits the basic shape (phone app, application server, database). The kitchen requirement suggests adding messaging: once an order is paid, it's put on a queue, and the kitchen screen reads from the queue at its own pace.
+For **step 2a (choose styles)**, a **3-tier client-server** design (splitting the system into phone app, application server, and database tiers) fits the basic flow. The kitchen requirement suggests adding **messaging**: once a student pays for an order, the order service places it on a **queue** (a buffer holding messages until a receiver reads them) and the kitchen screen reads from the queue when ready. To satisfy the retry-safe payment requirement, the phone app sends a unique order key with each payment attempt so the order service and payment provider can reject or ignore duplicate charges.
 
 **Step 2b: allocate components.**
 
@@ -154,14 +161,14 @@ The steps are easier to follow on a real case. A cafeteria wants an app so stude
   caption="Client-server for the order itself, a message queue between ordering and the kitchen."
 />
 
-**Step 3: validation.** Walk the requirements through the design. "Payment provider is slow": the order service waits, but the kitchen keeps reading earlier orders from the queue, so that one passes. "2,000 orders in 15 minutes": one order service on one server may not keep up. That sends you **back to step 2** to run several copies of the order service behind a load balancer. That loop back is the "iterative" in the process: the first design is a draft that validation improves.
+For **step 3 (validation)**, walk each requirement through the design. If the payment provider is slow, the order service waits, while the kitchen screen keeps reading earlier orders from the queue. That requirement passes. Next, test what happens if a student's connection drops mid-payment and the phone app retries with the same order key. The order service checks the Orders DB and the payment provider's idempotency record, then returns the existing result instead of charging twice. That requirement passes too. Handling 2,000 orders in 15 minutes is harder, because a single order service on one server may fall behind. That sends you back to step 2 to run several stateless copies of the order service behind a [load balancer](/courses/computer-networks/http-and-https#stateless-with-cookies). Validation makes the process iterative: the first design is a draft that validation improves.
 
 <Callout tone="mint" label="Connection">
-Choosing a style is applying the [First Law](/courses/advanced-software-engineering/the-architects-role#the-laws-of-software-architecture): each style buys some qualities by giving up others. Recording why you chose it is the Second Law.
+Choosing a style applies the [First Law](/courses/advanced-software-engineering/the-architects-role#the-laws-of-software-architecture): each style buys some qualities by giving up others. Recording why you chose it is the Second Law.
 </Callout>
 
 <Callout tone="orange" label="Common mistake">
-Confusing a style with a view. A view is a kind of picture (module, C&C, allocation); a style is a reusable set of choices made *within* a view. Another mistake: driving the architecture from features alone. Quality requirements are what make a requirement architecturally significant.
+Do not confuse a style with a view. A view is a kind of picture (module, C&C, or allocation), while a style is a reusable set of choices made *within* a view. Also avoid designing from features alone, because quality requirements are what make a requirement architecturally significant.
 </Callout>
 
 ## Key terms

@@ -1,45 +1,65 @@
-import { Callout } from "@/components/mdx/MdxComponents";
+import { Callout, Epigraph, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { ComputerMap } from "@/components/mdx/OrganizationVisualizers";
 
 # What's Inside a Computer
 
-Imagine doing a long sum on paper. Your paper holds the instructions and the numbers. Your brain reads the next step, does the calculation and writes down the result. A computer is built the same way, with electronic parts for each role.
+<Epigraph quote="The Analytical Engine has no pretensions whatever to originate any thing. It can do whatever we know how to order it to perform." by="Ada Lovelace" source="Notes on the Analytical Engine, 1843" />
+
+How can the same metal box on your desk run a calculator at nine o'clock, a video editor at ten, and a game at eleven without anyone changing a wire inside?
+
+Imagine doing a long calculation on paper. Your paper holds both the instructions and the numbers. Your eyes read the next step, your brain carries it out, and your hand writes down the answer. Every general-purpose computer splits the work along those same lines, with electronic circuits taking each role:
 
 | You with paper | In a computer | Its job |
 |---|---|---|
-| Paper | Memory | Stores instructions and data |
-| The part of your brain that follows the steps | Control unit | Reads each instruction and directs the work |
-| The part of your brain that calculates | ALU (arithmetic logic unit) | Does the arithmetic and comparisons |
-| Eyes and hand | Input and output | Gets information in and out |
+| Paper | **Memory** | Holds active instructions and data while a program runs |
+| The part of your brain that follows the steps | **Control unit** | Fetches each instruction and tells the other parts what to do |
+| The part of your brain that calculates | **ALU** (arithmetic logic unit) | Adds, subtracts, multiplies, divides, and compares numbers |
+| Eyes and hand | **Input and output** | Brings data in from outside and sends results back out |
 
-The control unit and ALU together are the **CPU** (central processing unit). A CPU built on a single chip is called a **microprocessor**.
+For example, when a program adds `3 + 5`, the **control unit** reads the "add" instruction and sends the two numbers to the **ALU**. The ALU computes `8` and returns the result.
 
-Each of these parts is built from [logic gates](/courses/logic-design/logic-gates), which the Logic Design course works up from scratch.
+The control unit and ALU together, along with a few tiny storage slots called [registers](/courses/computer-organization/inside-the-cpu#the-registers-that-matter-most), form the **CPU** (central processing unit). When a whole CPU is built on one silicon chip, such as an Intel Core, AMD Ryzen, or Apple M-series processor, it is called a **microprocessor**.
+
+Each of these parts is built from [logic gates](/courses/logic-design/logic-gates), which the Logic Design course builds from switches up.
 
 ## The five units
 
-Every computer, from a phone to a data centre, has the same five parts:
+Every computer, from a smartwatch to a data-center server, has the same five parts. Four of them hold or change data, and the fifth wires them together:
 
-1. **CPU**: follows instructions and does the calculating.
-2. **Memory**: holds the program that's running and the data it's using.
-3. **Input**: brings data in.
-4. **Output**: sends results out.
-5. **Bus**: the shared wires connecting everything.
+1. **CPU**: follows instructions and runs the calculations.
+2. **Main memory**: holds the program currently running and the data it is using right now.
+3. **Input**: turns physical actions or signals (keystrokes, mouse clicks, microphone sound, camera pixels) into numbers the machine can read.
+4. **Output**: turns numbers back into something a person or device can use, such as pixels on a screen or sound from a speaker.
+5. **Bus**: the shared bundles of parallel wires that carry addresses, data, and control signals between all the other parts.
 
-Step through what happens when you type one letter.
+In the diagram below, **storage** (an SSD or hard drive) sits beside main memory, and every part connects through the [bus](/courses/computer-organization/buses). Main memory is a fast, temporary workspace that clears when the power goes off. Storage is larger and slower, and keeps your files when the machine is unplugged. Step through what happens when you press a single letter on the keyboard.
 
 <ComputerMap />
 
 ## The idea that makes it all work
 
-The most important idea in this course is the **stored program**: instructions are kept in memory, in the same form as data, as numbers. To make the machine do something different, you load different numbers. You don't rewire anything.
+Early calculating machines were built for one fixed job. Making them solve a different problem meant physically rewiring plugs and switches by hand.
 
-That's why one piece of hardware can be a word processor one minute and a game the next. The computers we use today are called **Von Neumann machines** after the mathematician credited with this design.
+Modern computers avoid rewiring because of one design rule, the **stored program**: instructions sit inside main memory in the exact same numeric form as data. To switch the machine from a spreadsheet to a browser, the [operating system](/courses/operating-systems/what-an-os-does) loads a different set of numbers into memory.
 
-<Callout tone="sky" label="Hardware and software">
-**Hardware** is every physical part. **Software** is the instructions, also called programs. A computer processes **data** (raw facts) into **information** (results that mean something to a person), and it doesn't understand what either one means.
+This layout is called a **Von Neumann machine**, after mathematician John von Neumann, who described it in 1945. Keeping code and data in the same memory makes hardware flexible. It also means memory cells carry no label saying "instruction" or "number". The CPU tells them apart only by which cell it reads next.
+
+<Callout tone="sky" label="Hardware, software, data, and information">
+**Hardware** is every physical part you can touch: silicon chips, copper wires, screens, and fans. **Software** is the stored instructions, also called programs. A computer turns **data** (raw facts, like individual exam scores `72, 85, 91`) into **information** (processed results useful to a person, like the class average `82.7`), and it carries out the steps without understanding what either one means.
+</Callout>
+
+<Callout tone="orange" label="Usual mistake: mixing up memory and storage">
+People often say "my phone has 256 GB of memory" when they mean 256 GB of **storage** (flash drive space). **Main memory** ([RAM](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip), short for random access memory) is the fast workspace where open apps live while powered on. **Storage** (SSD or hard disk) is the permanent archive where files stay after shutdown. When a browser slows down with too many tabs open, you are usually short on RAM, even if your SSD still has plenty of free space.
 </Callout>
 
 ## Four jobs
 
-Whatever its size, every computer does four things: **input**, **processing**, **storage** and **output**. The rest of this course opens up each part in turn.
+Whatever its size, every computer repeats four basic jobs: **input** (take raw data in), **processing** (transform it in the CPU), **storage** (save it for later), and **output** (present the result). You can watch those four jobs live in Windows Task Manager, macOS Activity Monitor, or `htop` on Linux, which graph CPU load, memory use, disk activity, and network traffic side by side.
+
+## Check yourself
+
+You open a document saved on your SSD, add two paragraphs, and have not clicked Save yet when the power cuts out. Which parts of the document survive, and why?
+
+<ModelAnswer>
+The original document on the **SSD** (secondary storage, which keeps data without electricity) survives. The two new paragraphs only lived in **main memory** (RAM, which clears when power cuts out), so they are lost.
+</ModelAnswer>

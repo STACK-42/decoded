@@ -14,7 +14,7 @@ Suppose a small Python program crashes with `IndexError: list index out of range
 
 1. **Conversational query:** `why did my python code stop working with that weird list error`. It mixes common words that match thousands of unrelated beginner posts.
 2. **Structured query:** `python "IndexError: list index out of range"`. Keeping the language name and wrapping the exact error text in quotes `"..."` forces results to contain that exact phrase.
-3. **Scoped query:** `python "IndexError: list index out of range" site:docs.python.org`. Adding `site:` followed by a domain name (with no space after the colon) restricts results to official documentation instead of forum threads.
+3. **Scoped query:** `python "IndexError: list index out of range" site:docs.python.org`. Adding `site:` followed by a domain name (with no space after the colon) restricts results to that domain, such as Python's official documentation instead of forum threads.
 
 <Callout tone="orange" label="Usual mistake: rewriting the error in your own words">
 When a program prints an [error message](/courses/computer-literacy/systems-layer#reading-error-messages) or error code, beginners often rewrite it from memory ("python list ran out of space") instead of copying the exact text on screen. Documentation and bug trackers are indexed by exact words, so changing the phrasing hides the answer you need.
@@ -29,7 +29,7 @@ A **path** is the step-by-step address to a file or directory, with directory na
 - **Absolute path:** starts at the root directory, such as `/Users/maya/projects/notes.txt`. It points to the exact same file no matter which directory you are in right now.
 - **Relative path:** starts from your **current working directory** (the directory your program or terminal is in right now). If you are in `/Users/maya`, the relative path to that same file is `projects/notes.txt`. If you are inside `/Users/maya/images`, `..` means "one directory up", so `../projects/notes.txt` steps up to `/Users/maya` and then down into `projects/notes.txt`.
 
-Once you understand paths and directories, you stop depending on clicking through window after window to find things. That leads straight to the [terminal](/courses/operating-systems/lab-linux-commands#reading-the-prompt) (also called the **command line** or **shell**), a text window where you type commands directly to the operating system. Instead of clicking through nested directories and menus, you type where you want to go and what you want to do, and the system acts right away. Three commands handle almost all navigation: `pwd` prints your working directory, `ls` lists what is inside it, and `cd` changes to another directory:
+Once you understand paths and directories, you do not have to click through nested folders to find things. You can open a [terminal](/courses/operating-systems/lab-linux-commands#reading-the-prompt) (also called the **command line** or **shell**), a text window where you type commands directly to the operating system and it acts right away. Three commands handle almost all navigation: `pwd` prints your working directory, `ls` lists what is inside it, and `cd` changes to another directory:
 
 ```text
 $ pwd
@@ -61,20 +61,20 @@ Typing a relative path like `notes.txt` without checking which directory you are
 
 ## Pattern matching with regex
 
-Searching by exact words falls short when you want a pattern rather than one fixed string, such as finding every four-digit year in a log file. A **regular expression** (or **regex**) is a compact pattern language for text. Square brackets match one character from a range, so `[0-9]` matches any single digit from `0` through `9`, and curly braces set how many times to repeat it, so `{4}` means four in a row. Together, `[0-9]{4}` matches any four consecutive digits, from `1999` to `2026`.
+Searching by exact words falls short when you want a pattern rather than one fixed string, such as finding every four-digit year in a log file. A **regular expression** (or **regex**) is a compact pattern language for text. Square brackets match one character from a range, so `[0-9]` matches any single digit from `0` through `9`, and curly braces set how many times to repeat it, so `{4}` means four in a row. Together, `[0-9]{4}` matches any four consecutive digits, such as `1999` or `2026`.
 
 The Theory of Computation course explains the formal math underneath [regular expressions](/courses/theory-of-computation/regular-expressions#the-notation-and-what-binds-tighter), using textbook notation rather than editor syntax like `[0-9]`.
 
 ## Prompt literacy
 
-Using AI assistants is another form of language, and clarity decides the output just as much as it does in search. A **prompt** is the instruction and context you give an AI language model. When a prompt leaves out three parts, (1) what you already know, (2) the exact problem or rule to follow, and (3) the output format you want, the model has to guess and gives a generic answer.
+Using AI assistants is another form of language, and clarity decides the output just as much as it does in search. A **[prompt](/courses/advanced-software-engineering/lab-2-prompt-engineering#the-anatomy-of-a-strong-prompt)** is the instruction and context you give an AI language model. When a prompt leaves out three parts, (1) what you already know, (2) the exact problem or rule to follow, and (3) the output format you want, the model has to guess and gives a generic answer.
 
 Compare two prompts side by side:
 
 1. **Weak prompt:** *"Explain file paths."* This gives no clue which operating system you use, where you got stuck, or how concrete the answer should be.
 2. **Clear prompt:** *"I am learning Windows PowerShell for the first time. I understand absolute paths, but I lose track of where `../notes.txt` points when I change directories. Walk through an example with three directories and show what `pwd` prints at each step."* This states what you know, names the exact confusion, and asks for a concrete step-by-step trace.
 
-Think first, write something imperfect, and then use the tool to refine it. That way the machine amplifies your thinking instead of replacing it.
+Think first, write something imperfect, and then use the tool to inspect or expand your draft instead of replacing your thinking.
 
 <Callout tone="orange" label="Usual mistake: letting AI write the first draft">
 Asking an AI to write your prompt, outline, or solution from a blank page skips the effort that builds your own understanding. Worse, when the model makes a small, hard-to-spot mistake, you do not yet have the knowledge needed to catch it.

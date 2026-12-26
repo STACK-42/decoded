@@ -3,7 +3,7 @@ import { Term, KeyTerms, BoxDiagram } from "@/components/mdx/SoftwareEngineering
 
 # The Architect's Role and the Laws of Architecture
 
-Two teams build the same online shop with equally good developers. One is still shipping a feature a week three years later. The other slows to a crawl within a year. The difference is rarely talent. It's who made the structural decisions, whether anyone checked that they were followed, and whether anyone wrote down why. That person is the architect, and every architecture they build obeys two laws.
+Two teams build the same online shop with equally good developers. Three years later, one team still ships a feature a week. The other slows down almost completely within a year. Talent rarely explains the gap. What matters is who made the structural decisions, whether anyone checked that the team followed them, and whether anyone wrote down why. That person is the architect, and every architecture obeys two laws.
 
 ## The 4D model of architecture
 
@@ -11,10 +11,10 @@ Architecture is more than boxes and lines. The lecture describes it in four dime
 
 | Dimension | What it is | Example |
 | --- | --- | --- |
-| 1. **Structure** | the architectural style | microservices, event-driven, microkernel |
-| 2. **<Term id="architecture-characteristics">Architecture characteristics</Term>** | the "-ilities" the system must have | scalability, availability, security |
+| 1. **Structure** | the **architectural style** (the overall pattern for how parts are arranged and interact) | [microservices](/courses/advanced-software-engineering/ten-styles-at-a-glance#microservices), **event-driven** (parts react to published events instead of direct calls), [microkernel](/courses/operating-systems/os-design-and-structure#microkernel) (a minimal core with pluggable feature modules) |
+| 2. **<Term id="architecture-characteristics">Architecture characteristics</Term>** | the **"-ilities"** (qualities named after the suffix on words like scalability and availability, plus traits like security) | scalability, availability, security |
 | 3. **Architecture decisions** | hard rules the system must follow | "The UI cannot query the database directly." |
-| 4. **Design principles** | guidelines that point a direction, not hard rules | "Prefer asynchronous messaging." |
+| 4. **Design principles** | guidelines that point a direction, not hard rules | "Prefer asynchronous messaging" (sending work through a queue instead of waiting for an immediate reply). |
 
 The difference between 3 and 4: a decision is a constraint you must not break; a principle is advice you follow unless there's a good reason not to.
 
@@ -22,25 +22,25 @@ The difference between 3 and 4: a decision is a constraint you must not break; a
 
 **Technical expectations**
 
-1. **Make architecture decisions.** Set the structural boundaries and rules, rather than micromanaging which specific tools each team uses.
-2. **Continually analyze.** Keep checking whether the architecture is still healthy, to stop structural decay early.
-3. **Keep current with trends.** Watch for technical shifts and prepare for them.
-4. **Ensure compliance.** Set up automated governance that checks the rules are followed, using <Term id="fitness-function">fitness functions</Term>.
+1. **Make architecture decisions.** Set the structural boundaries and rules, and leave specific tool choices to each team when possible.
+2. **Continually analyze.** Keep checking whether the architecture is still healthy, such as watching for rising module coupling or slower response times, to stop structural decay early.
+3. **Keep current with trends.** Watch for technical shifts, such as new deployment platforms or AI tooling, and prepare for them.
+4. **Check compliance.** Set up automated checks that verify the code follows the rules, using <Term id="fitness-function">fitness functions</Term>.
 
 **Leadership, breadth and politics**
 
-5. **Diverse exposure.** Build wide, varied technical breadth rather than deep expertise in one area.
+5. **Diverse exposure.** Build broad experience across many technologies instead of focusing only on one area.
 6. **Business domain knowledge.** Understand the domain's concepts, goals, vocabulary and market.
 7. **Interpersonal skills.** Lead, run discussions, coach and mentor. Work as a peer, not a boss.
 8. **Navigate politics.** Defend trade-offs objectively when stakeholders push back.
 
 <Callout tone="orange" label="Rules nobody checks">
-A whiteboard drawing that nobody follows is not architecture; it's modern art. Making sure the architecture is actually followed is the architect's first job, and fitness functions are how you automate that.
+A whiteboard drawing that nobody follows is just modern art, not architecture. The architect's first job is making sure the team follows the architecture, and fitness functions automate those checks.
 </Callout>
 
 ### What a fitness function looks like
 
-A fitness function is just a test whose subject is the architecture instead of a feature. Take decision 3 from the table above, "the UI cannot query the database directly". In Java, the ArchUnit library turns that sentence into a test:
+A fitness function is a test that checks the architecture instead of a feature. Take decision 3 from the table above, "the UI cannot query the database directly". In Java, the ArchUnit library turns that sentence into a test:
 
 ```java
 @Test
@@ -67,17 +67,17 @@ void uiNeverTouchesTheDatabase() {
   caption="The feature works, so ordinary tests pass. Only the architecture test notices the forbidden path."
 />
 
-Nobody has to remember the rule or catch it in a code review. Other common fitness functions: "no module has a dependency cycle", "every service's p99 response time stays under 300 ms in the load test", "no class is longer than 500 lines".
+Nobody has to remember the rule or catch it in a code review. Other common fitness functions check that no module has a [dependency cycle](/courses/discrete-mathematics/paths-and-dags#directed-acyclic-graphs) (a loop where modules depend on each other in a circle), or that no class exceeds 500 lines. Another checks that every service's **p99 response time** (99th percentile: 99% of requests finish faster than this) stays under 300 ms in a **load test** simulating heavy user traffic.
 
 ## Two case studies: architecture depends on context
 
-**Pets.com: the failure of elastic scale.** The company launched a huge national marketing campaign, which caused a surge of simultaneous orders. It had put business behavior (marketing, checkout features) ahead of operational architecture. Without <Term id="elastic-scale">elastic scale</Term>, the databases locked, transactions were corrupted, order fulfilment choked, and the business was liquidated.
+**Pets.com: the failure of elastic scale.** The company launched a huge national marketing campaign, which caused a surge of simultaneous orders. It had put business behavior (marketing, checkout features) ahead of operational architecture. Without <Term id="elastic-scale">elastic scale</Term> (adding server capacity automatically when traffic spikes and shrinking back when it drops), the databases locked up, transactions broke, orders stopped going out, and the company went out of business.
 
-*Takeaway:* scale is not a feature you add later. It is a basic characteristic that has to be designed into the structure.
+*Takeaway:* you cannot bolt scale on as a late feature. You have to design it into the structure from the start.
 
-**A data center in 2002: the economics of styles.** In 2002, running 50 isolated services meant paying millions for commercial server and database licenses and hardware racks. Today, containers (Docker, Kubernetes) make starting another isolated service almost free.
+**A data center in 2002: the economics of styles.** In 2002, running 50 isolated services meant paying millions for commercial server and database licenses and hardware racks. Today, **containers** (lightweight, isolated app packages such as [Docker](/courses/advanced-software-engineering/lab-3-docker#what-docker-is)) and **Kubernetes** (an orchestrator that runs and scales those containers across servers) make starting another isolated service almost free.
 
-*Takeaway:* architectural styles are products of their historical and economic context. What was reckless in 2002 is industry standard today.
+*Takeaway:* architectural styles come from their historical and economic context. What was far too expensive in 2002 is industry standard today.
 
 ## Technical depth versus technical breadth
 
@@ -92,10 +92,10 @@ As a developer you spent years building <Term id="technical-depth">technical dep
     { id: "knowdont", label: "Stuff you know you don't know\n(technical breadth)", x: 280, y: 115, w: 320, h: 48, tone: "sky" },
     { id: "dontdont", label: "Stuff you don't know you don't know\n(unknown unknowns)", x: 280, y: 185, w: 440, h: 48, tone: "orange" },
   ]}
-  caption="The goal of architectural thinking is to keep pushing the middle tier down into the bottom tier: turn unknown unknowns into things you know exist."
+  caption="Architectural thinking pushes the boundary between the middle and bottom tiers downward (turning 'unknown unknowns' into 'stuff you know you don't know'), while gradually moving core topics into 'stuff you know'."
 />
 
-You can't choose the best trade-off if you don't know a pattern exists. That is why breadth, knowing that an option is there and roughly what it's good for, matters more for an architect than expert depth. The bottom tier, <Term id="unknown-unknowns">unknown unknowns</Term>, is the danger zone.
+You can't choose the best trade-off if you don't know a pattern exists. That is why breadth (knowing an option is there and roughly what it does) matters more for an architect than expert depth. The bottom tier, <Term id="unknown-unknowns">unknown unknowns</Term>, is where costly blind spots happen.
 
 ## Process versus engineering practices
 
@@ -104,10 +104,10 @@ Students and organizations often mix these up:
 | | Software development process | Software engineering practices |
 | --- | --- | --- |
 | What it governs | who does the work and when | how the code is built |
-| Examples | Scrum, Kanban: meetings, cards, sprint retrospectives | continuous integration, TDD, automated linters |
+| Examples | **Scrum** (fixed-length sprints, usually one to two weeks) and **Kanban** (continuous task boards): planning meetings, **stand-ups** (daily 15-minute syncs), cards, **sprint retrospectives** (post-sprint team reviews) | [continuous integration](/courses/advanced-software-engineering/lab-4-ci-cd#continuous-integration), [TDD](/courses/advanced-software-engineering/lab-6-software-testing#tdd-bdd-and-ci-three-different-questions) (Test-Driven Development), **automated linters** (tools that scan code for style and bug patterns) |
 | Nature | human-centric workflow | technical, objective, works with any process |
 
-**The architectural rule:** a process framework like Scrum can't repair or protect a decoupled architecture. Only disciplined engineering practices, such as fitness functions, can.
+**The architectural rule:** a process framework like Scrum can't repair or protect a decoupled architecture. Only disciplined engineering practices, such as fitness functions, keep the structure clean.
 
 ## The laws of software architecture
 
@@ -115,13 +115,13 @@ Students and organizations often mix these up:
 
 *What follows from it:* if you think you've found an architectural pattern without a big trade-off, you just haven't found the trade-off yet.
 
-*Example:* <Term id="microservices">microservices</Term> give independent scaling, but bring network <Term id="latency">latency</Term>, failures in transactions that span services, and much harder deployment.
+*Example:* <Term id="microservices">microservices</Term> give independent scaling, but bring [network](/courses/computer-networks/delay-and-throughput#latency-round-trips-and-throughput) <Term id="latency">latency</Term> (delay as requests cross the network), failures in transactions that span services, and much harder deployment.
 
 **Second Law: "Why is more important than how."**
 
-*What follows from it:* if you only document *how* a system is built and not *why*, future teams will question the design, misunderstand its trade-offs, and risk taking apart its strengths.
+*What follows from it:* if you only document *how* a system works and not *why*, future teams will question the design, misunderstand its trade-offs, and risk removing parts that solve hard problems.
 
-*Example:* any architect can read an unfamiliar system's diagrams and work out how its services talk. Without <Term id="adr">Architecture Decision Records (ADRs)</Term> or other recorded context, they can't tell why a particular database, boundary or integration was chosen over the alternatives.
+*Example:* any architect can read an unfamiliar system's diagrams and work out how its services talk. Without <Term id="adr">Architecture Decision Records (ADRs)</Term> or other recorded context, they can't tell why the original team chose a particular database, boundary or integration over the alternatives.
 
 An ADR fixes that in a page. A short one looks like this:
 
@@ -142,15 +142,15 @@ Store orders in PostgreSQL, not in the document database used for the catalog.
 - Schema changes need migrations; horizontal scaling is harder than with a document store.
 ```
 
-Two years later, when someone proposes "let's move orders to MongoDB like the catalog", the ADR tells them what they'd be giving up and why the choice was made. They can still change it, but now they know the trade-off.
+Notice three choices the ADR weighs explicitly: a **document database** (like MongoDB, which stores flexible JSON-like documents instead of fixed tables), **migrations** (scripted steps to update database table schemas safely), and **horizontal scaling** (handling more load by adding servers instead of buying one bigger machine). Two years later, when someone proposes moving orders to MongoDB like the catalog, the ADR explains what they'd give up and why the team made that choice. They can still change it, but now they know the trade-off.
 
 ## The "circle of life": architects and developers together
 
-The traditional model, where an architect hands a finished blueprint to developers, is called an anti-pattern: a common habit that does serious harm. Instead, architecture and design form a synchronized **circle of life**:
+The traditional model, where an architect hands a finished blueprint to developers, is an anti-pattern, meaning a common habit that causes serious harm. Instead, architecture and design work together in a **circle of life**:
 
-- architects stay hands-on, writing code and building proofs of concept;
+- architects stay hands-on, writing code and building proofs of concept (POCs, small throwaway prototypes built to test if an idea works);
 - developers understand the architectural constraints, so their class designs fit them;
-- and architects avoid the **bottleneck trap**: they don't take ownership of framework code on the <Term id="critical-path">critical path</Term>, because then the whole team waits for them.
+- and architects avoid the **bottleneck trap** by staying off the <Term id="critical-path">critical path</Term> (the chain of work other developers must wait on before shipping features). They don't own shared **framework code** (internal platform code other features build on), because the whole team would end up waiting for them.
 
 <BoxDiagram
   title="The circle of life"
@@ -170,15 +170,15 @@ The traditional model, where an architect hands a finished blueprint to develope
 
 ### Staying hands-on without becoming the bottleneck
 
-An architect who stops coding becomes an "ivory tower" architect. The lecture gives four ways to stay hands-on, all off the critical path:
+An architect who stops coding loses touch with the real codebase (often called an "ivory tower" architect). The lecture gives four ways to stay hands-on, all off the critical path:
 
-1. **Targeted feature delivery.** Build non-critical business features planned one to three iterations ahead. Never touch critical-path framework code.
-2. **High-quality proofs of concept.** Write production-quality <Term id="poc">POCs</Term> to compare competing tools. Even throwaway code should be good enough to serve as a reference.
+1. **Targeted feature delivery.** Build non-critical business features planned one to three **iterations** (short development cycles, such as two-week sprints) ahead. Never touch critical-path framework code.
+2. **High-quality proofs of concept.** Write production-quality <Term id="poc">proofs of concept (POCs)</Term> to compare competing tools. Even throwaway code should be good enough to use as a reference.
 3. **Technical debt stories.** Take low-priority <Term id="technical-debt">technical-debt</Term> or infrastructure tasks that won't stall the team if they slip.
 4. **Developer tooling and automation.** Build command-line utilities, custom linters, code generators and automated fitness functions that help the team.
 
 <Callout tone="orange" label="Common mistake">
-Mixing up an architecture decision with a design principle. "The UI cannot query the database" is a decision: breaking it is a violation. "Prefer asynchronous messaging" is a principle: you may deviate with a good reason. And documenting *how* without *why* breaks the Second Law.
+Mixing up an architecture decision with a design principle. "The UI cannot query the database" is a decision: breaking it is a violation. "Prefer asynchronous messaging" is a principle: you may make an exception with a good reason. And documenting *how* without *why* breaks the Second Law.
 </Callout>
 
 ## Key terms

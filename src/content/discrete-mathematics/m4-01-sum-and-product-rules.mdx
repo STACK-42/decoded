@@ -1,38 +1,61 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { PasswordSpace } from "@/components/mdx/DiscreteVisualizers";
 
 # The Sum and Product Rules
 
-How long would it take to guess an 8-character password? How many IPv4 addresses are there, and why did they run out? How many test cases does a function with five boolean flags need to cover every combination? These questions are all counting, and nearly every counting argument is built from two rules.
+How long would it take to guess an 8-character password, or why did IPv4 run out of addresses? Both are counting problems, and nearly every counting argument builds on two rules.
 
 ## The product rule
 
-**The product rule:** if a task is done in a sequence of steps, with $n_1$ ways to do the first step, $n_2$ ways to do the second (whatever happened in the first), and so on, then the whole task can be done in
+When you pick an outfit from 3 shirts and 4 pairs of trousers, each shirt pairs with any of the 4 trousers, giving $3 \cdot 4 = 12$ outfits. Whenever a task happens in a sequence of steps and each step has a fixed number of choices, you multiply those counts.
+
+More formally, the **product rule** says: if a task has $k$ steps in sequence, with $n_1$ ways to do the first step, $n_2$ ways to do the second (no matter which choice you made first), and so on, you can do the whole task in
 
 $$
 n_1 \cdot n_2 \cdots n_k \text{ ways.}
 $$
 
-Think of it as a tree: each choice at step one branches into $n_2$ choices at step two, and you count the leaves.
+Think of it as a tree: each of the $n_1$ choices at step one branches into $n_2$ choices at step two, giving $n_1$ groups of size $n_2$, so you multiply. Notice what "no matter which choice you made" means: the *available options* at step two can change depending on step one, as long as the *number* of options $n_2$ stays the same. For example, picking two different letters gives $26$ choices for the first letter and $25$ remaining choices for the second, whatever the first letter was.
 
-- An outfit from 3 shirts and 4 pairs of trousers: $3 \cdot 4 = 12$.
-- A function with 5 boolean flags: $2^5 = 32$ combinations, the same count as the rows of a [truth table](/courses/discrete-mathematics/propositions-and-connectives#truth-tables).
-- An IPv4 address is 32 bits: $2^{32} = 4{,}294{,}967{,}296$ addresses. That's fewer than the number of people alive, which is why IPv6 has 128 bits.
+- A function with 5 boolean flags: each flag is either `true` or `false` (2 choices), so $2 \cdot 2 \cdot 2 \cdot 2 \cdot 2 = 2^5 = 32$ settings, the same count as the rows of a [truth table](/courses/discrete-mathematics/propositions-and-connectives#truth-tables).
+- An [IPv4 address](/courses/computer-networks/ip-addresses-and-subnets#an-ipv4-address-is-32-bits) is 32 bits, and each bit is 0 or 1: $2^{32} = 4{,}294{,}967{,}296$ addresses. That's fewer than the number of people alive, which is why IPv6 uses 128 bits ($2^{128} \approx 3.4 \times 10^{38}$ addresses).
 
-When each step has the same $n$ choices and there are $k$ steps, the count is $n^k$. A string of length $k$ over an alphabet of $n$ symbols is the standard example.
+When each step has the same $n$ choices and there are $k$ steps, the count is $n^k$. A string of length $k$ over an **alphabet** (a [set](/courses/discrete-mathematics/sets#what-a-set-is) of $n$ allowed symbols) is the standard example.
 
 ## The sum rule
 
-If a task can be done in **one** of several **non-overlapping** ways, with $n_1$ ways of the first kind, $n_2$ of the second, and so on, then there are
+When you choose one character from lowercase letters (26), uppercase letters (26), or digits (10), no character sits in two groups at once, so you add: $26 + 26 + 10 = 62$. Whenever you pick *one* option from several non-overlapping groups, you add their sizes.
+
+More formally, the **sum rule** says: if you do a task by picking one option from several non-overlapping groups, with $n_1$ ways in the first group, $n_2$ in the second, and so on, then there are
 
 $$
 n_1 + n_2 + \cdots + n_k \text{ ways.}
 $$
 
-- Choosing one character from lowercase letters (26), uppercase letters (26) or digits (10): $26 + 26 + 10 = 62$.
-- A variable name of 1 or 2 letters: $26 + 26^2 = 702$.
+Instead of taking a sequence of steps, you pick one path (group 1 *or* group 2), so you add the group sizes.
 
-The rule of thumb: **"and then" multiplies, "or" adds.** The sum rule needs the options to be [disjoint](/courses/discrete-mathematics/sets#set-operations). If they overlap, you'd count the shared ones twice, and you need [inclusion–exclusion](/courses/discrete-mathematics/sets#counting-a-union) instead.
+- A variable name of 1 or 2 lowercase letters: there are $26$ one-letter names and $26 \cdot 26 = 26^2 = 676$ two-letter names (by the product rule). A 1-letter name cannot also be a 2-letter name, so the groups don't overlap, and there are $26 + 676 = 702$ names.
+- An identifier of length 1 or 2 in Python or C: the first character must be a lowercase letter, uppercase letter, or `_` ($26 + 26 + 1 = 53$ choices). The second character can also be a digit ($53 + 10 = 63$ choices). That gives $53 \cdot 63 = 3{,}339$ two-character identifiers by the product rule, and $53 + 3{,}339 = 3{,}392$ identifiers of length 1 or 2 by the sum rule.
+
+A quick way to tell them apart: "and then" multiplies, "or" adds.
+
+The sum rule requires the groups to be [disjoint](/courses/discrete-mathematics/sets#set-operations) (share no members). When two groups $A$ and $B$ *do* overlap, adding $|A| + |B|$ counts every shared member twice, so you subtract the overlap once. This is **inclusion-exclusion**, from the [sets lesson](/courses/discrete-mathematics/sets#counting-a-union):
+
+$$
+|A \cup B| = |A| + |B| - |A \cap B|.
+$$
+
+For example, how many 8-bit bytes start with `0` or end with `11`?
+
+1. Bytes starting with `0`: bit 1 is fixed, leaving 7 free bits, so $2^7 = 128$ bytes.
+2. Bytes ending with `11`: bits 7 and 8 are fixed, leaving 6 free bits, so $2^6 = 64$ bytes.
+3. Bytes that do *both* (start with `0` and end with `11`): 3 bits are fixed, leaving 5 free bits, so $2^5 = 32$ bytes.
+
+Adding without subtracting ($128 + 64 = 192$) counts bytes like `00000011` twice. Subtracting the overlap once gives $128 + 64 - 32 = 160$ bytes.
+
+<Callout tone="orange" label="Don't multiply 'or', and don't double-count overlaps">
+Students often make two mistakes here. First, multiplying alternatives instead of adding them: a variable name of 1 or 2 lowercase letters has $26 + 26^2 = 702$ choices, not $26 \cdot 26^2$. Second, using the sum rule on overlapping groups without subtracting $|A \cap B|$: bytes starting with `0` or ending with `11` overlap on bytes matching `0xxxxx11` (where each `x` is any bit), so $128 + 64 = 192$ overcounts by $32$.
+</Callout>
 
 ## Password strength
 
@@ -40,44 +63,99 @@ A password is a sequence of characters. The sum rule gives the number of choices
 
 <PasswordSpace />
 
-Two things stand out:
+Length beats variety. Eight lowercase letters give $26^8 \approx 2.09 \times 10^{11}$ passwords. Switching to all 62 symbols (26 lowercase, 26 uppercase, and 10 digits) gives $62^8 \approx 2.18 \times 10^{14}$, about $(62/26)^8 \approx 1{,}046$ times as many. Adding two more lowercase letters multiplies by $26^2 = 676$. That gives $26^{10} \approx 1.41 \times 10^{14}$ for 10 lowercase letters, and $26^{11} \approx 3.67 \times 10^{15}$ for 11, already beating 8 characters from all 62 symbols. Each extra character multiplies the count; each new character class only adds to the base.
 
-- **Length beats variety.** Going from lowercase to all 62 letters and digits multiplies the count of 8-character passwords by about 1,000. Adding just two more lowercase characters multiplies it by $26^2 = 676$, and two more after that by another 676. Each character multiplies; each new character class only adds to the base.
-- **These are upper bounds.** The count assumes every character is chosen at random. Real passwords like `Summer2024!` are nowhere near random, so attackers try likely ones first and find them far sooner.
+Exponential growth works against you in search problems too. The same $n^k$ that protects a long password makes brute-force algorithms hopeless: checking every [subset](/courses/discrete-mathematics/sets#power-sets) of 60 items means $2^{60} \approx 1.15 \times 10^{18}$ cases, so problems like the [knapsack problem](/courses/algorithm-design-and-analysis/dynamic-programming) need better algorithms than trying every option.
 
-<Callout tone="orange" label="Exponential growth runs both ways">
-The same $n^k$ that protects a long password is what makes brute-force algorithms hopeless. Trying every subset of 60 items means $2^{60} \approx 10^{18}$ cases. That's why problems like the [knapsack](/courses/algorithm-design-and-analysis/dynamic-programming) need cleverer algorithms than "try everything."
+<Callout tone="orange" label="Password size assumes random picks">
+Counting $62^8 \approx 2.18 \times 10^{14}$ assumes every character is picked with every symbol equally likely. Treating that number as the real cracking time for a human password like `Summer2024` is a common mistake: attackers test dictionary words, years and common substitutions first, so they crack predictable passwords in seconds.
 </Callout>
 
 ## Count the opposite
 
-Sometimes it's easier to count what you **don't** want and subtract. How many 4-digit PINs (0000 to 9999) contain at least one 7?
+Sometimes it's easier to count what you *don't* want and subtract from the total. This is **counting the complement** (the **complement rule**). How many 4-digit PINs (`0000` to `9999`) contain at least one `7`?
 
-Counting directly means juggling "a 7 in the first place, or the second, or…" with overlaps everywhere. Instead, count PINs with **no** 7: each digit has 9 choices, so $9^4 = 6{,}561$. All PINs: $10^4 = 10{,}000$. So
+1. Count all 4-digit PINs: 4 positions with 10 digits (`0` to `9`) each give $10^4 = 10{,}000$.
+2. Count PINs with *no* `7`: 4 positions with 9 remaining digits each give $9 \cdot 9 \cdot 9 \cdot 9 = 9^4 = 6{,}561$.
+3. Subtract the unwanted ones from the total:
 
 $$
-10{,}000 - 6{,}561 = 3{,}439 \text{ PINs contain at least one 7.}
+10{,}000 - 6{,}561 = 3{,}439 \text{ PINs contain at least one } 7.
 $$
 
-"At least one" is the signal to count the complement. The same move gives the [birthday problem](/courses/discrete-mathematics/birthday-problem) its answer.
+<Callout tone="orange" label="Why 'pick a spot for 7' overcounts">
+Many students try to count directly: pick 1 of the 4 positions for `7` ($4$ choices) and fill the other 3 positions with any digit ($10^3$), getting $4 \cdot 10^3 = 4{,}000$. That overcounts by $561$ because `7700` is counted twice (once for each `7`) and `7777` four times. When a question says "at least one," count the complement instead.
+</Callout>
+
+The [birthday problem](/courses/discrete-mathematics/birthday-problem) uses the same complement rule.
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Key sizes" tool="AES, UUIDs">
-A 128-bit AES key has $2^{128}$ possibilities. A random UUID has 122 random bits, which is why systems can generate them independently and not worry about clashes.
+A 128-bit AES key has $2^{128}$ possibilities. A random UUID puts 122 random bits alongside 6 fixed format bits, giving $2^{122}$ possibilities so systems can generate IDs independently with negligible risk of duplicates.
 </PracticalApplication>
 <PracticalApplication title="Test planning" tool="Pairwise testing">
 Five settings with 4 options each give $4^5 = 1{,}024$ combinations. Pairwise testing tools cover every pair of settings with a few dozen tests instead.
 </PracticalApplication>
 <PracticalApplication title="Address spaces" tool="IPv4, IPv6, memory">
-A $k$-bit address reaches $2^k$ locations: 32-bit programs see at most 4 GiB, and IPv4 has about 4.3 billion addresses.
+A $k$-bit address reaches $2^k$ locations (one byte each): 32-bit programs see at most $2^{32}\text{ bytes} = 4\text{ GiB}$, and IPv4 has about 4.3 billion addresses.
 </PracticalApplication>
 <PracticalApplication title="Search spaces" tool="Brute force, puzzles">
-Counting the possibilities first tells you whether brute force is a few milliseconds or longer than the age of the universe.
+Counting the possibilities first tells you whether brute force takes a few milliseconds or longer than the age of the universe.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+**1. Restricted 4-character ID codes:** A server assigns 4-character ID codes using uppercase letters (`A` to `Z`, 26 letters) and digits (`0` to `9`, 10 digits), for 36 symbols in total. The first character must be a letter, and no character can repeat within a code.
+(a) How many valid 4-character codes are possible?
+(b) How many of those valid codes contain at least one digit?
+
+<ModelAnswer>
+**(a) Total valid codes:**
+Choose each position from left to right and multiply using the product rule.
+1. Position 1 must be an uppercase letter: $26$ choices.
+2. Position 2 can be any of the $36$ symbols except the one used in position 1: $35$ choices.
+3. Position 3 cannot repeat the first two characters: $34$ choices.
+4. Position 4 cannot repeat the first three characters: $33$ choices.
+
+$$
+26 \cdot 35 \cdot 34 \cdot 33 = 1{,}021{,}020 \text{ valid codes.}
+$$
+
+**(b) Valid codes with at least one digit:**
+Use the complement rule instead of counting digit positions one by one. A valid code has no digits when all four characters are distinct uppercase letters:
+
+$$
+26 \cdot 25 \cdot 24 \cdot 23 = 358{,}800 \text{ all-letter codes.}
+$$
+
+Subtract those unwanted codes from the total in part (a):
+
+$$
+1{,}021{,}020 - 358{,}800 = 662{,}220 \text{ valid codes with at least one digit.}
+$$
+</ModelAnswer>
+
+**2. Integers divisible by 2 or 5:** How many integers from $1$ to $100$ (inclusive) are divisible by $2$ or $5$? How many are divisible by neither $2$ nor $5$?
+
+<ModelAnswer>
+Let $A$ be the set of integers in $\{1, 2, \dots, 100\}$ divisible by $2$, and let $B$ be the set divisible by $5$.
+
+1. Multiples of $2$ from $1$ to $100$: every 2nd integer is divisible by $2$, so $|A| = \lfloor 100 / 2 \rfloor = 50$ (the [floor](/courses/discrete-mathematics/functions#two-functions-youll-see-everywhere) drops any partial leftover when the bound doesn't divide evenly).
+2. Multiples of $5$ from $1$ to $100$: $|B| = \lfloor 100 / 5 \rfloor = 20$.
+3. Multiples of both $2$ and $5$ are multiples of $10$: $|A \cap B| = \lfloor 100 / 10 \rfloor = 10$.
+
+Adding $50 + 20 = 70$ counts every multiple of $10$ twice, so apply inclusion-exclusion:
+
+$$
+|A \cup B| = |A| + |B| - |A \cap B| = 50 + 20 - 10 = 60.
+$$
+
+So **60** integers from $1$ to $100$ are divisible by $2$ or $5$. The remaining $100 - 60 = \mathbf{40}$ integers are divisible by neither $2$ nor $5$.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-Two rules, "and then multiplies, or adds," plus the trick of counting the complement. The [next lesson](/courses/discrete-mathematics/permutations-and-combinations) uses them to count arrangements and selections.
+You now have two rules ("and then" multiplies, "or" adds) and the complement rule. The [next lesson](/courses/discrete-mathematics/permutations-and-combinations) uses them to count arrangements and selections.
 </Callout>

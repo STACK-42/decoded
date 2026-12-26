@@ -511,8 +511,8 @@ In all cases, $V = C_n \oplus C_{n-1}$ perfectly mirrors the first-principles de
 
 **3. Carry flag ($C$) vs Overflow flag ($V$):**
 - Hardware does not know whether the bits in a register represent signed or unsigned numbers. Therefore, the ALU evaluates both flags on every addition and subtraction.
-- The **Carry flag ($C$)** indicates unsigned overflow (or borrow in subtraction). Software uses it for unsigned comparisons (such as `JAE`/`JBE` in x86).
-- The **Overflow flag ($V$)** indicates signed two's complement range violation. Software uses it for signed comparisons (such as `JGE`/`JLE` in x86).
+- The **Carry flag ($C$)** indicates unsigned overflow (or borrow in subtraction). Software uses it for unsigned comparisons (such as [`JAE`/`JBE` in x86](/courses/microprocessors/jumps-and-loops#which-jump-to-use)).
+- The **Overflow flag ($V$)** indicates signed two's complement range violation. Software uses it for signed comparisons (such as [`JGE`/`JLE` in x86](/courses/microprocessors/jumps-and-loops#which-jump-to-use)).
 
 **Examples in 8 bits:**
 - **$C = 1, V = 0$:** $(+100) + (-30) = (+70)$

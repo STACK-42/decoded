@@ -5,7 +5,7 @@ import { HazardLab, KMapExplorer, TimingDiagram } from "@/components/mdx/LogicVi
 
 While Boolean algebra provides a sound foundation for logic minimization, manipulating algebraic expressions by hand becomes error-prone as circuit complexity increases. Spotting which identity to apply, which terms to duplicate, or where a consensus term applies requires careful inspection.
 
-In 1953, telecommunications engineer Maurice Karnaugh published a visual, tabular method building upon Edward Veitch's diagrams. The **Karnaugh map** (or **K-map**) reorganizes the truth table into a multi-dimensional geometric grid where algebraic adjacency translates directly into spatial adjacency, a technique frequently used to simplify logic in CPU [control units](/courses/computer-architecture/control-unit#two-ways-to-build-it).
+In 1953, telecommunications engineer Maurice Karnaugh published a visual, tabular method building upon Edward Veitch's diagrams. The **Karnaugh map** (or **K-map**) reorganizes the [truth table](/courses/discrete-mathematics/propositions-and-connectives#truth-tables) into a multi-dimensional geometric grid where algebraic adjacency translates directly into spatial adjacency, a technique frequently used to simplify logic in CPU [control units](/courses/computer-architecture/control-unit#two-ways-to-build-it).
 
 ## The Adjacency Principle and Gray Code
 
@@ -116,7 +116,7 @@ To obtain a minimal Product of Sums (POS) circuit:
 ### Method 1: Grouping the 0s
 1. Form maximal rectangular groups of **0s** instead of 1s.
 2. Reading these groups yields the minimal Sum of Products for the complement function, $F'$.
-3. Apply De Morgan's theorem to invert the result: $F = (F')'$. This directly transforms the AND-OR expression into an OR-AND (POS) expression.
+3. Apply [De Morgan's](/courses/discrete-mathematics/equivalence-and-laws#de-morgans-laws) theorem to invert the result: $F = (F')'$. This directly transforms the AND-OR expression into an OR-AND (POS) expression.
 
 ### Method 2: Direct Maxterm Reading
 Read the 0-groups directly as sum terms:

@@ -22,7 +22,7 @@ Recurrences appear whenever an algorithm **calls itself**. They tell us how the 
 | $T(n) = T(n-1) + n$ | loops through the input to remove one item, then recurses | $\Theta(n^2)$ |
 | $T(n) = T(n/2) + c$ | halves the input in one step | $\Theta(\lg n)$ |
 | $T(n) = T(n/2) + n$ | halves the input, but must look at every item first | $\Theta(n)$ |
-| $T(n) = 2T(n/2) + 1$ | splits into two halves and does constant extra work | $\Theta(n)$ |
+| $T(n) = 2T(n/2) + c$ | splits into two halves and does constant extra work | $\Theta(n)$ |
 
 ## Where a recurrence comes from: binary search
 
@@ -86,7 +86,7 @@ T(n) &= n + 2T(n/2) && T(n/2) = n/2 + 2T(n/4) \\
      &= n + 2\big(n/2 + 2T(n/4)\big) = n + n + 4T(n/4) \\
      &= n + n + 4\big(n/4 + 2T(n/8)\big) = n + n + n + 8T(n/8) \\
      &\;\;\vdots \\
-     &= i\,n + 2^i\,T(n/2^i) \\
+     &= i\,n + 2^i\,T(n/2^i) && \text{after } i \text{ expansions} \\
      &= k\,n + 2^k\,T(1) && \text{when } i = k \\
      &= n \lg n + n\,T(1) = \Theta(n \lg n)
 \end{aligned}
@@ -101,9 +101,9 @@ Two steps:
 
 To prove $T(n) = O(g(n))$:
 
-- **Induction goal:** $T(n) \le d\,g(n)$ for some constant $d > 0$ and all $n \ge n_0$. That's just the definition of [Big-O](/courses/advanced-algorithms/asymptotic-notation#big-o).
-- **Induction hypothesis:** $T(k) \le d\,g(k)$ for all $k < n$. (This is [*strong* induction](/courses/discrete-mathematics/induction#strong-induction): we assume it for every smaller value.)
-- **Prove the goal:** plug the hypothesis into the recurrence and find values of $d$ and $n_0$ that make it work.
+- **Induction goal:** $T(n) \le c\,g(n)$ for some constant $c > 0$ and all $n \ge n_0$. That's just the definition of [Big-O](/courses/advanced-algorithms/asymptotic-notation#big-o).
+- **Induction hypothesis:** $T(k) \le c\,g(k)$ for all $k < n$. (This is [*strong* induction](/courses/discrete-mathematics/induction#strong-induction): we assume it for every smaller value.)
+- **Prove the goal:** plug the hypothesis into the recurrence and find values of $c$ and $n_0$ that make it work.
 
 **Example: binary search, $T(n) = 1 + T(n/2)$.** Guess $T(n) = O(\lg n)$.
 
@@ -119,7 +119,7 @@ The last step needs $-c + 1 \le 0$, which means $c \ge 1$. ✓
 
 **Don't forget the base case.** Induction also needs a starting point, and $n = 1$ doesn't work here: $T(1) = 1$, but $c \lg 1 = 0$. That's what $n_0$ is for. Start at $n_0 = 2$: $T(2) = 1 + T(1) = 2 \le c \lg 2 = c$ holds for $c \ge 2$. With $c = 2$ both the base case and the step work, so $T(n) \le 2 \lg n$ for all $n \ge 2$.
 
-**Example: $T(n) = T(n-1) + n$.** Guess $T(n) = O(n^2)$.
+**Example: $T(n) = T(n-1) + n$, with $T(1) = 1$.** Guess $T(n) = O(n^2)$.
 
 - Goal: $T(n) \le c\,n^2$.
 - Hypothesis: $T(n-1) \le c(n-1)^2$.
@@ -129,26 +129,26 @@ $$
 T(n) = T(n-1) + n \le c(n-1)^2 + n = cn^2 - (2cn - c - n) \le cn^2
 $$
 
-This needs $2cn - c - n \ge 0$, which means $c \ge \frac{n}{2n-1}$. For $n \ge 1$ the right side is at most $\frac{1}{2 \cdot 1 - 1} = 1$, so **any $c \ge 1$ works**. ✓
+This needs $2cn - c - n \ge 0$, which means $c \ge \frac{n}{2n-1} = \frac{1}{2 - 1/n}$. As $n$ grows from $1$ upward, $1/n$ shrinks so $\frac{1}{2 - 1/n}$ is largest at $n = 1$, where it equals $\frac{1}{2 - 1} = 1$. Checking the base case $n_0 = 1$: $T(1) = 1 \le c \cdot 1^2$ also holds for $c \ge 1$. ✓
 
-**Example: $T(n) = 3T(n/4) + n^2$.** Guess $T(n) = O(n^2)$.
+**Example: $T(n) = 3T(n/4) + n^2$, with $T(1) = 1$.** Guess $T(n) = O(n^2)$.
 
 $$
-T(n) = 3T(n/4) + n^2 \le 3d\left(\frac{n}{4}\right)^2 + n^2 = \frac{3}{16}\,d\,n^2 + n^2 \le d\,n^2
+T(n) = 3T(n/4) + n^2 \le 3c\left(\frac{n}{4}\right)^2 + n^2 = \frac{3}{16}\,c\,n^2 + n^2 \le c\,n^2
 $$
 
-This holds when $\frac{3}{16}d + 1 \le d$, which means $d \ge \frac{16}{13}$. ✓ So $T(n) = O(n^2)$.
+This holds when $\frac{3}{16}c + 1 \le c$, which means $c \ge \frac{16}{13}$. The base case $T(1) = 1 \le c \cdot 1^2$ also holds for $c \ge \frac{16}{13}$. ✓ So $T(n) = O(n^2)$.
 
-**Example: $T(n) = 2T(n/2) + n$.** Guess $T(n) = O(n \lg n)$.
+**Example: $T(n) = 2T(n/2) + n$, with $T(1) = 1$.** Guess $T(n) = O(n \lg n)$.
 
 $$
 T(n) = 2T(n/2) + n \le 2c\,\frac{n}{2}\lg\frac{n}{2} + n = cn\lg n - cn + n \le cn \lg n
 $$
 
-This holds when $-cn + n \le 0$, which means $c \ge 1$. ✓
+The step holds when $-cn + n \le 0$, which means $c \ge 1$. Again $n = 1$ fails ($\lg 1 = 0$), so take base case $n_0 = 2$: $T(2) = 2T(1) + 2 = 4 \le c \cdot 2 \lg 2 = 2c$, which holds for $c \ge 2$. ✓
 
 <Callout tone="orange" label="Where it goes wrong">
-In the substitution method, the inequality you end with must be **exactly** the goal $T(n) \le d\,g(n)$, using the *same* constant $d$. Ending with "$\le dn^2 + n$" and calling it $O(n^2)$ is not a proof.
+In the substitution method, the inequality you end with must be **exactly** the goal $T(n) \le c\,g(n)$, using the *same* constant $c$. Ending with "$\le cn^2 + n$" and calling it $O(n^2)$ is not a proof.
 </Callout>
 
 ## 3. The recursion-tree method
@@ -160,11 +160,11 @@ Convert the recurrence into a tree:
 
 The tree is mainly used to **guess** a solution, which you can then prove with substitution. You saw it for [merge sort](/courses/advanced-algorithms/analysis-of-algorithms#merge-sort-recursion-first) in the first lesson: $\lg n$ levels that each cost $cn$, so $\Theta(n \lg n)$ in total.
 
-Pick a recurrence below and look at the level costs. Each level costs the same fixed multiple $a / b^k$ of the level above it. Three things can happen:
+Pick a recurrence below (of the form $T(n) = a\,T(n/b) + c\,n^k$, with $a$ calls of size $n/b$ and $c\,n^k$ local work per call) and look at the level costs. Each level costs the same fixed multiple $a / b^k$ of the level above it. Three things can happen:
 
 - **The cost shrinks going down** (multiple $< 1$). The root dominates, and the total is $\Theta(f(n))$.
 - **Every level costs the same** (multiple $= 1$). The total is (cost of one level) × (number of levels), which brings in a $\log n$ factor.
-- **The cost grows going down** (multiple $> 1$). The leaves dominate, and the total is $\Theta(n^{\log_b a})$, the number of leaves.
+- **The cost grows going down** (multiple $> 1$). The leaves dominate: at depth $\log_b n$ there are $a^{\log_b n} = n^{\log_b a}$ leaves (take $\log_b$ of both sides to check: $(\log_b n)(\log_b a) = (\log_b a)(\log_b n)$), so the total is $\Theta(n^{\log_b a})$.
 
 <RecurrenceExplorer />
 
@@ -178,7 +178,7 @@ $$
 
 It means: split the problem into $a$ subproblems of size $n/b$, and spend $f(n)$ dividing and combining.
 
-**The idea:** compare $f(n)$ with $n^{\log_b a}$. Either one is bigger than the other **by a polynomial factor** $n^\varepsilon$, or they're asymptotically equal.
+**The idea:** compare $f(n)$ with $n^{\log_b a}$. Either one is bigger than the other **by a polynomial factor** $n^\varepsilon$ for some constant $\varepsilon > 0$, or they're asymptotically equal.
 
 <Callout tone="violet" label="The three cases">
 **Case 1.** If $f(n) = O(n^{\log_b a - \varepsilon})$ for some $\varepsilon > 0$, then $T(n) = \Theta(n^{\log_b a})$. *The leaves win.*
@@ -196,7 +196,7 @@ It means: split the problem into $a$ subproblems of size $n/b$, and spend $f(n)$
 
 **$T(n) = 2T(n/2) + \sqrt{n}$.** Compare $n$ with $n^{1/2}$: $f(n) = O(n^{1-\varepsilon})$ with $\varepsilon = \frac12$, so **Case 1**, and $T(n) = \Theta(n)$.
 
-**$T(n) = 3T(n/4) + n \lg n$.** $a = 3$, $b = 4$, $\log_4 3 \approx 0.793$. Compare $n^{0.793}$ with $n \lg n$: $f(n) = \Omega(n^{\log_4 3 + \varepsilon})$, so it looks like **Case 3**. Check regularity: $3 \cdot \frac{n}{4}\lg\frac{n}{4} \le \frac34\, n \lg n = c\,f(n)$ with $c = \frac34$. ✓ So $T(n) = \Theta(n \lg n)$.
+**$T(n) = 3T(n/4) + n \lg n$.** $a = 3$, $b = 4$, $\log_4 3 \approx 0.793$. Compare $n^{0.793}$ with $n \lg n$: $f(n) = \Omega(n^{\log_4 3 + \varepsilon})$ with $\varepsilon = 0.2$ (since $\log_4 3 + 0.2 \approx 0.993 < 1$), so it looks like **Case 3**. Check regularity: since $\lg(n/4) < \lg n$, $3 \cdot \frac{n}{4}\lg\frac{n}{4} \le \frac34\, n \lg n = c\,f(n)$ with $c = \frac34 < 1$. ✓ So $T(n) = \Theta(n \lg n)$.
 
 **$T(n) = 2T(n/2) + n \lg n$.** Compare $n$ with $n \lg n$. It *seems* like Case 3 should apply, but $f(n)$ must be bigger by a **polynomial** factor $n^\varepsilon$. Here it's only bigger by a factor of $\lg n$, which grows slower than any $n^\varepsilon$. So **the master method doesn't apply.** It falls into the gap between Case 2 and Case 3. (Use a recursion tree instead: you get $\Theta(n \lg^2 n)$.) Try it as the last preset in the explorer above.
 
@@ -264,10 +264,10 @@ Work up from the base case: $64 \to 8 \to 1$.
 **5.** *(Midterm 2023)* (a) Solve $T(n) = 4T(n/2) + cn$ with a recursion tree. (b) Solve $T(n) = 2T(n/2) + 4n$ with the iteration method.
 
 <ModelAnswer>
-**(a)** Level $i$ has $4^i$ nodes of size $n/2^i$, each costing $c\,n/2^i$, so level $i$ costs $4^i \cdot \frac{cn}{2^i} = cn\,2^i$. The costs double going down, so the leaves win. With $\lg n$ levels:
+**(a)** Level $i$ has $4^i$ nodes of size $n/2^i$, each costing $c\,n/2^i$, so level $i$ costs $4^i \cdot \frac{cn}{2^i} = cn\,2^i$. The costs double going down, so the leaves win. Counting the leaf level (at $i = \lg n$, assuming $T(1) = c$), there are $\lg n + 1$ levels:
 
 $$
-T(n) = cn\,(1 + 2 + 4 + \dots + 2^{\lg n}) \approx cn \cdot 2n = \Theta(n^2)
+T(n) = cn\,(1 + 2 + 4 + \dots + 2^{\lg n}) = cn(2n - 1) = \Theta(n^2)
 $$
 
 **(b)** With $n = 2^k$:

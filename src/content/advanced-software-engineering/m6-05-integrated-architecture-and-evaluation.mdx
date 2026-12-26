@@ -3,7 +3,7 @@ import { Term, KeyTerms, BoxDiagram, SequenceDiagram } from "@/components/mdx/So
 
 # Streamify: The Integrated Architecture, ADRs and Evaluation
 
-[Stage 4](/courses/advanced-software-engineering/choosing-styles-per-subsystem) chose five styles, one subsystem at a time. This lesson puts them back together, records the key decisions, and evaluates the result.
+[Stage 4](/courses/advanced-software-engineering/choosing-styles-per-subsystem) chose five styles, one subsystem at a time. Now the five styles come together into one system, alongside the main design decisions and an evaluation of the trade-offs.
 
 ## Five styles, one system
 
@@ -36,13 +36,13 @@ import { Term, KeyTerms, BoxDiagram, SequenceDiagram } from "@/components/mdx/So
   caption="Read it top-down: one layered client → three connector types (sync API, CDN bytes, async events) → layered services, pipe-and-filter pipelines and a messaging backbone. Recommendations are served back through the client-server path."
 />
 
-What each style does:
+Each style plays a specific role:
 
 - **Layered** organises the code inside each deployable unit.
 - **Client-server** handles the synchronous, authoritative, interactive paths.
 - **P2P** (historically) took load off the bandwidth-heavy delivery of audio that never changes.
 - **Pipe-and-filter** handles bulk transformation of content and data.
-- **Messaging** is the backbone that decouples the producers of facts from their many consumers, and feeds the pipelines.
+- **Messaging** decouples event producers from their consumers and feeds the pipelines.
 
 ### From ASRs to styles
 
@@ -54,19 +54,19 @@ What each style does:
 | QA6 independent deploy | messaging + services + layered | owned data, versioned APIs, schema registry |
 | C1 licensing | client-server (central authority) | server-side rights checks, encrypted audio, key service |
 
-**The test of a good architecture:** every ASR traces to at least one style and concrete tactics, and no style is there without an ASR behind it.
+In a good architecture, every ASR traces to at least one style and concrete tactic, and every chosen style exists to satisfy an ASR.
 
 ## Architecture decision records
 
-ADRs ([Lecture 2's Second Law](/courses/advanced-software-engineering/the-architects-role#the-laws-of-software-architecture) in practice) can be short. What matters is **context → decision → consequences**.
+ADRs ([Lecture 2's Second Law](/courses/advanced-software-engineering/the-architects-role#the-laws-of-software-architecture) in practice) can be short. What matters is **context → decision → consequences**. The records below are grouped by topic (audio delivery first, then events and ingestion) instead of strict number order (`001, 004, 002, 003`).
 
 **ADR-001: Hybrid P2P + server audio delivery (2008).** *Status: superseded by ADR-004.*
 - *Context:* the instant-play promise (QA1), high bandwidth cost (C5), mostly desktop users, little capital.
 - *Decision:* desktop clients act as peers serving encrypted cached chunks. Servers provide first chunks, tracking, authority and fallback.
-- *Consequences:* much lower server egress and self-scaling capacity; but a complex client, harder operations, dependence on users' resources, and no help for mobile.
+- *Consequences:* much lower server egress and self-scaling capacity, at the cost of a complex client, harder operations, dependence on users' bandwidth, and no benefit on mobile.
 
 **ADR-004: Retire P2P in favour of server/CDN delivery (~2014).** *Status: accepted.*
-- *Context:* mobile-first usage, lower delivery costs, P2P's operational complexity, the goal of predictable quality.
+- *Context:* mobile-first usage, lower delivery costs, P2P's operational complexity, a need for predictable latency.
 - *Decision:* serve all audio through a CDN and own infrastructure (client-server). Keep aggressive client caching and prefetching.
 - *Consequences:* simpler clients, predictable latency, works on every device type; but higher direct bandwidth cost and more dependence on CDN providers.
 
@@ -75,7 +75,7 @@ The <Term id="superseded">superseded</Term> status keeps the history: a future t
 **ADR-002: Asynchronous pub/sub messaging for client and business events.** *Status: accepted.*
 - *Context:* ~700 K events/s at peak, royalty-critical data (QA5), many consumer teams (QA6), playback must not block (QA1).
 - *Decision:* all events go through a durable, partitioned pub/sub bus with at-least-once delivery. Consumers must be idempotent.
-- *Rejected:* synchronous REST ingestion (temporal coupling); clients writing directly to the database (security, coupling); nightly log shipping (latency, fragility).
+- *Rejected:* synchronous REST ingestion (temporal coupling), clients writing directly to the database (security and coupling), and **nightly log shipping** (copying raw server log files once a night in a batch, which adds high latency and breaks easily).
 - *Consequences:* decoupling, burst absorption, replay; but eventual consistency, duplicates, and a need for schema governance and tracing.
 
 **ADR-003: Ingestion as pipe-and-filter with durable queues.** *Status: accepted.*
@@ -95,7 +95,7 @@ A lightweight version of <Term id="atam">ATAM</Term> looks for three things.
 - the partitioning key of event topics → ordering guarantees vs. consumer parallelism;
 - the CDN cache-hit ratio → the single largest lever on cost and latency.
 
-Why is the CDN hit ratio such a big lever? Take the 2.4 Tbps peak from the [Stage 1 estimate](/courses/advanced-software-engineering/requirements-and-quality-scenarios#back-of-the-envelope-estimation). Every request the CDN can't answer goes back to Streamify's own origin servers:
+Why is the CDN hit ratio such a big lever? Take the 2.4 Tbps (2,400 Gbps, since 1 Tbps = 1,000 Gbps) peak from the [Stage 1 estimate](/courses/advanced-software-engineering/requirements-and-quality-scenarios#back-of-the-envelope-estimation) (ignoring plays already satisfied by the client's local cache). Every request the CDN can't answer goes back to Streamify's own origin servers:
 
 | CDN hit ratio | Traffic reaching origin | Change |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ Why is the CDN hit ratio such a big lever? Take the 2.4 Tbps peak from the [Stag
 | 95% | 5% = 120 Gbps | half the origin load |
 | 99% | 1% = 24 Gbps | a tenth of the 90% case |
 
-Moving one number from 90% to 99% cuts origin traffic by ten times, and every miss is also a slower start for the listener. One parameter, a large effect on two qualities: that's what makes it a sensitivity point.
+Moving one number from 90% to 99% cuts origin traffic tenfold, and avoids a slow start on every missed request. Because that single parameter strongly affects both cost and latency, it is a sensitivity point.
 
 **<Term id="trade-off-point">Trade-off points</Term>:** one decision that helps one quality and hurts another.
 
@@ -135,12 +135,12 @@ The at-least-once row is worth seeing in motion. The client resends an event whe
 
 | Finding | What's at stake | Mitigation |
 | --- | --- | --- |
-| Risk: an event schema changes without coordination and breaks downstream royalty jobs | QA5, royalty correctness (BD3) | schema registry + compatibility checks in CI |
+| Risk: an event schema changes without coordination and breaks downstream royalty jobs | QA5, royalty correctness (BD3) | **schema registry** (central store validating format compatibility) + compatibility checks in **[CI](/courses/advanced-software-engineering/lab-4-ci-cd#continuous-integration)** (Continuous Integration, automated checks run before merging changes) |
 | Risk: a CDN provider outage | QA1, QA4 (playback availability) | multi-CDN strategy + fallback to origin |
-| Risk: stale geo-rights data in catalog caches leads to licensing violations | C1 | short cache lifetimes (TTLs) on rights data + a server-side check at key issuance |
+| Risk: stale geo-rights data in catalog caches leads to licensing violations | C1 | short cache lifetimes (**TTLs**, Time-To-Live) on rights data + a server-side check at key issuance |
 | Non-risk: recommendation jobs run for hours | nothing: they are offline | none needed; they don't affect interactive qualities |
 
-Risks come from our own decisions: the CDN dependency came from ADR-004; schema coupling came from ADR-002 and ADR-003. Every decision brings new risks. For C1 the design uses **defence in depth**: caches may be stale, so the key service checks rights again before handing out a key. No key, no playback.
+Decisions introduce their own risks: the CDN dependency came from ADR-004, and schema coupling came from ADR-002 and ADR-003. To protect C1, the design uses **defence in depth**: because caches may hold stale rights data, the key service checks rights again before issuing a decryption key, blocking unauthorised playback.
 
 ## Seven common mistakes
 
@@ -148,7 +148,7 @@ Risks come from our own decisions: the CDN dependency came from ADR-004; schema 
 | --- | --- | --- |
 | 1 | "One style for everything." ("Spotify is microservices / client-server") | styles are applied per concern and combined |
 | 2 | Unmeasurable qualities: "fast", "scalable" | six-part scenarios with response measures (≤ 250 ms median) |
-| 3 | Ignoring connectors: boxes with no sync/async, durability or direction | the connector catalog as a first-class element |
+| 3 | Ignoring connectors: boxes with no sync/async, durability or direction | explicit connectors with sync/async, durability and direction |
 | 4 | Confusing views: "layered or client-server?" | module view and runtime view complement each other |
 | 5 | Justifying with fashion: "we used Kafka because it's popular" | every choice mapped to an ASR or constraint |
 | 6 | Forgetting evolution: never asking "when would this become wrong?" | the P2P → CDN story and the ADR superseded status |
@@ -157,12 +157,12 @@ Risks come from our own decisions: the CDN dependency came from ADR-004; schema 
 **Self-test:** for each style in your design, can you name the ASR it serves, one trade-off, and one rejected alternative? If not, the justification is incomplete.
 
 <Callout tone="orange" label="Common mistake">
-Treating an ADR as a record of *what* was chosen. Its value is the context and the rejected alternatives: without them, a later team can't tell whether the reasons still hold, as the P2P story shows.
+Do not treat an ADR as a simple record of *what* was chosen. An ADR is only useful if it records the context and rejected alternatives. Without them, a future team cannot tell whether the original reasons still hold, as the P2P story shows.
 </Callout>
 
 ## Discussion questions
 
-The lecture leaves these open; there's no single right answer. A strong answer names the requirement or constraint it depends on, and says when the answer would change. The model answers below were written for this course.
+These questions have no single right answer. A good answer names the requirement or constraint it depends on and explains when the choice would change. The model answers below were written for this course.
 
 **Q1.** Why is audio delivery considered client-server even when it's served from a CDN? What makes a CDN different from a "classic" server?
 
@@ -170,10 +170,10 @@ The lecture leaves these open; there's no single right answer. A strong answer n
 The roles are the same: the client requests and waits, the edge server responds, and the client knows the server but not the reverse. What differs is *where* the servers are and *what* they hold: many edge servers close to users, caching content that never changes, with the origin behind them. Because audio never changes and is addressed by content (derived constraint 2), any edge can serve any copy, which is what makes the CDN work.
 </ModelAnswer>
 
-**Q2.** Where would a broker or event-sourcing pattern help in the Playlist Service? (Hint: collaborative editing, version history.)
+**Q2.** Where would a broker or **event-sourcing** (storing every state change as an append-only event instead of overwriting the current state) pattern help in the Playlist Service? (Hint: collaborative editing, version history.)
 
 <ModelAnswer>
-Store each playlist change (add, remove, move) as an event instead of overwriting the playlist. The current playlist is the result of replaying its events, so version history comes for free, and several people editing at once becomes merging two event streams. Publishing those events to the bus (`playlist.changes`) also lets notifications and recommendations react without the Playlist Service knowing them.
+Store each playlist change (add, remove, move) as an event instead of overwriting the playlist. The current playlist is the result of replaying its events, so version history is built in, and several people editing at once becomes merging two event streams. Publishing those events to the bus (`playlist.changes`) also lets notifications and recommendations react without coupling them to the Playlist Service.
 </ModelAnswer>
 
 **Q3.** Pipe-and-filter and messaging both use queues. What separates them conceptually?
@@ -185,25 +185,25 @@ In pipe-and-filter the queue is a *pipe*: it connects one transformation step to
 **Q4.** What would have to change in the requirements for a pure P2P design (no central servers) to become acceptable?
 
 <ModelAnswer>
-Constraint C1 (licensing with DRM and per-country rights) and FR8 (counting every play for royalties) would have to go, because both need a trusted central authority. Authentication, payments (FR1) and authoritative playlists (FR4) would need decentralised replacements too. For example, freely licensed content with no royalties and no accounts could be delivered pure P2P.
+Constraint C1 (licensing with DRM and per-country rights) and FR8 (counting every play for royalties) would have to be removed, because both need a trusted central authority. Authentication, payments (FR1) and authoritative playlists (FR4) would need decentralised replacements too. For example, freely licensed content with no royalties and no accounts could be delivered over pure P2P.
 </ModelAnswer>
 
 **Q5.** How does Conway's Law (Spotify's squad model) show up in the decomposition from Stage 2?
 
 <ModelAnswer>
-Decomposition criterion 4, rate of change and team ownership: squads own services end to end, so the subsystem boundaries follow team boundaries. Take QA6: a squad deploys a recommendation change in under a day, without coordinating. That's only possible because one team owns S10 and its data. It talks to the others only through the bus and versioned APIs.
+Under decomposition criterion 4 (rate of change and team ownership), squads own services end to end, so subsystem boundaries follow team boundaries. For example, under QA6 a squad deploys a recommendation change in under a day without coordinating. That works because one team owns S10 and its data, and talks to other subsystems only through the bus and versioned APIs.
 </ModelAnswer>
 
 ## In-class activities and assignment
 
-The lecture ends with four activities:
+Four exercises based on Streamify:
 
 - write two six-part scenarios, for offline playback (FR5) and the Connect handoff (FR10);
 - critique a decomposition that merges Search into Catalog;
 - debate whether a 2024 start-up with expensive bandwidth and mostly desktop and TV users should use hybrid P2P;
 - design a `PlayEvent` schema that supports royalties, de-duplication and recommendations.
 
-The take-home assignment applies the four stages to one of: a ride-hailing platform, a collaborative document editor, video conferencing (P2P vs. server trade-offs), or a vehicle OTA-update platform.
+For a full take-home exercise, apply the four stages to one of these systems: a ride-hailing platform, a collaborative document editor, video conferencing (comparing P2P and server trade-offs), or a vehicle OTA update platform.
 
 ## Key terms
 

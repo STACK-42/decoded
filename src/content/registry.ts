@@ -359,9 +359,9 @@ export const courses: Course[] = [
   {
     slug: "theory-of-computation",
     title: "Theory of Computation",
-    tagline: "What machines can fundamentally compute, still matters to understand",
+    tagline: "What machines can compute still matters to understand",
     description:
-      "Back in the 1930s mathematicians who put the first principles of this field weren't writing and shipping apps. They were asking much simpler questions, like 'what is computable?' That question produced regex, parsers, CPUs, cryptography, and the famous world of antivirus software. This small course decodes each topic in the theory of computation into the tools you are going to use or already in use.",
+      "Back in the 1930s mathematicians who worked out the first principles of this field weren't writing and shipping apps. They were asking much simpler questions, like 'what is computable?' That question produced regex, parsers, CPUs, cryptography, and antivirus scanners. This small course decodes each topic in the theory of computation into the tools you already use or will soon meet.",
     accent: "neon",
     rounds: 8,
     status: "available",
@@ -492,7 +492,7 @@ export const courses: Course[] = [
       "The second algorithms course, decoded. Asymptotic notation and recurrences, divide and conquer, randomized quicksort and linear-time sorting, hashing, balanced and red-black trees, skip lists, dynamic programming, greedy algorithms, shortest paths, and the P vs NP question. Every lesson follows the lectures and labs, in plain language, with step-through animations.",
     accent: "violet",
     status: "available",
-    rounds: 7,
+    rounds: 8,
     authors: [asmaaFarouq],
     modules: [
       {
@@ -558,6 +558,7 @@ export const courses: Course[] = [
     description:
       "Software engineering for the age of AI, decoded. Why an LLM needs an engineered harness, essential versus accidental complexity, the economics of architecture, the SOLID principles applied to real car software, architectural views (module, component-and-connector, allocation), ten architectural styles from n-tier to microservices, a full case study that architects a Spotify-style streaming platform with five styles at once, and the classic design patterns. Eight hands-on labs cover UML, prompting, Docker, CI/CD, AI-assisted design, testing, the full pattern catalogue and splitting a monolith into microservices. Every lecture has highlighted terms you can tap for a definition, diagrams of the systems it describes, and a practice set with system and diagram questions.",
     accent: "sky",
+    rounds: 8,
     status: "available",
     authors: [asmaaFarouq],
     modules: [
@@ -589,7 +590,7 @@ export const courses: Course[] = [
         blurb: "Five design principles, each shown on real driver-assistance and infotainment code.",
         lessons: [
           { slug: "design-principles-and-srp", title: "Design Principles and the Single Responsibility Principle", duration: "22 min", Component: AseSrp },
-          { slug: "open-closed-principle", title: "The Open–Closed Principle", duration: "16 min", Component: AseOcp },
+          { slug: "open-closed-principle", title: "The Open-Closed Principle", duration: "16 min", Component: AseOcp },
           { slug: "liskov-substitution-principle", title: "The Liskov Substitution Principle", duration: "20 min", Component: AseLsp },
           { slug: "interface-segregation-principle", title: "The Interface Segregation Principle", duration: "14 min", Component: AseIsp },
           { slug: "dependency-inversion-principle", title: "The Dependency Inversion Principle", duration: "20 min", Component: AseDip },
@@ -746,6 +747,7 @@ export const courses: Course[] = [
       "A top-down tour of a computer with the history left out. Step a working CPU through a program, follow a read across the buses, cut the power on RAM, and spin a hard disk to see why it's the slowest part of the machine.",
     accent: "sky",
     status: "available",
+    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
@@ -979,6 +981,7 @@ export const courses: Course[] = [
       "What really happens between your click and the hardware. Interrupts and system calls, processes and threads, synchronization, CPU scheduling, main memory and virtual memory, plus hands-on Linux and threads labs. Every lesson follows the lectures and labs, in plain language, with animations you can step through.",
     accent: "mint",
     status: "available",
+    rounds: 8,
     authors: [asmaaFarouq],
     modules: [
       {
@@ -1082,6 +1085,7 @@ export const courses: Course[] = [
       "Logic, sets, proof, counting, graphs and probability: the foundation the other courses lean on. Build truth tables, turn relations into equivalence classes, watch induction climb a staircase and binary search keep its invariant, then see the same ideas run package managers, hash tables and password crackers.",
     accent: "sky",
     status: "available",
+    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
@@ -1153,6 +1157,7 @@ export const courses: Course[] = [
       "Arrays, linked lists, stacks, queues, hash maps, trees, heaps, tries and union-find, each built step by step and taken apart in interactive visualizers. Code comes in Python, with Java and C++ one click away, and every structure is tied to where it runs in real software: list.append, HashMap, the call stack, database indexes, autocomplete.",
     accent: "violet",
     status: "available",
+    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
@@ -1205,6 +1210,7 @@ export const courses: Course[] = [
       "Layers and packets, delay and bandwidth, IP addresses and subnets, routing, UDP and TCP, congestion control, DNS and HTTPS. Wrap a request in its headers, split a subnet bit by bit, watch Dijkstra fill a router's table, lose a TCP segment and see it come back, and run real sockets in Python.",
     accent: "orange",
     status: "available",
+    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {
@@ -1311,7 +1317,7 @@ export const courses: Course[] = [
       "The game loop and Unity's object model, Editor windows and transforms, C# scripting lifecycle (Update vs FixedUpdate), 2D physics, colliders vs triggers, Animator Controllers and parameters, Tags, Layers, LayerMask, OOP architecture, script debugging, and 3D fundamentals. Step through one live Rabbit and Coin platformer to see every concept run.",
     accent: "mint",
     status: "available",
-    rounds: 3,
+    rounds: 8,
     authors: [ahmedAlghali],
     modules: [
       {

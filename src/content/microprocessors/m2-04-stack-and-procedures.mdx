@@ -5,7 +5,7 @@ import { AsmRunner } from "@/components/mdx/MicroprocessorVisualizers";
 
 Programs frequently need temporary scratchpad storage to hold intermediate values, pass parameters to functions, and remember where to resume when a subroutine finishes. The hardware architecture reserves a dedicated memory area for this called the **stack**.
 
-A **stack** behaves like a spring-loaded pile of trays in a cafeteria: you can only place a new tray on top, and you can only retrieve the tray that is currently on top. This ordering principle is called **LIFO** (last-in, first-out), meaning the item stored most recently is always the first item removed.
+A **[stack](/courses/data-structures/stacks)** behaves like a spring-loaded pile of trays in a cafeteria: you can only place a new tray on top, and you can only retrieve the tray that is currently on top. This ordering principle is called **LIFO** (last-in, first-out), meaning the item stored most recently is always the first item removed.
 
 On the 8086 processor, the stack resides in system memory within a dedicated 64 KB block called the **stack segment (SS)**. The base address of this segment is stored in the `SS` register, while the offset pointing directly to the current top item on the stack is held in the **stack pointer (SP)** register.
 
@@ -41,9 +41,9 @@ A reusable block of code designed to perform a specific task and return control 
 
 The processor solves this by saving the **return address** (the address of the instruction immediately following the call) onto the stack:
 
-- In a **near call vs far call**:
-  - A near call (`CALL label`) invokes a procedure located within the same code segment. The processor decrements `SP` by 2, pushes the 16-bit instruction pointer (`IP`) containing the return address onto the stack, and loads the target procedure's offset into `IP`.
-  - A far call (`CALL FAR label`) invokes a procedure located in a different code segment. The processor decrements `SP` by 4, pushes both the code segment (`CS`) and the offset (`IP`) onto the stack, and loads the new segment and offset into `CS:IP`.
+- Calls come in two ranges:
+  - A **near call** (`CALL label`) invokes a procedure located within the same code segment. The processor decrements `SP` by 2, pushes the 16-bit instruction pointer (`IP`) containing the return address onto the stack, and loads the target procedure's offset into `IP`.
+  - A **far call** (`CALL FAR label`) invokes a procedure located in a different code segment. The processor decrements `SP` by 4, pushes both the code segment (`CS`) and the offset (`IP`) onto the stack, and loads the new segment and offset into `CS:IP`.
 - The `RET` instruction reverses this operation:
   - A near `RET` pops the 16-bit return address from the stack directly into `IP`, resuming execution immediately after the `CALL`.
   - A far `RET` pops both `IP` and `CS` from the stack.
@@ -57,7 +57,7 @@ double:
 ADD AX, AX
 RET`} />
 
-Because return addresses are stacked in LIFO order, procedures can call other procedures to arbitrary depths. When procedure A calls B, and B calls C, the return address for B sits on top of the return address for A. As each procedure finishes with `RET`, execution unwinds in exact reverse order.
+Because return addresses are stacked in LIFO order, procedures can call other procedures to any depth. When procedure A calls B, and B calls C, the return address for B sits on top of the return address for A. As each procedure finishes with `RET`, execution unwinds in exact reverse order.
 
 If a recursive procedure calls itself without a base case, or if a loop pushes data indefinitely without popping, the stack grows until it exhausts its allocated segment. Exceeding the stack memory boundaries causes a fatal runtime fault called a **stack overflow**.
 
@@ -65,7 +65,7 @@ If a recursive procedure calls itself without a base case, or if a loop pushes d
 
 When a program calls a procedure, both routines share the same register set. If the procedure modifies `CX` while the caller was using `CX` for a loop counter, the caller's state is corrupted. Software standards define a **calling convention**, which specifies how parameters are passed and which registers must be preserved:
 
-- **Callee-saved vs caller-saved**:
+- Registers follow one of two rules:
   - A **callee-saved** register is one that the called procedure must preserve. If the procedure needs to use that register, it must push its current value onto the stack upon entering and pop it back before returning.
   - A **caller-saved** register is one that the procedure is free to overwrite. If the caller still needs its contents after the procedure returns, the caller must push it onto the stack before issuing `CALL` and pop it afterward.
 
@@ -82,7 +82,7 @@ RET`} />
 
 When high-level languages like C compile functions with local variables and parameters, the compiler builds a structured block on the stack called a **stack frame** (or **activation record**).
 
-Because `SP` changes dynamically whenever values are pushed or popped inside the procedure, using `SP` to locate variables is unreliable. Instead, compilers designate the **base pointer (BP)** register as a stable anchor pointer that remains fixed throughout the function execution:
+Because `SP` changes dynamically whenever values are pushed or popped inside the procedure, using `SP` to locate variables is unreliable. Instead, compilers designate the **[base pointer (BP)](/courses/microprocessors/registers#pointers-and-indexes-sp-bp-si-di)** register as a stable anchor pointer that remains fixed throughout the function execution:
 
 1. **Prologue**: Upon entering the procedure, the code saves the caller's frame pointer and establishes its own:
    ```nasm
@@ -91,7 +91,7 @@ Because `SP` changes dynamically whenever values are pushed or popped inside the
    SUB SP, 4        ; allocate 4 bytes for local variables
    ```
 2. **Accessing data**:
-   - Function arguments pushed by the caller prior to the call are accessed at positive offsets from `BP`: `[BP+4]` is the first parameter (located above the 2-byte return address and 2-byte saved `BP`).
+   - Function arguments pushed by the caller before the call sit at positive offsets from `BP`: `[BP+4]` is the first parameter (above the 2-byte return address and 2-byte saved `BP`).
    - Local scratchpad variables allocated on the stack are accessed at negative offsets from `BP`: `[BP-2]` and `[BP-4]`.
 3. **Epilogue**: Before returning, the procedure deallocates its locals and restores the caller's frame:
    ```nasm

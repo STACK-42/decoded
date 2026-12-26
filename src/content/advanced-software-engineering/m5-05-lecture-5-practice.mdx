@@ -6,7 +6,7 @@ import { BoxDiagram, SequenceDiagram } from "@/components/mdx/SoftwareEngineerin
 # Lecture 5 Practice
 
 <Callout tone="violet" label="About these questions">
-This course has no past exams. These questions were written for this course from the Lecture 5 material (building an architecture, and the ten styles). They are practice, not original exam questions.
+This course has no past exams. These practice questions come from the Lecture 5 material on building an architecture and the ten styles.
 </Callout>
 
 ## Practice quiz
@@ -51,11 +51,11 @@ This course has no past exams. These questions were written for this course from
         { id: "d", text: "D" },
       ],
       correctOptionId: "c",
-      explanation: "The application server is the business logic tier. The browser is a thin client, the web server handles presentation, and the database is the data management tier.",
+      explanation: "C is the Application server, which holds the business logic tier and enforces rules such as approval limits for orders over $1,000. A is the Web browser (the thin client running on the user's device that renders the user interface). B is the Web server (which serves the web UI and HTTP endpoints rather than enforcing core business rules). D is the Database, which stores and retrieves data rather than enforcing approval logic.",
     },
     {
       id: "d2",
-      prompt: "Missing component: playback, catalog and analytics services must exchange events without knowing about each other. What goes in the middle?",
+      prompt: "Missing component: playback, catalog, recommendations and analytics services must exchange events without knowing about each other. What goes in the middle?",
       figure: (
         <BoxDiagram
           width={600}
@@ -77,12 +77,12 @@ This course has no past exams. These questions were written for this course from
       ),
       options: [
         { id: "a", text: "A pipe" },
-        { id: "b", text: "A pub/sub broker with topics" },
-        { id: "c", text: "An API gateway" },
-        { id: "d", text: "A load balancer" },
+        { id: "b", text: "An API gateway" },
+        { id: "c", text: "A load balancer" },
+        { id: "d", text: "A pub/sub broker with topics" },
       ],
-      correctOptionId: "b",
-      explanation: "Publish and subscribe arrows meet at a broker with topics (Spotify's song.played). An API gateway routes client requests to services; it doesn't decouple publishers from subscribers.",
+      correctOptionId: "d",
+      explanation: "Services connected by publish and subscribe arrows communicate without knowing about each other through a pub/sub broker with topics (like Spotify's song.played). A pipe connects sequential filters in a linear data stream rather than broadcasting events to multiple subscribers. An API gateway routes synchronous client requests to services rather than decoupling event producers from consumers. A load balancer distributes incoming requests across replicas of one service rather than routing events by topic.",
     },
     {
       id: "d3",
@@ -97,25 +97,25 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "The client waits until the server replies" },
-        { id: "b", text: "The client continues with its own work; the message waits in the queue" },
+        { id: "a", text: "The client continues with its own work; the message waits in the queue" },
+        { id: "b", text: "The client waits until the server replies" },
         { id: "c", text: "The queue calls the client back" },
         { id: "d", text: "The server pushes the message back to the client" },
       ],
-      correctOptionId: "b",
-      explanation: "Asynchronous: the message is stored until the server removes it, and the client carries on immediately.",
+      correctOptionId: "a",
+      explanation: "Because messaging is asynchronous, the queue stores 'order #1' safely and the client moves on with its own work right away. Waiting until the server replies is synchronous request-response, which messaging avoids. A passive queue holds messages until a consumer pulls them; it does not call the client back. The server pulls orders from the queue to process them rather than pushing the same message back to the client.",
     },
     {
       id: "d4",
       prompt: "Design decision: a log-processing job reads raw logs, removes noise, parses fields and writes a report, with no user interaction. Which style fits best?",
       options: [
         { id: "a", text: "Peer-to-peer" },
-        { id: "b", text: "Pipe-and-filter" },
-        { id: "c", text: "Client-server" },
+        { id: "b", text: "Client-server" },
+        { id: "c", text: "Pipe-and-filter" },
         { id: "d", text: "Event-based plug-ins" },
       ],
-      correctOptionId: "b",
-      explanation: "A one-way stream of transformations with no interaction is exactly what pipe-and-filter is for (like cat log | grep ERROR | sort).",
+      correctOptionId: "c",
+      explanation: "A batch job that streams data through independent steps (read, clean, parse, write) with no user interaction matches pipe-and-filter (like cat log | grep ERROR | sort). Peer-to-peer fits symmetric nodes sharing resources directly without a linear processing pipeline. Client-server fits interactive requests between clients and a central service, not a one-way batch chain. Event-based plug-ins fit reactive applications where decoupled handlers respond to events.",
     },
     {
       id: "d5",
@@ -144,7 +144,7 @@ This course has no past exams. These questions were written for this course from
         { id: "d", text: "Services must talk through pipes" },
       ],
       correctOptionId: "b",
-      explanation: "Database per service is part of the style's definition. A shared schema means one service's change can break the others.",
+      explanation: "Microservices require each service to own its data store; a shared database couples Orders, Users, and Payment at the schema level (sharing tables and columns, so a table change in one service can break the others). Claiming nothing is wrong ignores that schema coupling defeats independent deployment, even if one database looks cheaper upfront. Merging everything into one service creates a monolith (a single deployable unit) rather than fixing a microservices diagram. Microservices communicate over network APIs or messaging, not Unix-style data pipes.",
     },
     {
       id: "d6",
@@ -165,13 +165,13 @@ This course has no past exams. These questions were written for this course from
         />
       ),
       options: [
-        { id: "a", text: "A pipe; they share no state" },
-        { id: "b", text: "A method call; they share a global variable" },
-        { id: "c", text: "A message broker; they share a database" },
-        { id: "d", text: "Inheritance; they share a base class" },
+        { id: "a", text: "A method call; they share a global variable" },
+        { id: "b", text: "A message broker; they share a database" },
+        { id: "c", text: "Inheritance; they share a base class" },
+        { id: "d", text: "A pipe; they share no state" },
       ],
-      correctOptionId: "a",
-      explanation: "In pipe-and-filter, connectors are pipes carrying data streams, and the style invariant is that filters are independent: no shared state.",
+      correctOptionId: "d",
+      explanation: "In pipe-and-filter, connectors are pipes carrying data streams from one filter to the next, and filters stay independent with no shared state. A method call with a global variable creates hidden state coupling that breaks filter independence. A message broker with a shared database describes event-driven or tightly coupled services, not a pipe-and-filter pipeline. Inheritance and base classes are object-oriented code structure, not runtime pipeline connectors.",
     },
     {
       id: "d7",
@@ -183,7 +183,7 @@ This course has no past exams. These questions were written for this course from
         { id: "d", text: "Peers that all store every trip" },
       ],
       correctOptionId: "a",
-      explanation: "Independent services, each owning its data, behind a single entry point: microservices with an API gateway, as in the styles summary's Netflix-style reference architecture.",
+      explanation: "Routing mobile requests through an API gateway to Trips, Users, and Payments services, each owning its own database, matches the microservices style with isolated data. Putting all logic behind one server and one shared database is a monolith (a single deployable unit), not separate services with isolated data. A chain of filters suits batch stream processing, not interactive ride-sharing requests. Replicating every trip across peers wastes storage and breaks service boundaries.",
     },
   ]}
 />

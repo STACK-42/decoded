@@ -3,18 +3,16 @@ import { Term, KeyTerms, DiagramTabs, ChangeImpact } from "@/components/mdx/Soft
 
 # The Dependency Inversion Principle
 
-The sensor fusion algorithm, the code that combines radar and camera data into one picture of the road, is the most valuable code in a driver-assistance system. If it calls one supplier's radar driver directly, switching to a cheaper radar means rewriting the algorithm and certifying it again. The fix sounds backwards at first: the algorithm defines the interface it needs, and the driver adapts to it. In the principle's own words:
+The sensor fusion algorithm, which combines radar and camera data into one picture of the road, is the core safety logic in a driver-assistance system. If it calls one supplier's radar driver directly, switching to a cheaper radar forces you to rewrite and re-certify the algorithm. The fix feels reversed at first: the algorithm defines the interface it needs, and the driver adapts to it. In the principle's own words:
 
 > A. High-level modules should not depend on low-level modules. Both should depend on abstractions.
 >
 > B. Abstractions should not depend on details. Details should depend on abstractions.
 
-Two words first:
+- <Term id="high-level-policy">High-level policy</Term> is the code holding the main domain rules, such as the sensor fusion algorithm.
+- <Term id="low-level-detail">Low-level details</Term> are code tied to specific hardware or suppliers, such as one radar's CAN driver (CAN is the network most car computers use to talk to each other).
 
-- <Term id="high-level-policy">High-level policy</Term> is the code with the important rules: the sensor fusion algorithm.
-- <Term id="low-level-detail">Low-level details</Term> are the code tied to particular hardware or suppliers: one radar's CAN driver (CAN is the network most car computers use to talk to each other).
-
-The <Term id="dip">Dependency Inversion Principle</Term> says the important code should never be written in terms of the replaceable code.
+The <Term id="dip">Dependency Inversion Principle</Term> says high-level policy should never depend on replaceable hardware details.
 
 ## Traditional versus inverted dependencies
 
@@ -24,14 +22,14 @@ The <Term id="dip">Dependency Inversion Principle</Term> says the important code
 | a new sensor supplier forces a rewrite of the fusion logic | a new supplier = a new implementation; fusion logic stays untouched |
 | source-code dependency follows the call direction: policy → detail | source-code dependency points *against* the call: detail → abstraction ← policy |
 
-The word "inversion" refers to that last row. At runtime, fusion still *calls* the radar. But in the source code, the radar's code now *depends on* (imports) the fusion package's interface, not the other way round.
+"Inversion" describes that last row. At runtime, fusion still *calls* the radar. In the source code, however, the radar module imports the fusion package's interface instead of fusion importing the radar driver.
 
-Why it matters in cars:
+Why this matters in cars:
 
-- **Supplier independence.** Carmakers swap radar, camera or LiDAR suppliers between model generations without breaking core logic.
-- **Hardware/software decoupling.** The same <Term id="adas">ADAS</Term> software runs on different chips through standard <Term id="abstraction">abstractions</Term>.
-- **SIL / HIL simulation.** High-level policies can be tested against simulated sensors with no physical hardware (<Term id="sil-hil">SIL/HIL testing</Term>).
-- **Industry standards.** AUTOSAR ports/RTE and Android Automotive's VHAL are real-world DIP.
+- Carmakers can swap radar, camera, or LiDAR suppliers between model generations without changing core logic.
+- The same <Term id="adas">ADAS</Term> software runs on different chips behind standard <Term id="abstraction">abstractions</Term>.
+- Engineers can test high-level policies against simulated sensors without physical hardware (Software-in-the-Loop and Hardware-in-the-Loop, or <Term id="sil-hil">SIL/HIL testing</Term>).
+- Industry standards such as **AUTOSAR** (the automotive software architecture standard) ports and **RTE** (Runtime Environment) and Android Automotive's **VHAL** (Vehicle Hardware Abstraction Layer) apply DIP directly.
 
 ## The violation: fusion tied to supplier drivers
 
@@ -45,7 +43,7 @@ public class SensorFusion {                                          // HIGH-LEV
         // Parsing supplier-specific CAN frames inside high-level fusion logic
         CanFrame frame = radar.readFrame(0x3A5);
         double rangeM = (frame.getBytes(0, 2) * 0.05);               // supplier A scaling
-        double azimuthDeg = (frame.getBytes(2, 2) * 0.01) - 90.0;    // supplier A offset
+        double azimuthDeg = (frame.getBytes(2, 2) * 0.01) - 90.0;    // horizontal angle (degrees) + offset
         inputs.add(ObjectList.single(rangeM, azimuthDeg, SensorType.RADAR));
         // Supplier B camera: different API, coordinate frame and units
         SupplierBCameraDriver.Detection[] dets = camera.getDetectionsV2();
@@ -55,16 +53,16 @@ public class SensorFusion {                                          // HIGH-LEV
 }
 ```
 
-The dependencies point down a chain: `SensorFusion` → `SupplierARadarDriver` → CAN bus (the classic in-car network), and `SensorFusion` → `SupplierBCameraDriver` → automotive Ethernet.
+The dependencies point down a chain: `SensorFusion` → `SupplierARadarDriver` → CAN bus (the classic in-car network), and `SensorFusion` → `SupplierBCameraDriver` → automotive Ethernet. Here `ObjectList` is the type holding detected objects, and `convertSupplierBDetections` converts Supplier B's **image frame** (2D camera coordinates) into the **vehicle frame** (3D coordinates relative to the car) directly inside the fusion class.
 
 | Hardware change | Impact on `SensorFusion` |
 | --- | --- |
 | switch to a supplier C radar | reopen and rewrite fusion: new CAN IDs, drivers, byte decoders |
 | radar moves from CAN to Ethernet | edit the fusion module again |
 | automated SIL / HIL testing | impossible without hardware or messy mocks, because `new` is hard-coded |
-| add LiDAR for Level 3 | splice yet another supplier protocol into the fusion loop |
+| add LiDAR for Level 3 | mix another supplier protocol into the fusion loop |
 
-The most safety-critical code, `associateAndTrack`, is reopened and re-tested for every minor hardware swap. That violates [SRP](/courses/advanced-software-engineering/design-principles-and-srp) and [OCP](/courses/advanced-software-engineering/open-closed-principle) too.
+Engineers have to open and re-test `associateAndTrack`, the most safety-critical code, for every minor hardware swap. That breaks [SRP](/courses/advanced-software-engineering/design-principles-and-srp) and [OCP](/courses/advanced-software-engineering/open-closed-principle) as well.
 
 ## The fix, in three steps
 
@@ -102,12 +100,13 @@ public class SensorFusion {
 package sensors.suppliera;
 public class SupplierARadarAdapter implements ObjectSensor {   // decoding and scaling live HERE
     private final SupplierARadarDriver driver;
+    public SupplierARadarAdapter(SupplierARadarDriver driver) { this.driver = driver; }
     public ObjectList detectObjects(Timestamp t) { /* read 0x3A5, apply supplier A scaling, convert frame */ }
     public SensorType type() { return SensorType.RADAR; }
 }
 
 package sensors.supplierc;
-public class SupplierCRadarAdapter implements ObjectSensor { /* Ethernet / SOME/IP */ }
+public class SupplierCRadarAdapter implements ObjectSensor { /* Ethernet / SOME/IP (in-vehicle service protocol) */ }
 
 package sensors.supplierb;
 public class SupplierBCameraAdapter implements ObjectSensor { /* mm → m, image frame → vehicle frame */ }
@@ -193,28 +192,28 @@ Passing the sensors in through the constructor, instead of `SensorFusion` creati
 
 | Change scenario | Architectural impact |
 | --- | --- |
-| Switch to supplier C radar | Write one new adapter. `SensorFusion` is 100% untouched. |
+| Switch to supplier C radar | Write one new adapter. `SensorFusion` stays untouched. |
 | Migrate from CAN to Ethernet | Only the adapter changes; the domain policy never notices. |
-| SIL / HIL simulation | Inject `SimulatedSensor`. The identical production code runs on the test bench. |
-| Add LiDAR for Level 3 | Write `LidarAdapter implements ObjectSensor`. Extended, not modified (OCP). |
-| Safety re-certification | Scoped to the new adapter only. The core algorithm is preserved. |
+| SIL / HIL simulation | Inject `SimulatedSensor`. The same production code runs on the test bench. |
+| Add LiDAR for Level 3 | Write `LidarAdapter implements ObjectSensor`. The system grows by extension (OCP). |
+| Safety re-certification | Testing covers only the new adapter, leaving the core algorithm untouched. |
 
 <Callout tone="orange" label="Don't mix them up">
-**Dependency Inversion** is the architectural *principle*: dependencies point toward high-level abstractions. **Dependency Injection** is just the *wiring technique*: passing dependencies in from outside. You can inject dependencies and still violate DIP (for example, injecting a `SupplierARadarDriver` directly).
+**Dependency Inversion** is the architectural *principle*: dependencies point toward high-level abstractions. **Dependency Injection** is a technique for passing dependencies in from outside. You can inject dependencies and still violate DIP (for example, injecting a `SupplierARadarDriver` directly).
 </Callout>
 
 ## Think and defend: the connected-vehicle god service
 
-*One of the lecture's three \"Think & Defend\" dilemmas. The slides pose the question; the model answer was written for this course.*
+*One of the lecture's three "Think & Defend" dilemmas. The slides pose the question; the model answer was written for this course.*
 
-A cloud gateway needs the battery's state of charge to show charging progress in the owner's phone app. A developer binds it directly to the internal `BatteryManagementSystem` interface, which has `getStateOfCharge()`, `calibrateCells()`, `overrideThermalLimits()` and `flashFirmware()`. "It's already implemented on CAN; why write extra interfaces and adapters?" Does this violate ISP and DIP? What are the hazards, and what is the inverted design?
+A cloud gateway needs the battery's state of charge to show charging progress in the owner's phone app. A developer binds it directly to the internal `BatteryManagementSystem` (BMS) interface, which has `getStateOfCharge()`, `calibrateCells()`, `overrideThermalLimits()` and `flashFirmware()`. "It's already implemented on CAN; why write extra interfaces and adapters?" Does this violate ISP and DIP? What are the hazards, and what is the inverted design?
 
 <ModelAnswer>
-Yes, both. **ISP:** the gateway needs one method but is given four, including `overrideThermalLimits()` and `flashFirmware()`. **DIP:** an internet-facing, high-level service depends directly on a low-level, safety-critical module's concrete interface.
+Yes, it violates both. **ISP:** the gateway needs one method yet receives all four, including `overrideThermalLimits()` and `flashFirmware()`. **DIP:** even though `BatteryManagementSystem` is an interface, depending on it still violates DIP because it is owned and shaped by the low-level battery hardware (`calibrateCells()`, `flashFirmware()`), not defined by the high-level cloud policy (`ChargeStatusProvider`).
 
-Hazards: a compromised cloud gateway (the most exposed part of the car) could override thermal limits, risking a battery fire, or flash malicious firmware. That is a huge cybersecurity <Term id="attack-surface">attack surface</Term> under ISO/SAE 21434 and a safety hazard under ISO 26262.
+Hazards: a compromised cloud gateway (the most exposed part of the car) could override thermal limits, risking a battery fire, or flash malicious firmware. That creates a large cybersecurity <Term id="attack-surface">attack surface</Term> under ISO/SAE 21434 and a safety hazard under ISO 26262.
 
-Inverted design: the gateway defines the small abstraction it needs, for example `interface ChargeStatusProvider { double stateOfCharge(); }`. A read-only adapter inside the vehicle implements it by calling the BMS. The gateway can now *only* read the state of charge; it can't even name the dangerous methods.
+Inverted design: the gateway defines the small interface it needs, for example `interface ChargeStatusProvider { double stateOfCharge(); }`. A read-only adapter inside the vehicle implements it by calling the BMS. The gateway can now *only* read the state of charge and cannot access the dangerous methods.
 </ModelAnswer>
 
 ## Summary of Lecture 3
@@ -228,12 +227,12 @@ Inverted design: the gateway defines the small abstraction it needs, for example
 | DIP | high-level policy owns the domain abstractions |
 
 <Callout tone="orange" label="Common mistake">
-Thinking "I use dependency injection, so I follow DIP." Injecting a `SupplierARadarDriver` is DI but still violates DIP. The other trap is putting `ObjectSensor` in the supplier's package: then fusion imports the supplier's code and nothing is inverted. The interface belongs to the high-level package.
+Putting `ObjectSensor` in the supplier's package instead of `SensorFusion`'s package forces high-level fusion code to import the supplier package, undoing DIP. Always place the abstraction in the high-level policy package that defines what it needs.
 </Callout>
 
 ## Readings for this lecture
 
-*Clean Architecture* (Martin), chapters 7–11 · *Head First Object-Oriented Analysis and Design*, chapter 8.
+*Clean Architecture* (Martin), chapters 7-11 · *Head First Object-Oriented Analysis and Design*, chapter 8.
 
 ## Key terms
 

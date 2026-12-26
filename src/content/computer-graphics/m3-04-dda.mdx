@@ -130,13 +130,13 @@ $\Delta x = 6$ and $\Delta y = 5$, giving $\text{steps} = 6$, $x_{\text{inc}} = 
 
 ## Limitations of DDA
 
-While DDA eliminates gaps and replaces inner-loop multiplication with addition, it has notable limitations:
+While DDA removes gaps and replaces inner-loop multiplication with addition, it still has two drawbacks:
 
-- It relies on [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) arithmetic and requires an explicit rounding call per pixel, which consumes processor cycles.
-- When rendering long line segments, repeated accumulation of floating-point inaccuracies causes calculated positions to gradually drift away from the true line.
+- It relies on [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) arithmetic and needs an explicit rounding step per pixel, which takes extra processor cycles.
+- On long line segments, repeated floating-point rounding error builds up and can push calculated positions away from the true line.
 
 <PracticalApplication title="Rasterization" tool="GPUs, game engines">
-The principle of incremental coordinate evaluation remains ubiquitous in computer graphics. GPUs rasterize triangles by stepping edge coordinates incrementally across scan lines. Grid-traversal DDA variants are also standard in **ray casting** (shooting sight lines in games) to walk step by step across 3D block grids (**voxels**) or 2D tile maps.
+Incremental coordinate stepping is still standard in computer graphics. GPUs rasterize triangles by stepping edge coordinates incrementally across scan lines. Grid-traversal DDA variants are also common in **ray casting** (shooting sight lines in games) to walk step by step across 3D block grids (**voxels**) or 2D tile maps.
 </PracticalApplication>
 
 The [next lesson](/courses/computer-graphics/bresenham) introduces Bresenham's algorithm, which eliminates floating-point arithmetic and rounding entirely by operating strictly on integers.

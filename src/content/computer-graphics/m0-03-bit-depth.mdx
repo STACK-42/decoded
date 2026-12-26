@@ -32,7 +32,7 @@ Common bit depths:
 | 32 | $2^{32} = 4{,}294{,}967{,}296$ combinations: the same 16,777,216 colors × 256 opacity levels (alpha) | true color with alpha |
 | 48 | $2^{48} \approx 281$ trillion | high dynamic range (16 bits each for red, green, and blue to capture extreme bright and dark details) |
 
-Early personal computers progressed through this table step by step as semiconductor memory prices fell. Each advancement was introduced by a new **graphics adapter**, the expansion card containing the [frame buffer](/courses/computer-graphics/crt-and-raster-scan#the-frame-buffer) (the dedicated video memory holding pixel values) that generated output signals for the display. Each card established an industry hardware standard:
+Early personal computers moved down this table step by step as memory prices fell. Each step came with a new **graphics adapter**, the expansion card containing the [frame buffer](/courses/computer-graphics/crt-and-raster-scan#the-frame-buffer) (the dedicated video memory holding pixel values) that generated output signals for the display. Each card set an industry hardware standard:
 
 | Name | Stands for | Bits per pixel | Colors at once |
 |---|---|---|---|
@@ -83,8 +83,8 @@ In a grayscale image, a pixel value of 200 represents bright gray. In an indexed
 
 ## More depth costs more memory
 
-Higher bit depths produce smoother **gradients** (gradual transitions between colors) and better image quality, but each pixel consumes more memory, increasing overall file size. A scanned black-and-white text document gains no visual clarity from 24-bit color, so storing it as a 1-bit binary image saves substantial storage and transmission time. Large image files are often **compressed** into formats like PNG or JPEG, which pack pixel data efficiently. Choosing a bit depth balances image quality against storage requirements, as calculated in the [image size lesson](/courses/computer-graphics/image-size).
+Higher bit depths produce smoother **gradients** (gradual transitions between colors) and better image quality, but each pixel uses more memory and increases file size. A scanned black-and-white text document gains no clarity from 24-bit color, so storing it as a 1-bit binary image saves storage and transfer time. Large image files are often **compressed** into formats like PNG or JPEG, which pack pixel data tightly. Choosing a bit depth balances image quality against storage size, as calculated in the [image size lesson](/courses/computer-graphics/image-size).
 
-Human vision can distinguish approximately ten million colors. For this reason, 24-bit color (providing 16.7 million combinations) is enough for realistic photographs, earning the name "true color".
+Human vision can tell apart about ten million colors, so 24-bit color (16.7 million combinations) is enough for realistic photos. That is why it is called "true color".
 
 The [next lesson](/courses/computer-graphics/color-pixels) splits a color pixel into its red, green and blue components.

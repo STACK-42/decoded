@@ -158,7 +158,14 @@ Try `abab` or `aba` in the runner to see them rejected right away, and verify by
 
 ## The formal definition
 
-Other textbooks define a PDA as a 7-tuple $(Q, \Sigma, \Gamma, \delta, q_0, Z_0, F)$: states $Q$, input [alphabet](/courses/theory-of-computation/language-of-languages#alphabet-sigma) $\Sigma$, **stack alphabet** $\Gamma$ (the symbols allowed on the stack, which often includes helper markers or grammar variables beyond $\Sigma$), transition function $\delta : Q \times (\Sigma \cup \{\Lambda\}) \times \Gamma \rightarrow \mathcal{P}(Q \times \Gamma^*)$ (mapping a state, input symbol or $\Lambda$, and top stack symbol to a finite set of next pairs), start state $q_0$, **initial stack symbol** $Z_0$ (a bottom-of-stack marker placed at startup to detect an empty stack, like $\Delta$ in the flowcharts), and final states $F$.
+Other textbooks define a PDA as a 7-tuple $(Q, \Sigma, \Gamma, \delta, q_0, Z_0, F)$:
+- **$Q$** is the finite set of states.
+- **$\Sigma$** is the input [alphabet](/courses/theory-of-computation/language-of-languages#alphabet-sigma).
+- **$\Gamma$** is the **stack alphabet** (the symbols allowed on the stack, which often include helper markers or grammar variables beyond $\Sigma$).
+- **$\delta : Q \times (\Sigma \cup \{\Lambda\}) \times \Gamma \rightarrow \mathcal{P}(Q \times \Gamma^*)$** is the transition function, mapping a state, an input symbol (or $\Lambda$), and the top stack symbol to a finite set of next pairs.
+- **$q_0$** is the start state.
+- **$Z_0$** is the **initial stack symbol**, a bottom-of-stack marker placed at startup to detect an empty stack, like $\Delta$ in the flowcharts.
+- **$F$** is the set of final states.
 
 Each transition $(q', \gamma) \in \delta(q, a, X)$ reads an input letter $a \in \Sigma \cup \{\Lambda\}$, pops the top symbol $X$ from the stack, moves to state $q'$, and pushes a stack string $\gamma \in \Gamma^*$ (leftmost symbol on top) in place of $X$: $\gamma = \Lambda$ pops $X$ without replacing it, $\gamma = X$ leaves $X$ unchanged, and $\gamma = YX$ pushes $Y$ on top of $X$ (for example, pushing $a$ onto $Z_0$ in $a^nb^n$ writes $(q_0, aZ_0) \in \delta(q_0, a, Z_0)$). A 7-tuple PDA accepts either by reaching a state in $F$ at the end of the input or by emptying its stack; both conventions define the exact same languages as the flowcharts above.
 

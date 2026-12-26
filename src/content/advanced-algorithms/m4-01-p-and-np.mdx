@@ -4,81 +4,61 @@ import { SatExplorer, SatToClique, PvsNpDiagram } from "@/components/mdx/Advance
 
 # P, NP, NP-Hard and NP-Complete
 
-Every algorithm in this course runs in **polynomial time**: $n \log n$, $n^2$, $V + E$. But some problems seem to have **no** fast algorithm at all, only a search through an astronomically large number of possibilities. This last lesson explains how computer scientists sort problems into **easy** and (probably) **hard**, and why that's one of the biggest open questions in mathematics.
+Almost every fast algorithm in this course (sorting in $n \lg n$, shortest paths in $E \lg V$, matrix multiplication in $n^3$) runs in **polynomial time**. Yet whenever we tried brute force on [scheduling](/courses/advanced-algorithms/greedy-algorithms#a-scheduling-problem) ($3^n$) or [0-1 knapsack](/courses/advanced-algorithms/dynamic-programming#the-0-1-knapsack-problem) ($2^n$), the count of candidates blew up, and for problems like the traveling salesman no polynomial algorithm is known at all. This last lesson explains how computer scientists sort problems into **easy** and (probably) **hard**, and why that is one of the biggest open questions in mathematics.
 
-This lesson uses [Big-O](/courses/advanced-algorithms/asymptotic-notation#big-o) throughout.
+This lesson uses [Big-O](/courses/advanced-algorithms/asymptotic-notation#big-o) throughout, measuring running time against the **input length** $n$ (in bits or characters).
 
-## Some definitions
+When an algorithm solves a problem by checking candidates one by one:
 
-- **Problem:** something that can be described as *input → processing → output*.
-- **Search space:** all the possible outputs, over all valid inputs.
-- **Time complexity:** the time needed to compute a correct output for a given input.
+- **Search space:** all candidate solutions for a given problem instance (for example, all $N!$ city orderings for an $N$-city tour).
 - **Brute force:** visiting the **whole** search space.
+- **Decision problem:** a problem whose answer is simply **yes** or **no** (as opposed to an [optimization problem](/courses/advanced-algorithms/greedy-algorithms#optimization-problems), which asks for the best number or structure). In the theory of P and NP, we focus on decision problems.
 
-## Complexity, reviewed
-
-- **Big-O:** $f(n) = O(g(n))$ if there are positive constants $c$ and $n_0$ such that $f(n) \le c\,g(n)$ for all $n \ge n_0$. It gives an **upper bound**.
-- **Big-Omega** gives an asymptotic **lower bound**.
-- **Theta** is used when $f$ can be bounded both above and below by the same function $g$.
-
-### Complexity vs. input length
-
-| Complexity | Description |
-| --- | --- |
-| $c$ | **constant** time: doesn't depend on the input |
-| $\log N$ | logarithmic time |
-| $N$ | linear time |
-| $N \log N$ | $N \log N$ |
-| $N^2$ | quadratic |
-| $a N^x + b N^{x-1} + \dots + c$ | **polynomial** |
-| $a^N$ | **exponential**: the most dangerous! |
-| $N!$ | factorial, even worse than exponential: also the most dangerous! |
+Compare how polynomial growth ($n^k$), exponential growth ($a^n$ for $a > 1$), and factorial growth ($n!$) behave as $n$ increases:
 
 <GrowthTable initialN={50} />
 
 ## The class P
 
-A problem is **polynomial-time solvable** if there's an algorithm that correctly solves it in $O(n^k)$ time, for some constant $k$, where $n$ is the input length.
+A problem is **polynomial-time solvable** (or **tractable**) if there's an algorithm that correctly solves it in $O(n^k)$ time, for some constant $k$, where $n$ is the input length. Problems believed to need more than polynomial time are called **intractable**.
 
-<Callout tone="mint" label="Definition">
-**P** is the set of polynomial-time solvable problems.
+<Callout tone="sky" label="Definition">
+**P** is the set of polynomial-time solvable decision problems.
 </Callout>
 
 **Examples of problems in P:**
 
-- searching,
-- sorting,
-- replacing,
-- finding a path between two points in a graph,
-- testing whether a number is **prime**: IsPrime(12) → No, IsPrime(1009) → Yes. (A polynomial algorithm for this was only found in 2002. "Polynomial" here means in the number of *digits*.)
+- searching an array,
+- sorting a list,
+- find-and-replace in a string,
+- finding a path between two vertices in a graph,
+- testing whether a number $N$ is **prime**: IsPrime(12) → No, IsPrime(1009) → Yes. (A polynomial algorithm for this was only found in 2002. "Polynomial" here means in the number of *digits*, $d \approx \log_{10} N$.)
 
-**Why "input length" matters.** The obvious primality test tries every divisor up to $\sqrt N$. For $N = 1009$ that's about 31 tries, which sounds fast. But the input is the number's **digits**, not its value. A number with $d$ digits is about $10^d$, so trying divisors up to $\sqrt N$ takes about $10^{d/2}$ steps: **exponential** in the input length. A 100-digit number would need around $10^{50}$ tries. That's why primality wasn't known to be in P until 2002, even though trial division had been around for thousands of years.
+**Why "input length" matters.** The obvious primality test tries every divisor up to $\sqrt N$. For $N = 1009$ that's about 31 tries, which sounds fast. But the input is the number's **digits**, not its value. A number with $d$ digits is about $10^d$, so trying divisors up to $\sqrt N$ takes about $10^{d/2}$ steps: **exponential** in the input length $d$. A 100-digit number would need around $10^{50}$ tries. That's why primality wasn't known to be in P until 2002, even though trial division had been around for thousands of years.
 
 ## The class NP
 
-- **NP** stands for **non-deterministic polynomial**.
-- For these problems, the size of the **search space grows exponentially** with the input size $N$.
-- No way is known to find the global optimum **other than searching through the search space** one candidate at a time.
-- But a *proposed* answer can be **checked** quickly, in polynomial time. That's the precise meaning of NP: a "yes" answer comes with a certificate (a proof) that can be **verified** in polynomial time.
+- **NP** stands for **non-deterministic polynomial**. Think of a **non-deterministic** algorithm in two stages: a guessing stage that proposes a candidate answer (a **certificate** or proof), and a **verification stage** that checks whether the certificate works.
+- A decision problem is in **NP** if every "yes" instance has a certificate that can be **verified in polynomial time** (in the input length $n$).
 
 **Examples of NP problems:**
 
-- the Boolean satisfiability problem (SAT),
-- the traveling salesman problem (TSP),
-- the Hamiltonian path problem.
+- the [Boolean satisfiability](/courses/discrete-mathematics/propositions-and-connectives#tautologies-and-contradictions) problem (SAT): given a formula, is there a TRUE/FALSE assignment that satisfies it? (Certificate: the assignment.)
+- the **decision version** of the traveling salesman problem (TSP): given a graph and a budget $k$, is there a tour of total cost at most $k$? (Certificate: the tour.)
+- the [Hamiltonian path](/courses/discrete-mathematics/paths-and-dags#euler-paths-every-edge-once) problem: is there a path visiting every vertex once? (Certificate: the path.)
 
-Every problem in P is also in NP: if you can *solve* it quickly, you can certainly *check* an answer quickly.
+Every problem in P is also in NP: if you can *solve* it in polynomial time, you can ignore the certificate and just re-solve it to *verify* the answer in polynomial time. For many hard problems in NP, no faster method is known than searching an exponentially large search space, yet verifying one candidate is fast.
 
 <Callout tone="orange" label="The usual slip">
-**NP does not mean "not polynomial".** It means *non-deterministic* polynomial: an answer can be **checked** in polynomial time. Sorting is in NP (checking a sorted list takes one pass), and so is every other problem in P. "This problem is in NP" says it's *at most* that hard, not that it's hard.
+**NP does not mean "not polynomial".** It means *non-deterministic* polynomial: an answer can be **checked** in polynomial time. Sorting or finding a shortest path is in NP too, and so is every other problem in P. "This problem is in NP" says it's *at most* that hard, not that it's hard.
 </Callout>
 
 ### The traveling salesman problem (TSP)
 
-- **Input:** an undirected graph with non-negative edge costs.
-- **Output:** a minimum-cost **tour**, a cycle that visits every vertex exactly once.
+- **Input:** an undirected graph with non-negative edge costs (and a budget $k$ for the decision version).
+- **Optimization output:** a minimum-cost **tour**, a cycle that visits every vertex exactly once (an **NP-hard** optimization problem; the decision version "is there a tour of cost $\le k$?" is **NP-complete**).
 
-Trying every order of the cities means $N!$ tours:
+Trying every order of $N$ cities means $N!$ tours:
 
 | Number of cities | Search space size |
 | ---: | ---: |
@@ -98,9 +78,8 @@ The table counts every **ordering** of the cities, $N!$. Many orderings are the 
 
 A **clique** is a set of vertices that are **all connected to each other**: a complete subgraph. The clique problem is to find cliques in a [graph](/courses/discrete-mathematics/graphs#what-a-graph-is).
 
-- What's the complexity of **checking** whether some specific vertices form a clique? **Polynomial.** Just check every pair.
-- What's the complexity of deciding whether a graph **has** a clique of size $k$? Trying all $\binom{n}{k}$ subsets is exponential when $k$ grows with $n$. This is the **NP** version.
-- What's the complexity of **finding the maximum** clique size for a graph? **(NP-hard.)**
+- **Checking** whether a proposed set of vertices is a clique takes polynomial time: check every pair. That puts the decision version ("does this graph have a clique of size $k$?") in **NP**. (Trying all $\binom{n}{k}$ [subsets](/courses/discrete-mathematics/sets#subsets) by brute force is exponential when $k$ grows with $n$.)
+- **Finding the maximum** clique size in a graph is an optimization problem and is **NP-hard** (defined below).
 
 ## P vs. NP
 
@@ -109,7 +88,7 @@ There are **two possibilities**:
 - **P ≠ NP:** P is a smaller set inside NP. Some problems are easy to *check* but truly hard to *solve*.
 - **P = NP:** the two classes are the same. Every problem whose answer can be checked quickly can also be solved quickly.
 
-Switch between the two worlds. NP-hard is drawn on its own because it reaches **outside** NP: it includes problems that can't even be checked quickly.
+Switch between the two worlds. **NP-hard** reaches **outside** NP: it even includes problems that can't be checked quickly (or solved at all, **undecidable** problems like the halting problem, which asks whether an arbitrary program ever finishes).
 
 <PvsNpDiagram />
 
@@ -119,7 +98,7 @@ Switch between the two worlds. NP-hard is drawn on its own because it reaches **
 
 ## NP-hard
 
-A problem is **NP-hard** if **every** problem in NP can be reduced to it in polynomial time. An NP-hard problem is at least as hard as anything in NP. It doesn't even have to be in NP itself.
+A problem is **NP-hard** if **every** problem in NP can be **reduced** to it in polynomial time (meaning a fast solver for it would solve every problem in NP fast, defined next). An NP-hard problem is at least as hard as anything in NP. It doesn't even have to be in NP itself.
 
 ## NP-complete
 
@@ -131,15 +110,15 @@ NP-complete problems have a powerful property:
 
 - They're the **representatives** of the entire class NP: the hardest problems in it.
 - **If one NP-complete problem can be solved in polynomial time, then every problem in NP can be.** That would prove P = NP.
-- Examples: **satisfiability (SAT)** and the decision version of the **traveling salesman problem (TSP)**.
+- Examples: **satisfiability (SAT)**, **Hamiltonian path**, **CLIQUE**, and the decision version of the **traveling salesman problem (TSP)**.
 
-So when you meet a new problem and prove it's NP-complete, you've learned something useful: don't spend weeks looking for a fast exact algorithm. Thousands of researchers have failed to find one for problems just like it. Look for an approximation, a heuristic, or a special case instead.
+So when you meet a new problem and prove it's NP-complete, you've learned something useful: don't spend weeks looking for a fast exact algorithm. Thousands of researchers have failed to find one for problems just like it. Look for an **approximation** (a fast algorithm guaranteed close to optimal), a heuristic, or a special case instead.
 
 ## Reduction
 
-A problem $R$ can be **reduced** to another problem $Q$ if any instance of $R$ can be **rephrased** as an instance of $Q$, and solving that instance of $Q$ also solves the instance of $R$. The rephrasing is called a **transformation**.
+A problem $R$ can be **reduced** to another problem $Q$ in polynomial time (written $R \le_p Q$) if any instance of $R$ can be **rephrased** in polynomial time as an instance of $Q$, and solving that instance of $Q$ also solves the instance of $R$. The rephrasing is called a **transformation**.
 
-**Intuitively:** if $R$ reduces to $Q$ in polynomial time, then $R$ is **"no harder to solve" than $Q$**. A fast algorithm for $Q$ gives you a fast algorithm for $R$.
+**Intuitively:** if $R \le_p Q$, then $R$ is **"no harder to solve" than $Q$**. A fast algorithm for $Q$ gives you a fast algorithm for $R$.
 
 <Callout tone="orange" label="The usual slip: the direction">
 To show a **new** problem $Q$ is hard, reduce a **known** hard problem **to** $Q$. That says "if $Q$ were easy, the known hard problem would be easy too". Reducing $Q$ to a hard problem proves nothing: anything can be rephrased as a harder problem. The 3-CNF SAT → CLIQUE example below goes the right way: SAT is known to be hard, so CLIQUE must be at least as hard.
@@ -147,7 +126,7 @@ To show a **new** problem $Q$ is hard, reduce a **known** hard problem **to** $Q
 
 **Example:** $\text{LCM}(m, n) = \dfrac{m \cdot n}{\text{GCD}(m, n)}$. So the LCM problem reduces to the GCD problem: compute the GCD with [Euclid's algorithm](/courses/algorithm-design-and-analysis/euclid-gcd), then do one multiplication and one division.
 
-**Another example:** is a linear equation reducible to a quadratic equation? Sure! Set the coefficient of the square term to 0. $bx + c = 0$ is just $0x^2 + bx + c = 0$.
+**Another example:** a linear equation $bx + c = 0$ reduces to a general quadratic solver ($ax^2 + bx + c = 0$) simply by passing $a = 0$ (assuming the solver handles $a = 0$ as $bx + c = 0$, rather than dividing by $2a$).
 
 ## The SAT problem
 
@@ -155,10 +134,10 @@ To show a **new** problem $Q$ is hard, reduce a **known** hard problem **to** $Q
 
 The **Boolean satisfiability problem** asks: can the variables of a given Boolean formula be assigned TRUE/FALSE values so that the whole formula is TRUE?
 
-We use **CNF** (conjunctive normal form): an AND ($\wedge$) of **clauses**, where each clause is an OR ($\vee$) of variables or their negations ($\neg$). For example, SAT with 11 clauses and 6 variables looks like:
+We use **CNF** (conjunctive normal form): an AND ($\wedge$) of **clauses**, where each clause is an OR ($\vee$) of **literals** (variables or their negations $\neg$). For example, SAT with 9 clauses and 6 variables looks like:
 
 $$
-(a \vee b) \wedge (b \vee \neg c) \wedge (\neg a \vee \neg d) \wedge (c \vee e) \wedge (b \vee \neg c) \wedge (\neg a \vee \neg d) \wedge (e \vee a) \wedge (f \vee \neg b) \wedge (\neg f \vee \neg e) \wedge (b \vee e) \wedge (b \vee \neg d)
+(a \vee b) \wedge (b \vee \neg c) \wedge (\neg a \vee \neg d) \wedge (c \vee e) \wedge (e \vee a) \wedge (f \vee \neg b) \wedge (\neg f \vee \neg e) \wedge (b \vee e) \wedge (b \vee \neg d)
 $$
 
 **SAT with 2 clauses and 2 variables:** $(a \vee b) \wedge (a \vee \neg b)$. Does it have a valid solution? If yes, what is it?
@@ -174,31 +153,18 @@ Yes: any assignment with $a = $ TRUE works, whatever $b$ is.
 
 Five of the eight rows satisfy it: $(a, b, c) =$ TTT, TTF, TFF, FTT and FTF. The row TFT fails because $b \vee \neg c$ is F ∨ F. The rows FFT and FFF fail because $a \vee b$ is false.
 
-Some copies of this slide print $(a \vee b) \wedge (b \vee \neg c)$ but fill the table in for $(a \vee b) \wedge (a \vee \neg c)$. That formula also has five satisfying rows, but a different five: TTT, TTF, TFT, TFF and FTF. If your table doesn't match, check which second clause it uses.
-
 </details>
 
 Checking one row is quick. The problem is that $n$ variables give $2^n$ rows. The 6-variable formula above already has 64. With 100 variables there are about $10^{30}$, and 300 variables would give more rows than there are atoms in the universe.
 
 ## A reduction example: 3-CNF SAT to CLIQUE
 
-Remember the clique problem: a clique in an undirected graph is a subset of vertices where **each pair is connected by an edge**.
+Remember the clique decision problem: given an undirected graph and a positive integer $k$, is there a subset of $k$ vertices where **each pair is connected by an edge**?
 
-We'll take a problem instance in **3-CNF SAT** (every clause has at most 3 literals) and convert it into a **CLIQUE** problem.
+We'll take a problem instance in **3-CNF SAT** (CNF where every clause has at most 3 literals) and convert it into a **CLIQUE** problem.
 
-- **Given:** a Boolean formula in 3-CNF.
-- **Goal:** produce a graph, in polynomial time, so that **satisfying the formula with $k$ clauses is equivalent to finding a $k$-vertex clique**.
-
-### Decision problems vs. optimization problems
-
-An instance of the clique problem gives you two things as input:
-
-- a graph,
-- a positive integer $k$.
-
-The question asked is: **is there a clique of size $k$ in this graph?** (Why can't we just go through all the $k$-subsets? Because there are $\binom{n}{k}$ of them, which is exponential.)
-
-**Finding the maximum** clique is an [optimization problem](/courses/advanced-algorithms/greedy-algorithms#optimization-problems). But we can turn it into a series of *decision* problems: is there a clique of size 3? Of size 4? And so on. (Why start at 3? Any single edge is already a clique of size 2.) In the study of NP, we focus on **decision problems**.
+- **Given:** a Boolean formula in 3-CNF with $k$ clauses.
+- **Goal:** produce a graph, in polynomial time, so that **satisfying the formula is equivalent to finding a $k$-vertex clique**.
 
 ### The construction
 
@@ -206,11 +172,13 @@ The question asked is: **is there a clique of size $k$ in this graph?** (Why can
 - **Connect** two vertices if they come from **different** clauses.
 - But **don't** connect two vertices if they're **incompatible**, even when they come from different clauses. No variable is ever connected to its own negation ($x$ and $\neg x$ can't both be true).
 
+**Polynomial-time check.** With $k$ clauses of at most 3 literals each, the graph has at most $3k$ vertices and at most $\binom{3k}{2} = O(k^2)$ edges, so building it takes polynomial time in the formula's size.
+
 **Why it works.** A clique of size $k$ (the number of clauses) must take **exactly one vertex from each clause**, because vertices in the same clause aren't connected. All those literals are pairwise compatible, so you can make them all TRUE at once, and that satisfies every clause. In the other direction, a satisfying assignment makes at least one literal TRUE in each clause, and picking one such literal per clause gives a $k$-clique.
 
 So **3-CNF SAT reduces to CLIQUE**. Since 3-CNF SAT is NP-complete, CLIQUE is NP-hard too (and, being checkable quickly, NP-complete).
 
-The lecture's example is $(x_1 \vee \neg x_2 \vee x_3) \wedge (\neg x_1 \vee x_2) \wedge (\neg x_2 \vee x_3)$, with 3 clauses. What if the graph has a clique of size 3?
+Take the 3-clause formula $(x_1 \vee \neg x_2 \vee x_3) \wedge (\neg x_1 \vee x_2) \wedge (\neg x_2 \vee x_3)$. Does its constructed graph have a clique of size 3?
 
 <SatToClique formula="(x1 ∨ ¬x2 ∨ x3) ∧ (¬x1 ∨ x2) ∧ (¬x2 ∨ x3)" />
 
@@ -340,7 +308,7 @@ The midterms come before this topic in the course, and none of them asked about 
         { id: "d", text: "24" },
       ],
       correctOptionId: "b",
-      explanation: "Counting every ordering of the cities, as the lesson's table does: 6! = 720. (Only (6 − 1)!/2 = 60 of them are different tours.)",
+      explanation: "Counting every ordering of the cities (as the search-space table does): 6! = 720. (Dividing out rotation and reversal leaves (6 − 1)!/2 = 60 distinct tours.)",
     },
     {
       id: "f10",

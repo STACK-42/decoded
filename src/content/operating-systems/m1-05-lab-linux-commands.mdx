@@ -3,15 +3,7 @@ import { LinuxTerminal } from "@/components/mdx/OsVisualizers";
 
 # Lab: Linux and the Command Line
 
-An operating system is software that acts as an **intermediary between the user and the hardware**: it gives programs a base to run on, and it manages the computer's hardware. Its main jobs are:
-
-- providing a **user interface**: graphical (GUI), command-line (CLI) or batch,
-- **running programs** and providing services to them,
-- **allocating and managing resources**: CPU scheduling, memory management, and so on.
-
-Each lab looks at how the OS performs one of these jobs. This first one is about the **user interface**: we'll use **Linux**, an open-source operating system, and its **terminal**, to see how it lets users do basic operations by typing commands.
-
-Everything here happens through the [command-line interface](/courses/operating-systems/services-and-system-calls#command-line-interface-cli).
+Clicking through folders in a file manager works well until you need to rename 500 files, search a gigabyte log, or work on a server with no screen. Typing commands in a **terminal** removes the graphical wrapper and lets you talk directly to the [command-line interface](/courses/operating-systems/services-and-system-calls#command-line-interface-cli) of **Linux**, an open-source operating system. This lab walks through navigating directories, managing files, and chaining commands with pipes.
 
 ## Getting Linux on your machine
 
@@ -19,7 +11,7 @@ You have three options, from heaviest to lightest.
 
 ### 1. A virtual machine
 
-A **virtual machine (VM)** is a simulation of a physical machine. It has its **own operating system** and its own **virtual hardware** (RAM, CPU, disk...). Virtualization programs like **VirtualBox** or **VMware Workstation Player** let you run several VMs with different operating systems on one computer.
+A **virtual machine (VM)** is a simulation of a physical machine. It has its **own operating system** and its own **virtual hardware** ([RAM](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip), CPU, disk...). Virtualization programs like **VirtualBox** or **VMware Workstation Player** let you run several VMs with different operating systems on one computer.
 
 - A VM is stored as a file on your disk (for example, with a `.vdi` extension).
 - Download VirtualBox from [virtualbox.org](https://www.virtualbox.org/) or VMware Player from [vmware.com](https://www.vmware.com/), plus a Linux image such as **Ubuntu Desktop**, then create a new VM from the image.
@@ -114,8 +106,8 @@ rm: cannot remove 'new1/z': Is a directory
 user@linux:~$ rm -r new1/z
 ```
 
-<Callout tone="orange" label="Careful">
-There is **no recycle bin** in the terminal. `rm -r` deletes a whole directory tree immediately. If a file is write-protected, `rm` asks first, and only deletes it if your answer starts with **y** or **Y** (unless you force it with `-f`).
+<Callout tone="orange" label="Common mistakes: rm -r and > overwrite">
+There is **no recycle bin** in the terminal. `rm -r` deletes a whole directory tree immediately. If a file is write-protected, `rm` asks first and only deletes it if your answer starts with **y** or **Y** (unless you force it with `-f`). Likewise, a single `>` **overwrites** an existing file without warning; use `>>` when you mean to append to the end.
 </Callout>
 
 ## Copying and moving
@@ -147,6 +139,7 @@ dir1  file1  file2.txt  x.txt
 | `less file` | like `more`, but scrolls **forward and backward** with the arrow keys |
 
 ```text
+user@linux:~$ cd new1/dir1
 user@linux:~/new1/dir1$ cat file1
 Hello, in file 1
 user@linux:~/new1/dir1$ cat file1 file2.txt
@@ -166,6 +159,7 @@ This is where the command line gets powerful: **connecting** commands and files.
 | `\|` | a **pipe**: sends one command's output **as the input** of the next command |
 
 ```text
+user@linux:~/new1/dir1$ cd ..
 user@linux:~/new1$ echo texttexttext > file3
 user@linux:~/new1$ cat file3
 texttexttext
@@ -173,13 +167,15 @@ user@linux:~/new1$ ls > file3
 user@linux:~/new1$ ls >> file3
 user@linux:~/new1$ sort file3 | uniq
 dir1
+file1
+file2.txt
 file3
 x.txt
 user@linux:~/new1$ sort file3 | uniq | grep 3
 file3
 ```
 
-Read the last line from left to right: **sort** the lines of `file3`, then **uniq** drops the repeated lines, then **grep 3** keeps only the lines containing "3".
+Read the commands from `ls > file3` down: `ls > file3` overwrites `file3` with the directory listing, and `ls >> file3` appends a second copy, so every filename now appears twice in `file3`. Next, `sort file3 | uniq | grep 3` sorts the lines alphabetically so identical names sit next to each other (because `uniq` only removes **adjacent** duplicates), drops the duplicates with `uniq`, and keeps only lines containing `"3"` with `grep 3`.
 
 More examples:
 
@@ -200,7 +196,7 @@ Your turn. This terminal runs entirely in your browser, starting from the lab's 
     Almost every web server runs Linux with no screen attached. Developers manage them entirely by typing these same commands over SSH.
   </PracticalApplication>
   <PracticalApplication title="Developer tools" tool="GIT · NPM · DOCKER">
-    git, npm, pip and docker all live in the terminal. Knowing cd, ls and pipes is the entry ticket.
+    git, npm, pip and [docker](/courses/advanced-software-engineering/lab-3-docker#what-docker-is) all live in the terminal. Knowing cd, ls and pipes is the entry ticket.
   </PracticalApplication>
   <PracticalApplication title="Searching logs" tool="GREP + PIPES">
     `cat server.log | grep ERROR | sort | uniq` turns a million-line log into the handful of distinct errors you care about.
@@ -220,4 +216,4 @@ None.
 
 ### Part 2: Final exam questions
 
-*Final exam questions for this lesson are added once the final papers are transcribed (round 2, part 2).*
+None.

@@ -22,11 +22,11 @@ A **status flag** is a 1-bit indicator set or cleared automatically by the ALU b
 The six status flags are:
 
 - **Zero Flag (ZF)**: Set to 1 if the result of an operation is exactly zero. Cleared to 0 if the result is non-zero.
-- **Sign Flag (SF)**: Copied directly from the MSB of the result (bit 7 for an 8-bit operation, bit 15 for a 16-bit operation). In two's complement notation, `SF = 1` indicates a negative result, while `SF = 0` indicates a positive or zero result.
+- **Sign Flag (SF)**: Copied directly from the MSB of the result (bit 7 for an 8-bit operation, bit 15 for a 16-bit operation). In [two's complement](/courses/logic-design/binary-arithmetic#3-signed-twos-complement) notation, `SF = 1` indicates a negative result, while `SF = 0` indicates a positive or zero result.
 - **Parity Flag (PF)**: Set to 1 if the lowest 8 bits of the result contain an even number of 1 bits (**even parity**). Set to 0 if the count of 1 bits is odd. Parity is primarily used for communication error checking.
 - **Carry Flag (CF)**: Set to 1 if an unsigned addition produces a carry out of the MSB, or if an unsigned subtraction requires a borrow into the MSB. Cleared to 0 otherwise.
 - **Overflow Flag (OF)**: Set to 1 if a signed arithmetic operation produces a result that exceeds the maximum positive or negative limit that the destination register can store in two's complement.
-- **Auxiliary Carry Flag (AF)**: Set to 1 if an addition or subtraction generates a carry or borrow from bit 3 into bit 4 (between the lower nibble and the upper nibble). The 8086 uses AF internally for Binary Coded Decimal (BCD) adjustments like `DAA` and `AAA`.
+- **Auxiliary Carry Flag (AF)**: Set to 1 if an addition or subtraction generates a carry or borrow from bit 3 into bit 4 (between the lower nibble and the upper nibble). The 8086 uses AF internally for [Binary Coded Decimal (BCD)](/courses/logic-design/codes-and-floating-point#bcd-decimal-digits-one-at-a-time) adjustments like `DAA` and `AAA`.
 
 Test how arithmetic instructions flip these bits in the interactive flags laboratory:
 
@@ -87,7 +87,7 @@ The 8-bit result stored in AL is `80h` (`1000 0000b`).
 The status flags update accordingly:
 
 - **CF = 0**: There is no carry out of bit 7. For unsigned numbers, $127 + 1 = 128$, which fits within $0 \dots 255$.
-- **OF = 1**: In signed two's complement, $7\text{Fh}$ is $+127$, the largest positive 8-bit integer. Adding $+1$ mathematically yields $+128$. But in 8-bit two's complement, the pattern `1000 0000b` represents $-128$. Adding two positive numbers produced a negative number! The result exceeded the valid signed range ($-128$ to $+127$), so signed overflow occurred.
+- **OF = 1**: In signed two's complement, $7\text{Fh}$ is $+127$, the largest positive 8-bit integer. Adding $+1$ mathematically yields $+128$. But in 8-bit two's complement, the pattern `1000 0000b` represents $-128$. Adding two positive numbers produced a negative number. The result exceeded the valid signed range ($-128$ to $+127$), so signed overflow occurred.
 - **SF = 1**: The MSB (bit 7) of the result is 1.
 - **ZF = 0**: The result `80h` is non-zero.
 - **PF = 0**: The result `1000 0000b` contains exactly one 1 bit, which is an odd number of 1 bits.
@@ -105,7 +105,7 @@ The three control flags are:
 
 - **Trap Flag (TF)**: When set to 1, the processor enters single-step debugging mode. The CPU executes exactly one instruction, suspends execution, and triggers internal interrupt type 1 so a debugger can inspect registers and memory. When cleared to 0, instructions run continuously at full speed.
 - **Interrupt Flag (IF)**: When set to 1, the CPU recognizes and responds to external hardware [interrupts](/courses/microprocessors/interrupts) arriving on the INTR pin. When cleared to 0, the CPU ignores maskable hardware interrupts.
-- **Direction Flag (DF)**: Controls the direction of string operations (such as `MOVS`, `CMPS`, `SCAS`). When `DF = 0` (cleared), string instructions automatically increment index registers (SI and DI), processing memory from low addresses to high addresses. When `DF = 1` (set), string instructions decrement SI and DI, processing memory backward from high addresses to low addresses.
+- **Direction Flag (DF)**: Controls the direction of [string operations](/courses/microprocessors/jumps-and-loops#string-instructions) (such as `MOVS`, `CMPS`, `SCAS`). When `DF = 0` (cleared), string instructions automatically increment index registers (SI and DI), processing memory from low addresses to high addresses. When `DF = 1` (set), string instructions decrement SI and DI, processing memory backward from high addresses to low addresses.
 
 You can modify control flags directly using dedicated instructions:
 
@@ -113,7 +113,7 @@ You can modify control flags directly using dedicated instructions:
 - `STD` sets the direction flag (`DF = 1`); `CLD` clears it (`DF = 0`).
 - For the carry flag: `STC` sets it (`CF = 1`), `CLC` clears it (`CF = 0`), and `CMC` complements (toggles) it.
 
-Next, you will put these flags to work to control decision branching in [jumps and loops](/courses/microprocessors/jumps-and-loops).
+Conditional branches in [jumps and loops](/courses/microprocessors/jumps-and-loops) read these status flags directly.
 
 ## Practice by hand
 
@@ -146,7 +146,7 @@ An 8086 executes the instruction `SUB AL, BL` where `AL = 05h` and `BL = 05h`.
    - **SF = 0**: Bit 7 of the result is 0.
    - **OF = 0**: Subtracting two numbers of the same sign can never overflow. $5 - 5 = 0$ fits in 8 bits.
    - **PF = 1**: The byte `0000 0000b` has zero 1 bits (even parity).
-   - **AF = 0**: No borrow occurred from bit 4 into bit 3.
+   - **AF = 0**: No borrow occurred from bit 4 into bit 3 (as with CF, the hardware inverts the nibble carry-out of two's complement addition, so no borrow gives `AF = 0`).
 </ModelAnswer>
 
 ### Problem 2: Negative addition and double overflow

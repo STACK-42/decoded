@@ -47,7 +47,7 @@ All the examples use this reference string:
 
 ## First-In-First-Out (FIFO)
 
-Replace the page that has been in memory **the longest**. Track the ages with a simple **FIFO queue**.
+Replace the page that has been in memory **the longest**. Track the ages with a simple **[FIFO queue](/courses/data-structures/queues-and-deques#the-interface)**.
 
 With **3 frames** (3 pages can be in memory at a time per process), the reference string causes **15 page faults**.
 
@@ -64,13 +64,17 @@ The results can vary with the reference string. Consider:
 - **3 frames: 9 page faults**
 - **4 frames: 10 page faults**
 
-**Adding more frames can cause more page faults!** This is **Belady's anomaly**.
+**Adding more frames can cause more page faults.** This surprising effect is **Belady's anomaly**, and it happens in FIFO because FIFO has no "stack property" (the pages in memory with 3 frames are not always a [subset](/courses/discrete-mathematics/sets#subsets) of the pages in memory with 4 frames).
+
+<Callout tone="orange" label="Common mistakes: more frames always help, and admitting jobs during thrashing">
+Two intuition traps show up in exams. First, under **FIFO**, giving a process **more** frames can actually cause *more* page faults (Belady's anomaly); LRU and Optimal never suffer from it. Second, when CPU utilization drops because processes are **thrashing**, admitting *more* processes to "keep the CPU busy" steals even more frames and collapses utilization further.
+</Callout>
 
 <FaultsVsFrames />
 
 ## Optimal algorithm
 
-**Replace the page that will not be used for the longest period of time.**
+**Replace the page that will not be used for the longest period of time** (the same yardstick CPU caches call [MIN / Belady's optimal replacement](/courses/computer-architecture/cache-policies#optimal-replacement-min--beladys-algorithm)).
 
 - **9 page faults** is optimal for the example string.
 - How do you know which page that is? You **can't read the future**.
@@ -119,10 +123,10 @@ True LRU needs **special hardware** and is still **slow**. Most systems approxim
 
 Generally **FIFO plus the hardware reference bit**. Picture the pages arranged in a circle with a **clock hand** pointing at the next candidate:
 
-- if the page's reference bit is **0**, **replace it**,
+- if the page's reference bit is **0**, **replace it** (and advance the clock hand past it for the next fault),
 - if it's **1**:
   - set the bit to **0**, and leave the page in memory (its **second chance**),
-  - move to the next page, and apply the same rules.
+  - move the clock hand to the next page, and apply the same rules.
 
 If every page has its bit set, the hand goes all the way round, clearing bits, and second chance becomes plain FIFO.
 
@@ -139,7 +143,7 @@ Use the **reference bit** and the **modify bit** together, as an ordered pair **
 | 3 | **(1, 0)** | recently used but clean: **probably will be used again** soon |
 | 4 | **(1, 1)** | recently used and modified: probably used again soon, **and** must be written out before replacement |
 
-When replacement is needed, use the clock scheme, but replace a page from the **lowest non-empty class**. You might need to go round the circular queue **several times**.
+When replacement is needed, scan the [circular queue](/courses/data-structures/queues-and-deques#the-ring-buffer) starting from the clock hand to pick a page from the **lowest non-empty class**. First look for **(0, 0)** without clearing any bits; if none exists, scan for **(0, 1)** while clearing each skipped page's reference bit to **0**, and repeat those passes if needed. You might need to go round the queue **several times**.
 
 ### Counting algorithms
 
@@ -189,7 +193,7 @@ Use a proportional scheme where the ratio of frames depends on **priorities** in
 If process $P_i$ generates a page fault:
 
 - select for replacement one of **its own** frames, or
-- select a frame from a process with a **lower priority** number.
+- select a frame from a process with **lower priority**.
 
 ### Global vs. local allocation
 
@@ -211,7 +215,7 @@ If a process doesn't have "enough" pages, its **page-fault rate is very high**:
 This leads to:
 
 - **low CPU utilization** (everyone is waiting for the disk),
-- the OS thinking it needs to **increase** the degree of multiprogramming,
+- the OS sees idle CPU time and tries to **increase** the degree of multiprogramming,
 - **another process** added to the system, which makes it **worse**.
 
 **Thrashing**: a process is **busy [swapping](/courses/operating-systems/memory-allocation#swapping) pages in and out**, instead of running.
@@ -222,7 +226,7 @@ This leads to:
 
 To prevent thrashing, we must give a process **as many frames as it needs**. But how do we know how many it "needs"?
 
-The **locality model** of process execution looks at how many frames a process is actually **using**:
+The **[locality model](/courses/computer-organization/memory-hierarchy#why-such-a-small-cache-works)** of process execution looks at how many frames a process is actually **using**:
 
 - a **locality** is a set of pages that are **actively used together** (a function's code, its local variables, the data it works on),
 - a program is made of **several localities**, which may **overlap**,
@@ -242,7 +246,7 @@ Use a parameter $\Delta$ to define the **working-set window**: a fixed number of
 
 - The **working set** is the set of pages referenced in the most recent $\Delta$ references. It's an **approximation of the program's locality**.
 - If a page is in **active use**, it's in the working set.
-- If it's **no longer used**, it drops out of the working set $\Delta$ time units after its last reference.
+- If it's **no longer used**, it drops out of the working set $\Delta$ page references after its last reference.
 
 <WorkingSetDemo />
 
@@ -267,9 +271,9 @@ We can **approximate** the working-set model with a **fixed-interval timer inter
 
 - $\Delta = 10{,}000$ references,
 - the timer interrupts after every **5,000** references,
-- keep **2 bits** in memory for each page,
-- whenever the timer interrupts, **copy** each page's reference bit into those memory bits, and **reset** all reference bits to 0,
-- if any of the bits is **1**, the page is in the working set.
+- keep **2 history bits** in memory for each page,
+- whenever the timer interrupts, **shift** each page's current reference bit into those memory history bits, and **reset** the hardware reference bit to 0,
+- if any of those history bits (or the current reference bit) is **1**, the page is in the working set.
 
 **Why isn't this entirely accurate?** Because we can't tell **where** within an interval of 5,000 a reference happened. **Improvement:** 10 bits and an interrupt every 1,000 references. More accurate, but more costly.
 
@@ -310,6 +314,8 @@ No midterm question is placed in this lesson. Past midterm questions on this top
 
 None.
 
+
+### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"
@@ -481,8 +487,6 @@ None.
 
 **Local** page replacement. The answer is written in on the printed 2018 paper.
 </ModelAnswer>
-
-### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"

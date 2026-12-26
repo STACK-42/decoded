@@ -1,50 +1,70 @@
-import { Callout } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { HddVsSsd, OpticalDisc } from "@/components/mdx/OrganizationVisualizers";
 
 # SSDs and Optical Discs
 
-Hard disks have a mechanical weakness: to get to data, something has to physically move. The other two storage families get around this in different ways. One gets rid of moving parts altogether, and the other reads data with light.
+Bump a laptop running a spinning hard drive, and the read/write head can scrape the magnetic platter in a head crash. Even without bumps, booting an OS or opening a code editor reads thousands of small scattered files, forcing a mechanical arm to seek over and over. Two other storage families avoid moving arms altogether: one traps electric charge inside silicon chips, and the other reads tiny bumps with laser light.
 
 ## Solid state drives
 
-An SSD stores data in [flash memory](/courses/computer-organization/ram-and-rom) chips with no moving parts. Reaching any block takes about the same tiny time, wherever it is. Drag the slider and look at the bars.
+A **solid state drive (SSD)** stores data inside non-volatile [flash memory](/courses/computer-organization/ram-and-rom) chips (built from dense [NAND](/courses/logic-design/universal-gates)-style memory cells) with no moving parts. Reaching any block takes roughly the same tiny time, around `0.1 ms` (100 microseconds), anywhere on the chip. Drag the slider below to watch the timing gap grow as scattered reads add up.
 
 <HddVsSsd />
 
 | | SSD | HDD |
 |---|---|---|
 | Random access | About 0.1 ms | 5 to 10 ms |
-| Moving parts | None, so it's silent and shock-resistant | Yes, so it's noisy and fragile |
+| Moving parts | None (silent and shock resistant) | Spinning platters and swinging arm |
 | Power | Lower | Higher |
 | Cost per GB | Higher | Lower |
-| Largest capacity | Smaller at the same price | Larger at the same price |
+| Capacity per dollar | Smaller | Larger |
 
-The numbers explain why replacing a hard disk with an SSD makes an old computer feel new. When you start a program, it reads thousands of small scattered files, and that's the worst case for a hard disk.
+Compare 200 random small-file reads during app startup to see why swapping an HDD for an SSD makes an old computer feel fast again: at `8 ms` each on an HDD, those reads take $200 \times 8 = 1{,}600\text{ ms}$ (`1.6 s`). At `0.1 ms` each on an SSD, they finish in $200 \times 0.1 = 20\text{ ms}$ (`0.02 s`), eighty times faster.
+
+The motherboard connection also sets an SSD's top speed. Older SSDs use **SATA**, capping sequential speeds near `600 MB/s`. Newer drives use **NVMe** (Non-Volatile Memory Express) directly over [PCIe](/courses/computer-organization/buses) lanes, reaching several gigabytes per second (often on a narrow **M.2** circuit board instead of a 2.5-inch case).
 
 ### The controller
 
-Flash has some awkward habits: you can't overwrite one small part in place, and each cell wears out after many erases. So an SSD has its own small processor, called a controller, running firmware that handles this:
+Flash memory has two physical limits that hard disks lack. First, an SSD reads and writes small **pages** (often 4 KB to 16 KB), yet can only erase data in much larger **blocks** of hundreds of pages. You cannot overwrite one byte in place: to update a file, the SSD writes the new version to a fresh empty page and marks the old page stale. Second, each flash block survives only a finite number of erase cycles before wearing out.
 
-- **Wear levelling** spreads writes evenly, so that no block wears out early.
-- **Garbage collection** tidies up blocks in the background, ready for reuse.
-- **Error correction** (ECC) detects and fixes bad bits.
+To hide both limits from the OS, every SSD has a built-in processor called a **controller** running firmware with three main jobs:
+
+- **Wear levelling**: spreads writes evenly across all flash blocks so frequent edits to one file do not wear out the same cells early.
+- **Garbage collection**: copies still-valid pages out of half-stale blocks, erases the old blocks, and returns them to the free pool. Operating systems help with the **TRIM** command (`fstrim` on Linux or Optimize Drives on Windows), telling the SSD right away when a file is deleted so it stops copying dead pages.
+- **Error correction (ECC)**: adds check bits to spot and fix flipped bits as flash cells age.
+
+<Callout tone="orange" label="Usual mistake: defragmenting an SSD">
+Students sometimes run an HDD defragmenter on an SSD hoping for a speedup. Defragmenting moves clusters into order to save arm seeks, which helps a spinning platter. An SSD has no moving arm, so random reads already take about 0.1 ms, and shuffling gigabytes around burns finite flash erase cycles for nothing. Modern OS tools recognize SSDs and run **TRIM** instead.
+</Callout>
 
 ## Optical discs
 
-CDs, DVDs and Blu-ray discs store data as microscopic pits and flat areas called lands, along one long spiral track running from the centre outward. A laser shines on the disc from below. A land reflects the beam back to a sensor, while a pit scatters it. Those changes become bits.
+CDs, DVDs, and Blu-ray discs store bits along one long spiral track pressed into plastic, winding outward from the center hole to the outer edge. The track alternates between sunken **pits** and flat **lands**.
+
+A laser shines from below onto a reflective layer. A flat land bounces the beam straight back to a sensor, while the edge of a pit scatters the light and drops the reflected brightness. The sensor turns those bright and dim changes into `0`s and `1`s.
 
 <OpticalDisc />
 
-| Disc | Laser | Capacity |
-|---|---|---|
-| CD | 780 nm (infrared) | 700 MB |
-| DVD | 650 nm (red) | 4.7 GB, or 8.5 GB with two layers |
-| Blu-ray | 405 nm (blue-violet) | 25 GB, or 50 GB with two layers |
+| Disc | Laser wavelength | Single-layer capacity | Dual-layer capacity |
+|---|---|---|---|
+| **CD** | 780 nm (infrared) | 700 MB | None |
+| **DVD** | 650 nm (red) | 4.7 GB | 8.5 GB |
+| **Blu-ray** | 405 nm (blue-violet) | 25 GB | 50 GB |
 
-All three discs are the same size. The extra capacity comes from a shorter wavelength, which makes a smaller spot and allows smaller pits.
+All three discs have the same 120 mm diameter. Capacity jumps from `700 MB` on a CD to `25 GB` on a single-layer Blu-ray because shorter-wavelength light focuses to a smaller spot: `405 nm` blue-violet light packs pits much closer along narrower spiral loops than `780 nm` infrared light.
 
-A few letters tell you how a disc can be used: **ROM** is read-only, **R** can be written once, and **RW** can be rewritten.
+Suffix letters show how a disc can be used: **ROM** (factory-pressed, read-only), **R** (written once), and **RW** / **RE** (rewritable using a heat-sensitive phase-change layer). Archival Blu-ray discs such as M-DISC are still used for long-term offline backups immune to magnetic fields.
 
 <Callout tone="sky" label="A different layout from a hard disk">
-A hard disk has many concentric rings. A CD has one spiral. To read at a steady rate along a spiral, the disc has to spin faster when reading near the centre, which is called constant linear velocity.
+A hard disk uses separate concentric rings spinning at a fixed speed (**CAV**, constant angular velocity). An optical disc has **one continuous spiral**. Because one outer loop is much longer than one inner loop ($\text{circumference} = 2\pi r$), keeping bits passing the laser at a steady rate (**CLV**, constant linear velocity) forces the drive to spin faster near the center and slower near the outer edge.
 </Callout>
+
+## Check yourself
+
+A drive needs to read 500 small scattered blocks from storage. Compare the total read time on an HDD averaging `8 ms` per random read against an SSD averaging `0.1 ms` per random read, and explain why defragmenting helps the HDD and hurts the SSD.
+
+<ModelAnswer>
+- HDD total time: $500 \times 8\text{ ms} = 4{,}000\text{ ms} = 4.0\text{ seconds}$.
+- SSD total time: $500 \times 0.1\text{ ms} = 50\text{ ms} = 0.05\text{ seconds}$ (80 times faster).
+- Defragmenting places a file's blocks next to each other so the HDD's mechanical arm skips fewer tracks. An SSD has no moving arm, so scattered blocks already take `0.1 ms`, and rewriting blocks only uses up flash erase cycles faster.
+</ModelAnswer>

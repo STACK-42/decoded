@@ -3,7 +3,7 @@ import { Term, KeyTerms, SequenceDiagram, BoxDiagram, DiagramTabs } from "@/comp
 
 # Streamify, Stage 3: Elements, Connectors and "Press Play"
 
-[Stage 2](/courses/advanced-software-engineering/decomposing-streamify) gave twelve subsystems. Stage 3 zooms in and names the actual elements, because
+[Stage 2](/courses/advanced-software-engineering/decomposing-streamify) gave twelve subsystems. Stage 3 zooms in and names the concrete elements, because
 
 > an architecture = components + connectors + data stores + interfaces + the constraints on how they combine.
 
@@ -15,9 +15,9 @@ These are the same building blocks as Lecture 4's [component-and-connector view]
 
 | Element | Type | Responsibility | Provided interface | Required interfaces |
 | --- | --- | --- | --- | --- |
-| Playback engine | client component | buffering, decoding, seeking, gapless playback (no silence between tracks) | `play(trackId)`, `seek(ms)` | Audio Fetcher, Key client |
-| Audio fetcher | client component | chooses a source: local cache → CDN → origin (historically P2P peers) | `fetchChunk(fileId, range)` | CDN HTTP, peer protocol |
-| Local cache | client data store | encrypted LRU cache of audio chunks, plus offline downloads | `get/put(chunk)` | filesystem |
+| Playback engine | client component | buffering, decoding, seeking, gapless playback (no silence between tracks) | `play(trackId)`, `seek(ms)` | Audio Fetcher, **Key client** (fetches decryption keys from Key service) |
+| Audio fetcher | client component | chooses a source: local cache → CDN (which fetches from origin on a cache miss; historically P2P peers) | `fetchChunk(fileId, range)` | CDN HTTP, peer protocol |
+| Local cache | client data store | encrypted [LRU cache](/courses/data-structures/linked-lists#doubly-linked-lists) of audio chunks, plus offline downloads | `get/put(chunk)` | [filesystem](/courses/computer-literacy/language-layer#the-file-system) |
 | Event logger | client component | buffers events on the device, batches and retries | `log(event)` | event gateway |
 
 (An LRU cache throws out the *least recently used* item first when it is full.)
@@ -26,33 +26,33 @@ These are the same building blocks as Lecture 4's [component-and-connector view]
 
 | Element | Type | Responsibility | Provided interface | Required |
 | --- | --- | --- | --- | --- |
-| API gateway | edge service | token checks, routing, throttling, aggregation (BFF) | REST / gRPC endpoints | domain services |
+| API gateway | edge service | token checks, routing, rate limiting, aggregation (BFF) | REST / [gRPC](/courses/operating-systems/interprocess-communication#remote-procedure-calls-rpc) endpoints | domain services |
 | Catalog service | backend service | metadata + availability rules (geo, licensing) | `getTrack(id, market)` | metadata DB, cache |
 | Search service | backend service | query parsing, ranking | `search(q, market)` | search index |
 | Playlist service | backend service | create/read/update/delete playlists, versions, collaboration | `getPlaylist`, `applyChange` | playlist store |
-| Storage resolver | backend service | maps a `trackId` to encrypted file IDs / URLs per bitrate | `resolve(trackId, quality)` | object store, CDN signer |
+| Storage resolver | backend service | maps a `trackId` to encrypted file IDs / URLs per bitrate | `resolve(trackId, quality)` | object store, **CDN signer** (creates short-lived, signed CDN URLs so links expire and cannot be shared freely) |
 | Key service | backend service | issues decryption keys bound to a user and device | `getKey(fileId, deviceToken)` | HSM (a tamper-proof key-storage device) / key DB |
-| Ingestion pipeline | backend subsystem | validate → transcode → normalise → fingerprint → encrypt → publish | `submit(deliveryPackage)` | object store, catalog |
-| Event gateway / bus | middleware | durable, partitioned, <Term id="at-least-once">at-least-once</Term> event transport | `publish(topic, e)`, `subscribe(topic)` | storage |
+| Ingestion pipeline | backend subsystem | validate → decode → normalise → transcode → **fingerprint** (acoustic ID to detect duplicates) → encrypt → store → publish | `submit(deliveryPackage)` | object store, catalog |
+| Event gateway / bus | middleware | durable, **partitioned** (split by key across servers to scale), <Term id="at-least-once">at-least-once</Term> event transport | `publish(topic, e)`, `subscribe(topic)` | storage |
 | Recommendation jobs | data processing | feature extraction, model training, playlist generation | output datasets | data lake |
 | Royalty aggregator | data processing | de-duplicate plays → counts per rights holder | reports | data lake |
 
-Styles are already visible in this catalog: request/response services (client-server), a six-step pipeline (pipe-and-filter) and publish/subscribe (messaging).
+Styles are already visible in this catalog: request/response services (client-server), an eight-step pipeline (pipe-and-filter) and publish/subscribe (messaging).
 
 ## The connector catalog
 
-The lines between the boxes matter too. <Term id="connector">Connectors</Term> are design elements in their own right, as important as the boxes, yet architects often leave them out. **A diagram with boxes but no specified connectors is incomplete.**
+The lines between the boxes matter as much as the boxes themselves. <Term id="connector">Connectors</Term> are first-class design elements, yet architects often leave them unlabelled. **A diagram with boxes and unlabelled connectors is incomplete.**
 
 | Connector | Type | Used between | Properties | Points to style |
 | --- | --- | --- | --- | --- |
-| HTTPS/REST + gRPC | synchronous request/response | client ↔ gateway ↔ services | low latency, stateless, idempotent reads | client-server |
-| HTTP range requests | streaming data transfer | client ↔ CDN | cacheable, resumable, chunked | client-server (+ CDN) |
-| Peer protocol (historic) | symmetric P2P over TCP | client ↔ client | decentralised, opportunistic | peer-to-peer |
+| [HTTPS](/courses/computer-networks/http-and-https#https-and-tls)/REST + gRPC | synchronous request/response | client ↔ gateway ↔ services | low latency, stateless, **idempotent reads** (repeated reads return the same data without changing state) | client-server |
+| **HTTP range requests** (asking for a byte slice like `0-N`) | streaming data transfer | client ↔ CDN | cacheable, resumable, chunked | client-server (+ CDN) |
+| Peer protocol (historic) | symmetric P2P over [TCP](/courses/computer-networks/tcp-reliable-delivery#a-reliable-byte-stream) | client ↔ client | decentralised, opportunistic | peer-to-peer |
 | Message bus (pub/sub topics) | asynchronous, durable | producers → consumers | decoupled in time and space, buffering, replay | messaging |
 | Pipes (queues, dataset hand-off) | data-flow stream | pipeline stage → stage | one direction, composable | pipe-and-filter |
-| Server push (WebSocket / push) | persistent connection | backend → client | Connect handoff (FR10), real-time updates | server-push variant |
+| Server push (**WebSocket**, a persistent two-way connection / push) | persistent connection | backend → client | Connect handoff (FR10), real-time updates | server-push variant |
 
-**Choosing a connector is often choosing a style.** Pick synchronous or asynchronous, request or stream, durable or not, and the style mostly follows. Same boxes, different connectors, different system: play events sent over synchronous REST instead of a durable bus would fail QA5 and put QA1 at risk.
+**Choosing a connector often decides the style.** Once you pick synchronous or asynchronous, request or stream, durable or not, the style mostly follows. Using the same components with different connectors produces a very different system: sending play events over synchronous REST instead of a durable bus would fail QA5 and put QA1 at risk.
 
 <DiagramTabs
   title="Same boxes, different connector: sending play events"
@@ -91,18 +91,18 @@ The lines between the boxes matter too. <Term id="connector">Connectors</Term> a
 
 | Data | Characteristics | Store type | Why |
 | --- | --- | --- | --- |
-| Audio files | ~PB, never changes, read-heavy | object storage + CDN | cheap, durable, cacheable anywhere |
-| Catalog metadata | read-heavy, replicated across regions | wide-column NoSQL (Cassandra-style) + caches | high read throughput in every region |
-| Playlists | moderate writes, owned by a user, versioned | NoSQL partitioned by playlist ID | scales by partition, no joins across users |
+| Audio files | ~PB, never changes, read-heavy | **object storage** (blob store by ID, like Amazon S3) + CDN | cheap, durable, cacheable anywhere |
+| Catalog metadata | read-heavy, replicated across regions | **wide-column NoSQL** (row-key and column-family store, Cassandra-style) + caches | high read throughput in every region |
+| Playlists | moderate writes, owned by a user, versioned | NoSQL partitioned by playlist ID (scales per partition; **no joins across users**) | scales by partition, avoids slow cross-user table joins |
 | User accounts / billing | strong consistency required | relational database | transactions for money |
-| Search index | inverted index, rebuilt often | search engine (Lucene / Elasticsearch-style) | full-text and fuzzy ranking |
-| Events / data lake | append-only, huge | distributed log + columnar warehouse | replayable streams + analytics |
+| Search index | **inverted index** (word-to-track lookup), rebuilt often | search engine (**Lucene / Elasticsearch**-style full-text engines) | full-text and **fuzzy ranking** (tolerant of typos) |
+| Events / data lake | append-only, huge | **distributed log** (append-only event stream) + **columnar warehouse** (column-oriented analytics DB reading specific columns fast) | replayable streams + analytics |
 
-Choose the store from the data's characteristics, not out of habit. And **services own their data: no shared databases between subsystems.** A shared schema couples teams and breaks QA6.
+Match each store to its data's access patterns and consistency needs instead of picking one database out of habit. Each **service owns its data, with no shared databases between subsystems.** A **shared schema** (two services reading the same tables) couples teams together and breaks QA6.
 
 ## The key interaction: "user presses play"
 
-One tap, about ten messages, a 250 ms budget (the cache-miss case). Read it top to bottom:
+One tap triggers about ten messages and must finish within 250 ms on a cache miss:
 
 <SequenceDiagram
   title="User presses play (cache miss)"
@@ -117,7 +117,7 @@ One tap, about ten messages, a 250 ms budget (the cache-miss case). Read it top 
     { from: 2, to: 4, label: "⑤ resolve file" },
     { from: 2, to: 0, label: "⑥ signed CDN URL + fileId", dashed: true },
     { from: 0, to: 5, label: "⑦a getKey(fileId)  (in parallel with ⑦b)" },
-    { from: 0, to: 6, label: "⑦b GET range 0–N" },
+    { from: 0, to: 6, label: "⑦b GET range 0-N" },
     { from: 6, to: 0, label: "⑧ encrypted first chunk", dashed: true },
     { from: 0, to: 0, label: "⑨ decrypt + decode + PLAY ≤ 250 ms" },
     { from: 0, to: 7, label: "⑩ log(PlayStarted): async batch", dashed: true },
@@ -125,13 +125,13 @@ One tap, about ten messages, a 250 ms budget (the cache-miss case). Read it top 
   caption="Two paths: control (② to ⑥) goes through the gateway; audio bytes (⑦b, ⑧) go straight to the CDN. ⑩ is asynchronous: the event logger batches events to the bus and never blocks playback."
 />
 
-Walk through it once:
+How the steps fit together:
 
 1. **①** The engine checks the local cache first. Here it misses.
-2. **② to ⑥** The control path. The gateway asks the catalog whether this track may play in this market (constraint C1). Then it asks the resolver for the file, and returns a signed CDN URL.
-3. **⑦a and ⑦b** The <Term id="drm">DRM</Term> key and the first chunk are requested *at the same time*, so neither waits for the other.
-4. **⑧ and ⑨** The first chunk arrives, is decrypted and decoded, and playback starts, inside the 250 ms budget.
-5. **⑩** The "play started" event is handed to the event logger. It goes to the bus later, in a batch.
+2. **② to ⑥** On the control path, the gateway checks with the catalog whether this track may play in this market (constraint C1). It then asks the resolver for the file and returns a **signed CDN URL** (an expiring URL that prevents unauthorized link sharing).
+3. **⑦a and ⑦b** The engine requests the <Term id="drm">DRM</Term> key. At the same time, it sends `GET range 0-N` (an HTTP byte-range request for only the first `N` bytes) to the CDN, so neither request waits for the other.
+4. **⑧ and ⑨** When the first chunk arrives, the engine decrypts and decodes it and starts playback within the 250 ms budget.
+5. **⑩** The engine hands the "play started" event to the event logger, which sends it to the bus later in a batch.
 
 ## Design tactics for latency
 
@@ -159,7 +159,7 @@ The first tactic is easiest to see as the audio fetcher's decision path. Each st
   caption="Many plays end at the first 'yes' and never touch the network. That's how a 250 ms budget survives a 2.4 Tbps system."
 />
 
-How the sequence meets QA1 (start time) and QA2 (no stutter):
+Notice who contacts origin storage. The client checks its local cache, then requests the chunk from the nearest **CDN**. Only on a CDN cache miss does the CDN fetch the chunk from origin storage; the client never bypasses the CDN unless an outage fallback is active. How the sequence meets QA1 (start time) and QA2 (no stutter):
 
 | Tactic | What it does | Where in the sequence | Supports |
 | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ How the sequence meets QA1 (start time) and QA2 (no stutter):
 | <Term id="prefetching">Prefetching</Term> | fetch the next track in the queue before the current one ends | after ⑨ | QA1, QA2 |
 | Asynchronous logging | telemetry is buffered and batched; it never blocks playback | ⑩ | QA1 |
 
-Evidence the lecture cites: a 2010 IEEE P2P paper by Kreitz and Niemelä reported that a large share of plays were served straight from the client's local cache.
+In a 2010 **IEEE P2P** study (a peer-reviewed paper from the IEEE Peer-to-Peer Computing conference) of Spotify, Kreitz and Niemelä reported that the client's local cache served a large share of all plays directly.
 
 ## Derived constraints for Stage 4
 
@@ -185,9 +185,9 @@ Stages 1 to 3 produce four rules the style choices must respect:
 The chain so far: business drivers → quality scenarios → decomposition → elements → derived constraints. Every style choice in [Stage 4](/courses/advanced-software-engineering/choosing-styles-per-subsystem) must respect these four.
 
 <Callout tone="orange" label="Common mistake">
-Drawing boxes and leaving the lines unlabelled. Whether a line is synchronous or asynchronous, durable or not, request or stream, decides the style and the qualities. Logging plays over synchronous REST looks like a small detail and breaks two of the four ASRs.
+Do not draw boxes and leave the lines unlabelled. Whether a connector is synchronous or asynchronous, durable or not, and request-based or streamed decides both the style and the system's qualities. Logging plays over synchronous REST looks like a minor detail, yet it breaks two of the four ASRs.
 </Callout>
 
 ## Key terms
 
-<KeyTerms ids={["polyglot-persistence", "prefetching"]} />
+<KeyTerms ids={["polyglot-persistence", "prefetching", "connector", "at-least-once", "drm"]} />

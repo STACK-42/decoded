@@ -3,29 +3,35 @@ import { DnsLookup } from "@/components/mdx/NetworkVisualizers";
 
 # DNS
 
-Routers move packets by [IP address](/courses/computer-networks/ip-addresses-and-subnets), but people type names. The **Domain Name System** turns `csdecod.ing` into an address, and it does it for billions of lookups a day without any single machine knowing every name. It's a distributed, cached database whose design explains a lot of everyday internet behaviour, including why a change to a website's address can take hours to reach everyone.
+Routers forward packets by [IP address](/courses/computer-networks/ip-addresses-and-subnets), while people type readable domain names. The **Domain Name System (DNS)** turns a name such as `csdecod.ing` into an IP address billions of times a day without storing the entire directory on one machine. It is a hierarchical, cached database whose design explains everyday web quirks, including why moving a website to a new server can leave some visitors hitting the old one for hours.
 
 ## A tree of names
 
-Domain names are read right to left, from the general to the specific. `www.decoded-demo.com.` sits under `decoded-demo`, under `com`, under the **root** (the final dot, usually left off). The tree is split into **zones**, each run by whoever owns that part of it:
+Domain names are read from right to left, moving from general to specific. The name `www.decoded-demo.com.` places `www` under `decoded-demo`, under `com`, under the nameless **root** (that trailing dot, usually omitted). The [tree](/courses/discrete-mathematics/trees#rooted-trees) is divided into **zones**, each managed by whoever owns that branch:
 
-- The **root servers** know who runs each top-level domain (`.com`, `.org`, `.uk`, …).
-- The **TLD servers** for `.com` know who runs each `.com` domain.
-- A domain's **authoritative servers** hold the actual records for its names.
+- **Root servers** sit at the top under 13 logical names (`a.root-servers.net` through `m.root-servers.net`, backed by well over a thousand physical machines worldwide via [anycast](/courses/computer-networks/routing#where-youll-meet-this)). They know which servers run each **top-level domain (TLD)** such as `.com`, `.org`, `.uk`, or `.ing`.
+- **TLD servers** for `.com` know which name servers are responsible for each `.com` domain.
+- **Authoritative servers** for a specific domain hold the actual DNS records mapping its hostnames (`www`, `mail`, or `@` for the bare root of the domain itself, such as `decoded-demo.com`) to addresses.
 
-Nobody has to know everything. Each level only points to the next.
+No single server holds the whole tree; every level simply points one step closer to the owner of the record.
 
 ## Resolution
 
-Your laptop doesn't walk that tree itself. It asks a **recursive resolver** (run by your ISP, your router, or a public service like 1.1.1.1 or 8.8.8.8), which asks the root, then the TLD, then the authoritative server, following each **referral**, and returns the final answer. Step through a lookup, then switch to a cached answer:
+Your laptop does not usually walk that tree from the root on its own. Instead, it sends a **recursive query** (asking the server to chase down the final answer and return it) to a **recursive resolver** (run by your router, your ISP, or a public resolver such as `1.1.1.1` or `8.8.8.8`). The resolver then sends **iterative queries** down the hierarchy (asking each server for its best answer or a **referral** to the next level): it asks a root server, follows the referral to a `.com` TLD server, follows that referral to the domain's authoritative server, and finally hands the IP address back to your laptop.
+
+Step through a fresh lookup below, then switch to a cached one:
 
 <DnsLookup />
 
 ## Caching and TTL
 
-Every answer carries a **time to live (TTL)**, in seconds. Resolvers, operating systems and browsers keep the answer that long, so most lookups never leave your resolver. The root and TLD referrals are cached too, for a day or more. Caching is what lets DNS handle the world's traffic.
+Every DNS record carries a **time to live (TTL)** measured in seconds. Recursive resolvers, operating systems, and browsers cache the answer for that many seconds so repeat lookups finish locally without hitting root or authoritative servers again. Root and TLD referrals are cached for a day or more, which is what keeps DNS fast at internet scale.
 
-It's also why DNS changes are slow: if a record had a one-hour TTL, some resolvers will keep handing out the old address for up to an hour after you change it. Before moving a website, administrators lower the TTL a day in advance.
+That same cache is why DNS updates propagate slowly. If a record had a 3,600-second (one-hour) TTL, resolvers that looked it up five minutes before you changed it will keep handing out the old IP address for up to 55 minutes. Before migrating a live site, engineers lower the TTL to 60 seconds a day ahead of time so old caches expire quickly when the switch happens.
+
+<Callout tone="orange" label="Two TTLs with the same name, and why TTL = 0 still isn't instant">
+Do not confuse DNS TTL (how many seconds a cached record stays valid) with IP TTL (how many router hops a packet may cross before being dropped). Also, setting a DNS TTL very low or to `0` does not guarantee an instant global switch: some resolvers and browsers enforce a minimum cache floor, and changing a record never clears caches that already fetched the old TTL earlier.
+</Callout>
 
 ## Record types
 
@@ -33,14 +39,16 @@ It's also why DNS changes are slow: if a record had a one-hour TTL, some resolve
 |---|---|---|
 | **A** | an IPv4 address | `203.0.113.10` |
 | **AAAA** | an IPv6 address | `2001:db8::10` |
-| **CNAME** | another name (an alias) | `www` → `decoded-demo.com` |
-| **MX** | the mail servers for a domain | `10 mail.decoded-demo.com` |
-| **NS** | the authoritative servers for a zone | `ns1.provider.net` |
-| **TXT** | free text, often for verification | `v=spf1 …` |
+| **CNAME** | another domain name (an alias) | `www` points to `decoded-demo.com` |
+| **MX** | the mail servers for a domain (lower number = higher priority) | `10 mail.decoded-demo.com` |
+| **NS** | the authoritative name servers for a zone | `ns1.provider.net` |
+| **TXT** | arbitrary text, often for domain ownership or email rules | `v=spf1 ...` |
+
+A `CNAME` record returns another domain name instead of an IP address, so the resolver must follow that alias to find its `A` or `AAAA` record. Because a `CNAME` replaces all other record types for the same name, standard DNS rules disallow putting a `CNAME` on the bare root of a domain (`decoded-demo.com` itself) where `NS` records already live.
 
 ## What a query looks like
 
-A DNS query is usually one [UDP](/courses/computer-networks/udp-and-ports) datagram to port 53: a 12-byte header and the question. Names are encoded as **labels**, each prefixed by its length:
+A typical DNS lookup travels in a single [UDP](/courses/computer-networks/udp-and-ports) datagram to port `53`: a 12-byte header followed by the question. Domain names are encoded on the wire as a sequence of **labels**, each prefixed by a 1-byte length, ending with a `0`-length byte for the root. For `www.decoded-demo.com`, `3` precedes `www`, `12` (`\x0c`) precedes `decoded-demo`, `3` precedes `com`, and `\x00` closes the name (22 bytes total, plus the 12-byte header and 4 bytes for query type and class = 38 bytes):
 
 ```python
 import struct
@@ -52,7 +60,7 @@ def encode_name(name):
     return out + b"\x00"                     # the empty label: the root
 
 def dns_query(name, qid=0x1234, qtype=1):   # type 1 = A record
-    header = struct.pack("!HHHHHH", qid, 0x0100, 1, 0, 0, 0)  # recursion desired, 1 question
+    header = struct.pack("!HHHHHH", qid, 0x0100, 1, 0, 0, 0)  # recursion desired, 1 question, 0 answer/authority/additional counts
     return header + encode_name(name) + struct.pack("!HH", qtype, 1)  # class 1 = internet
 
 q = dns_query("www.decoded-demo.com")
@@ -61,29 +69,29 @@ print(len(q))  # 38
 print(q[:4].hex())  # 12340100
 ```
 
-Send those 38 bytes to a resolver on UDP port 53 and an answer comes back in the same format, with the records appended. Tools like `dig` do exactly this.
+Send those 38 bytes to a resolver on UDP port `53`, and the reply comes back in the same packet layout with answer records appended. When a response grows too large for a single UDP packet (classic DNS caps UDP at 512 bytes unless extended), or when secondary servers copy a whole domain's records from a primary (**zone transfers**), DNS automatically switches to TCP on port `53`.
 
 <Callout tone="orange" label="DNS is plain text by default">
-Classic DNS queries travel unencrypted, so anyone on the path can see, and on some networks rewrite, which names you look up. **DNS over HTTPS** (DoH) and **DNS over TLS** wrap queries in encryption; most browsers can use DoH.
+Standard DNS queries cross the network unencrypted, so your ISP or anyone on the same Wi-Fi can see which domain names you look up (and on some networks intercept or alter the reply). **DNS over HTTPS (DoH)** and **DNS over TLS (DoT)** wrap queries in encryption; most modern browsers enable DoH by default or offer it in settings.
 </Callout>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="dig and nslookup" tool="Debugging DNS">
-`dig +trace www.example.com` performs the root → TLD → authoritative walk itself and prints each referral.
+Running `dig +trace www.example.com` performs the iterative root, TLD, and authoritative walk directly from your terminal and prints every referral.
 </PracticalApplication>
 <PracticalApplication title="Hosting a site" tool="Domain registrars, Cloudflare">
-Pointing a domain at a server means creating A, AAAA or CNAME records; email needs MX records.
+Pointing a domain at a web server means adding `A`, `AAAA`, or `CNAME` records; routing incoming email requires `MX` and `TXT` records.
 </PracticalApplication>
 <PracticalApplication title="Load balancing and CDNs" tool="Route 53, Cloudflare">
-DNS servers can return different addresses to different users, sending each one to a nearby or healthy server.
+Geo-aware authoritative servers can return different IP addresses for the same domain depending on where the resolver sits, steering users to nearby servers.
 </PracticalApplication>
 <PracticalApplication title="Outages" tool="The usual suspect">
-A wrong record or an unreachable name server makes a perfectly healthy service disappear, which is why DNS is the first suspect in many outages.
+An expired domain, missing `NS` record, or broken **DNSSEC** (DNS Security Extensions, cryptographic signatures on DNS records) setup makes a healthy server completely unreachable, which is why engineers check DNS early during outages.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-The name tree and its zones, recursive resolution through referrals, caching with TTLs, the common record types, and what a query looks like on the wire. Once the browser has an address, it opens a connection and speaks [HTTP](/courses/computer-networks/http-and-https).
+The domain name tree and its zones, recursive vs iterative resolution, caching with TTLs, the main record types, and how a DNS query is packed onto UDP port 53. Once the browser has an IP address, it connects and speaks [HTTP](/courses/computer-networks/http-and-https).
 </Callout>

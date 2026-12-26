@@ -1,88 +1,190 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
 import { FunctionMapper } from "@/components/mdx/DiscreteVisualizers";
 
 # Functions: Injective, Surjective, Bijective
 
-A hash function turns any string into a number. A database index turns a key into a row. A cipher turns a message into ciphertext and must be able to turn it back. Each of these is a function, and whether it can be undone, or whether two inputs can land on the same output, comes down to three properties with unfriendly names. This lesson makes them friendly.
+Suppose you design an encryption scheme that turns each plaintext message into a ciphertext, and your teammate writes a [hash function](/courses/data-structures/hash-maps#keys-into-indexes) that turns each filename into a 64-bit ID. Two practical questions decide whether those tools work: can you always recover the original message from a ciphertext, and can two different filenames ever produce the same ID? Answering both comes down to three properties of functions.
 
 ## What a function is
 
-A **function** $f: A \to B$ assigns to **every** element of $A$ **exactly one** element of $B$. $A$ is the **domain**, $B$ the **codomain**, and $f(a)$ is the **image** of $a$. The set of values actually reached, $\{f(a) \mid a \in A\}$, is the **range**.
+A **function** is a rule that takes every element from a starting set and assigns it to *exactly one* element of a target set. We write $f: A \to B$ for a function $f$ from set $A$ to set $B$:
 
-Both conditions matter:
+- $A$ is the **domain**, the set of allowed inputs.
+- $B$ is the **codomain**, the set of allowed outputs.
+- For an input $a \in A$, the output $f(a) \in B$ is the **image** of $a$.
+- The set of values $f$ reaches, $\{f(a) \mid a \in A\}$ (meaning the set of all outputs $f(a)$ as $a$ ranges over $A$), is the **range** (also called the image of $f$, written $f(A)$). Every output belongs to $B$, so $\text{range}(f) \subseteq B$.
 
-- *Every* element of $A$ gets an output. A rule that has no answer for some inputs, like $1/x$ at $x = 0$, isn't a function on all of $\mathbb{R}$.
-- *Exactly one* output. A "function" that returns different answers for the same input isn't a function in this sense. That's why mathematicians would call `Math.random()` something else.
+For example, let $A = \{1, 2, 3\}$, $B = \{1, 2, 3, 4, 5, 6\}$, and $f(x) = 2x$. The domain is $\{1, 2, 3\}$, the codomain is $\{1, 2, 3, 4, 5, 6\}$, the image of $3$ is $f(3) = 6$, and the range is $\{2, 4, 6\}$ (odd numbers in $B$ are never hit).
 
-Formally, $f$ is a set of pairs, a subset of $A \times B$ (a [Cartesian product](/courses/discrete-mathematics/sets#cartesian-products)) in which each $a$ appears in exactly one pair. Picture it as arrows: one arrow leaves each element of the domain.
+Both parts of the definition matter:
+
+- *Every* element of $A$ must get an output. A rule that is undefined for some input, such as $1/x$ at $x = 0$, is not a function on all of $\mathbb{R}$. Shrink the domain to $\mathbb{R} - \{0\}$ and it becomes a valid function.
+- *Exactly one* output per input. A rule that returns multiple answers for the same input, such as $\pm\sqrt{x}$ on $x = 4$ (both $+2$ and $-2$), or `Math.random()` returning a different number each call, is not a mathematical function. In React and functional programming, **pure functions** follow this rule so frameworks can safely cache their outputs.
+
+Formally, a function $f: A \to B$ is a subset of the [Cartesian product](/courses/discrete-mathematics/sets#cartesian-products) $A \times B$ in which each $a \in A$ appears as the first coordinate in exactly one pair. For our example $f(x) = 2x$ on $\{1, 2, 3\}$, that set of pairs is $\{(1, 2), (2, 4), (3, 6)\}$. Picture it as arrows: one arrow leaves each element of the domain.
 
 ## Three properties
 
-**Injective** (one-to-one): different inputs give different outputs. No two arrows land on the same target.
+We sort functions by how the arrows land in the codomain:
+
+A function is **injective** (or **one-to-one**) when different inputs always give different outputs: no two arrows land on the same target. Written with symbols:
 
 $$
 \forall a_1, a_2 \in A:\; f(a_1) = f(a_2) \to a_1 = a_2
 $$
 
-**Surjective** (onto): every element of the codomain is hit. The range is all of $B$.
+Why does the formula use $=$ instead of $\ne$? Because $f(a_1) = f(a_2) \to a_1 = a_2$ is the [contrapositive](/courses/discrete-mathematics/equivalence-and-laws#the-contrapositive) of $a_1 \ne a_2 \to f(a_1) \ne f(a_2)$. They mean the same thing, and starting with an equation $f(a_1) = f(a_2)$ is much easier in a proof. A `UNIQUE` column constraint in SQL enforces injectivity from table rows to that column.
+
+A function is **surjective** (or **onto**) when at least one arrow lands on every element of the codomain, so the range equals all of $B$:
 
 $$
 \forall b \in B\; \exists a \in A:\; f(a) = b
 $$
 
-**Bijective**: both. Each element of $B$ is hit by exactly one arrow, so the elements of $A$ and $B$ pair off perfectly.
+A function is **bijective** (a **bijection**) when it is both injective and surjective. *Exactly one* arrow lands on each element of $B$, so the elements of $A$ and $B$ pair off with nothing left over and nothing shared. A database `PRIMARY KEY` (when viewed against the set of active key values) gives this kind of exact pairing between rows and keys.
 
-Below, four people are assigned to numbered desks. Click a name to move its arrow, change the number of desks, or load an example. Arrows that share a target turn orange, and desks nobody uses turn violet.
+To test these properties on a formula, check each definition step by step:
+
+1. Test $f: \mathbb{Z} \to \mathbb{Z}$ with $f(x) = 2x + 1$.
+   - *Injective?* Assume $f(a_1) = f(a_2)$, so $2a_1 + 1 = 2a_2 + 1$. Subtract $1$ from both sides to get $2a_1 = 2a_2$, then divide by $2$ to get $a_1 = a_2$. So $f$ is injective.
+   - *Surjective?* Ask whether every $b \in \mathbb{Z}$ has an integer $a$ with $2a + 1 = b$. Pick $b = 2$: the only solution to $2a + 1 = 2$ is $a = 1/2$, which is not in $\mathbb{Z}$ (because $2a + 1$ is always odd for any integer $a$). One counterexample ($b = 2$) is enough: $f$ is not surjective.
+2. Now change the domain and codomain to $\mathbb{R}$: $g: \mathbb{R} \to \mathbb{R}$ with $g(x) = 2x + 1$.
+   - *Injective?* The same algebra shows $g(a_1) = g(a_2) \to a_1 = a_2$, so $g$ is injective.
+   - *Surjective?* Pick any $b \in \mathbb{R}$. Set $a = (b - 1)/2$, which is a real number because $b \in \mathbb{R}$. Check: $g((b - 1)/2) = 2((b - 1)/2) + 1 = (b - 1) + 1 = b$. Since $g$ reaches every $b \in \mathbb{R}$, it is surjective and bijective.
+
+Below, four domain names map to numbered targets in the codomain. Click a name to move its arrow, change the codomain size, or load a preset.
 
 <FunctionMapper />
 
-Try setting the codomain to 3. No matter how you move the arrows, some two people end up at the same desk: four arrows can't land on three targets without sharing. That's the [pigeonhole principle](/courses/discrete-mathematics/pigeonhole-principle), which gets a lesson of its own. In terms of sizes, for finite sets:
+Try setting the codomain size to 3. No matter how you move the arrows, at least two names end up at the same target: four arrows can't land on three targets without sharing. That's the [pigeonhole principle](/courses/discrete-mathematics/pigeonhole-principle), which gets a lesson of its own. For finite sets $A$ and $B$, their sizes must satisfy:
 
-- an injective $f: A \to B$ needs $|A| \le |B|$,
-- a surjective one needs $|A| \ge |B|$,
-- a bijective one needs $|A| = |B|$.
+- an injective $f: A \to B$ needs $|A| \le |B|$, because each of the $|A|$ inputs needs its own distinct slot in $B$;
+- a surjective $f: A \to B$ needs $|A| \ge |B|$, because covering all $|B|$ targets takes at least $|B|$ arrows;
+- a bijective $f: A \to B$ needs $|A| = |B|$, because both inequalities hold together.
 
-The last line is in fact how "same size" is *defined* for infinite sets: two sets have the same cardinality when a bijection exists between them.
+The last line also defines "same size" for infinite sets: two sets have the same cardinality when a bijection exists between them (for example, $f(n) = 2n$, written $n \mapsto 2n$, pairs $\mathbb{N}$ with the non-negative even integers).
 
 <Callout tone="orange" label="Codomain is not range">
-Whether $f(x) = x^2$ is surjective depends on what you said the codomain is. As $f: \mathbb{R} \to \mathbb{R}$ it isn't, since $-1$ is never hit. As $f: \mathbb{R} \to [0, \infty)$ it is. The rule is the same; the claim about it is different. Always check the codomain before you answer.
+Whether $f(x) = x^2$ is surjective depends on its stated codomain. As $f: \mathbb{R} \to \mathbb{R}$ it is not surjective, because $-1$ is in the codomain $\mathbb{R}$ but $x^2 = -1$ has no real solution (it also fails injectivity since $f(-2) = f(2) = 4$). As $f: \mathbb{R} \to [0, \infty)$ it is surjective, because every $b \ge 0$ has $a = \sqrt{b}$ with $f(a) = b$. Always check both domain and codomain before deciding.
 </Callout>
 
 ## Inverses
 
-If $f$ is a bijection, you can reverse every arrow and get a function back: the **inverse** $f^{-1}: B \to A$, with $f^{-1}(f(a)) = a$.
+If $f: A \to B$ is a bijection, reversing every arrow gives a valid function back, called the **inverse** $f^{-1}: B \to A$. It satisfies $f^{-1}(f(a)) = a$ for every $a \in A$, and $f(f^{-1}(b)) = b$ for every $b \in B$.
 
-If $f$ isn't injective, reversing the arrows gives some $b$ two arrows, and you can't tell which input it came from. If $f$ isn't surjective, some $b$ has no arrow to reverse. Either way, there's no inverse. **Only bijections can be undone.**
+For instance, we just saw $g: \mathbb{R} \to \mathbb{R}$ with $g(x) = 2x + 1$ is a bijection. Solving $y = 2x + 1$ for $x$ gives $x = (y - 1)/2$, so the inverse is $g^{-1}(y) = (y - 1)/2$. Check on $x = 3$: $g(3) = 7$, and $g^{-1}(7) = (7 - 1)/2 = 3$.
 
-That's why encryption has to be a bijection on the set of messages (otherwise two messages would encrypt to the same ciphertext and decryption couldn't tell them apart), and why the [affine cipher](/courses/computational-mathematics/affine-ciphers) needs a key with a [modular inverse](/courses/computational-mathematics/modular-inverses).
+Why must $f$ be a bijection to have an inverse?
+
+- If $f$ isn't injective, two inputs $a_1 \ne a_2$ share an output $b$. Reversing the arrows gives $b$ two targets, breaking the "exactly one output" rule.
+- If $f$ isn't surjective, some $b \in B$ has no incoming arrow. Reversing the arrows leaves $b$ with no output, breaking the "every element gets an output" rule.
+
+Either way, no inverse function exists, so only bijections can be undone. If an injective function $f: A \to B$ misses some elements of $B$, restricting its codomain to its range $f(A)$ turns it into a bijection $f: A \to f(A)$ that can be inverted on valid outputs. That answers both questions from the opening. Encryption must be injective so decryption maps each valid ciphertext back to a unique plaintext (for example, the [affine cipher](/courses/computational-mathematics/affine-ciphers) needs a [modular inverse](/courses/computational-mathematics/modular-inverses)). By contrast, a hash function from all strings to 64-bit numbers can never be injective, because there are infinitely many strings and only $2^{64}$ outputs. Lossless formats like `gzip` and `UTF-8` must be injective onto valid compressed or encoded outputs so decoding recovers the original input, while lossy formats like `JPEG` deliberately discard information and are not injective.
+
+<Callout tone="orange" label="f⁻¹ means inverse, not 1/f">
+The superscript $-1$ in $f^{-1}(x)$ means "undo the function $f$," not the reciprocal $1 / f(x)$. For $g(x) = 2x + 1$, $g^{-1}(x) = (x - 1)/2$, which is completely different from $1/(2x + 1)$.
+</Callout>
 
 ## Composition
 
-If $f: A \to B$ and $g: B \to C$, the **composition** $g \circ f: A \to C$ applies $f$ first, then $g$: $(g \circ f)(a) = g(f(a))$. Read the circle as "after."
+Suppose $f: A \to B$ and $g: B \to C$ are two functions where the outputs of $f$ sit inside the domain of $g$. Their **composition** $g \circ f: A \to C$ applies $f$ first and then feeds that output into $g$:
 
-Composition keeps the properties: the composition of two injections is an injection, and the same goes for surjections and bijections. A pipeline of reversible steps is reversible, and you undo it in the opposite order: $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$. You take off your shoes before your socks.
+$$
+(g \circ f)(a) = g(f(a))
+$$
+
+Read the circle $\circ$ as "after." Let $f, g: \mathbb{Z} \to \mathbb{Z}$ with $f(x) = x + 1$ and $g(x) = 2x$. Compute $(g \circ f)(3)$ and $(f \circ g)(3)$ step by step:
+
+- $(g \circ f)(3) = g(f(3)) = g(3 + 1) = g(4) = 8$.
+- $(f \circ g)(3) = f(g(3)) = f(2 \cdot 3) = f(6) = 7$.
+
+Notice $8 \ne 7$: composition is not commutative, so order matters.
+
+Composition preserves each of the three properties:
+
+- If $f$ and $g$ are injective, so is $g \circ f$. Suppose $(g \circ f)(a_1) = (g \circ f)(a_2)$, meaning $g(f(a_1)) = g(f(a_2))$. Because $g$ is injective, $f(a_1) = f(a_2)$. Because $f$ is injective, $a_1 = a_2$.
+- If $f$ and $g$ are surjective, so is $g \circ f$. Pick any $c \in C$. Because $g$ is surjective, some $b \in B$ gives $g(b) = c$. Because $f$ is surjective, some $a \in A$ gives $f(a) = b$. Then $(g \circ f)(a) = g(f(a)) = g(b) = c$.
+- If $f$ and $g$ are bijective, so is $g \circ f$ (by the two facts above). It has an inverse, and you undo it in the opposite order:
+
+$$
+(g \circ f)^{-1} = f^{-1} \circ g^{-1}
+$$
+
+Here is the check: $(f^{-1} \circ g^{-1})(g(f(a))) = f^{-1}(g^{-1}(g(f(a)))) = f^{-1}(f(a)) = a$. You put on socks ($f$) then shoes ($g$), and undo them by taking off shoes ($g^{-1}$) before socks ($f^{-1}$).
+
+<Callout tone="orange" label="Read g ∘ f from right to left">
+Because English reads left to right, students often compute $(g \circ f)(x)$ as $f(g(x))$. Remember $(g \circ f)(x) = g(f(x))$: the function written closest to $x$ runs first, and the outer function runs second.
+</Callout>
 
 ## Two functions you'll see everywhere
 
-The **floor** $\lfloor x \rfloor$ is the largest integer $\le x$, and the **ceiling** $\lceil x \rceil$ is the smallest integer $\ge x$. So $\lfloor 3.7 \rfloor = 3$, $\lceil 3.2 \rceil = 4$ and $\lfloor -1.5 \rfloor = -2$. Integer division in Python, `7 // 2 == 3`, is a floor. They show up whenever something is split into whole pieces: $n$ items in pages of 10 take $\lceil n / 10 \rceil$ pages.
+Two functions from $\mathbb{R}$ to $\mathbb{Z}$ turn any real number into a nearby integer:
+
+- The **floor** $\lfloor x \rfloor$ is the largest integer $\le x$. For example, $\lfloor 3.7 \rfloor = 3$, $\lfloor 3 \rfloor = 3$, and $\lfloor -1.5 \rfloor = -2$.
+- The **ceiling** $\lceil x \rceil$ is the smallest integer $\ge x$. For example, $\lceil 3.2 \rceil = 4$, $\lceil 3 \rceil = 3$, and $\lceil -1.5 \rceil = -1$.
+
+Neither is injective ($\lfloor 3.1 \rfloor = \lfloor 3.9 \rfloor = 3$), and both are surjective (every integer $n$ maps to itself). Integer division in Python, `7 // 2 == 3`, is a floor. Floor and ceiling appear whenever items are packed into fixed-size blocks: splitting $n$ items into pages of $10$ takes $\lceil n / 10 \rceil$ pages (so $21$ items need $\lceil 2.1 \rceil = 3$ pages), and [binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half) splits a range at $\lfloor (l + r)/2 \rfloor$.
+
+<Callout tone="orange" label="Floor of a negative number goes down, not toward zero">
+Many students write $\lfloor -1.5 \rfloor = -1$ because dropping `.5` gives $-1$. That is wrong: $-1$ is larger than $-1.5$, so $-1$ is the ceiling $\lceil -1.5 \rceil$. The largest integer $\le -1.5$ is $-2$, so $\lfloor -1.5 \rfloor = -2$. Python's `-3 // 2` gives `-2` (floor), whereas integer division in C and Java (and `Math.trunc(-3 / 2)` in JavaScript) truncates toward zero and gives `-1`.
+</Callout>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Hash functions" tool="SHA-256, hash maps">
-A hash maps infinitely many strings to a fixed number of outputs, so it can never be injective. Collisions must exist; a good hash only makes them hard to find.
+Cryptographic hashes like SHA-256 shrink arbitrarily long files into 256-bit digests, guaranteeing collisions exist while making them infeasible to find on purpose.
 </PracticalApplication>
 <PracticalApplication title="Database keys" tool="PRIMARY KEY, UNIQUE">
-A `UNIQUE` constraint says the map from rows to that column is injective. A primary key is a bijection between rows and key values.
+Foreign keys rely on `PRIMARY KEY` and `UNIQUE` indexes to guarantee every lookup matches at most one row without scanning duplicates.
 </PracticalApplication>
 <PracticalApplication title="Encoding and compression" tool="UTF-8, gzip">
-Lossless formats must be injective, or two different files would decode the same way. Lossy formats like JPEG deliberately aren't, which is why you can't get the original back.
+Decoders for UTF-8 and gzip reject malformed byte sequences that sit outside their range, keeping the mapping invertible on every valid file.
 </PracticalApplication>
 <PracticalApplication title="Pure functions" tool="React, functional programming">
-"Same input, same output" is the definition of a function above. Frameworks cache pure functions' results, which is only safe because each input has exactly one output.
+Memoization caches a pure function's output by its arguments, skipping recomputation whenever the same input appears again.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+Work these out on paper before revealing the solutions.
+
+**1. Injectivity, surjectivity, bijectivity, and inverses:** Test $f: \mathbb{Z} \to \mathbb{Z}$ given by $f(x) = 3x - 2$ and $g: \mathbb{R} \to \mathbb{R}$ given by $g(x) = 3x - 2$. For each function, decide whether it is injective, surjective, and bijective. For any bijection, find its inverse formula.
+
+<ModelAnswer>
+First test $f: \mathbb{Z} \to \mathbb{Z}$, $f(x) = 3x - 2$:
+- **Injective:** Assume $f(a_1) = f(a_2)$ for $a_1, a_2 \in \mathbb{Z}$. Then $3a_1 - 2 = 3a_2 - 2$. Add $2$ to get $3a_1 = 3a_2$, then divide by $3$ to get $a_1 = a_2$. So $f$ is injective.
+- **Surjective:** Pick $b = 0 \in \mathbb{Z}$. The only solution to $3a - 2 = 0$ is $a = 2/3$, which is not an integer. Since no $a \in \mathbb{Z}$ maps to $0$, $f$ is not surjective.
+- **Bijective:** Because $f$ fails surjectivity, it is not bijective and has no inverse from $\mathbb{Z}$ to $\mathbb{Z}$.
+
+Now test $g: \mathbb{R} \to \mathbb{R}$, $g(x) = 3x - 2$:
+- **Injective:** The same algebra holds for $a_1, a_2 \in \mathbb{R}$, so $g(a_1) = g(a_2)$ implies $a_1 = a_2$. Thus $g$ is injective.
+- **Surjective:** Let $b \in \mathbb{R}$ be any target value. Set $a = (b + 2)/3$, which is in $\mathbb{R}$. Check:
+  $$g\left(\frac{b + 2}{3}\right) = 3\left(\frac{b + 2}{3}\right) - 2 = (b + 2) - 2 = b$$
+  Every $b \in \mathbb{R}$ is reached, so $g$ is surjective.
+- **Bijective and inverse:** Since $g$ is both injective and surjective, it is bijective. Solve $y = 3x - 2$ for $x$: $3x = y + 2$, so $x = (y + 2)/3$. Therefore:
+  $$g^{-1}(y) = \frac{y + 2}{3}$$
+</ModelAnswer>
+
+**2. Composition and floor/ceiling:** Let $f: \mathbb{R} \to \mathbb{R}$ be $f(x) = 2x + 3$ and $g: \mathbb{R} \to \mathbb{R}$ be $g(x) = x^2 - 1$.
+1. Compute simplified formulas for $(g \circ f)(x)$ and $(f \circ g)(x)$, and evaluate both at $x = 2$.
+2. Evaluate $\lfloor -2.3 \rfloor$ and $\lceil -2.3 \rceil$.
+
+<ModelAnswer>
+1. Read $g \circ f$ from right to left, applying $f$ first and then $g$:
+   $$(g \circ f)(x) = g(f(x)) = g(2x + 3) = (2x + 3)^2 - 1 = 4x^2 + 12x + 9 - 1 = 4x^2 + 12x + 8$$
+   At $x = 2$: $f(2) = 2(2) + 3 = 7$, and $g(7) = 7^2 - 1 = 48$ (matching $4(4) + 12(2) + 8 = 48$).
+
+   For $f \circ g$, apply $g$ first and then $f$:
+   $$(f \circ g)(x) = f(g(x)) = f(x^2 - 1) = 2(x^2 - 1) + 3 = 2x^2 - 2 + 3 = 2x^2 + 1$$
+   At $x = 2$: $g(2) = 2^2 - 1 = 3$, and $f(3) = 2(3) + 3 = 9$ (matching $2(4) + 1 = 9$). Notice $48 \ne 9$, so order matters.
+
+2. On the number line, $-3 < -2.3 < -2$:
+   - $\lfloor -2.3 \rfloor = -3$, because $-3$ is the largest integer $\le -2.3$ (moving down, not toward zero).
+   - $\lceil -2.3 \rceil = -2$, because $-2$ is the smallest integer $\ge -2.3$.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-What makes something a function, the three properties, and why only bijections can be undone. A function is a special kind of relation, the subject of the [next lesson](/courses/discrete-mathematics/relations).
+What makes something a function, how to prove or disprove injectivity, surjectivity and bijectivity, why only bijections have inverses, and how composition and floor/ceiling work. A function is a special kind of relation, the subject of the [next lesson](/courses/discrete-mathematics/relations).
 </Callout>

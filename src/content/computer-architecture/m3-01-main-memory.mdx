@@ -134,7 +134,7 @@ $$
 \text{Bank Index} = \lfloor \text{Address} / K \rfloor
 $$
 
-All consecutive addresses up to bank capacity $K$ reside within Bank 0, the next block of $K$ addresses resides in Bank 1, and so on. High-order interleaving provides no speedup for sequential burst transfers by a single processor. However, in multiprocessor or multi-channel systems, high-order interleaving allows multiple processors or direct memory access (DMA) channels to operate on separate programs or memory buffers simultaneously without bank contention.
+All consecutive addresses up to bank capacity $K$ reside within Bank 0, the next block of $K$ addresses resides in Bank 1, and so on. High-order interleaving provides no speedup for sequential burst transfers by a single processor. However, in multiprocessor or multi-channel systems, high-order interleaving allows multiple processors or [direct memory access (DMA)](/courses/operating-systems/what-an-os-does#direct-memory-access-dma) channels to operate on separate programs or memory buffers simultaneously without bank contention.
 
 ## Modern High-Performance DRAM Innovations
 

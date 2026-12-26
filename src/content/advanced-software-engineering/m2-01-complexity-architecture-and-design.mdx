@@ -3,7 +3,7 @@ import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/Softwa
 
 # Complexity, Architecture and Design
 
-A bridge built a hundred years ago still carries traffic. A program written five years ago is often called "legacy", and teams are afraid to touch it. Software doesn't rust and weighs nothing, so why is it so hard to keep in good shape? Part of the answer is in the problem itself, and part is in how we build it. Telling those two parts apart is where architecture starts.
+A bridge built a hundred years ago still carries traffic. Teams often call a five-year-old program "legacy", and they are afraid to touch it. Software doesn't rust and weighs nothing, so why is it so hard to keep in good shape? Part of the answer is in the problem itself, and part is in how we build it. Good architecture begins by telling those two parts apart.
 
 <Callout tone="mint" label="Lecture 2 in four lessons">
 1. **This lesson:** why software is hard, and what architecture is.
@@ -20,15 +20,15 @@ He split complexity into two kinds:
 
 | | <Term id="essential-complexity">Essential complexity</Term> | <Term id="accidental-complexity">Accidental complexity</Term> |
 | --- | --- | --- |
-| Where it comes from | The problem itself: real, complicated, often contradictory business rules | Us: poor architecture decisions, chaotic frameworks, undisciplined code |
-| Can we remove it? | No. A tax system is complicated because tax law is. | Yes. It is self-inflicted. |
-| Example | An insurance policy has 40 exceptions because the law does | The same rule is copied into five places, so a change needs five edits |
+| Where it comes from | The problem itself: real, complicated, often contradictory business rules | Us: poor architecture decisions, chaotic frameworks, messy code |
+| Can we remove it? | No. A tax system is complicated because tax law is. | Yes. We create it ourselves. |
+| Example | An insurance policy has 40 exceptions because the law does | Someone copies the same rule into five places, so one change needs five edits |
 
-**The whole discipline of software engineering is dedicated to eliminating accidental complexity.** Essential complexity can only be organized, not removed.
+**Software engineering focuses on removing accidental complexity.** You can only organize essential complexity; you cannot remove it.
 
 ### A worked example: the 14% tax rule
 
-A shop must add 14% VAT to every price. That rule is essential: the law says so, and no design can remove it. How the code holds the rule is up to us.
+A shop must add 14% VAT (Value-Added Tax) to every price. That rule is essential: the law says so, and no design can remove it. How the code holds the rule is up to us.
 
 <DiagramTabs
   title="Where does the 14% live?"
@@ -67,16 +67,16 @@ A shop must add 14% VAT to every price. That rule is essential: the law says so,
   ]}
 />
 
-Both versions carry the same essential complexity: there is a 14% tax. The first adds accidental complexity on top: five copies to keep in sync, three different ways of writing the same formula, and a typo hiding in the one file nobody tests. Good engineering can't make tax law simpler, but it can stop us making it harder than it is.
+Both versions carry the same essential complexity: a 14% tax. The first adds accidental complexity on top: five copies to keep in sync, and two different ways of writing the same formula (`price * 1.14` and `price + price * 0.14`). Worse, a typo (`price * 1.4`, charging 40% instead of 14%) hides in the one file nobody tests. Good engineering can't make tax law simpler, but it can stop us making it harder than it is.
 
 ## Why software is uniquely hard
 
 Brooks named four properties that are part of software's nature. They don't go away with better tools.
 
-1. **Complexity.** No two parts of a program are alike (if they were, we'd reuse one), and the number of possible states grows exponentially with every variable you add.
+1. **Complexity.** No two parts of a program are alike (if they were, we'd reuse one), and the number of possible states grows exponentially with every variable you add. For example, adding one boolean flag doubles the combinations a method can reach.
 2. **Conformity.** Physics has natural laws; software doesn't. It must fit whatever humans decided: other people's interfaces, old legacy systems, regulations.
-3. **Changeability.** Because code *looks* easy to change, it is under constant pressure to change, far more than a building, which nobody expects to move after it is built.
-4. **Invisibility.** You can't see software. Its structural flaws hide until the code runs.
+3. **Changeability.** Because code *looks* easy to change, people constantly ask for changes. Nobody expects to move a building after they build it, yet software gets changed all the time.
+4. **Invisibility.** You can't see software, because it has no physical shape like a bridge or a circuit board. Flaws in its structure hide until the code runs.
 
 <Callout tone="violet" label="Why this matters for the rest of the course">
 Changeability is the property architecture fights hardest. Lecture 2's next lesson is about keeping software cheap to change, and the [SOLID principles](/courses/advanced-software-engineering/design-principles-and-srp) of Lecture 3 are tools for exactly that.
@@ -86,11 +86,11 @@ Changeability is the property architecture fights hardest. Lecture 2's next less
 
 **Myth:** architecture is the high-level boxes on a whiteboard; design is the low-level code.
 
-**Fact:** there is no real conceptual difference between the two. They form one unbroken fabric of decisions, from the largest to the smallest.
+**Fact:** there is no real boundary between them. Architecture and design form one continuous chain of decisions, from the largest structure to the smallest line of code.
 
-**Axiom I** (a basic rule the lecture builds on): low-level details directly support and define the high-level structures. One can't exist without the other.
+**The foundational rule:** low-level details directly support and define the high-level structures. One can't exist without the other.
 
-You can't be a "whiteboard architect." If the code is a mess, the architecture has failed, however good the diagram looks.
+You can't be a "whiteboard architect." If the code is a mess, the architecture has failed, no matter how good the diagram looks.
 
 ## What is software architecture?
 
@@ -135,13 +135,15 @@ That gives a practical test for what belongs in the architecture:
   caption="The traditional picture splits decisions between an architect and a developer. The lecture's point is that this hand-over is not a wall: both sides make one continuous set of decisions."
 />
 
+In that diagram, **architecture characteristics** are the operational qualities a system must satisfy, such as speed, reliability, or security. **Style** is its overarching structural pattern, such as layered (splitting code into horizontal layers like UI, business logic, and data) or microservices (small, independent services), and **component structure** is how major building blocks divide responsibilities. Each is covered in full in [the architect's role](/courses/advanced-software-engineering/the-architects-role) and later lessons.
+
 ### Architecture is design, but not all design is architecture
 
-Architecture consists of the **<Term id="architectural-decision">architectural design decisions</Term>**; every other design decision is non-architectural. The lecture leaves three questions to think about. The answers below are ours, not the slides':
+From the software architecture continuum above, architecture consists of the **<Term id="architectural-decision">architectural design decisions</Term>**; every other design decision is non-architectural. The lecture leaves three questions to think about. The answers below are ours, not from the slides:
 
 - **Which decisions are non-architectural?** Ones you don't need in order to reason about the system's qualities, such as a local variable's name or which loop style a function uses.
 - **Which decisions does the architect leave to others?** Most of the internal design of each module, as long as it respects the boundaries and rules the architecture sets.
-- **Can a detailed decision still be architectural?** Yes. "The UI layer may never import the database package" is a single import rule, yet it decides whether the layers stay separate. Size doesn't make a decision architectural; its effect on the system's qualities does.
+- **Can a detailed decision still be architectural?** Yes. "The UI (user interface) layer may never import the database package" is a single import rule, yet it decides whether the layers stay separate. Size doesn't make a decision architectural; its effect on the system's qualities does.
 
 ## The house architect analogy
 
@@ -150,11 +152,11 @@ A building architect doesn't stop at sketches. A complete blueprint covers both 
 - **The big picture:** how rooms flow, elevations, structural volume.
 - **The small details:** the diameter of the sump pump outlet, the size of the foundation bolts, drywall thickness, where the light switches go.
 
-If the small details are neglected, the house doesn't work, however good the layout.
+If someone ignores the small details, the house doesn't work, no matter how good the layout is.
 
-**The software equivalent:** high-level <Term id="decoupling">decoupling</Term> is achieved only through small code choices, such as `import` statements and variable declarations. If one class imports another, they are <Term id="coupling">coupled</Term>, whatever the diagram says.
+**The software equivalent:** you achieve high-level <Term id="decoupling">decoupling</Term> (keeping parts independent so changing one does not force changes in another) only through small code choices, such as `import` statements and variable declarations. If one class imports another, they are <Term id="coupling">coupled</Term> (tied together so a change in one can break the other), no matter what the diagram says.
 
-Here is what that looks like in practice. The team's whiteboard shows three clean layers: UI, business logic, database. Then someone writes this in the UI code to save time:
+Consider how that happens in practice. The team's whiteboard shows three clean layers: UI, business logic, database. Then someone writes this in the UI code to save time:
 
 ```java
 // OrderScreen.java, in the UI layer
@@ -163,7 +165,7 @@ import com.shop.db.OrderTable;          // reaches straight past the business la
 class OrderScreen {
     void showTotal(int orderId) {
         double total = OrderTable.findById(orderId).sumOfLines();   // skips discounts and tax
-        label.setText(total + " EGP");
+        label.setText(total + " EGP");                                 // displays total in EGP (Egyptian pounds)
     }
 }
 ```
@@ -201,7 +203,7 @@ class OrderScreen {
   ]}
 />
 
-The diagram didn't change. The architecture did. That's why a [fitness function](/courses/advanced-software-engineering/the-architects-role#the-eight-expectations-of-an-architect) that fails the build on forbidden imports is worth more than a nicer diagram.
+The diagram stayed the same, yet the real architecture changed. That's why an automated architectural check, called a [fitness function](/courses/advanced-software-engineering/the-architects-role#the-eight-expectations-of-an-architect), that fails the build on forbidden imports is worth more than a nicer diagram.
 
 <Callout tone="orange" label="Common mistake">
 Deciding what is architectural by *size*: "big boxes are architecture, small code is design." A one-line import rule can be architectural. The test is whether you need the detail to reason about the system's qualities and failures.

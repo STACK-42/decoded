@@ -1,22 +1,22 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { BracketStack } from "@/components/mdx/DataStructureVisualizers";
 
 # Stacks
 
-Ctrl+Z undoes your last change, then the one before it. Your browser's back button returns to the page you were on most recently. A function returns to whoever called it last. Each of these is "last in, first out", and the data structure behind all three is the simplest one there is: a stack.
+Ctrl+Z undoes your last edit, then the edit before that. Your browser's Back button returns to the page you left most recently. A function returns to whichever function called it last. Every one of these follows "last in, first out", and the structure behind all three is a stack.
 
 ## The interface
 
-A **stack** holds items and lets you touch only the most recent one:
+A **stack** holds items and lets you touch only the top one:
 
-- **push(x)**: put x on top.
+- **push(x)**: put `x` on top.
 - **pop()**: remove and return the top item.
-- **peek()**: look at the top item without removing it.
-- **is_empty()**.
+- **peek()**: read the top item without removing it.
+- **is_empty()**: report whether the stack holds zero items.
 
-The rule is **LIFO**: last in, first out. All four operations are O(1).
+The rule is **LIFO**: last in, first out. All four operations run in O(1) time.
 
-That's the whole definition, and it's an **abstract data type**: a promise about behaviour, not about memory. You can keep a stack in a [dynamic array](/courses/data-structures/dynamic-arrays) (push and pop at the end) or in a [linked list](/courses/data-structures/linked-lists) (push and pop at the head). The array version is usually faster, for the [cache reasons](/courses/data-structures/arrays-and-memory#why-contiguous-is-fast-in-practice) from the first lesson.
+This list of operations is an **abstract data type**: it specifies what operations exist and what order they follow, leaving the choice of backing memory open. You can store a stack in a [dynamic array](/courses/data-structures/dynamic-arrays) (push and pop at the end) or in a [linked list](/courses/data-structures/linked-lists) (push and pop at the head). The array version is usually faster because contiguous memory hits the [CPU cache](/courses/data-structures/arrays-and-memory#why-contiguous-is-fast-in-practice) better. Calling `pop()` or `peek()` on an empty stack is an error (an **underflow**), and in C++ `std::stack::pop()` returns nothing, so you must read `top()` before calling `pop()`.
 
 <CodeTabs>
 
@@ -36,7 +36,8 @@ import java.util.Deque;
 
 public class Main {
     public static void main(String[] args) {
-        // ArrayDeque is the recommended stack in Java; the old Stack class is synchronized and slower
+        // ArrayDeque is recommended in Java (Deque is a double-ended queue, covered next lesson);
+        // the legacy Stack class is synchronized and slower
         Deque<String> stack = new ArrayDeque<>();
         stack.push("a");
         stack.push("b");
@@ -54,12 +55,12 @@ public class Main {
 #include <string>
 
 int main() {
-    std::stack<std::string> stack;   // a vector-like container underneath
+    std::stack<std::string> stack;   // wraps std::deque (a double-ended queue) by default
     stack.push("a");
     stack.push("b");
     stack.push("c");
     std::cout << stack.top() << "\n";  // c
-    stack.pop();                      // C++ pop() returns nothing: read top() first
+    stack.pop();                      // C++ pop() returns void: read top() first
     std::cout << stack.top() << "\n";  // b
     std::cout << stack.size() << "\n";  // 2
 }
@@ -69,46 +70,68 @@ int main() {
 
 ## Matching brackets
 
-Your editor highlights a mismatched bracket the moment you type it. How does it know? Read left to right. Every opener is a promise that must be kept later, and the **most recent** unkept promise must be kept **first**: in `([)]`, the `)` arrives while `[` is still open, which is wrong. "Most recent first" is exactly a stack.
+Your code editor highlights a mismatched bracket as soon as you type it. To see how, read the string from left to right. Each opening bracket starts a pair that must close later, and the **most recent** open bracket must close **first**.
 
-Step through a few strings, or type your own:
+Trace `([)]` step by step:
+1. Read `(`: push `(`. Stack: `['(']`.
+2. Read `[`: push `[`. Stack: `['(', '[']`.
+3. Read `)`: check the top of the stack, which is `[`. Since `)` only matches `(`, not `[`, the brackets are crossed and the check fails immediately.
+
+Step through a few strings below, or type your own:
 
 <BracketStack />
 
-Three things can go wrong, and each has its own place in the code: a closer that doesn't match the top (`([)]`), a closer with nothing open (`())`), and openers left over at the end (`(()`).
+Three bugs can appear when checking brackets, and each fails at a different point: a closer that disagrees with the top of the stack (`([)]`), a closer when the stack is empty (`())`), and openers still left on the stack at the end of the string (`(()`).
 
-This is also why a [finite automaton can't do this check](/courses/theory-of-computation/limits-of-finite-memory#what-is-missing-is-a-stack) but a [pushdown automaton](/courses/theory-of-computation/pushdown-automata) can: the difference between them is precisely one stack.
+This is also why a [finite automaton can't match nested brackets](/courses/theory-of-computation/limits-of-finite-memory#what-is-missing-is-a-stack) while a [pushdown automaton](/courses/theory-of-computation/pushdown-automata) can: the difference between them is one stack.
 
 ## The call stack
 
-When a function calls another, the computer needs to remember where to come back to, and the caller's local variables. It pushes a **stack frame** holding them. When the called function returns, its frame is popped and execution resumes in the caller. That's the **call stack**, kept by the CPU itself with [PUSH, POP, CALL and RET](/courses/microprocessors/stack-and-procedures#call-and-ret).
+When function `A` calls function `B`, the CPU must remember two things: where inside `A` to continue once `B` finishes (the **return address**), and `A`'s local variables. It pushes a block of memory called a **stack frame** holding both. When `B` returns, its frame is popped and `A` resumes right after the call. That chain of active frames is the **call stack**, managed directly by the CPU with [PUSH, POP, CALL and RET](/courses/microprocessors/stack-and-procedures#call-and-ret).
 
-Two consequences you'll meet:
+Two practical consequences follow:
 
-- **Recursion** works because each call gets its own frame. A recursive function can always be rewritten with an explicit stack, and [depth-first search](/courses/algorithm-design-and-analysis/bfs-and-dfs#depth-first-search-the-maze-explorer) usually is.
-- **Stack overflow** happens when recursion goes too deep and the frames exhaust the stack's fixed memory, typically a few megabytes. Python stops you earlier, at a default depth of 1,000.
+- **Recursion** works because each recursive call gets its own fresh stack frame with its own local variables. Any recursive function can be rewritten using an explicit stack, and [depth-first search](/courses/algorithm-design-and-analysis/bfs-and-dfs#depth-first-search-the-maze-explorer) often is.
+- **Stack overflow** happens when a function recurses too deeply (for example, missing its base case) and the frames fill the call stack's fixed memory, typically a few megabytes. Python stops earlier with a `RecursionError`, at a default depth of 1,000 calls.
 
 <Callout tone="orange" label="The stack and the heap are different things">
-"The stack" in "stack overflow" is the call stack, a region of memory. "The heap" where `new` and `malloc` allocate memory is a different region, and it has nothing to do with the [heap data structure](/courses/data-structures/heaps) later in this course. Same words, different meanings.
+"The stack" in "stack overflow" is the call stack, a fixed-size region of memory for function frames. "The heap" where `new` and `malloc` allocate objects is a separate region of memory, unrelated to the [heap data structure](/courses/data-structures/heaps) later in this course. Same word, two completely different ideas.
 </Callout>
+
+## Practice
+
+<ModelAnswer prompt="You start with an empty stack and run: `push(4)`, `push(7)`, `pop()`, `push(2)`, `push(9)`, `pop()`, `peek()`. What does each `pop()` and `peek()` return, and what stays on the stack?">
+1. `push(4)` -> `[4]`.
+2. `push(7)` -> `[4, 7]`.
+3. `pop()` removes and returns `7`, leaving `[4]`.
+4. `push(2)` -> `[4, 2]`.
+5. `push(9)` -> `[4, 2, 9]`.
+6. `pop()` removes and returns `9`, leaving `[4, 2]`.
+7. `peek()` returns `2` without removing it, so `[4, 2]` stays on the stack (`2` on top).
+</ModelAnswer>
+
+<ModelAnswer prompt="Trace a stack on the bracket string `{[()]}` and on `([]}`. At which character does each succeed or fail?">
+- `{[()]}`: push `{`, push `[`, push `(`. Next, `)` matches `(`, `]` matches `[`, `}` matches `{`. End of string with an empty stack: **valid**.
+- `([]}`: push `(`, push `[`. Next, `]` matches `[`, leaving `(` on top. Then `}` arrives, which does not match `(`, so it **fails at 0-based index 3 (`}`)**.
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Undo" tool="Editors, Photoshop, Figma">
-Each edit is pushed onto an undo stack. Undo pops it and pushes it onto a redo stack; any new edit clears the redo stack.
+Each edit is pushed onto an [undo stack](/courses/advanced-software-engineering/command-pattern#undo-and-redo-with-two-stacks). Undo pops it onto a redo stack, and any new edit clears the redo stack.
 </PracticalApplication>
 <PracticalApplication title="Parsers and compilers" tool="JSON, HTML, expression evaluators">
-Nested structure is checked and built with a stack, from bracket matching to turning `2 + 3 * 4` into the right order of operations.
+Nested syntax is checked and evaluated with a stack, from matching brackets to turning `2 + 3 * 4` into the right operation order.
 </PracticalApplication>
 <PracticalApplication title="Depth-first search" tool="Maze solvers, file system walks">
-DFS is a stack of "places still to explore". With recursion, the call stack plays that role.
+DFS keeps a stack of branches still to explore. Recursive DFS uses the call stack for that job.
 </PracticalApplication>
 <PracticalApplication title="Browser history" tool="The back button">
-Visiting a page pushes it; back pops. (Forward is a second stack.)
+Visiting a page pushes it onto a history stack; clicking Back pops it (and pushes it onto a Forward stack).
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-A last-in-first-out container with O(1) operations, the bracket-matching algorithm that shows why "most recent first" matters, and the call stack that runs every program. The [next lesson](/courses/data-structures/queues-and-deques) flips the order.
+A last-in-first-out container with O(1) operations, the bracket-matching trace, and the call stack that powers function calls and recursion. The [next lesson](/courses/data-structures/queues-and-deques) flips the rule to first-in, first-out.
 </Callout>

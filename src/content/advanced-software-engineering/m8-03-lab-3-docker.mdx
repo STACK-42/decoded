@@ -1,4 +1,4 @@
-import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
+import { Callout, Quiz, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/SoftwareEngineeringVisualizers";
 
 # Lab 3: Docker
@@ -12,8 +12,8 @@ Docker is an open-source platform that packages an application with everything i
 ### How we got here: three stages
 
 1. **One app per physical server.** A crash in one app couldn't affect another, but servers sat at 10 to 20% use, wasting hardware, power and space. A new server took weeks to buy and set up.
-2. **Virtualization.** A hypervisor (VMware ESXi, Hyper-V, KVM, VirtualBox) splits one physical machine into several virtual machines (VMs), each with its own virtual CPU, memory, disk and a full guest operating system. Better hardware use and strong isolation, but every VM carries gigabytes of OS, takes minutes to boot, and needs its own patching and licences.
-3. **Containerization.** Most of a VM's weight is the guest OS, yet most apps only need **isolation**, not a whole separate OS. Containers keep the isolation and drop the guest OS: all containers share the host's kernel.
+2. **Virtualization.** A hypervisor (software or firmware that creates and runs virtual machines, such as VMware ESXi, Hyper-V, KVM or VirtualBox) splits one physical machine into several virtual machines (VMs). Each VM gets its own virtual CPU, memory, disk and a full [guest operating system](/courses/operating-systems/os-architecture-and-operations#virtualization-vs-emulation). VMs use hardware better and give strong isolation, but each VM carries gigabytes of OS, takes minutes to boot, and needs its own patches and licences.
+3. **Containerization.** Most of a VM's weight is the guest OS, yet most apps only need **isolation**, not a whole separate OS. Containers keep the isolation and drop the guest OS: all containers share the host's [kernel](/courses/operating-systems/what-an-os-does#so-what-exactly-counts-as-the-os).
 
 <DiagramTabs
   title="Virtual machines vs containers"
@@ -65,13 +65,13 @@ Docker is an open-source platform that packages an application with everything i
 | Isolation | strong (separate kernel) | process-level (shared kernel) |
 | Per machine | a few | dozens to hundreds |
 
-Fast startup suits auto-scaling and CI pipelines, and one small container per service fits [microservices](/courses/advanced-software-engineering/ten-styles-at-a-glance).
+Fast startup suits auto-scaling and [CI pipelines](/courses/advanced-software-engineering/lab-4-ci-cd#continuous-integration), and one small container per service fits [microservices](/courses/advanced-software-engineering/ten-styles-at-a-glance).
 
 ### How Docker works
 
-Under the hood, Docker uses two Linux kernel features: **namespaces** give each container its own private view of files, processes and network, and **cgroups** limit how much CPU and memory it may use. To the app inside, it looks like it has the machine to itself.
+Internally, Docker uses two Linux kernel features. **Namespaces** give each container its own private view of files, [processes](/courses/operating-systems/processes#the-process-concept) and the network. **Cgroups** limit how much CPU and memory a container can use. To the app inside, it looks like it has the whole machine to itself.
 
-When you type a `docker` command, the **client** (the CLI) sends it to the **daemon** (`dockerd`), a background service that builds images and runs containers. If the daemon needs an image it doesn't have, it downloads it from a **registry** such as Docker Hub. On Windows and macOS, Docker Desktop runs the daemon inside a small Linux VM.
+When you type a `docker` command, the **client** (the command-line interface, or CLI) sends it to the **daemon** (`dockerd`), a background service that builds images and runs containers. If the daemon needs an image it doesn't have, it downloads it from a **registry** (an online store for container images, such as Docker Hub, Docker's default public registry). On Windows and macOS, Docker Desktop runs the daemon inside a small Linux VM because Linux containers require a Linux kernel.
 
 <BoxDiagram
   title="Client, daemon and registry"
@@ -101,14 +101,14 @@ When you type a `docker` command, the **client** (the CLI) sends it to the **dae
 
 **The workflow is always: write a Dockerfile → build an image → run containers from it.** One image can start many containers, just as one class can create many objects.
 
-**Images are made of layers.** Each Dockerfile instruction adds a read-only layer (base OS files, then packages, then your code). Layers are cached and shared, so downloads and rebuilds are fast. When a container starts, Docker adds one thin **writable layer** on top; everything the container changes goes there.
+**Images are made of layers.** Each Dockerfile instruction adds a read-only layer (base OS files, then packages, then your code). Docker caches and shares these layers, so downloads and rebuilds stay fast. When a container starts, Docker adds one thin **writable layer** on top; everything the container changes goes there.
 
 ### When not to use Docker
 
 - **Weaker isolation than VMs.** Containers share the host kernel, so one kernel vulnerability can affect them all. Untrusted workloads often run containers inside VMs.
 - **Same kernel only.** A Linux container needs a Linux kernel.
 - **Data is temporary by default.** Anything written inside a container is lost when it's removed, unless you use volumes.
-- **Desktop GUI apps** are awkward; Docker is built for servers and command-line tools.
+- **Desktop GUI apps** are hard to run in containers; Docker is built for servers and command-line tools.
 - **Tiny projects** may not need it: a script used by one person probably doesn't.
 - **Many containers in production** need an orchestrator such as Kubernetes, a big topic of its own.
 
@@ -120,7 +120,7 @@ docker info
 docker run hello-world
 ```
 
-What happened on the last line: Docker looked for the `hello-world` image locally, didn't find it, pulled it from Docker Hub, created a container, ran it, and the container exited.
+The first two lines check your setup before running anything: `docker --version` confirms the CLI is installed, and `docker info` connects to the daemon and prints its status (if the daemon isn't running, this fails immediately). On the third line, Docker checked for the `hello-world` image locally. When it did not find the image, it downloaded it from Docker Hub, created a container, ran it, and let it exit.
 
 ## Part 2: working with containers
 
@@ -145,10 +145,14 @@ A container is just an **isolated process**. It lives as long as its main comman
   caption="docker run = create + start. Only docker rm deletes the container and its writable layer."
 />
 
-Two flags you'll use constantly:
+Flags you'll use often:
 
-- **Port mapping.** A container's network is private. `-p 8080:80` forwards port 8080 on **your machine** (left) to port 80 **inside the container** (right).
-- **Foreground or background.** `-it` attaches your terminal so you can type into the container; `-d` runs it in the background.
+- **Port mapping (`-p`).** A container's network is private. `-p 8080:80` forwards [port](/courses/computer-networks/udp-and-ports#ports) 8080 on **your machine** (left) to port 80 **inside the container** (right).
+- **Container name (`--name`).** This gives the container a readable name like `web` instead of a random name or long ID, so later commands are easier to type.
+- **Foreground or background (`-it` vs `-d`).** `-d` (**detached**) runs the container in the background and gives your terminal back. `-it` combines `-i` (**interactive**, keeps standard input open so you can type) and `-t` (**TTY**, short for teletypewriter, which allocates a terminal session for prompts and formatting).
+- **`docker run` vs `docker exec`.** `docker run` creates and starts a **new** container; `docker exec` runs an extra command (such as opening a [`bash`](/courses/operating-systems/lab-linux-commands#reading-the-prompt) shell) inside an **already running** container.
+- **Force remove (`-f`).** `docker rm` refuses to delete a running container; `-f` stops and deletes it in one command.
+- **Auto-remove (`--rm`).** Add this to one-time `docker run` commands so Docker deletes the container automatically when it exits, instead of leaving stopped containers behind.
 
 ```bash
 docker run -d --name web -p 8080:80 nginx   # open http://localhost:8080
@@ -161,7 +165,7 @@ docker start web
 docker rm -f web                            # stop and delete
 ```
 
-**Try it:** run an nginx container called `mysite` on port 8081, enter it with `docker exec -it mysite bash`, overwrite `/usr/share/nginx/html/index.html` with a heading containing your name, and refresh the browser. Then remove the container, start a new one with the same command, and refresh again. Why is your heading gone?
+**Try it:** start an nginx container called `mysite` on port 8081 (`docker run -d --name mysite -p 8081:80 nginx`), open a shell with `docker exec -it mysite bash`, overwrite `/usr/share/nginx/html/index.html` using `sh -c 'echo "<h1>Your Name</h1>" > /usr/share/nginx/html/index.html'` (minimal `nginx` images don't include `nano` or `vim`), type `exit`, and refresh `http://localhost:8081`. Then remove it with `docker rm -f mysite`, start a new one with the same `docker run` command, and refresh again. (Clean up afterward with `docker rm -f mysite` so port 8081 stays free.) Why is your heading gone?
 
 <ModelAnswer>
 The change was written to the old container's writable layer, which was deleted with the container. The new container started fresh from the unchanged image. Part 4 fixes this with a bind mount.
@@ -169,10 +173,38 @@ The change was written to the old container's writable layer, which was deleted 
 
 ## Part 3: building your own image
 
-You'll package a small Java web app into an image, so it runs on any machine with Docker, even one without Java. The app uses only Java's built-in `HttpServer` and greets whoever is named in the `STUDENT_NAME` environment variable.
+You'll package a small Java web app into an image, so it runs on any machine with Docker, even one without Java. Create a folder, save `App.java` and `Dockerfile` inside it, and build. The app uses only Java's built-in [`HttpServer`](/courses/computer-networks/http-and-https#requests-and-responses), greets whoever is named in the `STUDENT_NAME` environment variable, and prints the container's hostname:
+
+```java
+// App.java
+import com.sun.net.httpserver.HttpServer;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+
+public class App {
+    public static void main(String[] args) throws Exception {
+        String name = System.getenv().getOrDefault("STUDENT_NAME", "Student");
+        String host = InetAddress.getLocalHost().getHostName();
+
+        HttpServer server = HttpServer.create(new InetSocketAddress(5000), 0);
+        server.createContext("/", exchange -> {
+            byte[] body = ("Hello, " + name + " from container " + host + "\n")
+                .getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        server.start();
+    }
+}
+```
 
 ```dockerfile
-# 1. Start from an official image that already has Java 21
+# Dockerfile
+# 1. Start from an official OpenJDK Java 21 image
 FROM eclipse-temurin:21-jdk
 # 2. The working folder inside the image
 WORKDIR /app
@@ -180,7 +212,7 @@ WORKDIR /app
 COPY App.java .
 # 4. Compile it (runs once, at build time)
 RUN javac App.java
-# 5. Document the port and set the start command
+# 5. Document the port (does not publish it!) and set the start command
 EXPOSE 5000
 CMD ["java", "App"]
 ```
@@ -191,7 +223,7 @@ CMD ["java", "App"]
 | `WORKDIR` | the folder used by later instructions |
 | `COPY` | copies files from your machine into the image |
 | `RUN` | runs a command **at build time**, creating a new layer |
-| `EXPOSE` | documents which port the app listens on |
+| `EXPOSE` | documentation only: records which port the app listens on, without publishing it (you still need `-p` when running) |
 | `CMD` | the default command **when a container starts** |
 
 Four ideas to understand here:
@@ -207,9 +239,19 @@ docker run -d -p 5000:5000 -e STUDENT_NAME="Your Name" java-app:v1
 docker history java-app:v1     # shows the layers
 ```
 
-**Configuration comes from environment variables** (`-e`), so the same image runs unchanged in development and production. Change the greeting in `App.java` and rebuild as `v2`: the `FROM` and `WORKDIR` steps print `CACHED`, and only `COPY` and `javac` run again.
+Notice two details in `docker build -t java-app:v1 .`. The `-t` (**tag**) flag names the image `java-app:v1`. The trailing `.` sets the **build context**, which is the folder on your machine that Docker sends to the daemon so `COPY App.java .` can find `App.java`. (Inside the container, the `.` in `COPY` means the current `WORKDIR`, `/app`.) Leaving out the trailing `.` is a common mistake.
 
-**Scale by hand:** run three containers from `java-app:v2` on ports 5002, 5003 and 5004. Each page shows a different container ID: one image, many containers.
+**Configuration comes from environment variables** (`-e`), which pass settings like `STUDENT_NAME` into the container at run time so the same image runs unchanged in development and production. Change the greeting in `App.java` and rebuild as `v2`: the `FROM` and `WORKDIR` steps print `CACHED`, and only `COPY` and `javac` run again.
+
+**Scale by hand:** start three containers from `java-app:v2` on ports 5002, 5003 and 5004:
+
+```bash
+docker run -d -p 5002:5000 -e STUDENT_NAME="Your Name" java-app:v2
+docker run -d -p 5003:5000 -e STUDENT_NAME="Your Name" java-app:v2
+docker run -d -p 5004:5000 -e STUDENT_NAME="Your Name" java-app:v2
+```
+
+The **left** port changes (`5002`, `5003`, `5004`) because three containers cannot all listen on port 5000 on your laptop at the same time. (On macOS, AirPlay Receiver often reserves port 5000; if `docker run` reports that port 5000 is already in use, map `-p 5050:5000` instead.) The **right** port stays `5000` because each container has its own isolated network. Open each port in the browser and each page prints a different container ID, because Docker sets each container's hostname to its short ID. Clean up running test containers with `docker ps` and `docker rm -f <name>` before starting Part 4 or Part 5; to see stored images and delete old ones once no container uses them, run `docker images` and `docker rmi java-app:v1`.
 
 ## Part 4: keeping data with volumes and bind mounts
 
@@ -225,19 +267,38 @@ Both use `-v source:target`. A plain name as the source (`notes-data`) is a name
 ```bash
 docker volume create notes-data
 docker run -it --rm -v notes-data:/data ubuntu bash
-#   echo "Docker lab note" > /data/note.txt ; exit
-docker run -it --rm -v notes-data:/data ubuntu cat /data/note.txt   # still there
 ```
 
-The first container is gone, yet the second reads the file. The same works for a database: run MySQL with `-v mysql-data:/var/lib/mysql`, create a database, delete the container, start a new one with the same volume, and the database is still there.
+Inside the container's shell, write a file and exit:
 
-**Fixing Part 2's problem:** mount a `site` folder from your machine into nginx with `-v "$(pwd)/site":/usr/share/nginx/html` (in PowerShell, `"${PWD}/site:/usr/share/nginx/html"`). Edit `index.html` and refresh: no rebuild, no restart, and the page survives recreating the container.
+```bash
+echo "Docker lab note" > /data/note.txt
+exit
+```
+
+Back on your machine, verify the file survived in a brand-new container:
+
+```bash
+docker run --rm -v notes-data:/data ubuntu cat /data/note.txt   # prints "Docker lab note"
+```
+
+The first command creates a named volume `notes-data`. The second starts a temporary Ubuntu container (`--rm` deletes it on exit), mounts `notes-data` at `/data`, lets you write `note.txt`, and exits. Even though the first container is gone, the last command starts a new container with the **same** `notes-data` volume and reads the saved file. The same works for a database: run MySQL with `-v mysql-data:/var/lib/mysql`, create a database, delete the container, start a new one with the same volume, and the database is still there. To manage volumes later, `docker volume ls` lists them, `docker volume inspect notes-data` shows where Docker stores the files on disk, and `docker volume rm notes-data` deletes a volume after no container is attached to it.
+
+**Fixing Part 2's problem:** create a local `site` folder with an `index.html` file and mount it into nginx with a bind mount:
+
+```bash
+mkdir site
+echo "<h1>My live site</h1>" > site/index.html
+docker run -d --name mysite -p 8081:80 -v "$(pwd)/site":/usr/share/nginx/html nginx
+```
+
+In PowerShell, use `"${PWD}/site":/usr/share/nginx/html` (notice the quotes wrap only the host path before the colon). Here `$(pwd)` prints the current folder's full path, because `docker run -v` expects an absolute host path for a bind mount. Edit `site/index.html` and refresh `http://localhost:8081`: no rebuild, no restart, and the page survives recreating the container.
 
 ## Part 5: networks and Docker Compose
 
-Good practice is **one process per container**: the web app in one, the database in another, the cache in a third, so each can be updated, restarted or scaled on its own. That's [separation of concerns](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer) applied to deployment.
+Keep **one process per container**: put the web app in one, the database in another, and the cache in a third, so you can update, restart or scale each on its own. That's [separation of concerns](/courses/advanced-software-engineering/n-tier-client-server-and-peer-to-peer) applied to deployment.
 
-**Networks.** Containers on the same user-created network can reach each other **by name**, through Docker's built-in DNS, without knowing IP addresses (which change every time a container is recreated).
+**Networks.** Containers on the same user-created network can reach each other **by name**, through Docker's built-in [DNS](/courses/computer-networks/dns), without knowing [IP addresses](/courses/computer-networks/ip-addresses-and-subnets#an-ipv4-address-is-32-bits) (which change every time a container is recreated).
 
 ```bash
 docker network create labnet
@@ -245,9 +306,71 @@ docker run -d --name cache --network labnet redis:7
 docker run -it --rm --network labnet redis:7 redis-cli -h cache ping   # PONG
 ```
 
-**Docker Compose: describe, don't type.** Starting several containers by hand means long `docker run` commands in the right order. <Term id="docker-compose">Docker Compose</Term> replaces them with one `docker-compose.yml` file. This one runs a calculator app and an nginx server that shows the calculation history:
+**Redis** is an in-memory key-value store often used as a fast cache, and `redis-cli` is its command-line client. In the third line, `-h cache` tells `redis-cli` to connect to the host named `cache`. Because both containers share `labnet`, Docker's DNS resolves `cache` to the Redis container's internal IP automatically.
+
+**Docker Compose: one file instead of long commands.** Starting several containers by hand means long `docker run` commands in the right order. <Term id="docker-compose">Docker Compose</Term> replaces them with one `docker-compose.yml` file (Compose v2 also accepts `compose.yaml`, and uses `docker compose` with a space instead of the older `docker-compose` command). In a new folder, create `App.java`, `Dockerfile`, and `docker-compose.yml` for a calculator app and an nginx server that shows the calculation history:
+
+```java
+// App.java
+import com.sun.net.httpserver.HttpServer;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+
+public class App {
+    static double compute(double a, double b, String op) {
+        return switch (op) {
+            case "add" -> a + b;
+            case "sub" -> a - b;
+            case "mul" -> a * b;
+            case "div" -> a / b;
+            default -> throw new IllegalArgumentException("Unknown op: " + op);
+        };
+    }
+
+    public static void main(String[] args) throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress(5000), 0);
+        server.createContext("/calc", exchange -> {
+            Map<String, String> q = new HashMap<>();
+            String raw = exchange.getRequestURI().getQuery();
+            if (raw != null) {
+                for (String pair : raw.split("&")) {
+                    String[] kv = pair.split("=", 2);
+                    if (kv.length == 2) q.put(kv[0], kv[1]);
+                }
+            }
+            double a = Double.parseDouble(q.get("a"));
+            double b = Double.parseDouble(q.get("b"));
+            String op = q.get("op");
+            String line = a + " " + op + " " + b + " = " + compute(a, b, op);
+            // CREATE makes history.txt if missing; APPEND adds lines at the end without overwriting
+            Files.writeString(Path.of("/data/history.txt"), line + "\n",
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            byte[] body = (line + "\n").getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        server.start();
+    }
+}
+```
+
+```dockerfile
+# Dockerfile
+FROM eclipse-temurin:21-jdk
+WORKDIR /app
+COPY App.java .
+RUN javac App.java
+EXPOSE 5000
+CMD ["java", "App"]
+```
 
 ```yaml
+# docker-compose.yml
 services:
   calculator:
     build: .                    # build the image from the Dockerfile here
@@ -293,16 +416,16 @@ volumes:
 | `image: redis:7` | `docker run redis:7` |
 | `build: .` | `docker build .`, then run the result |
 | `ports: - "5000:5000"` | `-p 5000:5000` |
-| `volumes: - redis-data:/data` | `-v redis-data:/data` |
+| `volumes: - calc-data:/data` | `-v calc-data:/data` (add `:ro` for **read-only**, so `history` can read `history.txt` without overwriting it) |
 | `environment:` | `-e KEY=value` |
-| `depends_on:` | start this service after the listed ones |
+| `depends_on:` | start this service after the listed ones (waits for the container to start, not necessarily for the app inside to finish booting) |
 | (automatic) | `docker network create` + `--network` |
 
 ```bash
-docker compose up -d --build    # build, pull, create network + volume, start both
+docker compose up -d --build    # -d = detached; --build = rebuild image before starting
 docker compose ps
 docker compose logs calculator
-docker compose down             # removes containers, KEEPS the volume
+docker compose down             # removes containers and network, KEEPS the volume
 docker compose up -d            # history is still there
 ```
 
@@ -313,6 +436,52 @@ Open `http://localhost:5000/calc?a=10&b=5&op=add` (shows `10.0 add 5.0 = 15.0`),
 <ModelAnswer>
 `down -v` also deletes the named volumes, and `calc-data` was the only place the history lived, so a fresh empty volume was created on the next `up`. Plain `down` removes containers and the network but keeps volumes. After adding `pow`, the page shows `2.0 pow 10.0 = 1024.0`, and the new line appears in the history.
 </ModelAnswer>
+
+## Quick check
+
+<Quiz
+  practice
+  courseSlug="advanced-software-engineering"
+  lessonSlug="lab-3-docker"
+  questions={[
+    {
+      id: "dk1",
+      prompt: "You run docker run -d -p 8080:5000 java-app:v1. Which port do you open in your laptop's browser, and which port does the Java app inside the container listen on?",
+      options: [
+        { id: "a", text: "Browser opens 5000; app inside listens on 8080" },
+        { id: "b", text: "Browser opens 8080; app inside listens on 5000" },
+        { id: "c", text: "Both use 8080 automatically" },
+        { id: "d", text: "EXPOSE 5000 in the Dockerfile already published port 5000" },
+      ],
+      correctOptionId: "b",
+      explanation: "In -p HOST:CONTAINER, the left side (8080) is your machine's port and the right side (5000) is the port inside the container. Option A reverses the two sides; option C ignores that the container has its own isolated network; and EXPOSE only documents the port without publishing it.",
+    },
+    {
+      id: "dk2",
+      prompt: "Two containers share a user-defined Docker network labnet: one named cache (Redis) and one web app. How should the web app connect to Redis?",
+      options: [
+        { id: "a", text: "Using localhost, because both containers run on the same laptop" },
+        { id: "b", text: "By the container name cache, which Docker's built-in DNS resolves" },
+        { id: "c", text: "By sharing a writable image layer" },
+        { id: "d", text: "Only through docker exec" },
+      ],
+      correctOptionId: "b",
+      explanation: "Containers on a user-defined network resolve each other by container name via Docker's built-in DNS. Inside the web container, localhost refers only to the web container itself; writable layers are isolated per container and cannot carry network traffic; and docker exec is for running an admin shell manually, not app-to-app requests.",
+    },
+    {
+      id: "dk3",
+      prompt: "Which command removes the containers and network created by Docker Compose while KEEPING the named volume data?",
+      options: [
+        { id: "a", text: "docker compose down -v" },
+        { id: "b", text: "docker compose down" },
+        { id: "c", text: "docker volume rm" },
+        { id: "d", text: "docker rmi -f" },
+      ],
+      correctOptionId: "b",
+      explanation: "docker compose down stops and removes containers and the Compose network while preserving named volumes. Adding -v deletes named volumes too, docker volume rm deletes a volume explicitly, and docker rmi removes images rather than Compose stacks.",
+    },
+  ]}
+/>
 
 ## Cheat sheet
 
@@ -330,7 +499,7 @@ Open `http://localhost:5000/calc?a=10&b=5&op=add` (shows `10.0 add 5.0 = 15.0`),
 | Compose | `docker compose up -d --build / ps / logs / down` |
 
 <Callout tone="orange" label="Common mistake">
-Mixing up the two sides of `-p` and `-v`. In both, the **left** side is your machine and the **right** side is inside the container: `-p 8080:80` means "my port 8080 goes to the container's port 80". The second classic slip is storing important data in the container itself (a database without a volume). It works until the container is removed, and then the data is gone.
+Mixing up the two sides of `-p` and `-v`. In both, the **left** side is your machine and the **right** side is inside the container: `-p 8080:80` means "my port 8080 goes to the container's port 80". Two other traps are storing important data inside the container (a database without a volume loses its data when removed) and forgetting the trailing `.` on `docker build -t name .` or `--build` on `docker compose up` after editing code.
 </Callout>
 
 <Callout tone="mint" label="Recap">

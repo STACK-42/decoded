@@ -177,7 +177,7 @@ const topic = (icon: ResolvedIcon["lucideIcon"], color: string, ...phrases: stri
 /* Real products first, in order of how specific they are. A tag like "Linux page cache, Redis
    streams" takes the first brand that appears in this list, so put narrower names above broad ones. */
 const BRANDS: Rule[] = [
-  brand(siYoutube, "#FF0000", "youtube", "watch video →", "watch →", "virtusan"),
+  brand(siYoutube, "#FF0000", "youtube", "watch video", "watch video →", "watch →", "virtusan"),
   brand(siWireshark, "#1679A7", "wireshark", "tcpdump", "packet capture"),
   brand(siWireguard, "#88171A", "wireguard"),
   brand(siGithubcopilot, "currentColor", "copilot"),

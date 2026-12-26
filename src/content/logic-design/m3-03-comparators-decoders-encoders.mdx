@@ -17,7 +17,7 @@ A **magnitude comparator** is a combinational circuit that compares two binary n
 
 ### 1-bit comparator
 
-For two single-bit numbers $A$ and $B$, the comparison truth table is:
+For two single-bit numbers $A$ and $B$, the comparison [truth table](/courses/discrete-mathematics/propositions-and-connectives#truth-tables) is:
 
 | $A$ | $B$ | $A > B$ | $A = B$ | $A < B$ |
 |:---:|:---:|:---:|:---:|:---:|
@@ -71,7 +71,7 @@ The signal $x_i = 1$ only when bit $A_i$ matches bit $B_i$.
    - $A_3 = B_3$ and $A_2 = B_2$ and $A_1 > B_1$ ($x_3 x_2 A_1 B_1' = 1$), OR
    - $A_3 = B_3$ and $A_2 = B_2$ and $A_1 = B_1$ and $A_0 > B_0$ ($x_3 x_2 x_1 A_0 B_0' = 1$).
 
-   Summing these disjoint conditions:
+   Summing these [disjoint](/courses/discrete-mathematics/sets#set-operations) conditions:
    $$
    (A > B) = A_3 B_3' + x_3 A_2 B_2' + x_3 x_2 A_1 B_1' + x_3 x_2 x_1 A_0 B_0'
    $$

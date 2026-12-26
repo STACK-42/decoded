@@ -1,44 +1,92 @@
+import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { HardDisk, DiskCalculator } from "@/components/mdx/OrganizationVisualizers";
 
 # Hard Disks
 
-A hard disk drive (HDD) is like a record player, with data in place of music. Metal or glass discs called **platters** spin at thousands of turns a minute, coated in a magnetic layer. A tiny **head** on a moving arm flies just above the surface.
+Why can a 4 TB hard disk cost less than a 1 TB solid-state drive, yet take ten times longer to boot an operating system or open a folder of small files? The reason is mechanical: a hard disk stores huge amounts of data cheaply on spinning magnetic metal, while moving a physical arm to reach scattered bytes takes millions of nanoseconds.
 
-Each tiny spot on the surface is magnetised in one of two directions, and those directions are the 0s and 1s. To write, the head changes the magnetism of the spot beneath it. To read, it senses that magnetism. A drive keeps its data with no power because magnetism doesn't need electricity to stay put.
+A **hard disk drive (HDD)** works like a tiny high-speed record player. Inside a sealed case, metal or glass discs called **platters**, coated in a thin magnetic layer, spin thousands of times a minute on a central spindle. On a swinging arm, tiny **read/write heads** float just above the top and bottom surfaces of every platter.
+
+Each microscopic spot on the surface is magnetized in one of two opposite directions to store a `0` or a `1`. To write, a tiny electromagnet in the head flips the spot's direction. To read, the head senses the magnetic field passing underneath. Because magnetic alignment stays put without electricity, an HDD keeps its files when powered off.
 
 ## Finding a sector
 
-Click any sector and watch what the drive has to do.
+Before reading any byte, a drive divides each spinning platter into concentric rings and wedges:
+
+- **Track**: one thin concentric ring around a platter surface.
+- **Sector**: one wedge-shaped slice along a track, holding a fixed block of data (often **512 bytes**, or **4,096 bytes** on newer Advanced Format drives).
+- **Cylinder**: the stack of matching tracks sitting directly above and below each other across all platters in the drive, so one arm move reaches the whole cylinder at once.
+- **Cluster**: a group of adjacent sectors that the operating system treats as one unit when saving files.
+
+Click any sector on the platter below to watch the steps needed to read it:
 
 <HardDisk />
 
-Reading takes two physical movements:
+Reading data from a hard disk adds three physical delays:
 
-1. **Seek**: the arm moves to the correct track.
-2. **Rotational wait**: the platter turns until the sector arrives.
+1. **Seek time**: the arm swings across the platter to line the head up over the target track (often 3 to 9 ms).
+2. **Rotational latency** (rotational wait): the platter turns until the target sector passes under the head.
+3. **Transfer time**: the bytes stream off the surface as the sector passes under the head.
 
-Compared with electronics, both take an eternity: milliseconds against nanoseconds. That's why a disk is by far the slowest part of the [memory hierarchy](/courses/computer-organization/memory-hierarchy).
+Compared with CPU and RAM electronics, physical movement is vastly slower: milliseconds ($10^{-3}$ s) instead of nanoseconds ($10^{-9}$ s), roughly a million times slower than cache. That mechanical delay puts disks at the bottom of the [memory hierarchy](/courses/computer-organization/memory-hierarchy).
 
 ## How the surface is organised
 
-**Low-level formatting** marks out the tracks and sectors on the platter. **High-level formatting** then writes the [file system](/courses/computer-literacy/language-layer#the-file-system)'s tables, so the drive can hold files.
+A blank platter has no built-in tracks or folders. Preparing it takes two steps:
 
-Since the outer tracks of a disk are longer than the inner ones, sector numbering is hidden from the rest of the computer these days. **Logical block addressing** (LBA) simply numbers all sectors in sequence, starting from 0, and the drive works out where each one really is.
+- **Low-level formatting** (done at the factory) marks out the physical tracks and sectors and writes guide signals for the head.
+- **High-level formatting** (what you run with `mkfs`, Windows Format, or macOS Disk Utility) creates the [file system](/courses/computer-literacy/language-layer#the-file-system)'s directory tables (such as NTFS, APFS, or ext4) so the OS can track files and folders.
 
-A file takes up one or more clusters, and they can end up scattered all over the disk. That's **fragmentation**. It makes the head jump around, and it's why defragmenting used to speed up a hard disk.
+Because outer tracks are longer around than inner tracks, newer drives use **zoned bit recording** to pack more sectors onto outer rings. Software does not track physical cylinder, head, and sector numbers directly; drives use **logical block addressing (LBA)**, numbering every usable sector `0, 1, 2, ...` in a flat list while the drive's controller maps each LBA number to a real spot on the platter.
+
+Saving and deleting files over time leaves empty gaps across the disk. A file split across scattered clusters suffers from **fragmentation**, forcing the mechanical arm to jump around just to read one file. Defragmenting moves those clusters back next to each other to cut down arm seeks.
 
 ## Capacity
 
-Multiply the geometry together:
+For drives described by cylinder-head-sector geometry, multiply all four numbers together:
 
 $$
 \text{capacity} = \text{cylinders} \times \text{heads} \times \text{sectors per track} \times \text{bytes per sector}
 $$
 
+Each double-sided platter needs two heads (one on top, one underneath), so a 2-platter drive has 4 heads. Work an example with `1,000` cylinders, `4` heads, `100` sectors per track, and `512` bytes per sector:
+
+$$
+1{,}000 \times 4 \times 100 \times 512 = 204{,}800{,}000\text{ bytes}
+$$
+
+Dividing by $1{,}048{,}576$ ($1024^2$) gives about $195.3\text{ MiB}$, or $204.8\text{ MB}$ in decimal megabytes.
+
+To find **average rotational wait**, assume the target sector is halfway around the platter on average (half a turn). Divide `rpm` (revolutions per minute) by `60` to get turns per second, invert to get milliseconds per full turn, and divide by `2`:
+
+- At `5,400 rpm`: $5{,}400 \div 60 = 90\text{ rev/s}$, so one turn takes $1{,}000 \div 90 \approx 11.11\text{ ms}$, and half a turn takes $11.11 \div 2 \approx 5.56\text{ ms}$ (about `5.6 ms`).
+- At `7,200 rpm`: $7{,}200 \div 60 = 120\text{ rev/s}$, so one turn takes $1{,}000 \div 120 \approx 8.33\text{ ms}$, and half a turn takes about `4.17 ms`.
+- At `15,000 rpm`: $15{,}000 \div 60 = 250\text{ rev/s}$, so one turn takes $4.0\text{ ms}$, and half a turn takes `2.0 ms`.
+
+Try different drive values and spin speeds below.
+
 <DiskCalculator />
 
-Faster spinning cuts the wait. A 5,400 rpm drive waits about 5.6 ms on average, and a 15,000 rpm drive about 2 ms.
+<Callout tone="orange" label="Usual mistake: forgetting to halve rpm wait or multiply by sector bytes">
+Two slips cost easy marks on hard-disk questions:
+
+1. **Full turn instead of half turn**: Average rotational wait is half a turn, not a full turn. For a 7,200 rpm drive, $8.33\text{ ms}$ is the worst-case wait; the average wait is $4.17\text{ ms}$.
+2. **Forgetting sector size**: Multiplying $\text{cylinders} \times \text{heads} \times \text{sectors per track}$ counts *sectors*, not bytes. Multiply by bytes per sector (often 512 or 4,096) to get bytes.
+</Callout>
 
 ## Connecting a drive
 
-The drive connects to the computer through an interface. **SATA** is the common serial one for PCs, replacing the older parallel **PATA/IDE**. **SCSI** and its successor SAS are used in servers.
+A drive talks to the motherboard over a storage interface. **SATA** (Serial ATA) replaced the wide ribbon cables of **PATA/IDE** in desktop PCs, while servers often use **SAS** (Serial Attached SCSI, successor to **SCSI**) for multi-drive arrays. Tools like `smartctl` read built-in health sensors (S.M.A.R.T.) inside HDDs to catch wear early, which is why cloud backup services still use cheap high-capacity HDDs alongside careful health checks.
+
+## Check yourself
+
+A hard disk has 4 platters (double-sided), 1,500 cylinders, 80 sectors per track, and 512-byte sectors, spinning at `10,000 rpm`.
+1. What is its capacity in bytes?
+2. What is its average rotational wait in milliseconds?
+
+<ModelAnswer>
+1. Each double-sided platter needs 2 heads, so 4 platters give $4 \times 2 = 8$ heads. Multiply all four values:
+   $$1{,}500 \times 8 \times 80 \times 512 = 491{,}520{,}000\text{ bytes}$$
+   (about $468.75\text{ MiB}$, or $491.52\text{ MB}$).
+2. Convert `10,000 rpm` to turns per second: $10{,}000 \div 60 \approx 166.67\text{ rev/s}$. One full turn takes $60{,}000 \div 10{,}000 = 6.0\text{ ms}$. Half a turn (the average wait) is $6.0 \div 2 = 3.0\text{ ms}$.
+</ModelAnswer>

@@ -211,7 +211,7 @@ Initial array: $A = \langle 25, 10, 30, 15, 20, 28 \rangle$ ($n = 6$, $lowIndex 
 - Quick Sort now recursively sorts the left subarray ($low=0, high=2$) and right subarray ($low=4, high=5$).
 </ModelAnswer>
 
-**2.** *(Pointer direction rule and counterexample)* When using the first element as the pivot in two-pointer partitioning, explain why the `rightPointer` must always move before the `leftPointer`. Demonstrate what goes wrong if the `leftPointer` moves first on the 3-element array `[25, 10, 30]`.
+**2.** *(Pointer direction rule and [counterexample](/courses/discrete-mathematics/direct-and-indirect-proof#disproof-by-counterexample))* When using the first element as the pivot in two-pointer partitioning, explain why the `rightPointer` must always move before the `leftPointer`. Demonstrate what goes wrong if the `leftPointer` moves first on the 3-element array `[25, 10, 30]`.
 
 <ModelAnswer>
 **Why `rightPointer` must move first:**
@@ -227,7 +227,7 @@ At the end of partitioning, the pivot (stored at index 0) is swapped with the el
   - At index 2, $leftPointer$ meets $rightPointer$ ($left < right$ becomes false). Loop terminates.
   - Final swap: swap $A[low]$ (25) with $A[right]$ (30).
   - Result: $\langle \mathbf{30}, 10, \mathbf{25} \rangle$.
-  - **Fatal error:** 30 is placed at index 0, to the left of pivot 25, completely violating the partition invariant!
+  - **Fatal error:** 30 is placed at index 0, to the left of pivot 25, completely violating the partition [invariant](/courses/discrete-mathematics/loop-invariants#what-a-loop-invariant-is)!
 - **Correct execution (moving `rightPointer` first):**
   - $rightPointer$ starts at 2: $A[2] = 30 \ge 25 \implies right$ decrements to 1.
   - $A[1] = 10 < 25 \implies right$ stops at index 1.

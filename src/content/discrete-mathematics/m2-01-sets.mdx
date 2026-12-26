@@ -1,126 +1,259 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
 import { VennLab } from "@/components/mdx/DiscreteVisualizers";
 
 # Sets and Set Operations
 
-A database table, the tags on a blog post, the states a machine can be in, the keys of a dictionary: each one is a collection where order doesn't matter and nothing appears twice. That's a set. Almost every definition in computer science is built from sets, so this lesson sets out the vocabulary you'll read in all the others.
+Your app sends email alerts to 120 users and push alerts to 80 users, and 30 users enabled both. How many users receive at least one alert? Your feature-flag system also has 5 boolean toggles. How many distinct user configurations can exist? Counting overlapping groups and counting combinations of options are both problems about collections where order does not matter and duplicates do not count. Those collections are sets, and almost every definition in computer science is built from them.
 
 ## What a set is
 
-A **set** is an unordered collection of distinct objects, called its **elements**. We write $x \in A$ for "$x$ is an element of $A$" and $x \notin A$ for "it isn't."
+A **set** is an unordered collection of distinct objects, called its **elements** (or **members**). It is like a bag of items that ignores repeats and order. We write $x \in A$ to mean "$x$ is an element of $A$" and $x \notin A$ to mean "$x$ is not an element of $A$." For example, if $A = \{2, 4, 6\}$, then $4 \in A$ and $5 \notin A$.
 
-- $\{1, 2, 3\} = \{3, 1, 2\}$. Order doesn't matter.
-- $\{1, 1, 2\} = \{1, 2\}$. Repeats don't count.
-- $\{\}$, also written $\varnothing$, is the **empty set**. It has no elements.
+Two rules follow from "unordered" and "distinct":
 
-The number of elements is the **cardinality**, written $|A|$. So $|\{a, b, c\}| = 3$ and $|\varnothing| = 0$.
+- $\{1, 2, 3\} = \{3, 1, 2\}$. Order does not matter.
+- $\{1, 1, 2\} = \{1, 2\}$. Repeating an element does not add a second copy.
 
-There are two ways to describe a set. **Roster notation** lists the elements: $\{2, 4, 6, 8\}$. **Set-builder notation** gives a [predicate](/courses/discrete-mathematics/predicates-and-quantifiers#predicates) that elements must satisfy:
+A set can also have no elements at all. That is the **empty set**, written $\varnothing$ or $\{\}$.
+
+The number of distinct elements in a set $A$ is its **cardinality**, written $|A|$. So $|\{a, b, c\}| = 3$, $|\{1, 1, 2\}| = |\{1, 2\}| = 2$, and $|\varnothing| = 0$.
+
+Several standard number sets appear throughout mathematics and code, each with its own symbol:
+
+- $\mathbb{N} = \{0, 1, 2, 3, \dots\}$ for the **natural numbers** (some books start $\mathbb{N}$ at $1$; check which convention a text uses),
+- $\mathbb{Z} = \{\dots, -2, -1, 0, 1, 2, \dots\}$ for the **integers**,
+- $\mathbb{Q}$ for the **rational numbers** (fractions $p/q$ where $p, q \in \mathbb{Z}$ and $q \ne 0$),
+- $\mathbb{R}$ for the **real numbers** (every point on the number line, including $\sqrt{2}$ and $\pi$).
+
+You can write down a set in two ways. **Roster notation** lists its elements inside braces: $\{2, 4, 6, 8\}$. **Set-builder notation** defines a set by giving a [predicate](/courses/discrete-mathematics/predicates-and-quantifiers#predicates) that every element must satisfy, using a vertical bar $\mid$ (or colon $:$) read as "such that":
 
 $$
-\{\, x \in \mathbb{Z} \mid x > 0 \text{ and } x \text{ is even} \,\}
+\{\, x \in \mathbb{Z} \mid 1 \le x \le 8 \text{ and } x \text{ is even} \,\}
 $$
 
-reads "the set of integers $x$ such that $x$ is positive and even." Python's set comprehension is the same notation in code: `{x for x in range(1, 9) if x % 2 == 0}`.
+Read this as "the set of integers $x$ such that $x$ is between $1$ and $8$ and $x$ is even," which gives $\{2, 4, 6, 8\}$. Leave out the upper bound and $\{\, x \in \mathbb{Z} \mid x > 0 \text{ and } x \text{ is even} \,\}$ gives the infinite set $\{2, 4, 6, 8, \dots\}$. Python's set comprehension uses the same idea in code: `{x for x in range(1, 9) if x % 2 == 0}` builds `{2, 4, 6, 8}`.
 
-The standard number sets have their own letters: $\mathbb{N}$ for the natural numbers $\{0, 1, 2, \dots\}$, $\mathbb{Z}$ for the integers, $\mathbb{Q}$ for the rationals and $\mathbb{R}$ for the reals. (Some books start $\mathbb{N}$ at 1; check which one a text uses.)
+For continuous ranges of real numbers, **interval notation** uses square brackets to include an endpoint and parentheses to exclude it. A **closed interval** includes both endpoints: $[a, b] = \{x \in \mathbb{R} \mid a \le x \le b\}$. A **half-open interval** includes one endpoint and excludes the other, such as $[0, 1) = \{x \in \mathbb{R} \mid 0 \le x < 1\}$. It includes $0$ and stops strictly below $1$, which is the range `Math.random()` returns.
 
 <Callout tone="orange" label="∅ is not {∅}">
-$\varnothing$ is an empty box. $\{\varnothing\}$ is a box with an empty box inside, so it has one element. The same trap appears in [Theory of Computation](/courses/theory-of-computation/language-of-languages), where the empty string $\varepsilon$ is not the empty set: $\{\varepsilon\}$ is a language with one string in it.
+$\varnothing$ is an empty box, so $|\varnothing| = 0$. $\{\varnothing\}$ is a box with one empty box inside it, so $|\{\varnothing\}| = 1$. The same trap appears in [Theory of Computation](/courses/theory-of-computation/language-of-languages), where the empty string $\varepsilon$ is not the empty set: $\{\varepsilon\}$ is a language with one string in it, whereas $\varnothing$ has zero strings.
 </Callout>
 
 ## Subsets
 
-$A$ is a **subset** of $B$, written $A \subseteq B$, when every element of $A$ is also in $B$:
+Set $A$ is a **subset** of set $B$ when every element of $A$ is also an element of $B$. We write $A \subseteq B$. Using $\iff$ to mean "if and only if" (that two claims always match, just like $\leftrightarrow$), the [quantifier](/courses/discrete-mathematics/predicates-and-quantifiers#the-universal-quantifier) definition is:
 
 $$
 A \subseteq B \;\iff\; \forall x\,(x \in A \to x \in B)
 $$
 
-If also $A \ne B$, it's a **proper subset**, $A \subset B$. Two facts follow straight from the definition:
+For example, $\{1, 3\} \subseteq \{1, 2, 3\}$ because $1$ and $3$ are both in $\{1, 2, 3\}$. If $A \subseteq B$ and $A \ne B$ (so $B$ contains at least one element not in $A$), then $A$ is a **proper subset** of $B$, written $A \subset B$ (some texts write $A \subsetneq B$ and use $\subset$ for any subset). So $\{1, 3\} \subset \{1, 2, 3\}$, while $\{1, 2, 3\}$ is a subset of itself but not a proper subset.
 
-- Every set is a subset of itself.
-- $\varnothing$ is a subset of every set. The implication $x \in \varnothing \to x \in B$ is [vacuously true](/courses/discrete-mathematics/propositions-and-connectives#implication-the-one-that-trips-everyone-up), because nothing is in $\varnothing$.
+Two facts follow straight from the definition:
 
-Two sets are equal when each is a subset of the other. That's how you prove two sets equal: show every element of the first is in the second, then the reverse.
+- Every set is a subset of itself ($A \subseteq A$), because $x \in A \to x \in A$ holds for every $x$.
+- $\varnothing$ is a subset of every set ($\varnothing \subseteq B$), because $x \in \varnothing \to x \in B$ is [vacuously true](/courses/discrete-mathematics/propositions-and-connectives#implication-the-one-that-trips-everyone-up): $\varnothing$ has no elements that could break the implication.
+
+Two sets are equal exactly when each is a subset of the other: $A = B \iff (A \subseteq B \land B \subseteq A)$. To prove two sets equal, check both directions. For instance, to prove $\{\, x \in \mathbb{Z} \mid x^2 = 1 \,\} = \{-1, 1\}$: any integer with $x^2 = 1$ must be $-1$ or $1$ (left $\subseteq$ right), and both $(-1)^2 = 1$ and $1^2 = 1$ hold (right $\subseteq$ left).
+
+<Callout tone="orange" label="Element (∈) is not subset (⊆)">
+Write $a \in A$ when $a$ is an item inside $A$, and $B \subseteq A$ when $B$ is a set whose items are all in $A$. For $A = \{1, 2, 3\}$: $1 \in A$ is true and $\{1\} \subseteq A$ is true, but $\{1\} \in A$ is false because $A$ holds numbers, not sets. When sets hold other sets, check carefully: for $S = \{1, \{2\}\}$, $\{2\} \in S$ is true (it is one of the two items in $S$), while $\{2\} \subseteq S$ is false because $2 \notin S$.
+</Callout>
 
 ## Set operations
 
-Take a **universe** $U$ containing everything under discussion, and sets $A$ and $B$ inside it.
+Before combining sets, pick a **universe** $U$ that holds all objects under discussion, and take subsets $A$ and $B$ of $U$. Use $U = \{1, 2, 3, 4, 5\}$, $A = \{1, 2, 3\}$, and $B = \{3, 4, 5\}$ to trace the five operations:
 
-| Operation | Notation | Elements | Python |
+- The **union** of $A$ and $B$, written $A \cup B$, is the set of elements in $A$, in $B$, or in both. Here $A \cup B = \{1, 2, 3, 4, 5\}$. Notice $3$ appears once even though it is in both sets.
+- The **intersection** of $A$ and $B$, written $A \cap B$, is the set of elements in both $A$ and $B$. Here $A \cap B = \{3\}$. Two sets with nothing in common ($A \cap B = \varnothing$), such as $\{1, 2\}$ and $\{4, 5\}$, are **disjoint**.
+- The **difference** (or **relative complement**) of $A$ and $B$, written $A - B$ or $A \setminus B$, is the set of elements in $A$ that are not in $B$. Here $A - B = \{1, 2\}$ (start with $\{1, 2, 3\}$ and remove $3$, which belongs to $B$). Note $B - A = \{4, 5\}$, so order matters.
+- The **symmetric difference** of $A$ and $B$, written $A \,\Delta\, B$, is the set of elements in $A$ or $B$ but not in both: $(A - B) \cup (B - A)$. Here $A \,\Delta\, B = \{1, 2, 4, 5\}$ ($3$ is dropped because it is in both).
+- The **complement** of $A$, written $\overline{A}$, $A'$, or $A^c$, is the set of elements in the universe $U$ that are not in $A$: $U - A$. Here $\overline{A} = \{4, 5\}$. Without a stated universe $U$, "everything not in $A$" would be unclear.
+
+| Operation | Notation | Meaning | Python |
 |---|---|---|---|
 | Union | $A \cup B$ | in $A$ or $B$ (or both) | `A \| B` |
-| Intersection | $A \cap B$ | in both | `A & B` |
-| Difference | $A - B$ | in $A$ but not $B$ | `A - B` |
-| Symmetric difference | $A \,\Delta\, B$ | in exactly one | `A ^ B` |
+| Intersection | $A \cap B$ | in both $A$ and $B$ | `A & B` |
+| Difference | $A - B$ or $A \setminus B$ | in $A$ but not $B$ | `A - B` |
+| Symmetric difference | $A \,\Delta\, B$ | in $A$ or $B$, not both | `A ^ B` |
 | Complement | $\overline{A}$ or $A'$ | in $U$ but not $A$ | `U - A` |
 
-Two sets with nothing in common, $A \cap B = \varnothing$, are **disjoint**.
+In SQL, `UNION`, `INTERSECT`, and `EXCEPT` implement union, intersection, and difference on query result rows (`UNION` removes duplicates because a set has no repeats; `UNION ALL` keeps them). In Unix and IAM permission systems, a user's effective access is often the union of their group permissions minus any explicit denials: $(G_1 \cup G_2) - D$.
+
+<Callout tone="orange" label="Order matters in set difference">
+Union and intersection are commutative ($A \cup B = B \cup A$ and $A \cap B = B \cap A$), so many students assume difference is too. It isn't: $\{1, 2, 3\} - \{3, 4, 5\} = \{1, 2\}$, while $\{3, 4, 5\} - \{1, 2, 3\} = \{4, 5\}$.
+</Callout>
+
+<Callout tone="orange" label="Union includes the overlap">
+Unlike everyday English "or," $A \cup B$ keeps elements that appear in both $A$ and $B$. If you want "one or the other, not both," use symmetric difference $A \,\Delta\, B$.
+</Callout>
 
 ## Sets are logic
 
-Look at the "Elements" column again: *or*, *and*, *but not*, *exactly one*. Each set operation is a [connective](/courses/discrete-mathematics/propositions-and-connectives#the-five-connectives) applied to membership:
+Every set operation is a [logical connective](/courses/discrete-mathematics/propositions-and-connectives#the-five-connectives) applied to the membership test $x \in A$:
 
 $$
-x \in A \cup B \iff (x \in A) \lor (x \in B) \qquad
-x \in A \cap B \iff (x \in A) \land (x \in B) \qquad
-x \in \overline{A} \iff \lnot (x \in A)
+\begin{aligned}
+x \in A \cup B &\iff (x \in A) \lor (x \in B) &
+x \in A \cap B &\iff (x \in A) \land (x \in B) \\
+x \in \overline{A} &\iff \lnot (x \in A) &
+x \in A - B &\iff (x \in A) \land \lnot (x \in B) \\
+x \in A \,\Delta\, B &\iff (x \in A) \oplus (x \in B)
+\end{aligned}
 $$
 
-So every law of logic gives you a law of sets for free. [De Morgan's laws](/courses/logic-design/boolean-algebra#de-morgans-theorems-and-function-complementation) become $\overline{A \cup B} = \overline{A} \cap \overline{B}$, and distributivity becomes $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$.
+Because membership reduces to logic, every law of logic gives a law of sets. Take [De Morgan's laws](/courses/discrete-mathematics/equivalence-and-laws#de-morgans-laws) and trace an arbitrary element $x$:
 
-The Venn diagram below shades the region an expression describes, and translates it into logic underneath. Try `(A ∪ B)'` and then `A' ∩ B'`: same region, which is De Morgan's law. Then try the two distributive presets.
+$$
+\begin{aligned}
+x \in \overline{A \cup B}
+&\iff \lnot(x \in A \cup B) && \text{definition of complement} \\
+&\iff \lnot\bigl((x \in A) \lor (x \in B)\bigr) && \text{definition of union} \\
+&\iff \lnot(x \in A) \land \lnot(x \in B) && \text{De Morgan's law in logic} \\
+&\iff (x \in \overline{A}) \land (x \in \overline{B}) && \text{definition of complement} \\
+&\iff x \in \overline{A} \cap \overline{B} && \text{definition of intersection}
+\end{aligned}
+$$
+
+Since both sets contain the same elements $x$, $\overline{A \cup B} = \overline{A} \cap \overline{B}$. By the same element-by-element translation, [distributivity](/courses/discrete-mathematics/equivalence-and-laws#the-laws) becomes $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$ and $\overline{A \cap B} = \overline{A} \cup \overline{B}$.
+
+Try `(A ∪ B)'` and then `A' ∩ B'` below to see De Morgan's law on the diagram, then test the two distributive presets.
 
 <VennLab />
 
 ## Power sets
 
-The **power set** $\mathcal{P}(A)$ is the set of all subsets of $A$:
+The **power set** of $A$, written $\mathcal{P}(A)$, is the set of all subsets of $A$, including $\varnothing$ and $A$ itself. Start with small sets and watch the list double each time you add an element:
+
+- $\mathcal{P}(\varnothing) = \{\varnothing\}$ has $1 = 2^0$ subset (only the empty set).
+- $\mathcal{P}(\{a\}) = \{\varnothing, \{a\}\}$ has $2 = 2^1$ subsets.
+- $\mathcal{P}(\{a, b\}) = \{\varnothing, \{a\}, \{b\}, \{a, b\}\}$ has $4 = 2^2$ subsets (the two subsets without $b$, plus the same two with $b$ added).
+- For $A = \{a, b, c\}$, adding $c$ doubles the list again to $8 = 2^3$ subsets:
 
 $$
 \mathcal{P}(\{a, b, c\}) = \{\varnothing, \{a\}, \{b\}, \{c\}, \{a,b\}, \{a,c\}, \{b,c\}, \{a,b,c\}\}
 $$
 
-A set with $n$ elements has $2^n$ subsets. To build one, go through the elements and decide for each one "in or out": two choices, $n$ times. That's the same doubling as the rows of a truth table, and the same as the $2^n$ values of an $n$-bit number, where each bit says whether an element is in. Bitmask code uses exactly this: `0b101` is the subset $\{a, c\}$.
+In general, a set with $n$ elements has $2^n$ subsets, so $|\mathcal{P}(A)| = 2^{|A|}$. To build a subset of an $n$-element set, walk through its $n$ elements one by one and choose "in" or "out" for each. Multiplying those $n$ independent 2-way choices gives $2 \times 2 \times \dots \times 2 = 2^n$ subsets. That answers the feature-flag question from the start: 5 boolean flags give $2^5 = 32$ configurations.
+
+Each subset also corresponds to an $n$-bit [binary number](/courses/logic-design/number-systems#binary-to-decimal), where bit $i$ (counting left to right from $0$) is $1$ if element $i$ is in and $0$ if it is out. On $\{a, b, c\}$, `0b110` stands for $\{a, b\}$ and `0b101` stands for $\{a, c\}$. Redis bitmaps and Bloom filters use this bitmask layout to run set union with [bitwise](/courses/advanced-algorithms/lab-bit-manipulation#part-i-bitwise-operations) OR and intersection with bitwise AND across whole machine words in a single CPU instruction.
+
+<Callout tone="orange" label="Power sets hold sets, not bare elements">
+Two mistakes come up constantly with $\mathcal{P}(A)$: forgetting $\varnothing$ or $A$ itself, and writing bare elements inside $\mathcal{P}(A)$. For $A = \{a, b\}$, $a \in \mathcal{P}(A)$ is *false*; $\{a\} \in \mathcal{P}(A)$ is *true*. Every member of a power set is a set, which is also why $\mathcal{P}(\varnothing) = \{\varnothing\}$ has size $1$, not $0$.
+</Callout>
 
 ## Cartesian products
 
-The **Cartesian product** $A \times B$ is the set of all ordered pairs $(a, b)$ with $a \in A$ and $b \in B$:
+An **ordered pair** $(a, b)$ lists two items in a fixed order, so $(a, b) = (c, d)$ only when $a = c$ and $b = d$. Unlike the set $\{1, x\} = \{x, 1\}$, reversing a pair changes it: $(1, x) \ne (x, 1)$ when $1 \ne x$. More generally, an ordered list of $n$ items $(a_1, a_2, \dots, a_n)$ is an **$n$-tuple**.
+
+The **Cartesian product** of $A$ and $B$, written $A \times B$, is the set of all ordered pairs $(a, b)$ whose first coordinate comes from $A$ and second coordinate comes from $B$:
+
+$$
+A \times B = \{\, (a, b) \mid a \in A \text{ and } b \in B \,\}
+$$
+
+For $A = \{1, 2\}$ and $B = \{x, y, z\}$:
 
 $$
 \{1, 2\} \times \{x, y, z\} = \{(1,x), (1,y), (1,z), (2,x), (2,y), (2,z)\}
 $$
 
-Unlike a set, a pair is ordered: $(1, x) \ne (x, 1)$. And $|A \times B| = |A| \cdot |B|$. A database table is a subset of a Cartesian product: each row is one tuple from $\text{IDs} \times \text{Names} \times \text{Emails}$, and a SQL `CROSS JOIN` builds the whole product.
+Each of the $|A|$ choices for the first coordinate pairs with each of the $|B|$ choices for the second coordinate, so $|A \times B| = |A| \cdot |B|$. Here $2 \cdot 3 = 6$ pairs. If either $A = \varnothing$ or $B = \varnothing$, you cannot form any pair, so $A \times B = \varnothing$ ($|A| \cdot 0 = 0$).
+
+More generally, the $n$-way Cartesian product $A_1 \times A_2 \times \dots \times A_n$ is the set of all $n$-tuples $(a_1, a_2, \dots, a_n)$ with each $a_i \in A_i$. In the relational model, a database table with unique rows is a subset of a multi-column product such as $\text{IDs} \times \text{Names} \times \text{Emails}$, where each row is a 3-tuple, and a SQL `CROSS JOIN` computes the full Cartesian product of two tables.
+
+<Callout tone="orange" label="A × B is not B × A">
+Because pairs are ordered, swapping the sets changes the product whenever $A \ne B$ and neither set is empty. In our example, $(1, x) \in \{1, 2\} \times \{x, y, z\}$, while $\{x, y, z\} \times \{1, 2\}$ contains $(x, 1)$ instead and does not contain $(1, x)$.
+</Callout>
 
 ## Counting a union
 
-How many elements are in $A \cup B$? Adding $|A| + |B|$ counts the overlap twice, so subtract it once:
+Return to the alert-list problem from the opening: 120 users enabled email alerts ($E$), 80 enabled push alerts ($P$), and 30 enabled both ($E \cap P$). How many enabled at least one ($E \cup P$)?
+
+Split $A \cup B$ into three disjoint pieces that cover every element once:
+
+1. Elements only in $A$: $A - B$
+2. Elements only in $B$: $B - A$
+3. Elements in both: $A \cap B$
+
+Because these three sets do not overlap, their sizes add directly:
+
+$$
+|A \cup B| = |A - B| + |B - A| + |A \cap B|
+$$
+
+$A$ splits into $(A - B)$ and $(A \cap B)$, so $|A| = |A - B| + |A \cap B|$; similarly $|B| = |B - A| + |A \cap B|$. Adding $|A| + |B|$ gives $|A - B| + |B - A| + 2|A \cap B|$, which counts the overlap $A \cap B$ twice. Subtract $|A \cap B|$ once to fix the double-count:
 
 $$
 |A \cup B| = |A| + |B| - |A \cap B|
 $$
 
-This is the **inclusion–exclusion principle**. Suppose 120 users enabled email alerts, 80 enabled push alerts and 30 enabled both. Then $120 + 80 - 30 = 170$ users have at least one alert turned on.
+This is the **inclusion-exclusion principle**. On the alert-list numbers: $|E \cup P| = 120 + 80 - 30 = 170$ users. Checking piece by piece gives the same answer: $120 - 30 = 90$ use email only, $80 - 30 = 50$ use push only, $30$ use both, and $90 + 50 + 30 = 170$. When $A$ and $B$ are disjoint ($A \cap B = \varnothing$), $|A \cap B| = 0$ and the formula simplifies to $|A \cup B| = |A| + |B|$.
+
+<Callout tone="orange" label="Don't add sizes before checking for overlap">
+Writing $|A \cup B| = |A| + |B|$ only works when $A$ and $B$ are disjoint. Whenever two groups can share members, adding their counts double-counts everyone in $A \cap B$, so always subtract the intersection.
+</Callout>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="SQL" tool="UNION, INTERSECT, EXCEPT">
-SQL's set operators are these operations on result rows. `UNION` removes duplicates, because the result is a set; `UNION ALL` keeps them, because it isn't.
+Queries combine table rows with set operators: `UNION` merges two result sets while dropping duplicates, `INTERSECT` keeps rows returned by both queries, and `EXCEPT` subtracts one query from another.
 </PracticalApplication>
 <PracticalApplication title="Permissions" tool="Unix, IAM policies">
-A user's effective permissions are often the union of their groups' permissions, minus anything explicitly denied: $(G_1 \cup G_2) - D$.
+Access-control engines evaluate `(group permissions) - (explicit denials)` to compute effective rights: any role grants access via union, while an explicit deny overrides it via set difference.
 </PracticalApplication>
 <PracticalApplication title="Bitsets and Bloom filters" tool="Redis, databases">
-Storing a subset of $\{0, \dots, n-1\}$ as $n$ bits makes union an OR and intersection an AND over whole machine words. Redis bitmaps and the Bloom filters inside databases work this way.
+Databases and Redis pack membership flags into machine words so checking overlap or merging millions of user segments takes fast bitwise AND and OR instructions.
 </PracticalApplication>
 <PracticalApplication title="Formal languages" tool="Regex, parsers">
-An alphabet is a set, a language is a set of strings, and the union of two regular languages is what `|` means in a regex.
+An alphabet is a set, a language is a set of strings, and the union of two regular languages is what `|` means in a [regex](/courses/theory-of-computation/regular-expressions#the-notation-and-what-binds-tighter).
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+Work these out on paper before revealing the solutions.
+
+**1. Set operations and element vs. subset:** Let $U = \{1, 2, 3, 4, 5, 6, 7, 8\}$, $A = \{1, 2, 4, 7\}$, and $B = \{2, 4, 5, 8\}$.
+1. Compute $A - B$, $A \,\Delta\, B$, and $\overline{A \cup B}$.
+2. Let $S = \{\varnothing, \{1\}\}$. Decide whether each statement is true or false: $\varnothing \in S$, $\{1\} \in S$, $\{1\} \subseteq S$, and $\{\{1\}\} \subseteq S$.
+
+<ModelAnswer>
+1. First find the elements shared by $A$ and $B$: $A \cap B = \{2, 4\}$.
+   - $A - B$: start with $A = \{1, 2, 4, 7\}$ and drop the elements in $B$ ($2$ and $4$). That leaves $A - B = \{1, 7\}$.
+   - $B - A$: start with $B = \{2, 4, 5, 8\}$ and drop the elements in $A$ ($2$ and $4$). That leaves $B - A = \{5, 8\}$.
+   - $A \,\Delta\, B = (A - B) \cup (B - A) = \{1, 7\} \cup \{5, 8\} = \{1, 5, 7, 8\}$.
+   - $A \cup B = \{1, 2, 4, 5, 7, 8\}$, so its complement in $U$ is $\overline{A \cup B} = U - (A \cup B) = \{3, 6\}$.
+
+2. The set $S = \{\varnothing, \{1\}\}$ has two elements: the empty set $\varnothing$ and the one-element set $\{1\}$.
+   - $\varnothing \in S$ is **true**, because $\varnothing$ is one of the two elements inside $S$.
+   - $\{1\} \in S$ is **true**, because $\{1\}$ is the other element inside $S$.
+   - $\{1\} \subseteq S$ is **false**, because being a subset of $S$ requires every element of $\{1\}$ to belong to $S$. That requires $1 \in S$, and the number $1$ is not in $S$.
+   - $\{\{1\}\} \subseteq S$ is **true**, because its only element is $\{1\}$, and $\{1\} \in S$.
+</ModelAnswer>
+
+**2. Counting power sets, products, and unions:** Let $A$ and $B$ be finite sets with $|A| = 5$, $|B| = 7$, and $|A \cap B| = 3$.
+1. Compute $|\mathcal{P}(A)|$.
+2. Compute $|A \times B|$.
+3. Compute $|A \cup B|$ using inclusion-exclusion, then check the answer by adding $|A - B|$, $|B - A|$, and $|A \cap B|$.
+
+<ModelAnswer>
+1. Every element of $A$ has two choices (in or out of a subset), so:
+   $$|\mathcal{P}(A)| = 2^{|A|} = 2^5 = 32$$
+
+2. Each of the $5$ choices from $A$ pairs with each of the $7$ choices from $B$, so:
+   $$|A \times B| = |A| \cdot |B| = 5 \cdot 7 = 35$$
+
+3. By inclusion-exclusion, subtract the overlap once so it is not counted twice:
+   $$|A \cup B| = |A| + |B| - |A \cap B| = 5 + 7 - 3 = 9$$
+   Check with the three disjoint pieces:
+   - $|A - B| = |A| - |A \cap B| = 5 - 3 = 2$
+   - $|B - A| = |B| - |A \cap B| = 7 - 3 = 4$
+   - $|A \cap B| = 3$
+   Adding the three pieces gives $2 + 4 + 3 = 9$, which matches.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-The words and symbols every later definition uses: elements, subsets, the five operations, power sets and products. Next, sets get connected to each other by [functions](/courses/discrete-mathematics/functions).
+You now have the notation that later definitions build on: elements, subsets, the five set operations, power sets, Cartesian products and inclusion-exclusion. Next, [functions](/courses/discrete-mathematics/functions) connect sets to each other.
 </Callout>

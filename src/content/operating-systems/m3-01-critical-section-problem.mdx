@@ -49,7 +49,7 @@ Each piece looks correct on its own. Together, they're broken.
 
 ## Race condition
 
-`counter++` looks like one step, but the CPU actually does it in **three machine instructions**:
+`counter++` looks like one step, but the CPU actually does it in **three [machine instructions](/courses/computer-organization/inside-the-cpu#the-registers-that-matter-most)**:
 
 ```text
 register1 = counter
@@ -77,6 +77,10 @@ If the CPU switches between the producer and consumer **in the middle** of these
 | S5 | consumer | `counter = register2` | **counter = 4** |
 
 One item was produced and one consumed, so `counter` should still be **5**. It ends at **4**. Swap S4 and S5 and it ends at **6**. This is a **race condition**: the result depends on the exact order the instructions happen to run in.
+
+<Callout tone="orange" label="Common mistake: treating counter++ as one step">
+In C or Java, `counter++` is a single line of source code, so it is easy to assume the CPU finishes it in one indivisible step. Instead, the CPU splits it into a load, an add, and a store, and an interrupt can land right between any two of them.
+</Callout>
 
 You be the CPU scheduler:
 
@@ -115,7 +119,7 @@ We **assume** each process runs at a **nonzero speed**, but make **no assumption
 
 ## Peterson's solution
 
-Peterson's solution is a good **algorithmic** description of how to solve the problem, for **two processes**, $P_i$ and $P_j$.
+Peterson's solution is a classic **algorithmic** way to solve the problem for **two processes**, $P_0$ and $P_1$ (written $P_i$ and $P_j$, where $i \in \{0, 1\}$ and $j = 1 - i$ is the other process).
 
 - It assumes the **load** and **store** instructions are **atomic**: they can't be interrupted.
 - The two processes share two variables:
@@ -161,7 +165,7 @@ Try to break it. You control the scheduler:
 Many systems give **hardware support** for critical-section code. All the solutions below are based on the idea of **locking**: protect critical regions with **locks**.
 
 - **Uniprocessors** could simply **disable interrupts**: the running code then can't be preempted.
-  - This is generally **too inefficient on multiprocessors**: the message to disable interrupts has to go to every CPU.
+  - This is generally **too inefficient on [multiprocessors](/courses/computer-architecture/parallel-processing#shared-memory-vs-distributed-memory)**: the message to disable interrupts has to go to every CPU.
   - OSs that use it are **not broadly scalable**.
 - Modern machines provide special **atomic** (non-interruptible) hardware instructions that either:
   - **test** a memory word and **set** its value, or
@@ -177,9 +181,9 @@ boolean test_and_set(boolean *target) {
 }
 ```
 
-It returns the **old value** and sets the target to `TRUE`, all as **one uninterruptible step**.
+It returns the **old value** and sets the target to `true`, all as **one uninterruptible step**.
 
-**Solution using test_and_set():** a shared boolean `lock`, initialized to `FALSE`.
+**Solution using test_and_set():** a shared boolean `lock`, initialized to `false`.
 
 ```c
 do {
@@ -220,7 +224,7 @@ Both simple solutions give **mutual exclusion**, but they **don't satisfy bounde
 
 ### Bounded waiting with test_and_set
 
-This version fixes it. When a process leaves, it **scans** the other processes in order, $i+1, i+2, \dots$, and **hands the critical section directly** to the first one that's waiting. So any waiting process gets in within $n - 1$ turns.
+This version fixes it using shared booleans `boolean waiting[n]` and `boolean lock` (all initialized to `false`, where `n` is the number of processes) plus local variables `boolean key` and `int j`. When process $P_i$ leaves, it **scans** the other processes in order, $i+1, i+2, \dots$, wrapping around with `% n`: if it finds a waiting process $P_j$, it sets `waiting[j] = false` while keeping `lock == true`, letting $P_j$ exit its `while` loop directly without anyone else sneaking in. Only when nobody is waiting (`j == i`) does it set `lock = false`. So any waiting process enters within at most $n - 1$ turns.
 
 ```c
 do {
@@ -256,7 +260,7 @@ The simplest is the **mutex lock** (from **mut**ual **ex**clusion):
 
 - Protect a critical region by first calling **`acquire()`** on a lock, then **`release()`** it.
 - A **boolean variable** says whether the lock is **available**.
-- Calls to `acquire()` and `release()` must be **atomic**, so they're usually built from the hardware atomic instructions above.
+- Testing `available` and setting it to `false` inside `acquire()` (as well as setting it to `true` in `release()`) must be **atomic**, so the check-and-set step is built from the hardware atomic instructions above (otherwise two threads could both see `available == true` before either sets it to `false`).
 
 ```c
 acquire() {
@@ -281,8 +285,8 @@ do {
 
 But this solution needs **busy waiting**: a process that can't get the lock loops, burning CPU. A lock like this is called a **spinlock**.
 
-<Callout tone="orange" label="Is spinning always bad?">
-Spinning wastes CPU while waiting. But it needs **no [context switch](/courses/operating-systems/processes#context-switch)**, so on a multiprocessor, when the lock will only be held for a very short time, a spinlock can actually be the fastest option.
+<Callout tone="violet" label="When spinning makes sense">
+Spinning wastes CPU while waiting. Still, it needs **no [context switch](/courses/operating-systems/processes#context-switch)**, so on a multiprocessor, when the lock will only be held for a very short time, a spinlock can be faster than putting the thread to sleep.
 </Callout>
 
 ## Where you meet this every day
@@ -365,19 +369,16 @@ Peterson's solution uses two shared variables: `int turn`, which says whose turn
 </ModelAnswer>
 
 
-<Quiz
-  courseSlug="operating-systems"
-  lessonSlug="critical-section-problem"
-  practice
-  questions={[
-  ]}
-/>
 <ModelAnswer>
 **(Midterm 2021, Q1 item 12) Concurrent access to shared data may result in _____.**
 
 Answer: **data inconsistency.** (Our answer, which matches the printed 2021 key.)
 </ModelAnswer>
 
+
+### Part 2: Final exam questions
+
+*(Note: four semaphore-usage MCQs from Final 2020 and Final 2024 are placed in the next lesson, [Semaphores and the Classic Synchronization Problems](/courses/operating-systems/semaphores-and-classic-problems#part-2-final-exam-questions), where semaphores are introduced.)*
 
 <Quiz
   courseSlug="operating-systems"
@@ -443,29 +444,6 @@ Answer: **data inconsistency.** (Our answer, which matches the printed 2021 key.
   practice
   questions={[
     {
-      id: "f2020-mcq-61",
-      prompt: "(Final 2020, MCQ item 61) All processes share a semaphore variable mutex, initialized to 1. Each process must execute wait(mutex) before entering the critical section and signal(mutex) afterward. Suppose a process executes signal(mutex), then its critical section, then wait(mutex). In this situation: a. a deadlock will occur; b. processes will starve to enter critical section; c. several processes maybe executing in their critical section; d. all of the mentioned",
-      options: [{ id: "a", text: "a deadlock will occur" }, { id: "b", text: "processes will starve to enter critical section" }, { id: "c", text: "several processes maybe executing in their critical section" }, { id: "d", text: "all of the mentioned" }],
-      correctOptionId: "c",
-      explanation: "signal before the critical section lets a second process enter at the same time, so mutual exclusion is broken. (Our answer.)",
-    },
-    {
-      id: "f2020-mcq-62",
-      prompt: "(Final 2020, MCQ item 62) Same setup. Suppose a process executes wait(mutex), then its critical section, then wait(mutex) again. In this situation: a. a deadlock will occur; b. processes will starve to enter critical section; c. several processes maybe executing in their critical section; d. all of the mentioned",
-      options: [{ id: "a", text: "a deadlock will occur" }, { id: "b", text: "processes will starve to enter critical section" }, { id: "c", text: "several processes maybe executing in their critical section" }, { id: "d", text: "all of the mentioned" }],
-      correctOptionId: "a",
-      explanation: "The second wait(mutex) waits for a signal that never comes, so the process blocks forever. (Our answer.)",
-    },
-  ]}
-/>
-
-
-<Quiz
-  courseSlug="operating-systems"
-  lessonSlug="critical-section-problem"
-  practice
-  questions={[
-    {
       id: "f2024-mcq-38",
       prompt: "(Final 2024, MCQ item 38) When several processes access the same data concurrently and the outcome depends on the order of access, this is called",
       options: [{ id: "a", text: "dynamic condition" }, { id: "b", text: "race condition" }, { id: "c", text: "essential condition" }, { id: "d", text: "critical condition" }],
@@ -481,30 +459,6 @@ Answer: **data inconsistency.** (Our answer, which matches the printed 2021 key.
     },
   ]}
 />
-
-<Quiz
-  courseSlug="operating-systems"
-  lessonSlug="critical-section-problem"
-  practice
-  questions={[
-    {
-      id: "f2024-mcq-57",
-      prompt: "(Final 2024, MCQ item 57) All processes share a semaphore variable mutex, initialized to 1. Suppose a process executes signal(mutex), then its critical section, then wait(mutex). In this situation: a) a deadlock will occur; b) processes will starve to enter the critical section; c) several processes may be executing in their critical section; d) all of the mentioned",
-      options: [{ id: "a", text: "a deadlock will occur" }, { id: "b", text: "processes will starve to enter the critical section" }, { id: "c", text: "several processes may be executing in their critical section" }, { id: "d", text: "all of the mentioned" }],
-      correctOptionId: "c",
-      explanation: "signal before the critical section lets a second process in at the same time. (Our answer.)",
-    },
-    {
-      id: "f2024-mcq-58",
-      prompt: "(Final 2024, MCQ item 58) Suppose a process executes wait(mutex) twice, then its critical section. In this situation: a) a deadlock will occur; b) processes will starve to enter the critical section; c) several processes may be executing in their critical section; d) all of the mentioned",
-      options: [{ id: "a", text: "a deadlock will occur" }, { id: "b", text: "processes will starve to enter the critical section" }, { id: "c", text: "several processes may be executing in their critical section" }, { id: "d", text: "all of the mentioned" }],
-      correctOptionId: "a",
-      explanation: "The second wait(mutex) blocks forever, so the process deadlocks. (Our answer.)",
-    },
-  ]}
-/>
-
-### Part 2: Final exam questions
 
 <Quiz
   courseSlug="operating-systems"

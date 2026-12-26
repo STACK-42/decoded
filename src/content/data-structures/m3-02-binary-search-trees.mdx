@@ -1,64 +1,69 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { BstLab } from "@/components/mdx/DataStructureVisualizers";
 
 # Binary Search Trees
 
-A hash map finds a key in O(1), but it can't answer "what's the next key after this one?" or "give me everything between March and May" without looking at every key. A sorted array can, but inserting into it is O(n). A **binary search tree** does both: ordered queries and fast inserts.
+A hash map finds an exact key in O(1). Ask it "what is the next key after this one?" or "give me every key between March and May", and it must scan every key. A sorted array answers range queries in O(log n + k) for $k$ matching items, though inserting into the middle shifts items in O(n). A **binary search tree** gives you both ordered queries and fast updates.
 
 ## The ordering rule
 
-A **binary search tree** (BST) is a [binary tree](/courses/data-structures/binary-trees) where, for every node:
+A **binary search tree** (BST) is a [binary tree](/courses/data-structures/binary-trees) with distinct keys where, for every node:
 
 - every key in its **left** subtree is **smaller**, and
 - every key in its **right** subtree is **bigger**.
 
-That one rule turns the tree into a [binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half) you can insert into. To find a key, start at the root: if it's smaller go left, if bigger go right, until you find it or fall off the bottom.
+(Most implementations ignore duplicate keys or store a count on the existing node.) That rule turns the tree into a [binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half) you can update dynamically. Suppose root `50` has left child `30` (with children `20` and `40`) and right child `70` (with children `60` and `80`). To search for `40`: `40 < 50` sends you left to `30`, then `40 > 30` sends you right to `40`.
 
-Search, insert and delete below. Then press **sorted input**.
+Search, insert, and delete below. Then press **sorted input** to see what happens when keys arrive in order.
 
 <BstLab />
 
 ## Insert and delete
 
-**Insert** searches for the key. If it isn't there, the search falls off the tree at exactly the spot the new key belongs, and the new node goes there as a leaf.
+**Insert** runs the same search. If the key is missing, the search falls off the tree at the exact leaf slot where the new key belongs, and inserts a new leaf there.
 
-**Delete** has three cases, by how many children the node has:
+**Delete** has three cases based on how many children the node has:
 
-1. **No children**: just remove it.
-2. **One child**: the child takes its place.
-3. **Two children**: replace its key with its **in-order successor**, the smallest key in its right subtree (go right once, then left as far as possible). That successor has no left child, so removing it from its old spot is case 1 or 2.
+1. **No children**: remove the leaf directly.
+2. **One child**: replace the node with its single child.
+3. **Two children**: replace the node's key with its **in-order successor**, the smallest key in its right subtree (step right once, then left as far as possible). Because that successor is leftmost in the right subtree, it has no left child, so removing it from its old spot reduces to case 1 or 2.
 
-All three operations walk one path from the root, so they cost **O(h)**, where $h$ is the height of the tree.
+For example, to delete `50` from that same tree (root `50`, left child `30` with `20, 40`, and right child `70` with `60, 80`):
+1. Step right to `70`, then left as far as possible to leaf `60`.
+2. Copy `60` into the root (every key on the left is `< 60`, and every key remaining on the right is `> 60`).
+3. Remove leaf `60` from its old position.
+
+All three operations walk one root-to-leaf path, so each costs **O(h)**, where $h$ is the height of the tree.
 
 ## Height is everything
 
-A tree with $n$ nodes has height at least $\lfloor \log_2 n \rfloor$ (the [height bound](/courses/discrete-mathematics/trees#height)), so a well-shaped BST of a million keys is about 20 levels deep. But nothing in the rule forces a good shape. Insert keys in sorted order and each one goes to the right of the last: the tree becomes a chain of height $n - 1$, and every operation is O(n), no better than a linked list.
+A tree with $n$ nodes has height at least $\lfloor \log_2 n \rfloor$ (the [height bound](/courses/discrete-mathematics/trees#height)), so a well-shaped BST of a million keys is about 20 levels deep. However, nothing in the BST rule guarantees a balanced shape. Insert keys in sorted order (`10, 20, 30, ...`) and each new key attaches as the right child of the previous one: the tree collapses into a single chain of height $n - 1$, making every operation O(n).
 
-<Callout tone="orange" label="Sorted input is the common case, not a rare one">
-Timestamps, auto-incrementing IDs and alphabetical imports all arrive sorted. A plain BST fed real data often degenerates. That's why libraries never ship a plain BST.
+<Callout tone="orange" label="Two traps: sorted input and checking only direct children">
+Real data often arrives sorted: timestamps, auto-incrementing IDs, and alphabetical names all turn an unbalanced BST into a slow O(n) chain, which is why standard libraries never ship a plain BST. Also watch out when checking whether a tree is a valid BST: checking `left.key < node.key < right.key` on direct children is not enough. If root `20` has right child `30`, and `30` has left child `15`, then `15 < 30` looks fine locally, yet `15` sits in `20`'s right subtree and breaks the BST rule.
 </Callout>
 
-**Self-balancing trees** fix this by restructuring with small local **rotations** after each insert or delete, keeping the height O(log n) whatever the order of the input. The best known are **AVL trees** and **red-black trees**; the [Advanced Algorithms course](/courses/advanced-algorithms/balanced-search-trees) builds red-black trees in full. B-trees, which databases use, take the same idea and give each node hundreds of children.
+**Self-balancing trees** avoid degenerate (chain-like) shapes by applying small local **rotations** (pointer swaps that lift a child up and lower its parent to shorten one side while keeping keys in order) after inserts and deletes to keep height O(log n) for any input order. The two classic designs are **AVL trees** and **red-black trees**; the [Advanced Algorithms course](/courses/advanced-algorithms/balanced-search-trees) builds red-black trees in full. Databases use **B-trees**, which follow the same balanced-height idea while giving each node hundreds of children to match disk blocks.
 
 ## Ordered maps in your language
 
-You'll rarely write a BST yourself. You'll use the balanced one in your standard library:
+In practice, you use the balanced ordered map built into your standard library:
 
 <CodeTabs>
 
 ```python
 import bisect
 
-# Python has no tree map built in. A sorted list with bisect gives the same
-# ordered queries (O(log n) to search, O(n) to insert); for big data the
-# third-party sortedcontainers.SortedDict is the usual choice.
+# Python has no built-in tree map. A sorted list with bisect gives O(log n)
+# searches (and O(n) inserts); for large datasets, sortedcontainers.SortedDict is common.
 keys = []
 for k in [50, 30, 70, 20, 40, 60, 80]:
     bisect.insort(keys, k)
 print(keys)  # [20, 30, 40, 50, 60, 70, 80]
 
-i = bisect.bisect_right(keys, 45)        # first key after 45
+i = bisect.bisect_right(keys, 45)        # first index strictly greater than 45
 print(keys[i])  # 50
+# bisect_left finds the first index >= 30; bisect_right finds the first index > 60
 lo, hi = bisect.bisect_left(keys, 30), bisect.bisect_right(keys, 60)
 print(keys[lo:hi])  # [30, 40, 50, 60]
 ```
@@ -87,10 +92,12 @@ int main() {
     // std::map is a red-black tree in every major standard library
     std::map<int, char> m;
     for (int k : {50, 30, 70, 20, 40, 60, 80}) m[k] = 'v';
+    // upper_bound(45) returns the first key > 45
     std::cout << m.upper_bound(45)->first << "\n";  // 50
     std::cout << m.begin()->first << " " << m.rbegin()->first << "\n";  // 20 80
 
     int count = 0;
+    // lower_bound(30) is first key >= 30; upper_bound(60) is first key > 60
     for (auto it = m.lower_bound(30); it != m.upper_bound(60); ++it) count++;
     std::cout << count << "\n";  // 4
 }
@@ -105,26 +112,38 @@ int main() {
 | Fastest lookup by exact key | Hash map: O(1) average |
 | Keys in sorted order, or min and max | Tree map: O(log n) |
 | "Next key after x", ranges like 30 to 60 | Tree map |
-| Keys that can't be hashed but can be compared | Tree map |
-| Guaranteed worst case, no hash flooding | Tree map: O(log n) always |
+| Keys that cannot be hashed, only compared | Tree map |
+| Guaranteed worst case, immune to [hash flooding](/courses/data-structures/hash-maps#the-worst-case) | Tree map: O(log n) always |
+
+## Practice
+
+<ModelAnswer prompt="You insert `40, 20, 60, 10, 30, 50, 70` into an empty BST, then delete `40` using its in-order successor. Which key moves to the root, and what are its new left and right children?">
+1. Before deletion, `40` has left child `20` (with children `10, 30`) and right child `60` (with children `50, 70`).
+2. To find `40`'s in-order successor, step right to `60`, then left to `50`.
+3. Replace `40` with `50`, and remove leaf `50` from `60`'s left child. The root is `50`, with left child `20` and right child `60` (`60` now has only right child `70`).
+</ModelAnswer>
+
+<ModelAnswer prompt="You insert `1, 2, 3, 4, 5, 6` in order into an unbalanced BST. How many comparisons does searching for `6` take, and what is the tree's height?">
+Every key is larger than the previous one, so each becomes the right child of the previous node: `1 -> 2 -> 3 -> 4 -> 5 -> 6`. The height is `5` edges, and searching for `6` checks all `6` nodes.
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Database indexes" tool="PostgreSQL, MySQL, SQLite">
-A B-tree index answers `WHERE date BETWEEN …` and `ORDER BY` without sorting the table, by walking a balanced search tree.
+A B-tree index answers `WHERE date BETWEEN ...` and `ORDER BY` without sorting the whole table, by walking a balanced search tree.
 </PracticalApplication>
 <PracticalApplication title="The Linux scheduler" tool="CFS, EEVDF">
-Linux kept runnable tasks (its [ready queue](/courses/operating-systems/processes#process-scheduling)) in a red-black tree ordered by how much CPU time each had used, and picked the leftmost (the one owed most time) next.
+Linux kept runnable tasks (its [ready queue](/courses/operating-systems/processes#process-scheduling)) in a red-black tree ordered by virtual runtime, always picking the leftmost task next.
 </PracticalApplication>
 <PracticalApplication title="Leaderboards and order books" tool="Trading engines, games">
-Prices or scores kept in a tree give the best one in O(log n) and support "everything between these two values" directly.
+Prices or scores stored in a balanced tree yield the minimum or maximum in O(log n) and support range queries directly.
 </PracticalApplication>
 <PracticalApplication title="Memory allocators" tool="malloc implementations">
-Allocators keep free blocks in trees ordered by size to find the smallest block that's big enough in O(log n).
+Allocators keep free memory blocks in search trees ordered by size so they can find the smallest fitting block in O(log n).
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-The ordering rule, search, insert and the three cases of delete, why everything costs O(height), and why real libraries balance their trees. The [next lesson](/courses/data-structures/heaps) uses a weaker ordering rule to get something different: the smallest item, always, in O(1).
+The BST ordering rule, search, insert, the three cases of delete, why operations cost O(h), and why real libraries balance trees. The [next lesson](/courses/data-structures/heaps) weakens the ordering rule to keep the smallest item instantly reachable in an array.
 </Callout>

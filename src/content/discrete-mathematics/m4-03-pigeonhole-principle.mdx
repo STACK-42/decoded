@@ -1,82 +1,140 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { PigeonholeLab } from "@/components/mdx/DiscreteVisualizers";
 
 # The Pigeonhole Principle
 
-Why does every hash table need a plan for collisions? Why can't any program compress every file? Why must a finite automaton fail on long enough inputs? One idea, so obvious it sounds like a joke, answers all three.
+Why do two files always end up with the same hash in a small table, or why can't a compressor shrink every file? Both follow from one counting idea.
 
 ## The principle
 
+With ten pigeons in nine holes, at least one hole has two or more pigeons. You don't know which hole, and you don't know whether one hole holds two or all ten. The principle proves that a crowded box exists, without showing you which box it is.
+
 **The pigeonhole principle:** if $n$ items are put into $m$ boxes and $n > m$, then at least one box holds two or more items.
 
-Ten pigeons, nine holes: some hole has two pigeons. You don't know which one, and you don't need to. That's the strange power of the principle: it proves something *exists* without finding it.
+The proof is one line, by [contradiction](/courses/discrete-mathematics/direct-and-indirect-proof#proof-by-contradiction): if every box held at most one item, all $m$ boxes together could hold at most $m$ items, contradicting $n > m$.
 
-The proof is one line, by [contradiction](/courses/discrete-mathematics/direct-and-indirect-proof#proof-by-contradiction): if every box held at most one item, there would be at most $m$ items, but there are $n > m$.
-
-In the language of [functions](/courses/discrete-mathematics/functions#three-properties): if $|A| > |B|$, no function $f: A \to B$ is injective. Some two inputs share an output.
+In terms of [functions](/courses/discrete-mathematics/functions#three-properties): if $|A| > |B|$, no function $f: A \to B$ is injective. Some two distinct inputs must map to the same output.
 
 ## The general version
 
-**The generalised pigeonhole principle:** if $n$ items go into $m$ boxes, some box holds at least $\lceil n/m \rceil$ items.
+The **generalised pigeonhole principle** says: if you place $n$ items into $m \ge 1$ boxes, at least one box holds at least $\lceil n/m \rceil$ items, where $\lceil\ \rceil$ is the [ceiling](/courses/discrete-mathematics/functions#two-functions-youll-see-everywhere) function that rounds up to the smallest integer $\ge n/m$. With $n = 100$ people and $m = 12$ months, $100 / 12 = 8.333\dots$, so some month has at least $\lceil 100/12 \rceil = 9$ birthdays.
 
-The $\lceil\ \rceil$ is the [ceiling](/courses/discrete-mathematics/functions#two-functions-youll-see-everywhere), rounding up. With 100 people and 12 months, some month has at least $\lceil 100/12 \rceil = 9$ birthdays. If every month had 8 or fewer, there would be at most $96$ people.
+The general formula also follows by contradiction: by definition $\lceil n/m \rceil$ is the smallest integer $\ge n/m$, so $\lceil n/m \rceil - 1$ must be strictly less than $n/m$. If every box held at most $\lceil n/m \rceil - 1$ items, all $m$ boxes together would hold at most $m(\lceil n/m \rceil - 1)$, which is strictly less than
+
+$$
+m \cdot \frac{n}{m} = n,
+$$
+
+contradicting that there are $n$ items. (For 100 people and 12 months: if every month had 8 or fewer, there would be at most $12 \cdot 8 = 96$ people.)
+
+To work backwards: to *guarantee* that at least one box holds $r$ items, you need $m(r - 1) + 1$ items. Putting $r - 1$ items into each of the $m$ boxes holds $m(r - 1)$ items without reaching $r$ anywhere, and the next item forces some box to $r$. For example, to guarantee 3 people share a birth month, you need $12 \cdot (3 - 1) + 1 = 25$ people (and indeed $\lceil 25/12 \rceil = 3$, while $\lceil 24/12 \rceil = 2$).
+
+<Callout tone="orange" label="What the principle does NOT tell you">
+Students often make three mistakes in exercises. First, the principle never tells you *which* box is crowded, or whether any boxes stay empty: putting all $n$ items into box 0 leaves the other $m - 1$ boxes empty. Second, remember to round *up* for $\lceil n/m \rceil$: $25$ items in $12$ boxes guarantee at least $\lceil 25/12 \rceil = 3$ items in some box, not $2$. Third, to force $r$ items in one box you need $m(r - 1) + 1$ items, not $m \cdot r$.
+</Callout>
 
 ## Collisions in a hash table
 
-A hash table puts each key in bucket $h(\text{key}) \bmod m$. Below, keys go into $m$ buckets one at a time. Set the keys to more than the buckets and a collision is guaranteed before the first key drops, whatever the keys are. Set fewer and you might still get one; the principle only says when it's *certain*.
+A **hash table** stores keys across $m$ slots (called **buckets**) using a hash function $h$ that maps each key to an integer and puts it in bucket $h(\text{key}) \bmod m$ (the [remainder](/courses/computational-mathematics/modular-arithmetic#the-mod-operation) after dividing by $m$, from $0$ to $m - 1$). When two different keys land in the same bucket, that's a **collision**. Step through placing keys into buckets below: when keys outnumber buckets, a collision is guaranteed no matter which keys you pick. When there are fewer keys than buckets, you might still get one; the principle only says when a collision is *certain*.
 
 <PigeonholeLab />
 
-This is why every hash table has a [collision strategy](/courses/advanced-algorithms/collision-resolution), and why the strategy isn't optional. A table with more possible keys than buckets, which is every useful table, will meet collisions. Good hashing spreads keys evenly so collisions are rare and short, but it can't remove them. How soon the first one tends to happen is a question for [the birthday problem](/courses/discrete-mathematics/birthday-problem), and the answer is "much sooner than you'd think."
+Every hash table needs a [collision strategy](/courses/advanced-algorithms/collision-resolution). A table with more possible keys than buckets, which is every useful table, will have collisions. Good hashing spreads keys evenly so collisions stay rare, but it can't remove them. How soon the first collision tends to happen is the subject of [the birthday problem](/courses/discrete-mathematics/birthday-problem).
 
 ## No compressor shrinks everything
 
+A **lossless** compression program (like zip or gzip) must recover the exact original file bit for bit when you decompress it.
+
 **Claim.** No lossless compression program can make every file smaller.
 
-**Proof.** Consider all files of exactly $n$ bits: there are $2^n$ of them. Files shorter than $n$ bits number
+**Proof.** Consider all files of any fixed length $n \ge 1$ bits: by the [product rule](/courses/discrete-mathematics/sum-and-product-rules#the-product-rule) there are $2^n$ of them (pigeons). Files strictly shorter than $n$ bits have length $0, 1, \dots, n - 1$, so the number of possible shorter files (boxes) is
 
 $$
 2^0 + 2^1 + \cdots + 2^{n-1} = 2^n - 1,
 $$
 
-by the sum from the [induction lesson](/courses/discrete-mathematics/induction#a-second-proof-all-ones-in-binary). That's one fewer than the number of $n$-bit files. If every $n$-bit file were compressed to a shorter one, two of them would have to share a compressed version, and decompression couldn't tell them apart. $\blacksquare$
+by the sum from the [induction lesson](/courses/discrete-mathematics/induction#a-second-proof-all-ones-in-binary). (For example, when $n = 3$, there are $2^3 = 8$ three-bit files and only $1 + 2 + 4 = 7$ shorter files.) Because $2^n > 2^n - 1$, there are fewer shorter files than $n$-bit files. If every $n$-bit file compressed to a shorter one, the pigeonhole principle forces two distinct $n$-bit files to produce the exact same compressed output, and decompression could never tell which original file to restore. $\blacksquare$
 
-So every compressor makes some files *bigger*. Zip, gzip and PNG all win on files with patterns, like text and screenshots, and lose slightly on files that are already random-looking, such as encrypted data or other zip files.
+Even stronger: if a lossless compressor shrinks even *one* $n$-bit file to length $< n$, consider all $2^n - 1$ files of length $< n$ together with that one shrunken $n$-bit file: that gives $2^n$ distinct inputs chasing only $2^n - 1$ shorter outputs. To avoid a collision, at least one file of length $< n$ must grow to length $\ge n$: shrinking one file forces another file to grow. Zip, gzip and PNG shrink files with patterns, like text and screenshots. On files that already look random, such as encrypted data or other zip files, they make the file slightly bigger by adding a small header that marks the data as uncompressed.
 
 <Callout tone="orange" label="Watch for 'compresses any file' claims">
-Products that promise to compress *any* file, or to compress already-compressed files repeatedly, are making a claim the pigeonhole principle rules out. Some have been sold anyway.
+Products that promise to compress *any* file, or to compress already-compressed files repeatedly, are making a claim the pigeonhole principle rules out. Companies have sold them anyway.
 </Callout>
 
 ## Finite memory runs out
 
-A [finite automaton](/courses/theory-of-computation/limits-of-finite-memory#the-intuition-first) with $p$ states that reads a string of $p$ or more symbols passes through $p + 1$ or more states along the way, counting the start. There are only $p$ different states, so it must visit one of them twice: it has gone round a loop. That repeated state is the heart of the pumping lemma, and the reason no DFA can match balanced brackets. The proof is the pigeonhole principle with states as boxes.
+A [finite automaton](/courses/theory-of-computation/limits-of-finite-memory#the-intuition-first) (a deterministic finite automaton, or DFA) is a machine with a fixed number $p$ of states and no extra memory. When it reads a string of $p$ symbols, it starts in 1 state and steps to a state after each symbol, making $p + 1$ state visits in total (including the start). With $p + 1$ visits (items) and only $p$ distinct states (boxes), the pigeonhole principle forces it to visit some state at least twice: it has looped.
+
+That forced loop is the basis of the [pumping lemma](/courses/theory-of-computation/limits-of-finite-memory#proving-it-the-pumping-lemma) (the standard proof that finite memory cannot count without limit), and it is why no DFA can match balanced brackets like `((()))`. Once the machine reads enough `(` symbols to loop, it lands in the same state for two different counts of `(`, so it forgets how many `)` symbols must follow.
 
 ## A few more
 
-- Among any 5 integers, two have the same remainder mod 4 (5 numbers, 4 possible remainders).
-- London has around 9 million people and a human head has at most about 150,000 hairs, so at least two Londoners have exactly the same number of hairs. In fact, at least $\lceil 9{,}000{,}000 / 150{,}001 \rceil = 60$ of them share a count.
-- In any group of 13 people, two were born in the same month.
-- If you pick 6 different numbers from 1 to 10, two of them add up to 11. The pairs $\{1,10\}, \{2,9\}, \{3,8\}, \{4,7\}, \{5,6\}$ are 5 boxes, and 6 numbers can't all land in different ones.
+- Same remainder mod 4: dividing any integer by 4 leaves one of 4 remainders, $0, 1, 2$ or $3$ (4 boxes). Pick any 5 integers (items), and since $5 > 4$, at least two share the same remainder.
+- Same hair count in London: London has around 9 million people (items). A human head has from $0$ (bald) up to about $150{,}000$ hairs, which gives $150{,}001$ possible counts (boxes). By the generalised pigeonhole principle, at least $\lceil 9{,}000{,}000 / 150{,}001 \rceil = \lceil 59.9996\dots \rceil = 60$ Londoners have the exact same number of hairs.
+- Shared birth month: 12 months are 12 boxes, so in any group of 13 people (items), at least $\lceil 13 / 12 \rceil = 2$ were born in the same month.
+- Two numbers summing to 11: split $\{1, 2, \dots, 10\}$ into 5 pair boxes: $\{1,10\}, \{2,9\}, \{3,8\}, \{4,7\}, \{5,6\}$. If you pick 6 *different* numbers from 1 to 10 (items), $6 > 5$ forces two of them into the same box. Because all 6 chosen numbers are distinct, those two form the pair in that box and sum to $11$.
 
-The skill is choosing the boxes. In each example above, the hard part was seeing what to use as the boxes; the counting was trivial.
+The hard part in these problems is choosing the boxes. Once you pick the boxes, the counting is simple.
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Hash tables and hashes" tool="Dictionaries, Git, SHA-256">
-Every hash has more inputs than outputs, so collisions exist. Git used SHA-1 for object IDs and is moving to SHA-256 because SHA-1 collisions have been found in practice.
+Whenever a hash function has more possible inputs than outputs, collisions exist. Git used SHA-1 for object IDs and is moving to SHA-256 because SHA-1 collisions have been found in practice.
 </PracticalApplication>
 <PracticalApplication title="Compression" tool="zip, gzip, PNG">
-Lossless compressors bet on patterns. The pigeonhole principle guarantees the bet loses on some inputs, so formats add a small header to store data uncompressed when that's smaller.
+Lossless compressors rely on patterns. Because some inputs have no useful pattern, formats like zip and gzip include a small header to store data uncompressed when compression would make it bigger.
 </PracticalApplication>
 <PracticalApplication title="Load balancing" tool="Servers, sharding">
-With $n$ requests across $m$ servers, some server handles at least $\lceil n/m \rceil$. That's the floor you size each machine against.
+With $n$ requests across $m$ servers, some server handles at least $\lceil n/m \rceil$. You have to size each server to handle at least that load.
 </PracticalApplication>
 <PracticalApplication title="Lower bounds" tool="Algorithm analysis">
-Arguments that "any algorithm must take at least…" often come down to pigeonholes: too many possible answers for too few possible runs.
+Arguments that "any algorithm must take at least…" often use the pigeonhole principle: there are too many possible answers for too few possible runs.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+**1. Load balancing guarantees:** A load balancer sends $100$ requests across $7$ worker servers.
+(a) At least how many requests is the busiest server guaranteed to receive?
+(b) What is the smallest total number of requests needed to guarantee that at least one of the $7$ servers receives $20$ or more requests?
+
+<ModelAnswer>
+**(a) Minimum load on the busiest server:**
+Here $n = 100$ requests (items) go into $m = 7$ servers (boxes). By the generalised pigeonhole principle, at least one server receives at least
+
+$$
+\left\lceil \frac{100}{7} \right\rceil = \lceil 14.285\dots \rceil = 15 \text{ requests.}
+$$
+
+As a check: if every server took at most $14$ requests, all $7$ together could take at most $7 \cdot 14 = 98 < 100$.
+
+**(b) Threshold to force 20 requests on one server:**
+To guarantee $r = 20$ requests on at least one of $m = 7$ servers, compute $m(r - 1) + 1$:
+
+$$
+7 \cdot (20 - 1) + 1 = 7 \cdot 19 + 1 = 133 + 1 = 134 \text{ requests.}
+$$
+
+With $133$ requests, each server could get exactly $19$ and none would reach $20$. The $134$-th request forces some server to at least $20$ (and $\lceil 134 / 7 \rceil = \lceil 19.14\dots \rceil = 20$).
+</ModelAnswer>
+
+**2. Five points in a $2 \times 2$ square:** Prove that if you place $5$ points anywhere inside (or on the boundary of) a $2 \times 2$ square, at least two of those points are within distance $\sqrt{2}$ of each other.
+
+<ModelAnswer>
+Cut the $2 \times 2$ square down the middle both ways into four $1 \times 1$ sub-squares. Assign points on shared interior edges to one chosen sub-square so every point lands in a box.
+
+1. **Items and boxes:** You have $5$ points (items) and $4$ sub-squares (boxes).
+2. **Apply the principle:** Since $5 > 4$, the pigeonhole principle guarantees that at least one $1 \times 1$ sub-square contains at least $2$ points.
+3. **Bound the distance:** The farthest apart two points can sit inside (or on the boundary of) a $1 \times 1$ square is at opposite corners. By the Pythagorean theorem, that diagonal length is
+
+$$
+\sqrt{1^2 + 1^2} = \sqrt{2}.
+$$
+
+Therefore, the two points sharing that sub-square are at distance at most $\sqrt{2}$ from each other. $\blacksquare$
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-An existence proof that needs no search: too many items, too few boxes, so something is shared. The [quiz](/courses/discrete-mathematics/counting-quiz) covers the counting module.
+You now have an existence proof that needs no search: when you put too many items into too few boxes, at least one box has to share. The [quiz](/courses/discrete-mathematics/counting-quiz) covers the counting module.
 </Callout>

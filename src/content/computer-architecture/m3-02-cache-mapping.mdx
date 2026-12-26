@@ -9,7 +9,7 @@ To make caching work, hardware must answer two questions on every memory access:
 
 ## The Principle of Locality and Cache Blocks
 
-Caches work because running programs visit memory in predictable patterns, known as the principle of locality:
+Caches work because running programs visit memory in predictable patterns, known as the [principle of locality](/courses/computer-organization/memory-hierarchy#why-such-a-small-cache-works):
 
 1. **Temporal locality**: A memory location accessed right now is likely to be accessed again soon. Loop counters, call stacks, and running totals show strong temporal locality.
 2. **Spatial locality**: Memory locations near a recently accessed address are likely to be accessed soon. Stepping through an array or executing consecutive instructions shows strong spatial locality.
@@ -57,7 +57,7 @@ Each cache line in the physical hardware stores more than raw data bytes. It inc
 
 - **Data Block**: The actual $B$ bytes of memory data (e.g. 64 bytes).
 - **Tag Field**: The $t$ bits stored alongside the data block.
-- **Valid Bit ($V$)**: A 1-bit flag indicating whether the line contains valid, initialized program data. On system reset or thread context switch, valid bits are cleared to 0.
+- **Valid Bit ($V$)**: A 1-bit flag indicating whether the line contains valid, initialized program data. On system reset or thread [context switch](/courses/operating-systems/processes#context-switch), valid bits are cleared to 0.
 - **Dirty Bit ($D$)**: In write-back caches, a 1-bit flag indicating whether the processor has modified the line since loading it from main memory.
 - **Replacement State**: Bits tracking access recency for eviction policies (such as LRU bits).
 

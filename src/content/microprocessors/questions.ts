@@ -34,7 +34,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "AX is a 16-bit register split into two 8-bit halves: the high byte AH (bits 15 to 8) and the low byte AL (bits 7 to 0). In 1234h, the lower two hex digits (34h) form the low byte in AL, so option b is correct. Option a (12h) is AH. Option c (1234h) is the full 16-bit register AX. Option d is a 16-bit word rather than an 8-bit byte.",
+      "AX is a 16-bit register split into two 8-bit halves: the high byte AH (bits 15 to 8) and the low byte AL (bits 7 to 0). In 1234h, the lower two hex digits (34h) form the low byte in AL, so option b is correct. Option a (12h) is AH. Option c (1234h) is the full 16-bit register AX. Option d is a 16-bit word instead of an 8-bit byte.",
   },
   {
     id: "microprocessors/final-quiz/q3",
@@ -175,7 +175,7 @@ export const questions: Question[] = [
       { id: "d", text: "16 MB" },
     ],
     correctOptionId: "c",
-    explanation: "20 address lines can name 2²⁰ = 1,048,576 different bytes, which is 1 MB. 64 KB is 2¹⁶, the reach of the 8085's 16 lines and of a single 16-bit register. 16 MB would need 24 lines.",
+    explanation: "20 address lines can name 2²⁰ = 1,048,576 different bytes, which is 1 MB. 20 KB confuses the number of address pins with kilobytes, 64 KB is 2¹⁶ (the reach of 16 lines or one 16-bit register), and 16 MB would need 24 address lines.",
   },
   {
     id: "microprocessors/inside-the-8086/biu-job",
@@ -203,7 +203,7 @@ export const questions: Question[] = [
       { id: "d", text: "They're thrown away, and the queue is refilled from the new address" },
     ],
     correctOptionId: "d",
-    explanation: "The BIU read ahead from the old address, so those bytes belong to the wrong place. The queue is emptied and refilled from the jump target, which is the cost of pipelining that modern CPUs still pay as a branch penalty.",
+    explanation: "The BIU read ahead from the old sequential addresses, so those bytes belong to the skipped path. The queue is emptied and refilled from the jump target, creating a branch penalty. Those bytes cannot run before the jump or wait for a return, and the queue holds prefetched instruction bytes, not data.",
   },
   {
     id: "microprocessors/registers/partial-write",
@@ -217,7 +217,7 @@ export const questions: Question[] = [
       { id: "d", text: "12FFh" },
     ],
     correctOptionId: "d",
-    explanation: "AL is the low byte of AX, so writing FFh into AL changes only those 8 bits. AH still holds 12h, giving 12FFh. 00FFh assumes the whole register was replaced; FF34h writes the high byte instead.",
+    explanation: "AL is the low byte of AX, so writing FFh into AL changes only those 8 bits. AH still holds 12h, giving 12FFh. 00FFh assumes the whole register was replaced, FF34h writes the high byte instead, and 1234h ignores the second MOV instruction.",
   },
   {
     id: "microprocessors/registers/size-mismatch",
@@ -231,7 +231,7 @@ export const questions: Question[] = [
       { id: "d", text: "AX is reserved for arithmetic" },
     ],
     correctOptionId: "a",
-    explanation: "The sizes must match: MOV AX, BX or MOV AL, BL are both fine. Register-to-register copies are allowed, and AX's job as the accumulator is a convention, not a ban on MOV.",
+    explanation: "The sizes must match: MOV AX, BX or MOV AL, BL are both valid. Register-to-register copies are allowed, BL can be used as either source or destination, and AX's role as accumulator is a convention for math instructions, not a ban on MOV.",
   },
   {
     id: "microprocessors/registers/ip",
@@ -245,7 +245,7 @@ export const questions: Question[] = [
       { id: "d", text: "The top of the stack" },
     ],
     correctOptionId: "c",
-    explanation: "IP, the instruction pointer, is the 8086's program counter: the offset of the next instruction within the code segment. It only changes as instructions run or jump. The top of the stack is SP.",
+    explanation: "IP, the instruction pointer, is the 8086's program counter: the offset of the next instruction within the code segment, updated only by execution or branches. Interrupt handler addresses live in the IVT, instruction results sit in registers or flags, and the top of the stack is SP.",
   },
   {
     id: "microprocessors/flags/carry-not-overflow",
@@ -273,7 +273,7 @@ export const questions: Question[] = [
       { id: "d", text: "Stops all interrupts, including NMI" },
     ],
     correctOptionId: "b",
-    explanation: "CLI clears the interrupt flag, so maskable interrupts (on INTR) are ignored until STI sets it again. The non-maskable interrupt still gets through. Clearing the carry flag is CLC.",
+    explanation: "CLI clears the interrupt flag, so maskable interrupts (on INTR) are ignored until STI sets it again. The non-maskable interrupt (NMI) still gets through. Clearing the carry flag is CLC, and clearing the screen requires a BIOS or OS call.",
   },
   {
     id: "microprocessors/flags/trap",
@@ -301,7 +301,7 @@ export const questions: Question[] = [
       { id: "d", text: "03634h" },
     ],
     correctOptionId: "a",
-    explanation: "Multiply the segment by 10h (add a 0): 1A000h. Add the offset 0234h: 1A234h. 1C34h adds the two without shifting; 1A00234h shifts by too much and doesn't fit in 20 bits.",
+    explanation: "Multiply the segment by 10h (add a 0): 1A000h. Add the offset 0234h: 1A234h. 1C34h adds the two without shifting, 1A00234h shifts by too much and exceeds 20 bits, and 03634h misadds the hex digits without a 4-bit segment shift.",
   },
   {
     id: "microprocessors/segments-and-addresses/upper-limit",
@@ -315,7 +315,7 @@ export const questions: Question[] = [
       { id: "d", text: "4FFFFh" },
     ],
     correctOptionId: "c",
-    explanation: "The segment begins at 3000h × 10h = 30000h, and offsets go up to FFFFh, so the top is 30000h + FFFFh = 3FFFFh: a 64 KB range. 3FFFh forgets the × 10h, and FFFFFh is the top of all memory, not of one segment.",
+    explanation: "The segment begins at 3000h × 10h = 30000h, and offsets go up to FFFFh, so the top is 30000h + FFFFh = 3FFFFh: a 64 KB range. 3FFFh forgets the × 10h shift, FFFFFh is the top of all 1 MB of memory, and 4FFFFh adds an extra 10000h.",
   },
   {
     id: "microprocessors/segments-and-addresses/overlap",
@@ -329,7 +329,7 @@ export const questions: Question[] = [
       { id: "d", text: "It depends on the value in DS" },
     ],
     correctOptionId: "b",
-    explanation: "20000h + 0010h = 20010h, and 20010h + 0000h = 20010h. Segments can start every 16 bytes, so they overlap, and different logical addresses can name the same physical location.",
+    explanation: "20000h + 0010h = 20010h, and 20010h + 0000h = 20010h. Segments can start every 16 bytes, so they overlap and different logical addresses can name the exact same physical byte (not 1 byte apart). Since both pairs specify the segment explicitly, DS does not change their translation.",
   },
   {
     id: "microprocessors/segments-and-addresses/stack-pair",
@@ -371,7 +371,7 @@ export const questions: Question[] = [
       { id: "d", text: "4020h" },
     ],
     correctOptionId: "b",
-    explanation: "EA = base + index + displacement = 1000h + 0020h + 4 = 1024h. That's an offset; the CPU then combines it with DS to get the physical address. 1020h forgets the displacement.",
+    explanation: "EA = base + index + displacement = 1000h + 0020h + 4 = 1024h. That is a 16-bit offset inside the segment, before combining with DS. 1020h drops the displacement, 10024h wrongly shifts BX by 4 bits as if it were a segment register, and 4020h shifts the displacement 4 into the thousands digit.",
   },
   {
     id: "microprocessors/addressing-modes/byte-ptr",
@@ -385,7 +385,7 @@ export const questions: Question[] = [
       { id: "d", text: "Because memory can only be written through AX" },
     ],
     correctOptionId: "c",
-    explanation: "[BX] could point at a byte or a word, and the number 5 fits either, so the size has to be stated. With a register operand, as in MOV [BX], AL, the register's size answers the question.",
+    explanation: "[BX] could point at a byte or a word, and the number 5 fits either, so the size has to be stated. With a register operand, as in MOV [BX], AL, the register's size answers the question. BX is a valid pointer, immediate values can be 16-bit words too, and memory can be written from any general register or immediate.",
   },
   {
     id: "microprocessors/first-program/dollar",
@@ -399,7 +399,7 @@ export const questions: Question[] = [
       { id: "d", text: "It stops at the $ character" },
     ],
     correctOptionId: "d",
-    explanation: "Service 09h prints until it reaches $, which is why the message is written \"Hello, World$\". A zero byte ends strings in C, not for this DOS call.",
+    explanation: "Service 09h prints until it reaches $, which is why the message is written \"Hello, World$\". A zero byte ends strings in C, DOS does not read CX as a length for service 09h, and printing to the end of the segment would dump up to 64 KB of unrelated bytes.",
   },
   {
     id: "microprocessors/first-program/load-ds",
@@ -427,7 +427,7 @@ export const questions: Question[] = [
       { id: "d", text: "DOS prints the string twice" },
     ],
     correctOptionId: "c",
-    explanation: "Memory doesn't label bytes as code or data. Without the ret, the CPU fetches the next bytes, the string's characters, and decodes them as instructions, with unpredictable results.",
+    explanation: "Memory does not label bytes as code or data, and the assembler allows data definitions right after instructions. Without ret, the CPU does not stop on its own or repeat the DOS print; it fetches the string's ASCII bytes and decodes them as machine instructions, crashing or corrupting state.",
   },
   {
     id: "microprocessors/arithmetic-and-logic/mul",
@@ -441,7 +441,7 @@ export const questions: Question[] = [
       { id: "d", text: "AL = 300, AH unchanged" },
     ],
     correctOptionId: "b",
-    explanation: "An 8-bit MUL puts the 16-bit product in AX: 25 × 12 = 300 = 012Ch, so AH = 01h and AL = 2Ch. 300 doesn't fit in AL alone, which is why the result takes all of AX. AH = 00h drops the high byte.",
+    explanation: "An 8-bit MUL puts the 16-bit product in AX: 25 × 12 = 300 = 012Ch, so AH = 01h and AL = 2Ch. AH = 2Ch, AL = 01h swaps the high and low bytes; 300 cannot fit in AL alone; and AH = 00h drops the high byte.",
   },
   {
     id: "microprocessors/arithmetic-and-logic/div",
@@ -455,7 +455,7 @@ export const questions: Question[] = [
       { id: "d", text: "AL = 14.28" },
     ],
     correctOptionId: "a",
-    explanation: "DIV BL divides AX by BL: 100 ÷ 7 = 14 remainder 2. The quotient goes in AL and the remainder in AH. The 8086 divides whole numbers, so there's no fraction.",
+    explanation: "DIV BL divides AX by BL: 100 ÷ 7 = 14 remainder 2. The quotient goes in AL (14) and the remainder in AH (2), not the other way around, and AH is never left untouched. The 8086 divides whole integers, so there is no fractional result like 14.28.",
   },
   {
     id: "microprocessors/arithmetic-and-logic/case-flip",
@@ -469,7 +469,7 @@ export const questions: Question[] = [
       { id: "d", text: "00h" },
     ],
     correctOptionId: "c",
-    explanation: "XOR flips the bits that are 1 in the mask. 20h is bit 5, the one bit where upper and lower case differ in ASCII, so 41h becomes 61h, 'a'. AND with 20h would give 00h here; OR would set bit 5 and also give 'a'.",
+    explanation: "XOR flips the bits that are 1 in the mask. 20h is bit 5, the one bit where upper and lower case differ in ASCII, so 41h becomes 61h ('a'). It cannot leave 'A' unchanged, drop bit 6 to produce 20h, or zero AL (which AND AL, 20h would do).",
   },
   {
     id: "microprocessors/jumps-and-loops/loop-sum",
@@ -483,7 +483,7 @@ export const questions: Question[] = [
       { id: "d", text: "10" },
     ],
     correctOptionId: "d",
-    explanation: "LOOP subtracts 1 from CX and jumps back while CX isn't 0, so the body runs with CX = 4, 3, 2, 1: 4 + 3 + 2 + 1 = 10. It never adds 0, because the loop stops as soon as CX reaches 0.",
+    explanation: "LOOP subtracts 1 from CX and jumps back while CX is not 0, so the body runs with CX = 4, 3, 2, 1: 4 + 3 + 2 + 1 = 10. It never adds 0 because the loop stops when CX reaches 0. 4 counts only one pass, 15 is the sum when CX starts at 5, and 16 assumes 4 iterations of adding 4.",
   },
   {
     id: "microprocessors/jumps-and-loops/signed-less",
@@ -497,7 +497,7 @@ export const questions: Question[] = [
       { id: "d", text: "JC" },
     ],
     correctOptionId: "b",
-    explanation: "Greater and Less (JG, JL) are for signed numbers; Above and Below (JA, JB) are for unsigned. With JB, a negative value such as −56 (C8h) would be treated as 200 and judged bigger.",
+    explanation: "Greater and Less (JG, JL) are for signed numbers; Above and Below (JA, JB) are for unsigned. With JB, a negative value such as −56 (C8h) would be treated as 200 and judged bigger. JA tests unsigned greater-than, and JC only tests the carry flag without checking SF or OF.",
   },
   {
     id: "microprocessors/jumps-and-loops/rep-movsb",
@@ -511,7 +511,7 @@ export const questions: Question[] = [
       { id: "d", text: "It copies until it finds a $" },
     ],
     correctOptionId: "c",
-    explanation: "REP repeats the instruction CX times. Each MOVSB copies a byte from SI to DI and then moves both forward if DF = 0, or backward if DF = 1. CLD and STD set the direction.",
+    explanation: "REP repeats the instruction CX times (not AX times). Each MOVSB copies one byte from DS:SI to ES:DI and advances both pointers forward if DF = 0 or backward if DF = 1 (set by CLD and STD). Neither a length prefix nor a $ terminator is used.",
   },
   {
     id: "microprocessors/stack-and-procedures/sp-after",
@@ -525,7 +525,7 @@ export const questions: Question[] = [
       { id: "d", text: "FFFDh" },
     ],
     correctOptionId: "a",
-    explanation: "Each PUSH lowers SP by 2 and each POP raises it by 2: FFFE → FFFC → FFFA → FFFC. The stack grows down and every entry is 16 bits, so the step is 2, not 1.",
+    explanation: "Each PUSH lowers SP by 2 and each POP raises it by 2: FFFEh → FFFCh → FFFAh → FFFCh. FFFAh forgets the POP, FFFDh steps by 1 byte instead of a 16-bit word, and 0000h does not match any of these stack steps.",
   },
   {
     id: "microprocessors/stack-and-procedures/restore-order",
@@ -553,7 +553,7 @@ export const questions: Question[] = [
       { id: "d", text: "Local variables sit on the stack near the return address, which RET later pops into IP" },
     ],
     correctOptionId: "d",
-    explanation: "The array and the return address share the stack. Overwrite the return address and the RET at the end of the function jumps wherever the attacker chose. That's a buffer overflow.",
+    explanation: "Local arrays and the return address share the stack. Writing past the array overwrites the return address, so the RET at the end of the function pops the attacker's value into IP. It does not change IP directly via MOV, erase the code segment, or turn off interrupts.",
   },
   {
     id: "microprocessors/interrupts/vector-address",
@@ -567,7 +567,7 @@ export const questions: Question[] = [
       { id: "d", text: "At address 42h" },
     ],
     correctOptionId: "b",
-    explanation: "Each entry is 4 bytes (the handler's CS and IP), so type n starts at n × 4: 21h × 4 = 84h. 21h forgets the 4 bytes per entry, and 42h multiplies by 2 instead of 4.",
+    explanation: "Each entry is 4 bytes (2 for IP and 2 for CS), so type n starts at n × 4: 21h × 4 = 84h. 21h forgets the 4 bytes per entry, 42h multiplies by 2 instead of 4, and 2100h shifts by 8 bits as if multiplying by 256.",
   },
   {
     id: "microprocessors/interrupts/iret",
@@ -581,7 +581,7 @@ export const questions: Question[] = [
       { id: "d", text: "IRET turns interrupts off" },
     ],
     correctOptionId: "a",
-    explanation: "An interrupt is a forced CALL that also saves the flags, because it can arrive at any moment, even between a CMP and its jump. IRET pops the return address and the flags, so the interrupted program carries on exactly as before.",
+    explanation: "An interrupt is a forced call that pushes FLAGS along with CS and IP, because it can arrive between a CMP and its jump. IRET pops IP, CS, and FLAGS so the interrupted code resumes cleanly. Speed is not the reason, RET would assemble inside an ISR (and corrupt the stack), and CLI turns interrupts off, not IRET.",
   },
   {
     id: "microprocessors/interrupts/exception",
@@ -595,12 +595,12 @@ export const questions: Question[] = [
       { id: "d", text: "An exception, raised by the CPU itself" },
     ],
     correctOptionId: "d",
-    explanation: "Dividing by zero is something going wrong inside the CPU, so the CPU raises an exception. Hardware interrupts come from devices on a pin, and software interrupts from an INT instruction the program chose to run.",
+    explanation: "Dividing by zero fails inside the CPU, so the CPU raises an exception (INT 0). It never silently returns 0. Hardware interrupts come from external devices on a pin, and software interrupts come from an explicit INT instruction in code.",
   },
   {
     id: "microprocessors/bus-cycles/ale",
     lesson: "bus-cycles",
-    section: "the-memory-wall",
+    section: "multiplexing-and-the-four-t-states",
     prompt: "The 8086 uses the same 16 pins for address and data. What does the ALE signal tell outside circuits?",
     options: [
       { id: "a", text: "That the data is ready to read" },
@@ -609,7 +609,7 @@ export const questions: Question[] = [
       { id: "d", text: "That the CPU is in maximum mode" },
     ],
     correctOptionId: "b",
-    explanation: "The pins carry an address in the first clock cycle and data after that. ALE (address latch enable) marks the address moment, so outside circuits can latch the address and hold it while the pins switch to data.",
+    explanation: "The pins carry an address in T1 and data after that. ALE (Address Latch Enable) marks the address moment so outside latches lock in the address before the pins switch. READY and RD signal data transfer, INTR/INTA signal interrupts, and MN/MX selects minimum or maximum mode.",
   },
   {
     id: "microprocessors/bus-cycles/max-mode",
@@ -637,6 +637,6 @@ export const questions: Question[] = [
       { id: "d", text: "It's the hidden mode for power management" },
     ],
     correctOptionId: "a",
-    explanation: "Real mode keeps the 8086's programming model, segment:offset addressing and 1 MB limit, with no protection. Protected mode, where each program gets its own memory, is normal operation; the hidden firmware mode is system management mode.",
+    explanation: "Real mode keeps the 8086's programming model, segment:offset addressing, and 1 MB limit with no memory protection. Protected mode gives programs isolated memory; virtual machines and Virtual-8086 mode can emulate real mode too; and the hidden firmware mode is system management mode.",
   },
 ];

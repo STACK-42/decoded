@@ -21,7 +21,7 @@ import { SkipListVisualizer } from "@/components/mdx/AdvancedVisualizers";
 
 - Invented around 1990 by Bill Pugh.
 - A generalization of sorted linked lists, so they're **simple to implement**.
-- The **expected** search time is $O(\log n)$.
+- The **[expected](/courses/discrete-mathematics/probability-and-expectation#random-variables-and-expectation)** search time is $O(\log n)$.
 - They're a **randomized** data structure: random coin flips are used to build them.
 
 ## Perfect skip lists
@@ -37,19 +37,19 @@ Nodes have **variable size**: each holds between 1 and $O(\log n)$ pointers, one
 
 When you search for $k$, compare it with the **next** key on your current level:
 
-- If $k$ = the key, **done!**
+- If $k$ = the next key, **done**.
 - If $k$ < the next key, **go down** a level.
-- If $k$ ≥ the next key, **go right**.
+- If $k$ > the next key, **go right**.
 
 In other words, scan along the shortest list until you would "pass" the item you want. At that point, drop down to a slightly more complete list one level lower. It's like searching a sorted array sequentially, but with shortcuts:
 
 ```cpp
 for (i = 0; i < n; i++)
-    if (X[i] >= K) break;
-if (X[i] != K) return FAIL;
+    if (X[i] >= k) break;
+if (i == n || X[i] != k) return FAIL;
 ```
 
-Switch to **Perfect** and step through the lecture's two searches, for **71** and for **96**:
+Switch to **Perfect** and step through two searches, for **71** and for **96**:
 
 <SkipListVisualizer layout="perfect" ops={[{ op: "search", key: 71 }, { op: "search", key: 96 }]} />
 
@@ -71,7 +71,7 @@ Skip lists are a **randomized** data structure: the same sequence of inserts and
 
 - It allows for **some imbalance**, like the $+1$/$-1$ allowed in AVL trees.
 - The **expected** behaviour, over the random choices, stays the same as for perfect skip lists.
-- **Idea:** each node is **promoted** to the next higher level with probability $\frac12$.
+- **Idea:** each node is **promoted** to the next higher level with [probability](/courses/discrete-mathematics/probability-and-expectation#sample-spaces-and-events) $\frac12$.
   - Expect $\frac12$ of the nodes at level 1.
   - Expect $\frac14$ of the nodes at level 2.
   - … and so on.
@@ -81,10 +81,11 @@ Skip lists are a **randomized** data structure: the same sequence of inserts and
 ### Insertion
 
 ```text
-Find k
-Insert the node in level 0        ⊳ just insertion into a linked list, after the last node visited
+Find k (recording the last node visited on each level)
+Insert the node in level 0        ⊳ linked-list insertion after the last node visited on level 0
 let i = 1
 while FLIP() == "heads":
+    if i > current top level, add a new level above the header
     insert the node into level i  ⊳ after the last node visited on level i
     i++
 ```
@@ -100,8 +101,8 @@ Step through **insert 87** (watch the coin flips) and then **delete 87** on a ra
 ## There are no "bad" sequences
 
 - We expect a randomized skip list to perform about as well as a perfect skip list.
-- With some very small probability, the skip list ends up as just a linked list, or with every node on every level. These degenerate skip lists are **very unlikely**!
-- The level structure of a skip list is **independent of the keys** you insert.
+- With some very small probability, the skip list ends up as just a linked list, or with every node on every level. These degenerate skip lists are **very unlikely**.
+- The level structure of a skip list is **[independent](/courses/discrete-mathematics/probability-and-expectation#independence) of the keys** you insert.
 - Therefore there are **no "bad" key sequences** that lead to degenerate skip lists.
 
 Compare: inserting sorted keys into a plain BST *always* builds a chain. With a skip list, only bad luck with the coin can hurt you, never the input. That's the same advantage randomized [quicksort](/courses/advanced-algorithms/quicksort#divide-and-conquer) has over plain quicksort.
@@ -118,11 +119,11 @@ We still need to prove that the **number of steps on each level** is small.
 
 ### Backwards analysis
 
-Look at the search path **in reverse**, from the node you found back up to the header at the top. Going backwards, you **always move up if you can**, because a search always enters a node at that node's *topmost* level.
+Look at the search path **in reverse**, from the node you found back up to the header at the top. Going backwards, you **always move up if you can**, because a forward search always enters a node at that node's *topmost* level (if it had been taller, the search would already have met it on the higher level instead of dropping down earlier).
 
-**What's the probability that you can move up at a given step of the reverse walk?** The node you're on was promoted with probability $\frac12$, so: $\frac12$.
+**What's the probability that you can move up at a given step of the reverse walk?** Away from the header, the node you're on was promoted with probability $\frac12$, so: $\frac12$.
 
-Let $C(j)$ be the expected number of steps to climb $j$ levels. Make one step, then either:
+Let $C(j)$ be the expected number of steps to climb $j$ levels (with $C(0) = 0$ once you reach the top level). Make one step, then either:
 
 - with probability $0.5$ the step went **up**, and $C(j - 1)$ more steps are needed, or
 - with probability $0.5$ the step went **left**, and $C(j)$ more steps are needed.
@@ -136,8 +137,8 @@ C(j) &= 2 + C(j - 1)
 $$
 
 - So the expected number of steps on **each level is 2**.
-- Expanding $C(j)$ gives $C(j) = 2j$.
-- Since there are $O(\log n)$ levels, a search takes **$O(\log n)$ expected steps**.
+- Expanding $C(j)$ down to $C(0) = 0$ gives $C(j) = 2j$.
+- Since there are $O(\log n)$ levels, a search takes **$O(\log n)$ expected steps** (in fact, $O(\log n)$ **with high probability**, meaning the chance of taking much longer drops rapidly as $n$ grows).
 
 <Callout tone="mint" label="Result">
 Search, insert and delete in a skip list all take **$O(\log n)$ expected time**, and the expected space is $O(n)$: about $n + \frac n2 + \frac n4 + \dots = 2n$ pointers.
@@ -158,7 +159,7 @@ const int MAX_LEVEL = 16;
 
 struct Node {
     int key;
-    vector<Node*> next;                  // next[i] = the next node on level i
+    std::vector<Node*> next;             // next[i] = the next node on level i
     Node(int k, int levels) : key(k), next(levels, nullptr) {}
 };
 

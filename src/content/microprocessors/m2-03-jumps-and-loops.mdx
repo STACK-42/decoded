@@ -3,7 +3,7 @@ import { AsmRunner } from "@/components/mdx/MicroprocessorVisualizers";
 
 # Jumps and Loops
 
-Assembly language contains no high-level keywords like `if`, `else`, `while`, or `for`. Instead, the microprocessor controls execution using a single core mechanism: a branch instruction that [overwrites the instruction pointer](/courses/computer-organization/machine-cycle) to divert program flow to a different memory address.
+Assembly language contains no high-level keywords like `if`, `else`, `while`, or `for`. The microprocessor controls execution with a branch instruction that [overwrites the instruction pointer](/courses/computer-organization/machine-cycle) to jump to a different memory address.
 
 Branches come in two forms:
 
@@ -90,7 +90,7 @@ skip_jump:
 
 ## Loops
 
-Repeating a block of instructions is so fundamental that the 8086 provides a dedicated **loop instruction (LOOP)**. The processor architecture assigns register `CX` as the hardware **loop counter**. When the CPU encounters `LOOP label`, it performs two actions in hardware without modifying any status flags:
+Loops appear in nearly every program, so the 8086 provides a dedicated **loop instruction (LOOP)**. The processor assigns register `CX` as the hardware **loop counter**. When the CPU runs `LOOP label`, it performs two actions in hardware without changing any status flags:
 
 1. It automatically decrements `CX` by 1: $CX = CX - 1$.
 2. It tests whether $CX \ne 0$. If `CX` is not zero, it executes a short jump back to `label`. When `CX` reaches zero, execution falls through to the next instruction.
@@ -133,7 +133,7 @@ Tracing through the 5 iterations step by step:
 
 ## String instructions
 
-Moving and searching through sequential memory blocks is so common that the 8086 microarchitecture includes specialized **string primitive instructions (MOVSB, CMPSB, SCASB, LODSB, STOSB)**:
+The 8086 also includes **string primitive instructions (MOVSB, CMPSB, SCASB, LODSB, STOSB)** for copying, comparing, and scanning sequential blocks of memory:
 
 - `MOVSB` (Move String Byte): Copies a byte from source `DS:SI` to destination `ES:DI`.
 - `CMPSB` (Compare String Byte): Compares a byte at `DS:SI` with `ES:DI` and sets status flags.
@@ -141,9 +141,9 @@ Moving and searching through sequential memory blocks is so common that the 8086
 - `LODSB` (Load String Byte): Loads the byte at `DS:SI` into `AL`.
 - `STOSB` (Store String Byte): Stores the byte from `AL` into memory at `ES:DI`.
 
-After each operation, the CPU automatically increments (if direction flag `DF = 0`) or decrements (if `DF = 1`) both `SI` and `DI` by 1 (or by 2 for 16-bit word variants like `MOVSW`).
+After each operation, the CPU automatically increments (if [direction flag](/courses/microprocessors/flags#control-flags-how-to-behave) `DF = 0`) or decrements (if `DF = 1`) both `SI` and `DI` by 1 (or by 2 for 16-bit word variants like `MOVSW`).
 
-To execute these operations over entire blocks, the instruction is paired with a **repeat prefix (REP, REPE, REPNE)**. A repeat prefix precedes the string primitive in machine code. While `CX != 0`, the processor executes the primitive instruction, updates the pointers, and decrements `CX`. For example, `REP MOVSB` copies an entire memory block of `CX` bytes from `DS:SI` to `ES:DI` in a single high-speed hardware operation. `REPE CMPSB` compares strings until a mismatch occurs or `CX` reaches zero.
+To run these operations across an entire block, pair the instruction with a **repeat prefix (REP, REPE, REPNE)** placed directly before it in machine code. While `CX != 0`, the processor executes the primitive instruction, updates the pointers, and decrements `CX`. For example, `REP MOVSB` copies `CX` bytes from `DS:SI` to `ES:DI` with one prefixed instruction, and `REPE CMPSB` compares strings until a mismatch occurs or `CX` reaches zero.
 
 ## Practice by hand
 

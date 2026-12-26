@@ -50,8 +50,16 @@ import {
   siBroadcom,
   siGoogle,
   siDuckduckgo,
+  siEslint,
+  siHaskell,
+  siUnity,
+  siGodotengine,
+  siGitlab,
+  siJunit5,
+  siSpringboot,
+  siMermaid,
 } from "simple-icons";
-import { Usb, Cpu, Hash, KeyRound } from "lucide-react";
+import { Usb, Cpu, Hash, KeyRound, HardDrive, ShieldCheck } from "lucide-react";
 
 export type ToolBadge = {
   label: string;
@@ -163,6 +171,22 @@ export const TOOL_BADGES: Record<string, ToolBadge[]> = {
     { label: "GitHub Copilot", icon: siGithubcopilot, color: "#000000" },
     { label: "Claude", icon: siClaude, color: "#D97706" },
   ],
+  "GitLab CI/CD and build pipelines": [
+    { label: "GitLab CI/CD", icon: siGitlab, color: "#FC6D26" },
+    { label: "Docker", icon: siDocker, color: "#2496ED" },
+  ],
+  "JUnit, PIT and automated testing": [
+    { label: "JUnit 5", icon: siJunit5, color: "#25A162" },
+    { label: "PIT / mutmut", lucideIcon: ShieldCheck, color: "#10B981" },
+  ],
+  "Spring Boot and API gateways": [
+    { label: "Spring Boot", icon: siSpringboot, color: "#6DB33F" },
+    { label: "Java", icon: siOpenjdk, color: "#EA2D2E" },
+  ],
+  "Mermaid, PlantUML and UML diagrams": [
+    { label: "Mermaid", icon: siMermaid, color: "#FF3670" },
+    { label: "Git", icon: siGit, color: "#F05032" },
+  ],
   "Search queries and error messages": [
     { label: "Google Search", icon: siGoogle, color: "#4285F4" },
     { label: "DuckDuckGo", icon: siDuckduckgo, color: "#DE5833" },
@@ -184,6 +208,11 @@ export const TOOL_BADGES: Record<string, ToolBadge[]> = {
     { label: "OpenGL", icon: siOpengl, color: "#5586A4" },
     { label: "WebGL", icon: siWebgl, color: "#990000" },
   ],
+  "Unity and real-time game engines": [
+    { label: "Unity", icon: siUnity, color: "#000000" },
+    { label: "Godot", icon: siGodotengine, color: "#478CBF" },
+    { label: "WebGL", icon: siWebgl, color: "#990000" },
+  ],
   "USB and serial ports": [
     { label: "USB", lucideIcon: Usb, color: "#3B82F6" },
     { label: "Arduino UART", icon: siArduino, color: "#00878F" },
@@ -200,5 +229,19 @@ export const TOOL_BADGES: Record<string, ToolBadge[]> = {
   "RAM chips and memory expansion": [
     { label: "Broadcom", icon: siBroadcom, color: "#CC092F" },
     { label: "Intel", icon: siIntel, color: "#0071C5" },
+  ],
+  "Drive health and TRIM (smartctl, fstrim)": [
+    { label: "smartctl", lucideIcon: HardDrive, color: "#38BDF8" },
+    { label: "fstrim", icon: siLinux, color: "#FCC624" },
+  ],
+  "SAT solvers": [
+    { label: "Conda", icon: siCondaforge, color: "#000000" },
+    { label: "ESLint", icon: siEslint, color: "#4B32C3" },
+    { label: "Chip verification", lucideIcon: Cpu, color: "#38BDF8" },
+  ],
+  "Property testing and proof assistants": [
+    { label: "Hypothesis", icon: siPython, color: "#3776AB" },
+    { label: "QuickCheck", icon: siHaskell, color: "#5D4F85" },
+    { label: "Lean / Dafny", lucideIcon: ShieldCheck, color: "#10B981" },
   ],
 };

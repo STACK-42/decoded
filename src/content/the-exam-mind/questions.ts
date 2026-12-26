@@ -89,7 +89,7 @@ export const questions: Question[] = [
       { id: "d", text: "It trains your brain to hesitate and repeat the same blank on the exam" },
     ],
     correctOptionId: "b",
-    explanation: "Even a failed search primes your brain by activating related ideas and marking the exact missing piece, so checking the answer immediately attaches the fix to that search. Options A, C, and D wrongly assume struggle is wasted or harmful when followed by prompt checking.",
+    explanation: "Even a failed search primes your brain by activating related ideas and marking the exact missing piece, so checking the answer immediately attaches the fix to that search. Option A misses that searching primes the memory, and options C and D wrongly assume struggle locks in errors or hesitation when you check the answer right away.",
   },
   {
     id: `${L}/the-problem-with-how-you-study/fluency-illusion`,
@@ -131,7 +131,7 @@ export const questions: Question[] = [
       { id: "d", text: "They finish too early and have nothing left to review before exam day" },
     ],
     correctOptionId: "b",
-    explanation: "Working memory has limited space. Without a subject map, you burn mental energy guessing how isolated formulas connect to the rest of the course and how much work remains. Options A, C, and D do not reflect what happens when diving straight into Slide 1.",
+    explanation: "Working memory has limited space. Without a subject map, you burn mental energy guessing how isolated formulas connect to the rest of the course and how much work remains. Option A is false because lecture one often introduces key concepts or formulas, option C gets the fluency illusion backward, and option D contradicts how unmapped reading slows you down.",
   },
   {
     id: `${L}/the-one-week-plan/explain-out-loud`,
@@ -155,7 +155,7 @@ export const questions: Question[] = [
     options: [
       { id: "a", text: "Start with Networks if it is your favorite subject so you build early momentum" },
       { id: "b", text: "Spend the entire weekend on Discrete Mathematics because it has the most material" },
-      { id: "c", text: "Put primary study blocks on Operating Systems, while adding a 60 to 90-minute daily slice for Discrete Mathematics" },
+      { id: "c", text: "Put primary study blocks on Operating Systems, while adding 60 to 90 minutes a day for Discrete Mathematics" },
       { id: "d", text: "Rotate all three subjects every thirty minutes in fixed order" },
     ],
     correctOptionId: "c",
@@ -179,7 +179,7 @@ export const questions: Question[] = [
     id: `${L}/the-one-week-plan/exam-week-scheduling`,
     lesson: "the-one-week-plan",
     section: "now-plan-the-week",
-    prompt: "Why does the seven-day schedule give a huge Friday exam a 60 to 90-minute daily slice starting on Monday instead of waiting until Wednesday afternoon?",
+    prompt: "Why does the seven-day schedule give a huge Friday exam 60 to 90 minutes a day starting on Monday instead of waiting until Wednesday afternoon?",
     options: [
       { id: "a", text: "So you can finish the entire Friday syllabus on Monday and ignore it until Friday" },
       { id: "b", text: "Because spreading difficult topics across days gives them multiple nights of sleep consolidation instead of a late cram" },
@@ -187,7 +187,7 @@ export const questions: Question[] = [
       { id: "d", text: "So you can avoid making a subject map for the Friday course" },
     ],
     correctOptionId: "b",
-    explanation: "Large conceptual or proof-heavy courses need repeated retrieval across multiple sleep cycles to stick. Starting 60 to 90-minute daily slices on Monday builds several nights of consolidation before Friday arrives. Options A, C, and D contradict how slicing and backward planning work.",
+    explanation: "Large conceptual or proof-heavy courses need repeated retrieval across multiple sleep cycles to stick. Starting 60 to 90 minutes a day on Monday builds several nights of consolidation before Friday arrives. Option A is unrealistic because one Monday session cannot lock in a huge syllabus for Friday, option C is false because Monday's exam still needs primary study blocks, and option D skips the subject map you need before scheduling.",
   },
   {
     id: `${L}/the-one-week-plan/phone`,
@@ -201,7 +201,7 @@ export const questions: Question[] = [
       { id: "d", text: "Keeping it visible trains stronger self-control that improves exam recall" },
     ],
     correctOptionId: "a",
-    explanation: "Research shows that a phone in your field of view draws on working memory to resist the urge to check it, shrinking your available cognitive capacity. Options B, C, and D overlook that visual presence alone carries a focus cost.",
+    explanation: "Research shows that a phone in your field of view draws on working memory to resist the urge to check it, shrinking your available cognitive capacity. Options B and C overlook that visual presence alone drains focus, and option D wrongly claims keeping a phone nearby improves recall.",
   },
   {
     id: `${L}/the-one-week-plan/attentional-residue`,
@@ -215,7 +215,7 @@ export const questions: Question[] = [
       { id: "d", text: "Attentional residue keeps part of your focus stuck on the message, dividing working memory" },
     ],
     correctOptionId: "d",
-    explanation: "Switching to a notification leaves attentional residue: part of your attention remains stuck on the message after you return to work, splitting working memory. Options A, B, and C wrongly assume attention switches cleanly with zero carryover cost.",
+    explanation: "Switching to a notification leaves attentional residue: part of your attention remains stuck on the message after you return to work, splitting working memory. Options A and B wrongly assume attention switches cleanly with no carryover cost, and option C is false because breaking focus adds clutter instead of refreshing working memory.",
   },
   {
     id: `${L}/the-one-week-plan/night-before`,
@@ -399,7 +399,7 @@ export const questions: Question[] = [
       { id: "d", text: "Because instructors change the exam notation if students review outside the hall" },
     ],
     correctOptionId: "c",
-    explanation: "Last-minute skimming surfaces uncertain details that trigger a cortisol surge lasting over an hour, drains working memory before the timer starts, and adds interfering clutter. Option A is wrong because earlier light review is fine (the danger is the final hour), while options B and D are irrelevant.",
+    explanation: "Last-minute skimming surfaces uncertain details that trigger a cortisol surge lasting over an hour, drains working memory before the timer starts, and adds interfering clutter. Option A is wrong because earlier light review is fine, option B invents a handwriting effect, and option D invents an exam-rule change.",
   },
   {
     // id kept for review history stability; tests retroactive interference
@@ -428,7 +428,7 @@ export const questions: Question[] = [
       { id: "d", text: "Emotional contagion spreads peer panic, and classmates' different notation and rare edge cases create unnecessary confusion" },
     ],
     correctOptionId: "d",
-    explanation: "Group chats amplify anxiety through emotional contagion and mix different notation and rare edge cases right before you sit down, making you doubt solid preparation. Options A and B misstate what group chats do, and option C gets the effect backward because seeing unfamiliar notation minutes before the test causes confusion.",
+    explanation: "Group chats amplify anxiety through emotional contagion and mix different notation and rare edge cases right before you sit down, making you doubt solid preparation. Option A is false because classmates rarely know the exam questions, option B wrongly links group chats to sleep pressure, and option C gets the effect backward because seeing unfamiliar notation minutes before the test causes confusion.",
   },
   {
     id: `${L}/exam-day/its-a-normal-day`,
@@ -437,7 +437,7 @@ export const questions: Question[] = [
     prompt: "Your exam starts at 2:00 p.m. According to the pre-exam routine, how should you plan meals, study cutoff, and arrival?",
     options: [
       { id: "a", text: "Eat sugary snacks for fast energy at 1:30 p.m., keep reviewing flashcards until 1:55 p.m., and arrive 2 minutes before start" },
-      { id: "b", text: "Eat a balanced meal with protein and slow-burning carbs at least two hours early, close notes and chats at 1:00 p.m., and arrive around 1:40 p.m." },
+      { id: "b", text: "Eat a balanced meal with protein and slow-burning carbs 1 to 2 hours before the exam, close notes and chats at 1:00 p.m., and arrive around 1:40 p.m." },
       { id: "c", text: "Fast all day so digestion never slows down, and arrive 60 minutes early to quiz classmates in the hall" },
       { id: "d", text: "Study new chapters until noon and skip lunch so you have more time to cram" },
     ],

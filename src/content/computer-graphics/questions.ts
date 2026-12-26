@@ -53,7 +53,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "In grayscale, 0 represents minimum light intensity (black) and 255 represents maximum intensity (white). Transparency requires a dedicated alpha channel, and palette lookup applies to indexed color rather than grayscale.",
+      "In grayscale, 0 represents minimum light intensity (black) and 255 represents maximum intensity (white). Transparency requires a dedicated alpha channel, and palette lookup applies to indexed color, not grayscale.",
   },
   {
     id: "computer-graphics/images-quiz/q4",
@@ -155,7 +155,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Interactive graphics requires two-way control where user input alters what the program draws. A recorded film moves over time, so it looks active, but the viewer cannot steer it, making it passive graphics in practice. Using 3D models does not make playback interactive, and image processing transforms existing images rather than defining the user-control split.",
+      "Interactive graphics requires two-way control where user input alters what the program draws. A recorded film moves over time, so it looks active, but the viewer cannot steer it, making it passive graphics in practice. Using 3D models does not make playback interactive, and image processing transforms existing images instead of defining the user-control split.",
   },
   {
     id: "computer-graphics/what-is-computer-graphics/four-terms",
@@ -205,7 +205,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation:
-      "A mathematical curve is continuous, whereas a screen is a grid of discrete pixels that each hold one color at a time, so the program must approximate the curve using whole square cells. Fonts are normally defined by mathematical outlines rather than photos, physical pixels on the monitor do not change size, and zooming magnifies the same grid cells rather than dropping pixels.",
+      "A mathematical curve is continuous, whereas a screen is a grid of discrete pixels that each hold one color at a time, so the program must approximate the curve using whole square cells. Fonts are normally defined by mathematical outlines, not photos; physical pixels on the monitor do not change size; and zooming magnifies the same grid cells instead of dropping pixels.",
   },
   {
     id: "computer-graphics/pixels-and-the-image-grid/row-major-position",
@@ -305,7 +305,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "32-bit color uses 24 bits (3 bytes) for RGB, giving the exact same 16,777,216 colors as 24-bit true color, plus 8 bits (1 byte) for 256 alpha levels, totaling $2^{32} = 4{,}294{,}967{,}296$ RGBA combinations. It does not add more RGB hues beyond 16.7 million, 65,536 is 16-bit high color, and 10 bits per channel would total 40 bits rather than 32.",
+      "32-bit color uses 24 bits (3 bytes) for RGB, giving the exact same 16,777,216 colors as 24-bit true color, plus 8 bits (1 byte) for 256 alpha levels, totaling $2^{32} = 4{,}294{,}967{,}296$ RGBA combinations. It does not add more RGB hues beyond 16.7 million, 65,536 is 16-bit high color, and 10 bits per channel would total 40 bits instead of 32.",
   },
   {
     id: "computer-graphics/color-pixels/hex-and-high-color",
@@ -405,7 +405,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Multiply target physical dimensions by PPI: 8 × 300 = 2400 pixels wide and 10 × 300 = 3000 pixels tall. 800 × 1000 assumes 100 PPI, 300 × 300 confuses the PPI figure with resolution dimensions, and 24 × 30 uses a factor of 3 rather than 300.",
+      "Multiply target physical dimensions by PPI: 8 × 300 = 2400 pixels wide and 10 × 300 = 3000 pixels tall. 800 × 1000 assumes 100 PPI, 300 × 300 confuses the PPI figure with resolution dimensions, and 24 × 30 uses a factor of 3 instead of 300.",
   },
   {
     id: "computer-graphics/resolution-quiz/q3",
@@ -473,7 +473,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Both displays have the identical total pixel count (1920 × 1080 = 2,073,600 pixels). Distributing the same pixel count across a smaller physical diagonal (15.6 inches) packs more pixels per inch (~141 PPI versus ~92 PPI on 24 inches), giving the 15.6-inch screen higher pixel density. They do not have the same density because physical sizes differ, pixel counts are identical rather than larger on the 24-inch monitor, and lower pixel density yields larger, less sharp pixels.",
+      "Both displays have the same total pixel count (1920 × 1080 = 2,073,600 pixels). Distributing that pixel count across a smaller physical diagonal (15.6 inches) packs more pixels per inch (~141 PPI versus ~92 PPI on 24 inches), giving the 15.6-inch screen higher pixel density. They do not have the same density because physical sizes differ, pixel counts are equal instead of larger on the 24-inch monitor, and lower pixel density yields larger, less sharp pixels.",
   },
   {
     id: "computer-graphics/ppi-and-dpi/image-resolution-vs-dimensions",
@@ -539,7 +539,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "A monitor's native resolution is its fixed physical grid of cells. Sending a lower resolution forces the display or graphics driver to stretch each logical pixel across multiple physical cells, softening sharp text and edges. It does not change physical screen size or force interlaced scanning, and displays typically scale to fill the panel rather than leaving the picture unscaled unless configured otherwise.",
+      "A monitor's native resolution is its fixed physical grid of cells. Sending a lower resolution forces the display or graphics driver to stretch each logical pixel across multiple physical cells, softening sharp text and edges. It does not change physical screen size or force interlaced scanning, and displays typically scale to fill the panel instead of leaving the picture unscaled unless configured otherwise.",
   },
   {
     id: "computer-graphics/screen-resolution/diagonal-ppi-direction-trap",
@@ -589,7 +589,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Phosphor persistence is very brief, so the emitted light fades within milliseconds unless the electron beam redraws the frame repeatedly. The frame buffer retains its data in memory, the electron gun does not overheat from periodic scanning, and refreshing maintains visibility rather than altering resolution.",
+      "Phosphor persistence is very brief, so the emitted light fades within milliseconds unless the electron beam redraws the frame repeatedly. The frame buffer retains its data in memory, the electron gun does not overheat from periodic scanning, and refreshing maintains visibility instead of altering resolution.",
   },
   {
     id: "computer-graphics/displays-quiz/q2",
@@ -606,7 +606,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Horizontal retrace occurs when the electron beam turns off and returns to the left edge of the display to begin the next scan line. Drawing a line is the active sweep, returning to the top-left corner after completing the entire frame is the vertical retrace, and memory transfers to the frame buffer are handled by the graphics hardware rather than the beam.",
+      "Horizontal retrace occurs when the electron beam turns off and returns to the left edge of the display to begin the next scan line. Drawing a line is the active sweep, returning to the top-left corner after completing the entire frame is the vertical retrace, and memory transfers to the frame buffer are handled by the graphics hardware, not the beam.",
   },
   {
     id: "computer-graphics/displays-quiz/q3",
@@ -640,7 +640,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Random-scan (vector) displays direct their beam only along line paths, making them incapable of filling solid areas or rendering realistic photographic scenes with continuous shading. Their lines are smooth rather than jagged, they do not require a massive frame buffer, and the beam visits only coordinates where lines exist.",
+      "Random-scan (vector) displays direct their beam only along line paths, making them incapable of filling solid areas or rendering realistic photographic scenes with continuous shading. Their lines are smooth instead of jagged, they do not require a massive frame buffer, and the beam visits only coordinates where lines exist.",
   },
   {
     id: "computer-graphics/displays-quiz/q5",
@@ -691,7 +691,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Vector formats store geometric formulas (points, lines, and curves) rather than fixed pixel grids, allowing the logo to be rendered sharply at any physical size without loss of quality. Raster formats like JPEG, BMP, or GIF have fixed pixel dimensions and become blurry or pixelated when enlarged to billboard dimensions.",
+      "Vector formats store geometric formulas (points, lines, and curves) instead of fixed pixel grids, allowing the logo to be rendered sharply at any physical size without loss of quality. Raster formats like JPEG, BMP, or GIF have fixed pixel dimensions and become blurry or pixelated when enlarged to billboard dimensions.",
   },
   {
     id: "computer-graphics/displays-quiz/q8",
@@ -768,13 +768,13 @@ export const questions: Question[] = [
     prompt: "Why is a vector CRT called a 'random-scan' display, and what happens if its display file grows from 200 lines to 50,000 lines?",
     options: [
       { id: "a", text: "The beam picks coordinates in a random, unpredictable order; extra lines make the colors brighter" },
-      { id: "b", text: "The beam can jump directly to any coordinate rather than sweeping every row; with too many lines, it cannot finish before phosphor fades, causing flicker" },
+      { id: "b", text: "The beam can jump directly to any coordinate instead of sweeping every row; with too many lines, it cannot finish before phosphor fades, causing flicker" },
       { id: "c", text: "It uses a random number generator to antialias diagonals; extra lines fill solid shading" },
       { id: "d", text: "It sweeps rows from bottom to top at random speeds; extra lines shrink the screen" },
     ],
     correctOptionId: "b",
     explanation:
-      "'Random' means random-access: the beam jumps directly to the start of any line segment instead of visiting every screen row in order. Because refresh time scales with line count, 50,000 lines take too long to redraw before the phosphor dims, causing flicker. It is deterministic rather than unpredictable, cannot fill solid shading, and does not sweep rows top-to-bottom or shrink the screen.",
+      "'Random' means random-access: the beam jumps directly to the start of any line segment instead of visiting every screen row in order. Because refresh time scales with line count, 50,000 lines take too long to redraw before the phosphor dims, causing flicker. It is deterministic, not unpredictable, cannot fill solid shading, and does not sweep rows top-to-bottom or shrink the screen.",
   },
   {
     id: "computer-graphics/random-scan/display-file-and-cost",
@@ -907,7 +907,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Jaggies (aliasing) result from discrete binary sampling: evaluating pixels on an all-or-nothing basis forces non-horizontal edges to jump by whole row or column steps. Refresh rate affects flicker rather than geometric edges, color depth does not cause edge stepping, and vector files contain continuous mathematical formulas that produce jaggies only when rasterized.",
+      "Jaggies (aliasing) result from discrete binary sampling: evaluating pixels on an all-or-nothing basis forces non-horizontal edges to jump by whole row or column steps. Refresh rate affects flicker, not geometric edges; color depth does not cause edge stepping; and vector files contain continuous mathematical formulas that produce jaggies only when rasterized.",
   },
   {
     id: "computer-graphics/lines-quiz/q3",
@@ -924,7 +924,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Antialiasing blends foreground and background shades in proportion to coverage. With 25% coverage of a black stroke on a white background, the pixel receives 25% black and 75% white, creating a light gray (brightness 255 × 0.75 ≈ 191). Solid white or black ignores partial coverage, while dark gray corresponds to 75% coverage rather than 25%.",
+      "Antialiasing blends foreground and background shades in proportion to coverage. With 25% coverage of a black stroke on a white background, the pixel receives 25% black and 75% white, creating a light gray (brightness 255 × 0.75 ≈ 191). Solid white or black ignores partial coverage, while dark gray corresponds to 75% coverage, not 25%.",
   },
   {
     id: "computer-graphics/lines-quiz/q4",
@@ -941,7 +941,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Slope is vertical change divided by horizontal change: m = (y2 - y1) / (x2 - x1) = (11 - 3) / (6 - 2) = 8 / 4 = 2. 0.5 inverts the ratio by computing run over rise (4 / 8), while 4 and 8 are the individual displacements Δx and Δy rather than their quotient.",
+      "Slope is vertical change divided by horizontal change: m = (y2 - y1) / (x2 - x1) = (11 - 3) / (6 - 2) = 8 / 4 = 2. 0.5 inverts the ratio by computing run over rise (4 / 8), while 4 and 8 are the individual displacements Δx and Δy, not their quotient.",
   },
   {
     id: "computer-graphics/lines-quiz/q5",
@@ -958,7 +958,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Stepping sequentially along x lights exactly one pixel per column. When a line is steep (|m| > 1), the path rises multiple rows per column, leaving empty vertical rows between successive plotted points. Gaps stem from stepping along the wrong axis rather than rounding slope, negative coordinates, or integer arithmetic.",
+      "Stepping sequentially along x lights exactly one pixel per column. When a line is steep (|m| > 1), the path rises multiple rows per column, leaving empty vertical rows between successive plotted points. Gaps stem from stepping along the wrong axis, not rounding slope, negative coordinates, or integer arithmetic.",
   },
   {
     id: "computer-graphics/lines-quiz/q6",
@@ -1256,7 +1256,7 @@ export const questions: Question[] = [
       { id: "d", text: "Neither: graphics must be still to be passive" },
     ],
     correctOptionId: "b",
-    explanation: "The test is whether your input changes the picture, not whether it moves. A screen saver follows its program with no input from you, so it's passive. Motion alone doesn't make graphics interactive: a movie moves too, and you can't steer it.",
+    explanation: "The test is whether your input changes the picture, not whether it moves. A screen saver follows its program with no input from you, so it's passive. Running on a computer doesn't make graphics interactive, and motion alone doesn't either: a movie moves too, and you can't steer it.",
   },
   {
     id: "computer-graphics/what-is-computer-graphics/chart-words",
@@ -1354,7 +1354,7 @@ export const questions: Question[] = [
       { id: "d", text: "(204, 204, 204)" },
     ],
     correctOptionId: "d",
-    explanation: "The weight is 51 ÷ 255 = 0.2, so each channel is 0.2 × 0 + 0.8 × 255 = 204: a light gray, because the black is only 20% solid. (51, 51, 51) treats alpha as the color itself; (0, 0, 0) is what alpha 255 would give; (128, 128, 128) is alpha 128.",
+    explanation: "The weight is 51 ÷ 255 = 0.2, so each channel is 0.2 × 0 + 0.8 × 255 = 204: a light gray, because the black is only 20% solid. (51, 51, 51) treats alpha as the color itself; (0, 0, 0) is what alpha 255 would give; alpha 128 gives (127, 127, 127).",
   },
   {
     id: "computer-graphics/image-size/high-color-screen",
@@ -1368,7 +1368,7 @@ export const questions: Question[] = [
       { id: "d", text: "3 MB" },
     ],
     correctOptionId: "b",
-    explanation: "1024 × 768 = 786,432 pixels. At 16 bits, 2 bytes each: 1,572,864 bytes ÷ 1024 = 1536 KB ÷ 1024 = 1.5 MB. 12 MB skips the divide by 8, so it's still in bits; 3 MB uses 4 bytes per pixel.",
+    explanation: "1024 × 768 = 786,432 pixels. At 16 bits, 2 bytes each: 1,572,864 bytes ÷ 1024 = 1536 KB ÷ 1024 = 1.5 MB. 12 MB skips the divide by 8, so it's still in bits; 1,024 KB uses 1024 × 1024 pixels or ignores the 2 bytes per pixel; 3 MB uses 4 bytes per pixel.",
   },
   {
     id: "computer-graphics/image-size/jpeg-in-memory",
@@ -1382,7 +1382,7 @@ export const questions: Question[] = [
       { id: "d", text: "About 275 MB, at 24 bytes per pixel" },
     ],
     correctOptionId: "c",
-    explanation: "The screen can't show compressed pixels, so the JPEG is decoded to full size: 4000 × 3000 × 3 bytes = 36,000,000 bytes ÷ 1024 ÷ 1024 ≈ 34.3 MB. The 2 MB on disk is the compressed file. 275 MB uses 24 bytes per pixel instead of 24 bits.",
+    explanation: "The screen can't show compressed pixels, so the JPEG is decoded to full size: 4000 × 3000 × 3 bytes = 36,000,000 bytes ÷ 1024 ÷ 1024 ≈ 34.3 MB. The 2 MB on disk is the compressed file. Editors decode JPEGs in memory instead of shrinking them to 0.5 MB, and 275 MB uses 24 bytes per pixel instead of 24 bits.",
   },
   {
     id: "computer-graphics/ppi-and-dpi/print-ppi",
@@ -1396,7 +1396,7 @@ export const questions: Question[] = [
       { id: "d", text: "300 PPI" },
     ],
     correctOptionId: "d",
-    explanation: "PPI = pixels ÷ inches = 2400 ÷ 8 = 300. 19,200 multiplies instead of dividing; 3.3 divides the wrong way round (8 ÷ 2400 is about 0.0033 inches per pixel, not PPI).",
+    explanation: "PPI = pixels ÷ inches = 2400 ÷ 8 = 300. 19,200 multiplies instead of dividing; 3.3 divides 8 by 2.4 instead of 2400 by 8 (8 ÷ 2400 is about 0.0033 inches per pixel, not PPI); 150 divides 2400 by 16 inches.",
   },
   {
     id: "computer-graphics/ppi-and-dpi/raise-ppi",
@@ -1410,7 +1410,7 @@ export const questions: Question[] = [
       { id: "d", text: "Nothing changes when printed" },
     ],
     correctOptionId: "a",
-    explanation: "Without resampling the pixel count stays the same, so packing them twice as densely halves the printed width and height. No detail is added: real detail comes from the pixels, and PPI only decides how tightly they're packed.",
+    explanation: "Without resampling the pixel count stays the same, so packing them twice as densely halves the printed width and height. File size stays unchanged because no pixels are added, and real detail comes from the pixels, while PPI only decides how tightly they're packed.",
   },
   {
     id: "computer-graphics/screen-resolution/laptop-density",
@@ -1424,7 +1424,7 @@ export const questions: Question[] = [
       { id: "d", text: "About 2203 PPI" },
     ],
     correctOptionId: "b",
-    explanation: "The diagonal holds √(1920² + 1080²) ≈ 2203 pixels, and 2203 ÷ 13.3 ≈ 166 PPI. 144 is the common slip, 1920 ÷ 13.3, which divides horizontal pixels by a diagonal length. 2203 forgets to divide by the inches.",
+    explanation: "The diagonal holds √(1920² + 1080²) ≈ 2203 pixels, and 2203 ÷ 13.3 ≈ 166 PPI. 144 is the common slip, 1920 ÷ 13.3, which divides horizontal pixels by a diagonal length; 81 divides vertical rows (1080 ÷ 13.3); 2203 forgets to divide by the inches.",
   },
   {
     id: "computer-graphics/screen-resolution/1080p",
@@ -1480,7 +1480,7 @@ export const questions: Question[] = [
       { id: "d", text: "Nothing: the phosphor keeps the picture by itself" },
     ],
     correctOptionId: "b",
-    explanation: "A random-scan system stores the display file, commands such as \"line from (2, 13) to (13, 13)\", and the display processor traces them again on every refresh. The frame buffer belongs to raster displays. The phosphor fades, so the picture must be redrawn.",
+    explanation: "A random-scan system stores the display file, commands such as \"line from (2, 13) to (13, 13)\", and the display processor traces them again on every refresh. The frame buffer belongs to raster displays, a 256-color palette belongs to indexed raster images, and phosphor fades so it cannot hold the picture by itself.",
   },
   {
     id: "computer-graphics/random-scan/complex-flicker",
@@ -1508,7 +1508,7 @@ export const questions: Question[] = [
       { id: "d", text: "The gas in the cell turns into plasma" },
     ],
     correctOptionId: "a",
-    explanation: "An LCD makes no light of its own. The backlight passes a polarizing filter, the crystal twists it by an amount the voltage sets, and the second filter, turned 90°, passes only correctly twisted light. The electron beam is a CRT, and the gas cells are plasma.",
+    explanation: "An LCD makes no light of its own. The backlight passes a polarizing filter, the crystal twists it by an amount the voltage sets, and the second filter, turned 90°, passes only correctly twisted light. Liquid crystals do not glow on their own, the electron beam is a CRT, and the gas cells are plasma.",
   },
   {
     id: "computer-graphics/flat-panels/subpixels",
@@ -1521,7 +1521,7 @@ export const questions: Question[] = [
       { id: "d", text: "3,147,264" },
     ],
     correctOptionId: "d",
-    explanation: "1366 × 768 = 1,049,088 pixels, and each has three subpixels (red, green and blue), so 1,049,088 × 3 = 3,147,264. 1,049,088 counts only pixels; 25,178,112 multiplies by 24, the bits of a pixel, not its subpixels.",
+    explanation: "1366 × 768 = 1,049,088 pixels, and each has three subpixels (red, green and blue), so 1,049,088 × 3 = 3,147,264. 1,049,088 counts only pixels; 2,134 adds 1366 + 768 instead of multiplying; 25,178,112 multiplies by 24, the bits of a pixel, not its subpixels.",
   },
   {
     id: "computer-graphics/raster-and-vector-images/svg-resolution",
@@ -1535,7 +1535,7 @@ export const questions: Question[] = [
       { id: "d", text: "The same as its file size" },
     ],
     correctOptionId: "b",
-    explanation: "Resolution only describes rasters. A vector is shapes described by maths, with no pixels, so it has no resolution until it's turned into pixels for a particular screen or printer, at whatever resolution that device has.",
+    explanation: "Resolution only describes rasters. A vector is shapes described by math, with no pixels, so it has no resolution until it's turned into pixels for a particular screen or printer, at whatever resolution that device has. 72 PPI is an old screen density rule, and file size measures bytes, not pixel dimensions.",
   },
   {
     id: "computer-graphics/raster-and-vector-images/photo-as-pdf",
@@ -1563,7 +1563,7 @@ export const questions: Question[] = [
       { id: "d", text: "4 pixels from the bottom and 9 from the left" },
     ],
     correctOptionId: "c",
-    explanation: "Coordinates are (x, y): x is the column and y the row, column first, both counted from 0. Which edge the rows count from depends on the system, but the order of the two numbers doesn't.",
+    explanation: "Coordinates are (x, y): x is the column and y the row, column first, both counted from 0. Row 4, column 9 swaps x and y; 49 concatenates the digits; bottom-left distances confuse both the axis order and the origin.",
   },
   {
     id: "computer-graphics/pixel-coordinates/canvas-half",
@@ -1577,7 +1577,7 @@ export const questions: Question[] = [
       { id: "d", text: "Round y down before drawing" },
     ],
     correctOptionId: "a",
-    explanation: "On canvas, whole-number coordinates are the grid lines between pixels, so a line at y = 100 covers half of two rows, and both turn 50% gray. At y = 100.5 it runs through the centers of one row and covers it exactly. y = 101 is another grid line, with the same problem.",
+    explanation: "On canvas, whole-number coordinates are the grid lines between pixels, so a line at y = 100 covers half of two rows, and both turn 50% gray. At y = 100.5 it runs through the centers of one row and covers it exactly. Drawing 2 pixels wide makes the line thicker on purpose, y = 101 is another grid line with the same problem, and rounding 100 down still gives 100.",
   },
   {
     id: "computer-graphics/aliasing/supersample-coverage",
@@ -1591,7 +1591,7 @@ export const questions: Question[] = [
       { id: "d", text: "64" },
     ],
     correctOptionId: "d",
-    explanation: "Coverage is 12 ÷ 16 = 75%, so brightness is 255 × (1 − 0.75) = 63.75, which rounds to 64: a dark gray. 191 is 255 × 0.75, which shades by the uncovered part instead. 0 is the all-or-nothing answer without antialiasing.",
+    explanation: "Coverage is 12 ÷ 16 = 75%, so brightness is 255 × (1 − 0.75) = 63.75, which rounds to 64: a dark gray. 191 is 255 × 0.75, which shades by the uncovered part instead; 128 corresponds to 50% coverage (8 of 16 samples); 0 is the all-or-nothing answer without antialiasing.",
   },
   {
     id: "computer-graphics/aliasing/blur-cost",
@@ -1605,7 +1605,7 @@ export const questions: Question[] = [
       { id: "d", text: "It has to test 16 points in every pixel" },
     ],
     correctOptionId: "a",
-    explanation: "Filtering afterwards, for example with a Gaussian blur, is cheap, but it blurs all the detail along with the steps. Testing many points per pixel is supersampling, a different method that shades only by coverage while drawing.",
+    explanation: "Filtering afterwards, for example with a Gaussian blur, is cheap, but it blurs all the detail along with the steps. It needs no higher-resolution screen and softens jaggies instead of enlarging them; testing 16 points per pixel is supersampling, a different method that shades only by coverage while drawing.",
   },
   {
     id: "computer-graphics/slope-and-the-line-equation/intercept",
@@ -1619,7 +1619,7 @@ export const questions: Question[] = [
       { id: "d", text: "y = 0.667x + 5" },
     ],
     correctOptionId: "c",
-    explanation: "m = (9 − 5) ÷ (8 − 2) = 4/6 ≈ 0.667. Then c = y₁ − m·x₁ = 5 − 0.667 × 2 = 3.667. Check with (8, 9): 0.667 × 8 + 3.667 = 9. 1.5 is run over rise, upside down; + 4 rounds the intercept, which shifts the whole line; + 5 forgets to subtract m·x₁.",
+    explanation: "m = (9 − 5) ÷ (8 − 2) = 4/6 ≈ 0.667. Then c = y₁ − m·x₁ = 5 − (2/3) × 2 = 11/3 ≈ 3.667. Check with (8, 9): (2/3) × 8 + 11/3 = 27/3 = 9 (or 0.667 × 8 + 3.667 ≈ 9). 1.5 is run over rise, upside down; + 4 rounds the intercept, which shifts the whole line; + 5 forgets to subtract m·x₁.",
   },
   {
     id: "computer-graphics/slope-and-the-line-equation/truncate",
@@ -1633,7 +1633,7 @@ export const questions: Question[] = [
       { id: "d", text: "Rows 7 and 8, because it's between them" },
     ],
     correctOptionId: "b",
-    explanation: "Converting to int truncates: it drops the fraction, so 7.6 becomes 7, while rounding would give 8. Truncating always goes down, so its pixels can sit up to a whole pixel below the true line. To round in C++, write (int)(y + 0.5).",
+    explanation: "Converting to int truncates: it drops the fraction, so 7.6 becomes 7, while rounding would give 8. Truncating always goes down, so its pixels can sit up to a whole pixel below the true line. Row 7.6 is not an integer pixel row, and truncation picks one row, not two. To round in C++, write (int)(y + 0.5).",
   },
   {
     id: "computer-graphics/dda/steep-second-pixel",
@@ -1675,7 +1675,7 @@ export const questions: Question[] = [
       { id: "d", text: "(1, 0) and (2, 0)" },
     ],
     correctOptionId: "c",
-    explanation: "Δx = 6, Δy = 4, so p₀ = 2 × 4 − 6 = 2. p₀ ≥ 0, so move up to (1, 1) and p = 2 + 8 − 12 = −2. Now p < 0, so stay at (2, 1) and p = −2 + 8 = 6. Check against the true line y = (2/3)x: at x = 1 it's 0.67 (nearest row 1), at x = 2 it's 1.33 (nearest row 1).",
+    explanation: "Δx = 6, Δy = 4, so p₀ = 2 × 4 − 6 = 2. p₀ ≥ 0, so move up to (1, 1) and p = 2 + 8 − 12 = −2. Now p < 0, so stay at (2, 1) and p = −2 + 8 = 6. (1, 0) and (2, 1) forgets to move up when p₀ ≥ 0; (1, 1) and (2, 2) moves up again when p < 0; (1, 0) and (2, 0) never moves up.",
   },
   {
     id: "computer-graphics/bresenham/steep",
@@ -1689,6 +1689,6 @@ export const questions: Question[] = [
       { id: "d", text: "It swaps the roles of x and y: it steps along y every time and uses the decision to choose whether x moves" },
     ],
     correctOptionId: "d",
-    explanation: "The basic rules assume 0 ≤ m ≤ 1. For |m| > 1, swap x and y: y advances by 1 each step and the decision parameter, built with Δx and Δy swapped, decides whether x moves too. Everything stays in whole numbers.",
+    explanation: "The basic rules assume 0 ≤ m ≤ 1. For |m| > 1, swap x and y: y advances by 1 each step and the decision parameter, built with Δx and Δy swapped, decides whether x moves too. Everything stays in whole numbers, so it does not need DDA, does not jump y by 2, and does not switch to floating point.",
   },
 ];

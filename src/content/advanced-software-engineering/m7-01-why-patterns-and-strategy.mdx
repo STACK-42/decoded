@@ -1,11 +1,11 @@
-import { Callout } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { Term, KeyTerms, BoxDiagram, DiagramTabs } from "@/components/mdx/SoftwareEngineeringVisualizers";
 
 # Why Design Patterns, and the Strategy Pattern
 
 Think about the last project you worked on. What changed after the first version? Usually it's the user interface, the outside vendors you talk to, the business rules, the data formats or the amount of traffic. The core nouns of the problem (a student, an order, a song) rarely change.
 
-**Change is the only constant.** However carefully you design, the requirements will move. Change hurts when one edit ripples through classes that should never have cared about it. Design patterns are how experienced developers make change cheap.
+Requirements change, no matter how carefully you design. Change hurts when one edit forces changes in classes that should not care about it. Design patterns are how experienced developers make change cheap.
 
 ## What a design pattern is, and what it isn't
 
@@ -15,26 +15,26 @@ A <Term id="design-pattern">design pattern</Term> is a **named, proven solution 
 | --- | --- |
 | a template for arranging classes and objects | a library you import |
 | shared vocabulary for a team | a goal in itself |
-| a response to a change that actually hurts | something to add on day one "just in case" |
+| a response to a change that hurts | something to add on day one "just in case" |
 
-The rule of thumb from the lecture: **write the code first, and reach for a pattern when change demands it.**
+The practical rule: **write the code first, and use a pattern only when change demands it.**
 
 ### The four parts of a pattern
 
 Every classic pattern is written up in the same four parts:
 
-1. **Name:** a handle for the idea, like "Strategy" or "Observer". Vocabulary is half the value.
-2. **Problem:** the recurring situation and its forces. When should you even consider this pattern?
-3. **Solution:** the roles and how they work together, usually drawn as a UML class diagram. It's a template, not code to paste.
-4. **Consequences:** the trade-offs. What you gain in flexibility, and what you pay in extra classes and indirection.
+1. **Name:** a short label for the idea, like "Strategy" or "Observer". Vocabulary is half the value.
+2. **Problem:** the recurring situation and its constraints. When should you consider this pattern?
+3. **Solution:** the roles and how they work together, usually drawn as a **[UML](/courses/advanced-software-engineering/lab-1-oop-and-uml#2-class-diagrams)** (Unified Modeling Language) class diagram, a standard box-and-arrow map of classes and how they connect. It is a template, not code to paste.
+4. **Consequences:** the trade-offs. What you gain in flexibility, and what you pay in extra classes and indirect calls.
 
 ## The trap of naive inheritance
 
-Three beliefs feel like good object-oriented programming but quietly make every change expensive:
+Three common beliefs feel like good object-oriented programming, yet make every change expensive:
 
 | The belief | The trap |
 | --- | --- |
-| **"Inheritance = reuse."** Put shared code in a superclass and every subclass gets it for free. | Every subclass also gets behaviour it should **not** have, and one edit to the base class can break all of them. |
+| **"Inheritance = reuse."** Put shared code in a parent class (superclass) and every child class (subclass) gets it for free. | Every subclass also gets behaviour it should **not** have, and one edit to the base class can break all of them. |
 | **"Model the nouns."** Duck, Pizza, Remote: classes mirror real-world things. | What changes is usually **behaviour** (flying, baking, undoing), not the nouns. Modelling only nouns hides exactly where change lands. |
 | **"`new` is just how you make objects."** Need a pizza? `new CheesePizza()`. | Every `new` ties your code to one concrete class. Add a new type and you edit every place that creates one. |
 
@@ -44,7 +44,7 @@ This lesson deals with the first two. The third is the subject of the [factory l
 
 A company sells a duck-pond simulation game called SimUDuck. It has a `Duck` superclass, and every kind of duck extends it.
 
-A developer was asked to make ducks fly. The quickest fix was to add one method, `fly()`, to the `Duck` superclass, so every duck could fly. At the shareholders' demo, a squeaky rubber duck flew across the screen.
+The company asks a developer to make ducks fly. The quickest fix was to add one method, `fly()`, to the `Duck` superclass, so every duck could fly. At the shareholders' demo, a squeaky rubber duck flew across the screen.
 
 <BoxDiagram
   title="SimUDuck after fly() was added to the superclass"
@@ -64,7 +64,7 @@ A developer was asked to make ducks fly. The quickest fix was to add one method,
   caption="One line of reuse, and every subclass inherits fly(), including the rubber duck that must never fly."
 />
 
-Inheritance handed a behaviour to a subclass that must never have it. You could override `fly()` in `RubberDuck` to do nothing, but then you must remember to do the same in every future duck that can't fly (a wooden decoy duck, a toy duck...), and nothing reminds you.
+[Inheritance](/courses/advanced-software-engineering/lab-1-oop-and-uml#1-oop-revision) handed a behaviour to a subclass that must never have it. (In the UML box diagram above, each solid line with a hollow triangle points from a subclass to its superclass.) You could override `fly()` in `RubberDuck` to do nothing. However, then you must remember to do the same in every future non-flying duck (a wooden decoy, a toy duck), and nothing reminds you.
 
 ## Attempt 2: interfaces
 
@@ -92,7 +92,9 @@ The rubber duck stops flying, but something else breaks:
 - Changing how flying works now means editing every duck class.
 - We fixed the rubber duck but **destroyed code reuse**.
 
-Inheritance gave us too much; interfaces give us too little. We need a third option.
+Even when newer Java versions let an interface carry a `default` method body (a method implementation inside the interface), an interface still cannot hold per-object fields such as remaining rocket fuel. It also cannot swap one duck's flying behaviour while the program runs.
+
+Inheritance gives subclasses behaviour they should not have, while interfaces lose code reuse and per-object state.
 
 ## Three design principles
 
@@ -106,7 +108,7 @@ The fix comes from three principles that show up again and again in the patterns
 
 ## The Strategy pattern
 
-Apply the three principles to the ducks and you get the <Term id="strategy-pattern">Strategy pattern</Term>. Each way of flying becomes a small class behind a `FlyBehavior` interface. Each duck holds one, and **delegates** to it.
+Apply the three principles to the ducks and you get the <Term id="strategy-pattern">Strategy pattern</Term>. Each way of flying becomes a small class behind a `FlyBehavior` interface. Each duck holds one and hands the flying work off to it, instead of writing flying code inside `Duck`.
 
 <DiagramTabs
   title="The ducks before and after Strategy"
@@ -154,13 +156,15 @@ Apply the three principles to the ducks and you get the <Term id="strategy-patte
   ]}
 />
 
-The same is done for quacking: a `QuackBehavior` interface with `Quack`, `Squeak` and `MuteQuack`. Now:
+Quacking works the same way, using a `QuackBehavior` interface with `Quack`, `Squeak` and `MuteQuack`. Now:
 
 - `MallardDuck` holds `FlyWithWings` and `Quack`.
 - `RubberDuck` holds `FlyNoWay` and `Squeak`.
-- `FlyWithWings` is written **once** and shared by every duck that flies. Reuse is back.
+- `FlyWithWings` is written **once** and shared by every duck that flies, restoring code reuse.
 
 ### The code
+
+The diagram above shows `MallardDuck` and `RubberDuck` delegating to `FlyBehavior` and `QuackBehavior`. Below is the Java implementation of those interfaces along with a `ModelDuck` subclass (which starts with `new FlyNoWay()` as a safe default so `performFly()` never hits a `null` reference, then switches to a rocket at runtime):
 
 ```java
 public interface FlyBehavior { void fly(); }
@@ -175,12 +179,19 @@ public class FlyRocketPowered implements FlyBehavior {
     public void fly() { System.out.println("Rocket!"); }
 }
 
+public interface QuackBehavior { void quack(); }
+
+public class Quack implements QuackBehavior {
+    public void quack() { System.out.println("Quack"); }
+}
+
 public abstract class Duck {
     protected FlyBehavior flyBehavior;
     protected QuackBehavior quackBehavior;
 
-    public void performFly()   { flyBehavior.fly(); }     // delegate
-    public void performQuack() { quackBehavior.quack(); } // delegate
+    public void swim()         { System.out.println("All ducks float"); }
+    public void performFly()   { flyBehavior.fly(); }     // hand off to the held object
+    public void performQuack() { quackBehavior.quack(); } // hand off to the held object
 
     public void setFlyBehavior(FlyBehavior fb) { this.flyBehavior = fb; }
     public abstract void display();
@@ -188,7 +199,7 @@ public abstract class Duck {
 
 public class ModelDuck extends Duck {
     public ModelDuck() {
-        flyBehavior = new FlyNoWay();
+        flyBehavior = new FlyNoWay();                     // safe default until swapped
         quackBehavior = new Quack();
     }
     public void display() { System.out.println("I'm a model duck"); }
@@ -204,12 +215,12 @@ model.setFlyBehavior(new FlyRocketPowered());
 model.performFly();                     // prints "Rocket!"  <- swapped at runtime
 ```
 
-Walk through what happened:
+Step by step:
 
-1. `performFly()` doesn't contain any flying code. It just forwards the call to whatever object `flyBehavior` points to. That forwarding is <Term id="delegation">delegation</Term>.
-2. The model duck started with `FlyNoWay`, so the first call printed "I can't fly".
-3. `setFlyBehavior()` replaced the object in the field (this is **setter injection**). The `Duck` class was never edited.
-4. The second call forwarded to the rocket and printed "Rocket!".
+1. `performFly()` doesn't contain any flying code. It just forwards the call to whatever object `flyBehavior` points to. That forwarding is **<Term id="delegation">delegation</Term>**.
+2. The model duck started with `FlyNoWay`, so the first call printed `"I can't fly"`.
+3. `setFlyBehavior()` replaced the object in the field while the duck was already alive (this is **setter injection**, a form of [Dependency Injection](/courses/advanced-software-engineering/dependency-inversion-principle)). You never edit the `Duck` class.
+4. The second call forwarded to `FlyRocketPowered` and printed `"Rocket!"`.
 
 ### Strategy, defined
 
@@ -217,41 +228,57 @@ Walk through what happened:
 
 ## Strategy in the real world
 
-You've probably used Strategy already without the name:
+You have probably used Strategy without knowing its name:
 
-| Domain | What varies | Strategy interface |
+| Domain | What varies | Real-world examples |
 | --- | --- | --- |
-| Sorting | the ordering rule | `java.util.Comparator` |
-| Compression | ZIP, GZIP, LZ4, Brotli | `Compressor` |
-| Map routing | fastest, shortest, no tolls | `RouteStrategy` |
-| Payments | card, PayPal, wallet, bank transfer | `PaymentMethod` |
-| Load balancing | round robin, least connections, hash | `LoadBalancingPolicy` |
+| Sorting | the ordering rule | `java.util.Comparator` in Java `List.sort`, or `key=` in Python `sorted()` |
+| [Compression](/courses/advanced-algorithms/huffman-and-activity-selection#huffman-codes) | ZIP, GZIP, LZ4 (fast compression), Brotli (high-ratio web compression) | `zlib` and content-encoding codecs in HTTP servers |
+| [Map routing](/courses/advanced-algorithms/shortest-paths#shortest-paths) | fastest, shortest, no tolls | `RouteStrategy` in navigation engines |
+| Payments & auth | card, PayPal, OAuth (Open Authorization, a token-based login standard), SAML (Security Assertion Markup Language, an XML single sign-on standard) | Spring Security `AuthenticationProvider` (Java's pluggable auth interface), Passport.js strategies (Node.js auth middleware plugins) |
+| [Load balancing](/courses/computer-networks/http-and-https#stateless-with-cookies) | [round robin](/courses/operating-systems/round-robin-and-beyond#round-robin-rr), least connections, hash | Nginx and Envoy upstream balancing policies |
 
-**A Java 8+ shortcut:** when a strategy has exactly one method, a lambda **is** the strategy.
+**A shortcut for single-method strategies:** when a strategy interface has only one method, a **lambda** (an unnamed function passed as a value) **is** the strategy, with no extra class needed:
 
 ```java
-list.sort(Comparator.comparing(Student::gpa));   // the lambda is the ordering strategy
+// Pass the ordering strategy directly as a lambda (compares b then a to sort highest GPA first)
+list.sort((a, b) -> Double.compare(b.gpa(), a.gpa()));
 ```
 
 ### What it costs
 
 | Gains | Costs |
 | --- | --- |
-| Open/Closed: add an algorithm without editing existing code | More classes and one more level of indirection |
-| Swap at runtime; each strategy is easy to unit-test alone | The client has to know which strategy to pick |
-| Removes long `if`/`switch` chains on a type | Overkill for one stable algorithm; a lambda may be enough |
+| Open/Closed: add an algorithm without editing existing code | More classes and an extra call step from caller to implementation (indirection) |
+| Swap at runtime; each strategy is easy to [unit-test](/courses/advanced-software-engineering/lab-6-software-testing#step-4-write-the-test-arrange-act-assert) alone | The client has to know which strategy to pick |
+| Removes long `if`/`switch` chains on a type | Too heavy for one stable algorithm; a lambda may be enough |
 
-The first gain is the [Open–Closed Principle](/courses/advanced-software-engineering/open-closed-principle) from Lecture 3: a new routing rule is a new class, not an edit to the router.
+The first gain is the [Open-Closed Principle](/courses/advanced-software-engineering/open-closed-principle) from Lecture 3: a new routing rule is a new class, not an edit to the navigation code.
 
 ## Questions people are shy to ask
 
 **Do I always have to find what varies first?** Usually you discover it when a change arrives. A good habit: refactor to Strategy the **second** time the same code changes, not on day one.
 
-**Isn't a behaviour class weird? Classes are supposed to be things.** Classes model responsibilities too. A `FlyBehavior` object is a perfectly normal object; it can even hold state, like a rocket's remaining fuel.
+**Isn't a behaviour class odd? Classes are supposed to be things.** Classes model responsibilities too. A `FlyBehavior` object is a perfectly normal object; it can even hold state, like a rocket's remaining fuel.
 
-**Should `Duck` be an interface instead?** `Duck` has shared state (its two behaviour fields) and shared code (`swim()`), so an abstract class fits. The behaviours are interfaces because they have nothing to share.
+**Should `Duck` be an interface instead?** `Duck` has shared state (its two behaviour fields) and shared code (`swim()`). An abstract class (a class you cannot instantiate directly, mixing fields with implemented and abstract methods) fits best. The behaviours are interfaces because they have nothing to share.
 
 **Strategy or just passing a lambda?** Same idea. A lambda is a lightweight Strategy for single-method behaviours. Use full classes when a strategy has several methods or its own state.
+
+## Check yourself
+
+A checkout service computes shipping with an `if`/`else` chain: `"standard"` ($5), `"express"` ($15), and `"free"` ($0 when the cart total is over $50, otherwise $5). Next month it must add `"same-day"`, and a shopper can switch shipping speed in the cart before paying. Sketch the `ShippingStrategy` interface and `Order` context class, then trace what happens when `order.setShipping(new ExpressShipping())` is called followed by `order.shippingCost(40)`.
+
+<ModelAnswer>
+Define one interface with the varying calculation: `interface ShippingStrategy { int cost(int cartTotal); }`, with concrete classes `StandardShipping`, `ExpressShipping`, `FreeOver50Shipping`, and later `SameDayShipping`.
+
+`Order` (the context) holds a `private ShippingStrategy shipping;` field, initialized in its constructor, plus `setShipping(ShippingStrategy s)` and `int shippingCost(int cartTotal) { return shipping.cost(cartTotal); }`.
+
+**Trace:**
+1. `order.setShipping(new ExpressShipping())` replaces the object stored in `Order.shipping` at runtime, with zero edits to `Order`.
+2. `order.shippingCost(40)` does not run any `if` chain inside `Order`; it delegates to `shipping.cost(40)`.
+3. `ExpressShipping.cost(40)` runs and returns `15`. Adding `"same-day"` later only adds a new `SameDayShipping` class.
+</ModelAnswer>
 
 <Callout tone="orange" label="Common mistake">
 Putting the `if`/`switch` back inside the context. A `Duck` with `if (type == ROCKET) ... else if (type == WINGS) ...` only looks like Strategy. The whole point is that the context calls `flyBehavior.fly()` and never asks which kind it has. If adding a new algorithm makes you edit the context, it isn't Strategy yet.
@@ -259,7 +286,7 @@ Putting the `if`/`switch` back inside the context. A `Duck` with `if (type == RO
 
 <Callout tone="mint" label="Recap">
 - A design pattern is a named, proven solution to a recurring problem; use one when a real change hurts.
-- Inheritance gave the rubber duck a behaviour it must not have; interfaces alone killed reuse.
+- Inheritance gave the rubber duck a behaviour it must not have; interfaces alone blocked code reuse.
 - Three principles: encapsulate what varies, favor composition over inheritance, program to an interface.
 - Strategy: each algorithm in its own class behind one interface; the context delegates and can swap it at runtime.
 </Callout>

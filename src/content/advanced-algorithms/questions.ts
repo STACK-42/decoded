@@ -20,7 +20,7 @@ export const questions: Question[] = [
       { id: "d", text: "Θ(n), on input sorted in reverse order" },
     ],
     correctOptionId: "b",
-    explanation: "On reverse-sorted input, each new element shifts past every element before it: 1 + 2 + … + (n − 1) = Θ(n²). Already-sorted input is the best case, Θ(n).",
+    explanation: "On reverse-sorted input, each new element shifts past every element before it: 1 + 2 + … + (n − 1) shifts (or 2 + 3 + … + n steps) = Θ(n²). Already-sorted input is the best case, Θ(n).",
   },
   {
     id: `${L}/analysis-of-algorithms/three-kinds`,
@@ -90,7 +90,7 @@ export const questions: Question[] = [
       { id: "d", text: "lg n, always" },
     ],
     correctOptionId: "a",
-    explanation: "Worst case checks every element. n/2 is the average when x is present and equally likely to be anywhere; 1 is the best case.",
+    explanation: "Worst case checks every element. (n + 1)/2 is the average when x is present and equally likely to be anywhere; 1 is the best case.",
   },
   {
     id: `${L}/counting-the-basic-operation/fibonacci`,
@@ -456,7 +456,7 @@ export const questions: Question[] = [
       { id: "d", text: "Θ(dⁿ)" },
     ],
     correctOptionId: "c",
-    explanation: "d passes of counting sort, each Θ(n + k).",
+    explanation: "With d digits in base k, radix sort makes d passes of counting sort, each Θ(n + k), for Θ(d(n + k)). (In base 2^r on b-bit words, d = b/r and k = 2^r.)",
   },
   {
     id: `${L}/order-statistics/randomized-select`,
@@ -484,7 +484,7 @@ export const questions: Question[] = [
       { id: "d", text: "It isn't; it's Θ(n lg n)" },
     ],
     correctOptionId: "a",
-    explanation: "Each level costs at most 9/10 of the one above, a decreasing geometric series dominated by the root: Θ(n). The master method doesn't apply because the two subproblems have different sizes.",
+    explanation: "Each level costs at most 9/10 of the one above, a decreasing geometric series dominated by the root: Θ(n). (Even rounding 3⌊n/10⌋ down to n/4 for n ≥ 50 gives n/5 + 3n/4 = 19n/20 < n, still linear.) The master method doesn't apply because the two subproblems have different sizes.",
   },
   {
     id: `${L}/order-statistics/groups-of-five`,
@@ -780,7 +780,7 @@ export const questions: Question[] = [
       { id: "d", text: "O(lg n) with high probability" },
     ],
     correctOptionId: "d",
-    explanation: "About lg n levels, with a constant expected number of steps on each. The same expected performance as a balanced tree, with much simpler code.",
+    explanation: "About lg n levels, with a constant expected number of steps on each, giving O(lg n) expected (and high-probability) time: the same bound as a balanced tree, with much simpler code.",
   },
   {
     id: `${L}/skip-lists/promote`,
@@ -1092,7 +1092,7 @@ export const questions: Question[] = [
       { id: "d", text: "No algorithm can solve it" },
     ],
     correctOptionId: "b",
-    explanation: "NP-hard alone allows problems harder than NP, even undecidable ones. NP-complete problems are the hardest problems inside NP.",
+    explanation: "NP-hard alone allows problems harder than NP, even undecidable ones like the halting problem. NP-complete problems are the hardest problems inside NP.",
   },
   {
     id: `${L}/p-and-np/reduction-direction`,
@@ -1114,13 +1114,13 @@ export const questions: Question[] = [
     section: "the-sat-problem",
     prompt: "Which problem was the first to be proved NP-complete?",
     options: [
-      { id: "a", text: "Boolean satisfiability (SAT), by the Cook–Levin theorem" },
+      { id: "a", text: "Boolean satisfiability (SAT)" },
       { id: "b", text: "The traveling salesman problem" },
       { id: "c", text: "Sorting" },
       { id: "d", text: "The clique problem" },
     ],
     correctOptionId: "a",
-    explanation: "Cook–Levin (1971) showed every NP problem reduces to SAT. Others, like CLIQUE, were then shown NP-complete by reducing SAT (or 3-CNF SAT) to them.",
+    explanation: "The Cook–Levin theorem (1971) showed every NP problem reduces to SAT. Others, like CLIQUE, were then shown NP-complete by reducing SAT (or 3-CNF SAT) to them.",
   },
   {
     id: `${L}/p-and-np/p-vs-np`,
@@ -1134,6 +1134,6 @@ export const questions: Question[] = [
       { id: "d", text: "Every problem in NP could be solved in polynomial time: P = NP" },
     ],
     correctOptionId: "d",
-    explanation: "Every NP problem reduces to each NP-complete one in polynomial time, so a fast algorithm for one is a fast algorithm for all of NP.",
+    explanation: "Every NP problem reduces to each NP-complete one in polynomial time, so a fast algorithm for one is a fast algorithm for all of NP. Problems outside NP (such as harder NP-hard or unsolvable problems) would not automatically become solvable.",
   },
 ];

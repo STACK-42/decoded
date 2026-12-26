@@ -23,7 +23,9 @@ export const tools: Tool[] = [
       { course: "theory-of-computation", lesson: "context-free-grammars", mentions: "parser" },
       { course: "theory-of-computation", lesson: "pushdown-automata", mentions: "JSON" },
       { course: "theory-of-computation", lesson: "cfg-equals-pda", mentions: "parser" },
+      { course: "microprocessors", lesson: "addressing-modes", mentions: "Compilers" },
       { course: "microprocessors", lesson: "stack-and-procedures", mentions: "compiler" },
+      { course: "discrete-mathematics", lesson: "trees", mentions: "JSON" },
     ],
   },
   {
@@ -34,6 +36,7 @@ export const tools: Tool[] = [
       { course: "advanced-algorithms", lesson: "collision-resolution", mentions: "hash" },
       { course: "advanced-algorithms", lesson: "lab-hashing", mentions: "hash" },
       { course: "discrete-mathematics", lesson: "pigeonhole-principle", mentions: "hash table" },
+      { course: "discrete-mathematics", lesson: "probability-and-expectation", mentions: "load factor" },
       { course: "discrete-mathematics", lesson: "birthday-problem", mentions: "hash table" },
       { course: "data-structures", lesson: "hash-maps", mentions: "load factor" },
     ],
@@ -45,12 +48,17 @@ export const tools: Tool[] = [
       { course: "algorithm-design-and-analysis", lesson: "linear-and-binary-search", mentions: "index" },
       { course: "advanced-algorithms", lesson: "balanced-search-trees", mentions: "B-tree" },
       { course: "data-structures", lesson: "binary-search-trees", mentions: "B-tree" },
+      { course: "discrete-mathematics", lesson: "trees", mentions: "B-trees" },
     ],
   },
   {
     name: "Redis",
     what: "The data structure behind its sorted sets.",
-    lessons: [{ course: "advanced-algorithms", lesson: "skip-lists", mentions: "Redis" }],
+    lessons: [
+      { course: "advanced-algorithms", lesson: "skip-lists", mentions: "Redis" },
+      { course: "data-structures", lesson: "linked-lists", mentions: "Redis" },
+      { course: "data-structures", lesson: "tries", mentions: "Redis" },
+    ],
   },
   {
     name: "File compression",
@@ -68,6 +76,8 @@ export const tools: Tool[] = [
       { course: "algorithm-design-and-analysis", lesson: "quick-sort", mentions: "Arrays.sort" },
       { course: "algorithm-design-and-analysis", lesson: "merge-sort", mentions: "Timsort" },
       { course: "algorithm-design-and-analysis", lesson: "insertion-sort", mentions: "sort" },
+      { course: "advanced-software-engineering", lesson: "why-patterns-and-strategy", mentions: "Comparator" },
+      { course: "advanced-software-engineering", lesson: "facade-and-template-method", mentions: "Arrays.sort" },
     ],
   },
   {
@@ -91,6 +101,7 @@ export const tools: Tool[] = [
       { course: "computer-networks", lesson: "layers-and-packets", mentions: "Wireshark" },
       { course: "computer-networks", lesson: "delay-and-throughput", mentions: "ping" },
       { course: "computer-networks", lesson: "routing", mentions: "traceroute" },
+      { course: "computer-networks", lesson: "tcp-reliable-delivery", mentions: "Wireshark" },
     ],
   },
   {
@@ -102,6 +113,7 @@ export const tools: Tool[] = [
     name: "Package managers and build tools",
     what: "How npm, make and Airflow decide what runs first, and why they reject circular dependencies.",
     lessons: [
+      { course: "discrete-mathematics", lesson: "propositions-and-connectives", mentions: "conda" },
       { course: "discrete-mathematics", lesson: "relations", mentions: "partial order" },
       { course: "discrete-mathematics", lesson: "paths-and-dags", mentions: "npm" },
       { course: "advanced-algorithms", lesson: "p-and-np", mentions: "conda" },
@@ -113,6 +125,8 @@ export const tools: Tool[] = [
     lessons: [
       { course: "advanced-algorithms", lesson: "shortest-paths", mentions: "OSPF" },
       { course: "computer-networks", lesson: "routing", mentions: "Dijkstra" },
+      { course: "data-structures", lesson: "heaps", mentions: "Google Maps" },
+      { course: "data-structures", lesson: "tries", mentions: "router" },
     ],
   },
   {
@@ -171,12 +185,14 @@ export const tools: Tool[] = [
       { course: "computer-organization", lesson: "memory-hierarchy", mentions: "cache" },
       { course: "computer-architecture", lesson: "cache-mapping", mentions: "cache" },
       { course: "computer-architecture", lesson: "cache-policies", mentions: "cache" },
+      { course: "data-structures", lesson: "arrays-and-memory", mentions: "cache" },
     ],
   },
   {
     name: "Task Manager and top",
     what: "The list of everything your computer is running, and how it decides which one gets the CPU.",
     lessons: [
+      { course: "computer-organization", lesson: "whats-inside", mentions: "Task Manager" },
       { course: "operating-systems", lesson: "processes", mentions: "Task Manager" },
       { course: "operating-systems", lesson: "cpu-scheduling-basics", mentions: "Task Manager" },
       { course: "operating-systems", lesson: "os-design-and-structure", mentions: "`top`" },
@@ -199,6 +215,10 @@ export const tools: Tool[] = [
     lessons: [
       { course: "advanced-software-engineering", lesson: "pipe-and-filter-and-messaging", mentions: "Kafka" },
       { course: "advanced-software-engineering", lesson: "ten-styles-at-a-glance", mentions: "Pub/Sub" },
+      { course: "advanced-software-engineering", lesson: "elements-and-press-play", mentions: "pub/sub" },
+      { course: "advanced-software-engineering", lesson: "choosing-styles-per-subsystem", mentions: "Kafka" },
+      { course: "advanced-software-engineering", lesson: "observer-pattern", mentions: "Kafka" },
+      { course: "advanced-software-engineering", lesson: "lab-8-monolith-to-microservices", mentions: "broker" },
       { course: "data-structures", lesson: "queues-and-deques", mentions: "queue" },
     ],
   },
@@ -208,6 +228,12 @@ export const tools: Tool[] = [
     lessons: [
       { course: "advanced-software-engineering", lesson: "the-architects-role", mentions: "Docker" },
       { course: "advanced-software-engineering", lesson: "ten-styles-at-a-glance", mentions: "Netflix" },
+      { course: "advanced-software-engineering", lesson: "facade-and-template-method", mentions: "microservices" },
+      { course: "advanced-software-engineering", lesson: "lab-3-docker", mentions: "Docker" },
+      { course: "advanced-software-engineering", lesson: "lab-4-ci-cd", mentions: "Docker" },
+      { course: "advanced-software-engineering", lesson: "lab-5-ai-augmented-design", mentions: "Docker" },
+      { course: "advanced-software-engineering", lesson: "lab-8-monolith-to-microservices", mentions: "Microservices" },
+      { course: "computer-networks", lesson: "ip-addresses-and-subnets", mentions: "Kubernetes" },
     ],
   },
   {
@@ -217,6 +243,52 @@ export const tools: Tool[] = [
       { course: "computer-literacy", lesson: "language-layer", mentions: "prompt" },
       { course: "advanced-software-engineering", lesson: "engineering-in-the-age-of-ai", mentions: "harness" },
       { course: "advanced-software-engineering", lesson: "case-study-ai-generated-pid", mentions: "pip" },
+      { course: "advanced-software-engineering", lesson: "lab-2-prompt-engineering", mentions: "Prompt engineering" },
+      { course: "advanced-software-engineering", lesson: "lab-5-ai-augmented-design", mentions: "Augmented design" },
+      { course: "advanced-software-engineering", lesson: "lab-6-software-testing", mentions: "Testing with AI" },
+      { course: "advanced-software-engineering", lesson: "lab-8-monolith-to-microservices", mentions: "Prompt 1" },
+    ],
+  },
+  {
+    name: "GitLab CI/CD and build pipelines",
+    what: "How a commit automatically triggers a runner to build, test and deploy code in fresh containers.",
+    lessons: [
+      { course: "advanced-software-engineering", lesson: "lab-4-ci-cd", mentions: "GitLab" },
+      { course: "advanced-software-engineering", lesson: "lab-6-software-testing", mentions: "CI" },
+      { course: "advanced-software-engineering", lesson: "iterator-composite-and-choosing-patterns", mentions: "CI pipelines" },
+    ],
+  },
+  {
+    name: "JUnit, PIT and automated testing",
+    what: "How unit tests, mocks and mutation testing catch logic bugs and prove an AI-written fix actually works.",
+    lessons: [
+      { course: "advanced-software-engineering", lesson: "lab-6-software-testing", mentions: "PIT" },
+      { course: "advanced-software-engineering", lesson: "facade-and-template-method", mentions: "JUnit" },
+      { course: "advanced-software-engineering", lesson: "lab-8-monolith-to-microservices", mentions: "JUnit 5" },
+      { course: "advanced-software-engineering", lesson: "lab-4-ci-cd", mentions: "pytest" },
+    ],
+  },
+  {
+    name: "Spring Boot and API gateways",
+    what: "How HTTP controllers, dependency injection and edge gateways route requests across backend services.",
+    lessons: [
+      { course: "advanced-software-engineering", lesson: "lab-8-monolith-to-microservices", mentions: "Spring Boot" },
+      { course: "advanced-software-engineering", lesson: "decomposing-streamify", mentions: "API gateway" },
+      { course: "advanced-software-engineering", lesson: "elements-and-press-play", mentions: "API gateway" },
+      { course: "advanced-software-engineering", lesson: "integrated-architecture-and-evaluation", mentions: "API gateway" },
+      { course: "advanced-software-engineering", lesson: "facade-and-template-method", mentions: "Spring" },
+      { course: "advanced-software-engineering", lesson: "factory-patterns", mentions: "Spring" },
+    ],
+  },
+  {
+    name: "Mermaid, PlantUML and UML diagrams",
+    what: "Drawing class, sequence and deployment diagrams as plain text you can version in Git and check against code.",
+    lessons: [
+      { course: "advanced-software-engineering", lesson: "lab-1-oop-and-uml", mentions: "UML" },
+      { course: "advanced-software-engineering", lesson: "lab-5-ai-augmented-design", mentions: "Mermaid" },
+      { course: "advanced-software-engineering", lesson: "lab-8-monolith-to-microservices", mentions: "Mermaid" },
+      { course: "advanced-software-engineering", lesson: "why-patterns-and-strategy", mentions: "UML" },
+      { course: "advanced-software-engineering", lesson: "component-and-connector-views", mentions: "UML" },
     ],
   },
   {
@@ -241,6 +313,7 @@ export const tools: Tool[] = [
     name: "Swap and running out of RAM",
     what: "How your computer keeps going with more programs open than fit in memory, and why it slows to a crawl.",
     lessons: [
+      { course: "computer-organization", lesson: "memory-hierarchy", mentions: "swap" },
       { course: "operating-systems", lesson: "memory-allocation", mentions: "swap" },
       { course: "operating-systems", lesson: "virtual-memory", mentions: "swap space" },
       { course: "operating-systems", lesson: "page-replacement-and-thrashing", mentions: "thrashing" },
@@ -250,8 +323,10 @@ export const tools: Tool[] = [
     name: "Assembly and debuggers",
     what: "What's left of your program by the time the processor runs it.",
     lessons: [
+      { course: "computer-organization", lesson: "inside-the-cpu", mentions: "gdb" },
       { course: "microprocessors", lesson: "first-program", mentions: "assembl" },
       { course: "microprocessors", lesson: "registers", mentions: "register" },
+      { course: "microprocessors", lesson: "flags", mentions: "debugger" },
       { course: "microprocessors", lesson: "stack-and-procedures", mentions: "stack" },
     ],
   },
@@ -263,6 +338,16 @@ export const tools: Tool[] = [
       { course: "computer-graphics", lesson: "screen-resolution", mentions: "1080p" },
       { course: "computer-graphics", lesson: "raster-and-vector-images", mentions: "SVG" },
       { course: "computer-graphics", lesson: "aliasing", mentions: "MSAA" },
+    ],
+  },
+  {
+    name: "Unity and real-time game engines",
+    what: "How a 60 FPS game loop, fixed physics timesteps, state machines and C# components drive real-time games.",
+    lessons: [
+      { course: "game-development", lesson: "the-game-loop-and-unity-model", mentions: "Unity" },
+      { course: "game-development", lesson: "csharp-lifecycle-and-movement", mentions: "FixedUpdate" },
+      { course: "game-development", lesson: "physics-colliders-and-parenting", mentions: "Rigidbody2D" },
+      { course: "game-development", lesson: "animator-audio-and-camera", mentions: "Animator" },
     ],
   },
   {
@@ -298,6 +383,32 @@ export const tools: Tool[] = [
     lessons: [
       { course: "logic-design", lesson: "memory-unit", mentions: "SRAM" },
       { course: "computer-organization", lesson: "ram-and-rom", mentions: "DRAM" },
+    ],
+  },
+  {
+    name: "Drive health and TRIM (smartctl, fstrim)",
+    what: "How operating systems keep SSDs fast with TRIM and monitor spinning disks for early mechanical wear.",
+    lessons: [
+      { course: "computer-organization", lesson: "hard-disks", mentions: "smartctl" },
+      { course: "computer-organization", lesson: "ssds-and-optical", mentions: "TRIM" },
+    ],
+  },
+  {
+    name: "SAT solvers",
+    what: "How dependency resolvers, chip verifiers and linters solve huge boolean constraints at once.",
+    lessons: [
+      { course: "discrete-mathematics", lesson: "propositions-and-connectives", mentions: "SAT" },
+      { course: "discrete-mathematics", lesson: "equivalence-and-laws", mentions: "ESLint" },
+      { course: "advanced-algorithms", lesson: "p-and-np", mentions: "SAT" },
+    ],
+  },
+  {
+    name: "Property testing and proof assistants",
+    what: "Tools like Hypothesis, QuickCheck, Lean and Dafny that hunt for counterexamples or prove code correct.",
+    lessons: [
+      { course: "discrete-mathematics", lesson: "predicates-and-quantifiers", mentions: "Hypothesis" },
+      { course: "discrete-mathematics", lesson: "direct-and-indirect-proof", mentions: "Lean" },
+      { course: "discrete-mathematics", lesson: "loop-invariants", mentions: "Dafny" },
     ],
   },
 ];

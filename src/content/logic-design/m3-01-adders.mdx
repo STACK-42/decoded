@@ -19,7 +19,7 @@ The simplest arithmetic circuit is the **half adder**, a combinational logic blo
 | 1 | 0 | $1 + 0 = 1$ | 0 | 1 |
 | 1 | 1 | $1 + 1 = 2_{10} = 10_2$ | 1 | 0 |
 
-The truth table matches two standard logic functions:
+The [truth table](/courses/discrete-mathematics/propositions-and-connectives#truth-tables) matches two standard logic functions:
 - The **Sum** column is 1 whenever exactly one of the inputs is 1, which is the definition of the [XOR gate](/courses/logic-design/logic-gates#exclusive-or-xor-and-exclusive-nor-xnor):
   $$
   S = A'B + AB' = A \oplus B
@@ -261,7 +261,7 @@ By introducing a single mode control line $M$ connected to both the initial carr
   - Initial carry $C_0 = 1$.
   - The circuit computes $\text{Result} = A + B' + 1 = A - B$.
 
-In subtraction mode, the carry-out $C_n$ of the MSB stage directly reports borrow status. When $A \ge B$, $A - B \ge 0$, the two's complement addition wraps past $2^n$ and generates $C_n = 1$ (meaning no borrow was required). When $A < B$, no end carry is produced ($C_n = 0$), indicating that the subtraction required an arithmetic borrow. Many CPU architectures (such as x86) invert this line to define the borrow flag ($\text{Borrow} = C_n'$), while others (such as ARM) keep $C_n$ directly as the carry flag ($C = 1$ indicates no borrow).
+In subtraction mode, the carry-out $C_n$ of the MSB stage directly reports borrow status. When $A \ge B$, $A - B \ge 0$, the two's complement addition wraps past $2^n$ and generates $C_n = 1$ (meaning no borrow was required). When $A < B$, no end carry is produced ($C_n = 0$), indicating that the subtraction required an arithmetic borrow. Many CPU architectures (such as [x86](/courses/microprocessors/flags#carry-and-overflow)) invert this line to define the borrow flag ($\text{Borrow} = C_n'$), while others (such as ARM) keep $C_n$ directly as the carry flag ($C = 1$ indicates no borrow).
 
 This combined adder-subtractor circuit forms the arithmetic core of microprocessors.
 

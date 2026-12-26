@@ -3,7 +3,7 @@
 import type { Question } from "@/lib/questions";
 
 export const questions: Question[] = [
-  // --- MODULE 1: FOUNDATIONS QUIZ (12 questions) ---
+  // --- MODULE 0: FOUNDATIONS QUIZ (16 questions) ---
   {
     id: "game-development/foundations-quiz/q1",
     quiz: "foundations-quiz",
@@ -36,7 +36,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "A Prefab is a reusable GameObject template saved as an asset so you can instantiate identical copies across a level. A Scene is an entire level, a Material controls 3D surface appearance, and a Canvas holds UI elements.",
+      "A Prefab is a reusable GameObject template saved as a project file (asset) so you can place identical copies across a level. A Scene is an entire level, a Sprite is a 2D image, and a Canvas holds UI elements.",
   },
   {
     id: "game-development/foundations-quiz/q3",
@@ -85,7 +85,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation:
-      "True. Unity is cross-platform and builds for desktop operating systems, mobile phones, consoles, and web browsers via WebGL.",
+      "True. Unity is cross-platform and builds for desktop operating systems, mobile phones, consoles, and web browsers via WebGL. False is wrong because Unity exports directly to all four platforms from one C# codebase.",
   },
   {
     id: "game-development/foundations-quiz/q6",
@@ -100,7 +100,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "False. A new Scene starts with Main Camera (and Directional Light in 3D). Transform is a mandatory component on each GameObject, not a default GameObject name.",
+      "False. A new Scene starts with Main Camera (and Directional Light in 3D). True is wrong because Transform is a mandatory component on each GameObject, not a default GameObject name.",
   },
   {
     id: "game-development/foundations-quiz/q7",
@@ -115,7 +115,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "False. You click Add Component inside the Inspector window after selecting the GameObject in the Hierarchy.",
+      "False. You select the GameObject in the Hierarchy and click Add Component inside the Inspector window. True is wrong because the Project window only manages files and assets on disk.",
   },
   {
     id: "game-development/foundations-quiz/q8",
@@ -132,7 +132,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation:
-      "A Component is an individual functional part attached to a GameObject to give it capabilities such as physics, rendering, audio, or scripted behavior.",
+      "A Component is an individual functional part attached to a GameObject to give it capabilities such as physics, rendering, audio, or scripted behavior. A folder of files is an Asset directory, a 3D shape is a 3D GameObject with a mesh, and a mobile build target is a platform export setting.",
   },
   {
     id: "game-development/foundations-quiz/q9",
@@ -149,7 +149,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation:
-      "All of the above. Every file stored in the Project window, including 3D models, sprites, audio clips, materials, and C# scripts, is an Asset.",
+      "All of the above. Every file stored in the Project window, including 3D models, sprites, audio clips, materials, and C# scripts, is an Asset, so picking only one of (a), (b), or (c) leaves out the others.",
   },
   {
     id: "game-development/foundations-quiz/q10",
@@ -166,7 +166,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Canvas is the root UI component that holds and renders every UI element such as text, images, and buttons.",
+      "Canvas is the root UI component that holds and renders every UI element such as text, images, and buttons. Container and UI Holder are not Unity components, and Transform only stores Position, Rotation, and Scale on regular objects.",
   },
   {
     id: "game-development/foundations-quiz/q11",
@@ -183,7 +183,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation:
-      "Scene View visually renders the editor workspace for placing and editing objects. Hierarchy lists them by name, Project shows files, and Inspector edits the selected item.",
+      "Scene View visually renders the editor workspace for placing and editing objects. Hierarchy lists them by name, Project shows files on disk, and Inspector edits the selected item's properties.",
   },
   {
     id: "game-development/foundations-quiz/q12",
@@ -191,17 +191,85 @@ export const questions: Question[] = [
     lesson: "editor-windows-and-transforms",
     section: "sprites-sprite-renderer-and-assets",
     difficulty: 1,
-    prompt: "True or False: Unity 2D uses the Rigidbody component to display a sprite on screen.",
+    prompt: "True or False: Unity 2D uses the Rigidbody2D component to display a sprite on screen.",
     options: [
       { id: "a", text: "True" },
       { id: "b", text: "False" },
     ],
     correctOptionId: "b",
     explanation:
-      "False. Sprite Renderer displays a 2D sprite image; Rigidbody2D handles physics simulation such as gravity and velocity.",
+      "False. Sprite Renderer displays a 2D sprite image; True is wrong because Rigidbody2D handles physics simulation such as gravity and motion, not drawing images.",
+  },
+  {
+    id: "game-development/foundations-quiz/q13",
+    quiz: "foundations-quiz",
+    lesson: "the-game-loop-and-unity-model",
+    section: "the-game-loop",
+    difficulty: 2,
+    prompt: "In what order do the four stages of the game loop run during each frame?",
+    options: [
+      { id: "a", text: "Render -> Input -> Physics -> Game logic" },
+      { id: "b", text: "Input -> Game logic and state -> Physics -> Render and feedback" },
+      { id: "c", text: "Physics -> Render -> Input -> Game logic" },
+      { id: "d", text: "Game logic -> Render -> Physics -> Input" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "Each frame starts by reading Input, updates Game logic and state from those inputs, steps Physics (gravity and collisions), and finally Renders visuals and mixes audio. The other orders would draw stale positions or simulate physics before reading player input.",
+  },
+  {
+    id: "game-development/foundations-quiz/q14",
+    quiz: "foundations-quiz",
+    lesson: "editor-windows-and-transforms",
+    section: "transform-rect-transform-and-scene-tools",
+    difficulty: 2,
+    prompt: "Which component replaces the standard Transform on UI objects inside a Canvas to handle rectangle size and screen anchoring?",
+    options: [
+      { id: "a", text: "Rect Transform" },
+      { id: "b", text: "Sprite Renderer" },
+      { id: "c", text: "Collider2D" },
+      { id: "d", text: "AudioSource" },
+    ],
+    correctOptionId: "a",
+    explanation:
+      "Rect Transform replaces Transform on UI objects so buttons and score labels can anchor to screen corners and stretch cleanly. Sprite Renderer draws 2D world sprites, Collider2D detects 2D physics contacts, and AudioSource plays sound.",
+  },
+  {
+    id: "game-development/foundations-quiz/q15",
+    quiz: "foundations-quiz",
+    lesson: "the-game-loop-and-unity-model",
+    section: "the-game-loop",
+    difficulty: 2,
+    prompt: "A game targets 60 frames per second (60 FPS). About how many milliseconds does the game loop have to finish each frame?",
+    options: [
+      { id: "a", text: "60 ms" },
+      { id: "b", text: "16.7 ms" },
+      { id: "c", text: "100 ms" },
+      { id: "d", text: "6 ms" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "One second is 1,000 milliseconds, so 1000 / 60 ≈ 16.7 ms per frame. 60 ms gives only ~16.7 FPS, 100 ms gives 10 FPS, and 6 ms corresponds to ~167 FPS.",
+  },
+  {
+    id: "game-development/foundations-quiz/q16",
+    quiz: "foundations-quiz",
+    lesson: "editor-windows-and-transforms",
+    section: "transform-rect-transform-and-scene-tools",
+    difficulty: 2,
+    prompt: "A 2D Rabbit sprite has default Scale (1, 1, 1). Changing its Scale to (-1, 1, 1) makes the sprite:",
+    options: [
+      { id: "a", text: "Disappear completely from the scene" },
+      { id: "b", text: "Flip horizontally to face the opposite direction" },
+      { id: "c", text: "Shrink to half its height" },
+      { id: "d", text: "Move one unit to the left" },
+    ],
+    correctOptionId: "b",
+    explanation:
+      "A negative X scale mirrors the sprite horizontally across its vertical axis without changing height or position. Disappearing would need Scale (0, 0, 0), shrinking height changes Y to 0.5, and moving left changes Position X rather than Scale.",
   },
 
-  // --- MODULE 2 & 3: FINAL QUIZ (16 questions) ---
+  // --- MODULE 1 & 2: FINAL QUIZ (20 questions) ---
   {
     id: "game-development/final-quiz/q1",
     quiz: "final-quiz",
@@ -217,7 +285,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "Rigidbody (3D) or Rigidbody2D (2D) puts an object under Unity's physics simulation for gravity, mass, and velocity. A Collider alone only defines a contact shape.",
+      "Rigidbody (3D) or Rigidbody2D (2D) puts an object under Unity's physics simulation for gravity, mass, and velocity. A Collider alone only defines a contact shape, Physics Raycaster detects UI/3D pointer clicks, and Transform only stores position, rotation, and scale.",
   },
   {
     id: "game-development/final-quiz/q2",
@@ -234,7 +302,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Start() runs once before the first frame update when the script is enabled. Update(), FixedUpdate(), and LateUpdate() run repeatedly during gameplay.",
+      "Start() runs once before the first frame update when the script is enabled. Update(), FixedUpdate(), and LateUpdate() all run repeatedly throughout gameplay.",
   },
   {
     id: "game-development/final-quiz/q3",
@@ -249,7 +317,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "False. Awake() runs first when the script instance is initialized, before Start() is called.",
+      "False. Awake() runs first when the script instance is initialized, before Start() is called, so True is incorrect.",
   },
   {
     id: "game-development/final-quiz/q4",
@@ -264,7 +332,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "False. Awake() is meant for internal initialization on the same object because other objects may not be initialized yet. Cross-object communication belongs in Start() or public methods.",
+      "False. Awake() is meant for internal initialization on the same object because other objects may not be initialized yet. True is wrong because cross-object communication belongs in Start() or public methods.",
   },
   {
     id: "game-development/final-quiz/q5",
@@ -281,7 +349,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "FixedUpdate() runs on a fixed physics timestep independent of frame rate, making it the right place for Rigidbody forces. Update() is for input/logic, and LateUpdate() is for camera follow.",
+      "FixedUpdate() runs on a fixed physics timestep independent of frame rate, making it the right place for Rigidbody forces. Start() runs only once, Update() varies with FPS, and LateUpdate() is for camera follow after movement.",
   },
   {
     id: "game-development/final-quiz/q6",
@@ -298,7 +366,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "Time.deltaTime is the elapsed seconds since the previous frame. Multiplying by it ensures a character moves the same distance per second on both 30 FPS and 144 FPS machines.",
+      "Time.deltaTime is the elapsed seconds since the previous frame, so multiplying by it keeps distance per second identical on 30 FPS and 144 FPS machines. Setting Time.timeScale = 0 pauses the game, Vector3 handles 3D vectors, and Rigidbody2D handles gravity.",
   },
   {
     id: "game-development/final-quiz/q7",
@@ -313,7 +381,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "False. Colliders are invisible during the game; Unity only draws their green outlines inside the Editor's Scene View.",
+      "False. Colliders are invisible during gameplay; Unity only draws their green outlines inside the Editor's Scene View, so True is incorrect.",
   },
   {
     id: "game-development/final-quiz/q8",
@@ -330,7 +398,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "OnTriggerEnter2D(Collider2D other) handles 2D trigger overlaps. OnCollisionEnter2D is for solid non-trigger collisions, and OnTriggerEnter(Collider) is for 3D colliders only.",
+      "OnTriggerEnter2D(Collider2D other) handles 2D trigger overlaps. OnCollisionEnter2D is for solid non-trigger collisions, OnTriggerEnter(Collider) is for 3D colliders only, and FixedUpdate() runs every physics step rather than on overlap events.",
   },
   {
     id: "game-development/final-quiz/q9",
@@ -345,7 +413,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "False. The Animation window creates or edits a single Animation Clip; the Animator window controls state transitions and parameters between multiple clips.",
+      "False. The Animation window creates or edits a single Animation Clip, while the Animator window controls state transitions and parameters between clips, so True is wrong.",
   },
   {
     id: "game-development/final-quiz/q10",
@@ -362,7 +430,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation:
-      "A Trigger parameter is a one-time signal activated with animator.SetTrigger(\"Jump\") that resets automatically once consumed by a transition.",
+      "A Trigger parameter is a one-time signal activated with animator.SetTrigger(\"Jump\") that resets automatically once consumed by a transition. Bool stays true or false until changed, Float holds continuous decimals like Speed, and Int holds whole numbers like Lives.",
   },
   {
     id: "game-development/final-quiz/q11",
@@ -379,7 +447,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "CameraFollow belongs on the Main Camera (separate from RabbitMovement) and runs in LateUpdate() so the camera interpolates with Vector3.Lerp after the rabbit has already moved.",
+      "CameraFollow belongs on the Main Camera and runs in LateUpdate() so the camera interpolates with Vector3.Lerp after the rabbit finishes moving. Putting it on the Rabbit or inside Update() causes jitter and couples camera smoothing to the player, Start() only runs once, and GroundCheck is for foot collision checks.",
   },
   {
     id: "game-development/final-quiz/q12",
@@ -396,7 +464,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "LayerMask filters a physics query so it only tests selected layers (such as Ground), preventing the rabbit from mistaking a coin or its own collider for floor and jumping in mid-air.",
+      "LayerMask filters a physics query so it only tests selected layers (such as Ground), preventing the rabbit from mistaking a coin or its own collider for floor. Sprite colors belong to SpriteRenderer, audio belongs to AudioSource, and UI sorting belongs to Canvas.",
   },
   {
     id: "game-development/final-quiz/q13",
@@ -404,22 +472,22 @@ export const questions: Question[] = [
     lesson: "tags-layers-and-oop",
     section: "object-collaboration-and-oop-in-unity",
     difficulty: 2,
-    prompt: "In ScoreManager.cs, declaring `private int score = 0;` and modifying it only through `public void AddPoints(int points)` demonstrates which OOP concept?",
+    prompt: "In ScoreManager.cs, declaring private int score = 0 and modifying it only through public void AddPoints(int points) demonstrates which OOP concept?",
     options: [
       { id: "a", text: "Encapsulation" },
-      { id: "b", text: "Polymorphism" },
+      { id: "b", text: "Inheritance" },
       { id: "c", text: "Orthographic projection" },
-      { id: "d", text: "Parenting" },
+      { id: "d", text: "Composition" },
     ],
     correctOptionId: "a",
     explanation:
-      "Encapsulation hides internal data (private score) and exposes controlled behavior (public AddPoints) so UI and sound always update together.",
+      "Encapsulation hides internal data (private score) and exposes controlled behavior (public AddPoints) so UI and sound always update together. Inheritance reuses a parent class like MonoBehaviour, orthographic projection is a camera mode, and composition assembles a GameObject from components.",
   },
   {
     id: "game-development/final-quiz/q14",
     quiz: "final-quiz",
     lesson: "reading-and-debugging-scripts",
-    section: "bug-2-nullreferenceexception-on-a-missing-reference",
+    section: "snippet-2",
     difficulty: 2,
     prompt: "Your script throws a NullReferenceException when accessing rb.linearVelocity. What is the most likely cause?",
     options: [
@@ -430,7 +498,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation:
-      "NullReferenceException occurs when code tries to use a component or object reference that is still null (unassigned in Start() or left empty in the Inspector).",
+      "NullReferenceException occurs when code tries to use a component or object reference that is still null (unassigned in Start() or left empty in the Inspector). Gravity Scale 0 only stops gravity, camera mode only affects rendering, and Coin Tags affect trigger checks, not rb.",
   },
   {
     id: "game-development/final-quiz/q15",
@@ -447,7 +515,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation:
-      "Perspective cameras simulate real-world foreshortening (farther objects look smaller), which conveys 3D depth. Orthographic cameras ignore distance scaling for a flat look.",
+      "Perspective cameras simulate real-world foreshortening (farther objects look smaller), which conveys 3D depth, while Orthographic cameras keep apparent size constant. Orthographic is actually standard in 2D games too, shadows depend on lights rather than excluding perspective cameras, and the two projections look visibly different.",
   },
   {
     id: "game-development/final-quiz/q16",
@@ -464,6 +532,74 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation:
-      "On a flat 3D floor, X moves left/right and Z moves forward/backward, while Y represents vertical height (kept at 0 when rolling flat).",
+      "On a flat 3D floor, X moves left/right and Z moves forward/backward, while vertical force along Y stays 0 in new Vector3(x, 0, z). Any option with Y moves or pushes the ball up or down instead of across the horizontal plane.",
+  },
+  {
+    id: "game-development/final-quiz/q17",
+    quiz: "final-quiz",
+    lesson: "physics-colliders-and-parenting",
+    section: "object-parenting-world-vs-local-position",
+    difficulty: 2,
+    prompt: "A Rabbit sits at world position (6, 2, 0), and its child GroundCheck has local position (0, -0.5, 0). What is GroundCheck's world position?",
+    options: [
+      { id: "a", text: "(0, -0.5, 0)" },
+      { id: "b", text: "(6, 2, 0)" },
+      { id: "c", text: "(6, 1.5, 0)" },
+      { id: "d", text: "(6, 2.5, 0)" },
+    ],
+    correctOptionId: "c",
+    explanation:
+      "A child's world position equals its parent's world position plus its local offset: (6 + 0, 2 - 0.5, 0) = (6, 1.5, 0). Option (a) gives only the local offset, (b) is the parent's center, and (d) adds +0.5 above the rabbit instead of -0.5 at its feet.",
+  },
+  {
+    id: "game-development/final-quiz/q18",
+    quiz: "final-quiz",
+    lesson: "animator-audio-and-camera",
+    section: "sound-effects-with-audiosource-and-audioclip",
+    difficulty: 2,
+    prompt: "To play a short jump sound effect in C# without overwriting an AudioSource's main clip, which pair and method should you use?",
+    options: [
+      { id: "a", text: "AudioSource playing an AudioClip via audioSource.PlayOneShot(jumpSound)" },
+      { id: "b", text: "AudioClip playing an AudioSource via jumpSound.Play()" },
+      { id: "c", text: "SpriteRenderer playing a Material via PlayClip()" },
+      { id: "d", text: "Animator playing a LayerMask via SetTrigger()" },
+    ],
+    correctOptionId: "a",
+    explanation:
+      "AudioClip holds the sound file asset and AudioSource is the component that plays it; calling audioSource.PlayOneShot(jumpSound) plays the short effect once without replacing the component's main clip. AudioClip has no Play() method, SpriteRenderer/Material handle visuals, and Animator/LayerMask handle animation and physics filtering.",
+  },
+  {
+    id: "game-development/final-quiz/q19",
+    quiz: "final-quiz",
+    lesson: "tags-layers-and-oop",
+    section: "tag-vs-layer-vs-layermask",
+    difficulty: 2,
+    prompt: "Why does Coin.cs check other.CompareTag(\"Player\") inside OnTriggerEnter2D?",
+    options: [
+      { id: "a", text: "So only the Player GameObject can collect the coin, ignoring enemies or props" },
+      { id: "b", text: "To make the coin solid instead of a trigger" },
+      { id: "c", text: "To assign a Material onto a 3D mesh" },
+      { id: "d", text: "To keep the camera centered in LateUpdate()" },
+    ],
+    correctOptionId: "a",
+    explanation:
+      "CompareTag(\"Player\") checks the entering object's Tag so stray enemies or moving platforms cannot trigger coin collection. Is Trigger controls solidity, Materials control 3D surface looks, and CameraFollow handles camera centering.",
+  },
+  {
+    id: "game-development/final-quiz/q20",
+    quiz: "final-quiz",
+    lesson: "reading-and-debugging-scripts",
+    section: "snippet-5",
+    difficulty: 2,
+    prompt: "A file named Player.cs starts with public class Hero : MonoBehaviour. What happens when you try to attach it to a GameObject in Unity?",
+    options: [
+      { id: "a", text: "Unity refuses to attach it because the file name and class name do not match" },
+      { id: "b", text: "Unity attaches it and renames the file automatically" },
+      { id: "c", text: "It compiles and runs Start() before Awake()" },
+      { id: "d", text: "It converts the GameObject into a 3D sphere" },
+    ],
+    correctOptionId: "a",
+    explanation:
+      "Unity requires the .cs file name to match the public class name exactly, so Player.cs must declare public class Player. Unity does not rename files automatically, Awake() always runs before Start(), and script names never turn objects into 3D primitives.",
   },
 ];

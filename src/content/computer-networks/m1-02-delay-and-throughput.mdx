@@ -3,28 +3,30 @@ import { DelayCalculator } from "@/components/mdx/NetworkVisualizers";
 
 # Delay and Throughput
 
-Internet providers sell you **bandwidth**: 100 megabits, a gigabit. But a page from a server on the other side of the world loads slowly even on a gigabit line, and a game feels laggy on a fast connection. That's because how long something takes over a network has two very different parts, and money only buys you one of them.
+Internet providers sell you **bandwidth** (the maximum number of bits per second a link can carry): 100 megabits per second, or a full gigabit per second. Yet a web page on the other side of the world loads slowly even on a gigabit line, and an online game still lags on a fast connection. How long a transfer takes has two separate parts, and paying for a faster plan only shrinks one of them.
 
 ## Four kinds of delay
 
-A packet crossing one link is delayed four ways:
+A packet crossing one link runs into four separate delays (measured in **ms**, milliseconds = $10^{-3}\text{ s}$, and **µs**, microseconds = $10^{-6}\text{ s}$):
 
-1. **Transmission delay**: the time to push all its bits onto the link. A packet of $L$ bits on a link of $R$ bits per second takes $L / R$. A 1,500-byte packet (12,000 bits) on a 100 Mb/s link takes 120 µs.
-2. **Propagation delay**: the time for a bit to travel the length of the link. Signals in fibre and copper move at about $2 \times 10^8$ m/s, two-thirds of the speed of light in a vacuum, so the delay is $d / (2 \times 10^8)$: 5 µs per kilometre.
-3. **Queueing delay**: time spent waiting in a router's [queue](/courses/data-structures/queues-and-deques) behind other packets. Zero on an empty network, unbounded on a busy one.
-4. **Processing delay**: the router reading the header and choosing the next hop. Usually microseconds.
+1. **Transmission delay**: the time needed to push all of the packet's bits onto the wire. For a packet of $L$ bits on a link of bandwidth $R$ bits per second, transmission delay is $L / R$. A 1,500-byte packet is $1{,}500 \times 8 = 12{,}000$ bits. On a 100 Mb/s link ($10^8$ bits/s), pushing those bits onto the wire takes $12{,}000 / 10^8 = 0.00012\text{ s} = 120\text{ µs}$. Notice that networking rates use [decimal powers](/courses/computer-organization/bits-and-bytes#how-much-is-a-lot) of 1,000 (`1 Mb/s = 1,000,000 bits/s`), not powers of 1,024.
+2. **Propagation delay**: the time for one signal pulse to travel the physical length of the cable or fibre. Signals in optical fibre and copper travel at roughly $v = 2 \times 10^8\text{ m/s}$ (about two-thirds of the speed of light in a vacuum), so over distance $d$ the delay is $d / v$, or about $5\text{ µs}$ per kilometre. Across a $5{,}600\text{ km}$ transatlantic cable from London to New York, one bit takes $5.6 \times 10^6 / (2 \times 10^8) = 0.028\text{ s} = 28\text{ ms}$ just to arrive.
+3. **Queueing delay**: time spent waiting in a router's [queue](/courses/data-structures/queues-and-deques) behind other packets. It is near zero on a quiet link, and grows sharply when packets arrive faster than the link can drain them.
+4. **Processing delay**: the time a router spends reading the packet header, checking for errors, and choosing the outgoing link, usually a few microseconds.
 
-The first two are easy to confuse. Transmission is about the **width** of the pipe: a wider pipe gets the bits onto it faster. Propagation is about its **length**: no pipe gets the first bit to the far end faster than the signal can travel.
+The first two delays are easy to mix up. Transmission delay depends on the **width** of the pipe (how many bits fit side by side per second) and the packet's size. Propagation delay depends on the **length** of the pipe and the speed of the signal: no matter how wide you build the pipe, the first bit still cannot cross an ocean faster than light in glass.
 
 <DelayCalculator />
 
-Try a small file from London to New York: it's latency-bound. The bits go out in microseconds, then take 28 ms to cross the ocean, and 56 ms for the reply to come back. A connection 100 times faster would change almost nothing. Now try 4 GB across a city: it's bandwidth-bound.
+Notice why the calculator uses one-way transmission plus two-way propagation (`propagation × 2`): to send a small request or file and get a reply back, the request itself is tiny (negligible transmission time), so you pay propagation delay there, transmission delay for the response data, and propagation delay back. Pick `1 KB` from London to New York: the transfer is **latency-bound**. Pushing 1,000 bytes (8,000 bits) onto a 100 Mb/s link takes 80 µs, while the round trip across the Atlantic takes 56 ms, so making your home plan 100 times wider barely changes the total time. Now switch to `4 GB` across a city (`50 km`): the round trip is 0.5 ms, while pushing $3.2 \times 10^{10}$ bits onto a 100 Mb/s link takes 320 seconds, so the transfer is **bandwidth-bound**.
 
 ## Latency, round trips and throughput
 
-- **Latency** is the one-way delay; the **round-trip time (RTT)** is there and back. `ping` measures RTT.
-- **Throughput** is how many bits per second actually arrive, which is at most the bandwidth of the **slowest link** on the path, the **bottleneck**.
-- The **bandwidth-delay product**, bandwidth × RTT, is how many bits are "in flight" in the pipe at once. On a 1 Gb/s link with a 60 ms RTT that's 60 megabits, 7.5 MB. A sender that waits for each acknowledgement before sending more can never fill such a pipe, which is why [TCP keeps a window](/courses/computer-networks/tcp-reliable-delivery#sliding-windows) of data in flight.
+- **Latency** is the total one-way time for data to cross the network. The **round-trip time (RTT)** is the time for a tiny packet to travel there and back, which tools like `ping` measure.
+- **Throughput** is the rate at which data arrives end to end. Along a chain of links, throughput cannot exceed the bandwidth of the slowest link, called the **bottleneck**. If a server feeds a 1 Gb/s link into a 50 Mb/s home line, the home line can only drain 50 Mb/s, so the whole transfer runs at 50 Mb/s at best (or packets queue and drop at the router between them).
+- The **bandwidth-delay product (BDP)** is $\text{bandwidth} \times \text{RTT}$, which equals the number of bits "in flight" needed to keep a pipe completely full. On a 1 Gb/s link ($10^9\text{ bits/s}$) with a 60 ms ($0.06\text{ s}$) RTT, that is $10^9 \times 0.06 = 6 \times 10^7$ bits, or 7.5 MB. If a sender transmitted one 1,500-byte packet and sat idle waiting 60 ms for a reply before sending the next, it would use less than 0.02% of the link. That is why [TCP keeps a window](/courses/computer-networks/tcp-reliable-delivery#sliding-windows) of unacknowledged data in flight at once.
+
+Run the London to New York example in Python for a 50 KB (`50,000`-byte, `400,000`-bit) web page: on 100 Mb/s, transmission takes $400{,}000 / 10^8 = 4.0\text{ ms}$ plus the $56.0\text{ ms}$ round trip for `60.0 ms` total; on 1 Gb/s, transmission drops to `0.4 ms`, leaving `56.4 ms`.
 
 ```python
 SPEED = 2e8                       # m/s in fibre
@@ -42,29 +44,29 @@ print(round(transfer_time(50e3, 1e9, 5.6e6) * 1000, 1))  # 56.4
 print(int(1e9 * 0.060 / 8))  # 7500000
 ```
 
-Ten times the bandwidth saved 3.6 ms out of 60. For small transfers, which most web requests are, **round trips** are the cost that matters.
+Multiplying bandwidth by ten shaved only 3.6 ms off a 60 ms wait. Most web pages and API calls are small transfers like this, so the number of **round trips** matters far more than raw bandwidth.
 
-<Callout tone="orange" label="Bandwidth isn't speed">
-A connection's advertised "speed" is its bandwidth. What you feel when you click is mostly latency and the number of round trips. That's why big companies put servers in many cities (a CDN), and why newer protocols work hard to save round trips, as you'll see with [TCP's handshake](/courses/computer-networks/tcp-reliable-delivery#the-three-way-handshake) and HTTPS.
+<Callout tone="orange" label="Bandwidth isn't speed, and transmission isn't propagation">
+Two common traps show up together here. First, buying a gigabit plan lowers transmission delay, not propagation delay, so your ping to a distant server stays the same. Second, transmission delay ($L / R$) never depends on cable length, and propagation delay ($d / v$) never depends on packet size or bandwidth. To lower latency, companies place servers closer to users with a content delivery network (CDN) and design protocols to need fewer round trips, as you will see in [TCP's handshake](/courses/computer-networks/tcp-reliable-delivery#the-three-way-handshake) and encrypted web connections ([HTTPS](/courses/computer-networks/http-and-https#https-and-tls)).
 </Callout>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="CDNs" tool="Cloudflare, Akamai, CloudFront">
-Content delivery networks copy content to servers in hundreds of cities. They can't speed light up, so they shorten the distance.
+Content delivery networks copy static files to servers in hundreds of cities. They cannot raise the speed of light, so they shorten $d$.
 </PracticalApplication>
 <PracticalApplication title="ping and traceroute" tool="Diagnosing a slow network">
-`ping` measures round-trip time; `traceroute` shows the RTT to each router along the path, which reveals where the delay is added.
+`ping` measures round-trip time to a host; `traceroute` measures the RTT to every router along the path so you can spot which hop added delay.
 </PracticalApplication>
 <PracticalApplication title="Online games" tool="Matchmaking, regional servers">
-Games match you with nearby players and servers because a 150 ms round trip is noticeable in a shooter, whatever your bandwidth.
+Multiplayer games match you to nearby regions because a 150 ms round trip makes movement feel delayed regardless of whether your line is 20 Mb/s or 1 Gb/s.
 </PracticalApplication>
 <PracticalApplication title="Bufferbloat" tool="Home routers, video calls">
-A router with too much buffer memory lets queues grow to seconds long under load, which is why a video call stutters while someone else uploads.
+Tiny queues drop bursts early, which tells senders to slow down; an oversized queue holds onto packets for seconds during an upload instead of dropping early, causing video calls on the same line to freeze.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-Four kinds of delay, the difference between bandwidth and latency, and the bandwidth-delay product that explains why senders must keep data in flight. The [quiz](/courses/computer-networks/foundations-quiz) checks the module.
+The four sources of delay, why bandwidth and latency solve different bottlenecks, and how the bandwidth-delay product sets how much data a sender must keep in flight. The [quiz](/courses/computer-networks/foundations-quiz) tests the module.
 </Callout>

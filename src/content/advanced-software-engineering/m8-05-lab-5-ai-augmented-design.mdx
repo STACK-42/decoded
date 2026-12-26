@@ -1,9 +1,9 @@
-import { Callout, ModelAnswer } from "@/components/mdx/MdxComponents";
+import { Callout, Quiz, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { Term, KeyTerms, BoxDiagram, SequenceDiagram } from "@/components/mdx/SoftwareEngineeringVisualizers";
 
 # Lab 5: From a Real Business to Working Code, with AI
 
-This lab follows one example along a whole chain: a real business, its requirements, use cases, candidate classes, a class diagram, a sequence diagram, running code, and finally two Docker containers talking to each other. An AI assistant drafts every step. **You check every step**, against the step before it.
+This lab follows one example along a whole chain: a real business, its requirements (**FR / NFR**: functional requirements for what the system does, and non-functional requirements for how well it performs), use cases, candidate classes, UML diagrams, running code, and two Docker containers talking to each other. An AI assistant drafts every step. **You check every step** against the step before it.
 
 <BoxDiagram
   title="One chain; AI helps at every arrow"
@@ -29,9 +29,9 @@ You'll need an AI assistant (any one is fine) and [mermaid.live](https://mermaid
 
 ## Diagrams as code
 
-<Term id="diagram-as-code">Diagram-as-code</Term> means writing a UML diagram as plain text, in PlantUML or Mermaid syntax, and letting a renderer draw it. **Augmented design** goes one step further: you describe the system to an AI, it writes the diagram code, and you review and fix it.
+<Term id="diagram-as-code">Diagram-as-code</Term> means writing a [UML diagram](/courses/advanced-software-engineering/lab-1-oop-and-uml#2-class-diagrams) as plain text, in PlantUML or Mermaid syntax, and letting a renderer draw it. **Augmented design** goes one step further: you describe the system to an AI, it writes the diagram code, and you review and fix it.
 
-Why it's useful: a full diagram in seconds instead of dragging boxes; one-line edits instead of redrawing; and because the diagram is text, it lives in Git and can be compared like code. But it **still requires understanding**: the AI gets relationships and multiplicities wrong, so you must know UML well enough to catch it.
+Diagram-as-code is faster than dragging boxes, lets you edit a diagram in one line, and stores the text in Git so you can track changes like code. You still need to know UML, because an AI often gets relationship types and multiplicities wrong.
 
 | | PlantUML | Mermaid |
 | --- | --- | --- |
@@ -39,7 +39,9 @@ Why it's useful: a full diagram in seconds instead of dragging boxes; one-line e
 | Syntax | closer to formal UML, more options | simpler and lighter, faster to write |
 | Online editor | plantuml.com | mermaid.live |
 
-**A diagram prompt must name:** the diagram type; every entity or actor; each relationship **and its type**; the multiplicities; for a sequence diagram, the time order of events; and the output format ("Mermaid code only").
+**A diagram prompt must name:** the diagram type, every entity or actor, each relationship and its type, and the multiplicities. For a sequence diagram, also specify the time order of events and the output format ("Mermaid code only").
+
+A Mermaid class diagram starts with the `classDiagram` header line and uses `*--` for composition, `o--` for aggregation, `-->` for a directed association (navigation in one direction), and `--` for a plain undirected association. A sequence diagram uses `->>` for calls, `-->>` for returns, and `alt` / `else` / `end` blocks for conditional branches. Because the output is plain text, you can paste it into `mermaid.live` to inspect the drawing or edit one line directly.
 
 ## Step 1: the business
 
@@ -73,7 +75,7 @@ Constraints: Keep my IDs and wording. Add nothing.
 Output: table ID | Requirement | Type | Category
 ```
 
-The two examples inside the prompt are few-shot prompting. The checked answer: R1 to R4 are **functional** (menu, ordering, order handling, delivery); R5, R6, R7 are <Term id="non-functional-requirement">non-functional</Term> (security, performance, usability).
+The two examples inside the prompt are few-shot prompting. The checked answer: R1 to R4 are **functional requirements** (things a user or the system does: menu, ordering, order handling, delivery). R5, R6, and R7 are <Term id="non-functional-requirement">non-functional</Term> (qualities of how well the system works: security, performance, usability).
 
 **Check:** the AI often calls R5 functional. Protecting personal data is a quality of the system (security), not a feature a user performs.
 
@@ -93,7 +95,7 @@ A <Term id="use-case">use case</Term> is one goal an actor achieves with the sys
 
 **Alternative flows:** 3a, the restaurant rejects: the customer sees REJECTED and UC5 notifies them. 4a, no courier is free: WAITING_FOR_COURIER. (4a is our own assumption, and the use case says so.)
 
-The delivery person is **not** an actor here: the system assigns them, so UC4 and UC5 have no human actor and extend UC3.
+In the table, `System` is a placeholder actor for UC4 and UC5 because FoodNow itself triggers them automatically. The delivery person is assigned internally when UC4 runs rather than initiating a use case on their own, so they don't appear as an external actor outside the box. In the UML use case diagram below, the system boundary box already represents FoodNow, so UC4 and UC5 sit inside with no external actor and **«extend»** UC3. In UML, **«extend»** marks conditional behaviour that runs only when a condition in the base use case occurs: assigning a courier runs only if the restaurant confirms, and notifying rejection runs only if it rejects. Notice the dashed arrow points *from* the extension use case *to* the base use case it extends.
 
 <BoxDiagram
   title="The FoodNow use case diagram"
@@ -134,7 +136,7 @@ Ask the AI to label each candidate **Explicit** (the word is in the requirements
 
 ## Step 5: the class diagram (Prompt 5)
 
-The prompt gives the facts: a customer places many orders; a restaurant receives many orders and works with many delivery persons; an order has one or more items and can't exist without them; an order has at most one delivery person; an item keeps its name, unit price and quantity.
+The prompt states the domain rules: a customer places many orders, while a restaurant receives many orders and works with many delivery persons. An order has one or more items and can't exist without them, and it has at most one delivery person. Each item keeps its name, unit price, and quantity.
 
 <BoxDiagram
   title="FoodNow class diagram"
@@ -157,11 +159,20 @@ The prompt gives the facts: a customer places many orders; a restaurant receives
   caption="Order to OrderItem is composition (filled diamond at Order). Multiplicity on every line. unitPrice lives on the item: the price at purchase time."
 />
 
-**Checklist:** all five classes and no extras? Order–OrderItem is composition? A multiplicity on every line? `unitPrice` on `OrderItem`?
+**Checklist:** all five classes and no extras? Order to OrderItem is composition? A multiplicity on every line (notice `Restaurant` to `DeliveryPerson` above leaves multiplicities off, so you would check and add `0..* / 0..*` in your final UML)? `unitPrice` on `OrderItem`?
 
 ## Step 6: the sequence diagram (Prompt 6)
 
-**Give the AI the order of events as numbered steps.** It doesn't guess the order well.
+**Give the AI the order of events as numbered steps.** It doesn't guess the order well. In UML sequence diagrams, an **`alt` / `else`** frame draws an alternative branch (just like `if` / `else` in code), so both the rejected path and the accepted path appear clearly. For example, a prompt for Prompt 6 specifies:
+
+```text
+Context: FoodNow order placement, Mermaid sequenceDiagram only.
+Task: Draw the Place Order sequence using only Customer, Order, Restaurant, DeliveryPerson.
+Steps in order: (1) Customer -> Order: submit(); (2) Order -> Restaurant: confirmOrder(order);
+(3) alt rejected -> Order returns REJECTED; (4) else accepted -> Order -> DeliveryPerson: assign(order),
+then Order returns CONFIRMED or WAITING_FOR_COURIER.
+Constraints: Method names must match the class diagram. Show dashed return arrows.
+```
 
 <SequenceDiagram
   title="Place order"
@@ -208,29 +219,38 @@ successful order and one rejected order and prints the status and total of each.
 Output: ONLY the Python code, in one code block. It must run with: python main.py
 ```
 
-The AI needs **both** diagrams. Never paste only a picture and ask for the whole app. The sequence diagram's `alt / else` becomes `if / elif / else`:
+The AI needs **both** diagrams: the class diagram gives the classes, fields and method signatures, while the sequence diagram gives the exact call order and conditional branches. Never paste only a picture and ask for the whole app. The sequence diagram's `alt / else` becomes `if / elif / else`:
 
 ```python
+class Restaurant:
+    def __init__(self, name, menu, couriers):
+        self.name = name
+        self.menu = menu          # dict of item_name -> unit price
+        self.couriers = couriers  # DeliveryPerson instances from the class diagram
+
 class Order:
     # ...
     def getTotal(self):
         return sum(i.getSubtotal() for i in self.items)
 
     def submit(self):
+        # Branch 1 (alt rejected): restaurant rejects -> stop and mark REJECTED
         if not self.restaurant.confirmOrder(self):
             self.status = "REJECTED"
+        # Branch 2 (else accepted): try couriers until any() finds one who returns True
         elif any(c.assign(self) for c in self.restaurant.couriers):
             self.status = "CONFIRMED"
+        # Branch 3 (fallback): accepted by restaurant, but no courier is free
         else:
             self.status = "WAITING_FOR_COURIER"
         return self.status
 ```
 
-**Don't trust it: run it.** Order 1 (two Margheritas at 80 and a Cola at 15, total 175) is confirmed and a courier is assigned: CONFIRMED. Order 2 asks for sushi, which isn't on the menu, so the restaurant rejects it: REJECTED. Those are the two branches of the sequence diagram. If the code doesn't run, paste the error back and ask for a fix.
+The excerpt above focuses on `Restaurant` and `Order.submit()` while your full generated `main.py` also defines `Customer`, `OrderItem`, `DeliveryPerson`, and `main()`. **Test the code by running it.** Order 1 (two Margheritas at 80 and a Cola at 15, total 175) is confirmed and a courier is assigned: CONFIRMED. Order 2 asks for sushi, which isn't on the menu, so the restaurant rejects it: REJECTED. Those are the two branches of the sequence diagram. If the code doesn't run, paste the error back and ask for a fix.
 
 ## Step 8: two services in Docker
 
-Split the app into an **order service** and a **restaurant service**. Now one arrow of the sequence diagram, `Order → Restaurant: confirmOrder(order)`, becomes an HTTP call: the order container sends `POST /confirm` to the restaurant container over the network.
+Split the app into an **order service** and a **restaurant service**. Now one arrow of the sequence diagram, `Order → Restaurant: confirmOrder(order)`, becomes an [HTTP](/courses/computer-networks/http-and-https#requests-and-responses) call: the order container sends `POST /confirm` to the restaurant container over the network.
 
 <BoxDiagram
   title="A sequence arrow becomes a network call"
@@ -249,11 +269,165 @@ Split the app into an **order service** and a **restaurant service**. Now one ar
   caption="'localhost' means three different things: your laptop, the inside of the order container, the inside of the restaurant container."
 />
 
-**Experiment B, no network:** start both containers separately with `RESTAURANT_URL=http://restaurant:5001`. The order service answers `"restaurant service unreachable"`. Both containers run, but each is isolated: without a shared network, the name `restaurant` means nothing.
+Two minimal Python 3 standard-library services (`restaurant.py` and `order.py`) and two Dockerfiles let you run all three experiments yourself:
 
-**Experiment C, one network:** `docker network create foodnow-net` and run both with `--network foodnow-net`. Now order O1 comes back CONFIRMED with courier Omar and total 175, and O2 comes back REJECTED, "not on menu". Containers on one network find each other by name; the URL comes from an environment variable, not hard-coded; only the order service publishes a port.
+```python
+# restaurant.py
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
 
-**With Compose,** the same setup is one file: the service name `restaurant` becomes a host name, and a healthcheck with `depends_on: condition: service_healthy` makes the order service wait until the restaurant is ready. See [Lab 3](/courses/advanced-software-engineering/lab-3-docker) for Compose itself.
+MENU = {"Margherita": 80, "Cola": 15}
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, code, payload):
+        body = json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/health":
+            self._send(200, {"status": "ok"})
+
+    def do_POST(self):
+        if self.path != "/confirm":
+            return self._send(404, {"error": "not found"})
+        # Read the exact byte length of the HTTP request body before parsing JSON
+        data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        total = 0
+        for item in data["items"]:
+            if item["name"] not in MENU or item["qty"] < 1:
+                return self._send(200, {"confirmed": False, "reason": "invalid item or quantity"})
+            total += MENU[item["name"]] * item["qty"]
+        self._send(200, {"confirmed": True, "courier": "Omar", "total": total})
+
+HTTPServer(("0.0.0.0", 5001), Handler).serve_forever()
+```
+
+```python
+# order.py
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json, os, urllib.error, urllib.request
+
+RESTAURANT_URL = os.environ.get("RESTAURANT_URL", "http://localhost:5001")
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, code, payload):
+        body = json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        if self.path != "/orders":
+            return self._send(404, {"error": "not found"})
+        raw = self.rfile.read(int(self.headers["Content-Length"]))
+        order = json.loads(raw)
+        req = urllib.request.Request(
+            f"{RESTAURANT_URL}/confirm", data=raw,
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=2) as resp:
+                res = json.loads(resp.read())
+        except urllib.error.URLError:
+            return self._send(503, {"error": "restaurant service unreachable"})
+        if res["confirmed"]:
+            return self._send(200, {
+                "id": order["id"], "status": "CONFIRMED",
+                "courier": res["courier"], "total": res["total"],
+            })
+        self._send(200, {"id": order["id"], "status": "REJECTED", "reason": res["reason"]})
+
+HTTPServer(("0.0.0.0", 5000), Handler).serve_forever()
+```
+
+```dockerfile
+# Dockerfile.restaurant
+FROM python:3.12-slim
+WORKDIR /app
+COPY restaurant.py .
+EXPOSE 5001
+CMD ["python", "restaurant.py"]
+```
+
+```dockerfile
+# Dockerfile.order
+FROM python:3.12-slim
+WORKDIR /app
+COPY order.py .
+EXPOSE 5000
+CMD ["python", "order.py"]
+```
+
+Notice `HTTPServer(("0.0.0.0", 5001), Handler)` and `HTTPServer(("0.0.0.0", 5000), Handler)` in the two files. Binding to `"0.0.0.0"` listens on every network interface inside the container, so other containers and port-forwarded requests from your laptop can connect. Binding to `"localhost"` (`127.0.0.1`) inside a container would refuse traffic coming from outside that container.
+
+**Experiment A, directly on localhost:** run `python restaurant.py` in one terminal and `python order.py` in a second terminal (`RESTAURANT_URL` defaults to `http://localhost:5001`). Then send two orders in a third terminal:
+
+```bash
+curl -s -X POST http://localhost:5000/orders \
+  -H "Content-Type: application/json" \
+  -d '{"id":"O1","items":[{"name":"Margherita","qty":2},{"name":"Cola","qty":1}]}'
+
+curl -s -X POST http://localhost:5000/orders \
+  -H "Content-Type: application/json" \
+  -d '{"id":"O2","items":[{"name":"Sushi","qty":1}]}'
+```
+
+Order `O1` returns `CONFIRMED` with courier `"Omar"` and total `175`, and `O2` returns `REJECTED` (`"not on menu"`). Both services work because both run directly on your machine's `localhost`. Now stop both Python processes (`Ctrl+C`) and move them into Docker.
+
+**Experiment B, two containers, no shared network:** build both images and start each container on Docker's default bridge (the built-in virtual network connecting containers by IP without automatic name lookup). Pass `-e RESTAURANT_URL=http://restaurant:5001` to tell the order service where to send requests instead of hardcoding `localhost`:
+
+```bash
+docker build -f Dockerfile.restaurant -t foodnow-restaurant .
+docker build -f Dockerfile.order -t foodnow-order .
+docker run -d --name restaurant foodnow-restaurant
+docker run -d --name order -p 5000:5000 -e RESTAURANT_URL=http://restaurant:5001 foodnow-order
+```
+
+Run the `O1` `curl` command again: the order service answers `{"error": "restaurant service unreachable"}`. Both containers run, but each is isolated, so without a shared network the name `restaurant` means nothing. Clean up with `docker rm -f restaurant order` before the next experiment.
+
+**Experiment C, one shared network:** create a user-defined network and start both containers on it:
+
+```bash
+docker network create foodnow-net
+docker run -d --name restaurant --network foodnow-net foodnow-restaurant
+docker run -d --name order --network foodnow-net -p 5000:5000 -e RESTAURANT_URL=http://restaurant:5001 foodnow-order
+```
+
+Run both `curl` commands again: `O1` comes back `CONFIRMED` with courier `Omar` and total `175`, and `O2` comes back `REJECTED` (`"not on menu"`). Containers on one network find each other by container name via Docker's [DNS](/courses/computer-networks/dns#resolution). The URL comes from an environment variable instead of being hard-coded, and only the order service publishes a port (`-p`) to your laptop. Remove the test containers with `docker rm -f restaurant order` when done.
+
+**With Compose,** the same setup fits in one `docker-compose.yml` file. The service name `restaurant` becomes a host name. A **healthcheck** (a periodic command Docker runs inside `restaurant` to verify its HTTP server is listening) pairs with `depends_on: condition: service_healthy`. Together, they make the order service wait until `restaurant` is ready to accept requests, instead of only waiting for the container process to start. See [Lab 3](/courses/advanced-software-engineering/lab-3-docker) for Compose basics.
+
+```yaml
+# docker-compose.yml
+services:
+  restaurant:
+    build:
+      context: .
+      dockerfile: Dockerfile.restaurant
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/health')"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+
+  order:
+    build:
+      context: .
+      dockerfile: Dockerfile.order
+    ports:
+      - "5000:5000"
+    environment:
+      RESTAURANT_URL: http://restaurant:5001
+    depends_on:
+      restaurant:
+        condition: service_healthy
+```
 
 ## Your turn: cinema ticket booking
 
@@ -262,18 +436,64 @@ Split the app into an **order service** and a **restaurant service**. Now one ar
 Write two prompts (a Mermaid class diagram, then a sequence diagram with `alt / else`), render them on mermaid.live, compare with the checklist, and write down **one mistake the AI made**.
 
 <ModelAnswer>
-**Class diagram checks:** a `Showtime` class exists; Movie 1 to `0..*` Showtime (or `1..*`); Customer 1 to `0..*` Ticket; Ticket `0..*` to 1 Showtime, with a `seat` attribute on Ticket; methods `Customer.bookTicket` and `Showtime.isSeatFree`; multiplicities on every line.
+**Class diagram checks:** confirm that `Showtime` exists, with Movie `1` to `0..*` Showtime (or `1..*`), Customer `1` to `0..*` Ticket, and Ticket `0..*` to `1` Showtime. Check that `seat` lives on Ticket, methods `Showtime.bookTicket` and `Showtime.isSeatFree` are present, and multiplicities appear on every line.
 
-**Sequence diagram:** Customer → Showtime: `bookTicket(seat)`; Showtime → Showtime: `isSeatFree(seat)`; **alt** free: Showtime creates a Ticket and returns it to the Customer (dashed); **else** taken: Showtime returns `seatTaken()` (dashed). Check that the taken branch exists, answers are dashed, and both method names match the class diagram.
+**Sequence diagram:** Customer → Showtime: `bookTicket(seat)`; Showtime → Showtime: `isSeatFree(seat)`; **alt** free: Showtime creates a Ticket and returns it to the Customer (dashed); **else** taken: Showtime returns `seatTaken` (dashed). Check that the taken branch exists, answers are dashed, and both method names match the class diagram.
 
 **Typical AI mistakes:** no Showtime (the ticket points straight at the movie), the seat stored on Showtime instead of Ticket, or a missing else branch.
 </ModelAnswer>
 
+## Quick check
+
+<Quiz
+  practice
+  courseSlug="advanced-software-engineering"
+  lessonSlug="lab-5-ai-augmented-design"
+  questions={[
+    {
+      id: "ad1",
+      prompt: "In the FoodNow requirements, R5 states: 'Customer personal data shall be accessible only to authorized users.' How should R5 be classified?",
+      options: [
+        { id: "a", text: "Functional requirement, because users log in" },
+        { id: "b", text: "Non-functional requirement (security), because it constrains how data is protected across the system" },
+        { id: "c", text: "A use case drawn with a Customer actor" },
+        { id: "d", text: "An inferred domain class named PersonalData" },
+      ],
+      correctOptionId: "b",
+      explanation: "Protecting personal data is a system quality (security), making R5 a non-functional requirement. It describes a constraint rather than a specific user goal, so it does not become its own use case or a standalone domain class.",
+    },
+    {
+      id: "ad2",
+      prompt: "In the FoodNow class diagram, why does unitPrice belong on OrderItem instead of reading the restaurant's current menu price whenever an order total is calculated?",
+      options: [
+        { id: "a", text: "OrderItem needs the price at purchase time so later menu price changes do not alter past orders" },
+        { id: "b", text: "Menu items cannot store numeric prices in UML" },
+        { id: "c", text: "Mermaid does not support attributes on two classes" },
+        { id: "d", text: "So Order can use aggregation instead of composition" },
+      ],
+      correctOptionId: "a",
+      explanation: "Storing unitPrice on OrderItem preserves the historical price paid when the order was placed, even if the restaurant changes its menu price next week. UML and Mermaid allow numeric attributes on any class, and storing unitPrice does not change the composition relationship between Order and OrderItem.",
+    },
+    {
+      id: "ad3",
+      prompt: "In Step 8, why do restaurant.py and order.py bind HTTPServer to '0.0.0.0' instead of 'localhost'?",
+      options: [
+        { id: "a", text: "Python's HTTPServer refuses connections on port 5000 unless '0.0.0.0' is used" },
+        { id: "b", text: "Inside a container, 'localhost' accepts traffic only from inside that same container, blocking other containers" },
+        { id: "c", text: "'0.0.0.0' automatically turns HTTP into HTTPS" },
+        { id: "d", text: "'0.0.0.0' lets containers talk without sharing a Docker network" },
+      ],
+      correctOptionId: "b",
+      explanation: "Binding to '0.0.0.0' listens on every network interface in the container so other containers on the same Docker network (and host port forwarding) can connect. HTTPServer works on 'localhost' locally, '0.0.0.0' does not enable TLS/HTTPS, and containers still need a shared network to reach each other by name.",
+    },
+  ]}
+/>
+
 ## Home task, in teams
 
-Each team gets a business and a twist rule (for example "Library: a member can borrow at most 3 books") and runs the same chain in a public GitHub repository: `1_requirements.md`, `2_use_cases.md`, `3_candidate_classes.md`, `4_class_diagram.md`, `5_sequence_diagram.md`, `main.py`, and `6_ai_journal.md`, a log of every time the AI was wrong: what it said, why it was wrong, and how you noticed. Bonus: unit tests and a [traceability table](/courses/advanced-software-engineering/integrated-architecture-and-evaluation) from requirements to code.
+Each team gets a business and a twist rule (for example, "Library: a member can borrow at most 3 books") and runs the same chain in a public GitHub repository. Save `1_requirements.md`, `2_use_cases.md`, `3_candidate_classes.md`, `4_class_diagram.md`, `5_sequence_diagram.md`, `main.py`, and `6_ai_journal.md` (a log of every AI mistake: what it said, why it was wrong, and how you noticed). Bonus: [unit tests](/courses/advanced-software-engineering/lab-6-software-testing#unit-integration-and-system-tests) and a [traceability table](/courses/advanced-software-engineering/integrated-architecture-and-evaluation) from requirements to code.
 
-Teamwork practice is part of it: each member works on their own branch and opens a pull request, a teammate writes a real review comment, and the team resolves a deliberate merge conflict on one line of the README.
+Practice teamwork along the way: each member works on a separate branch and opens a **pull request** (a request for teammates to review your branch before merging into `main`). A teammate writes a real review comment, and the team resolves a deliberate **merge conflict** (two branches editing the same line differently, so Git asks you to choose or combine them by hand) on one line of `README.md`.
 
 <Callout tone="orange" label="Common mistake">
 Accepting a diagram because it **looks** right. The three things AI gets wrong most often are exactly the things a quick glance misses: the relationship type (association instead of composition), the multiplicities (1 instead of `0..*`) and the order of messages. Check each diagram against the step before it (the class diagram against the requirements, the sequence diagram against the use case), and then run the code.

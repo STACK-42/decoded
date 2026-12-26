@@ -1,21 +1,42 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
 import { BirthdayCurve } from "@/components/mdx/DiscreteVisualizers";
 
 # The Birthday Problem and Hash Collisions
 
-How many people do you need in a room before two of them probably share a birthday? This is the **birthday problem**. Most people guess somewhere near 180, half of 365. The answer is 23. The same arithmetic decides how soon a hash table sees its first collision, how many bits a hash needs to be secure, and why random IDs need to be as long as they are.
+You assign every user a random 32-bit ID, or hash keys into a 1,000-bucket table. When two different inputs produce the same output, that overlap is a **collision**. How many people do you need in a room before there is at least a 50% chance of two sharing a birthday? This is the **birthday problem**. Most people guess around 180, half of 365. The answer is 23, and the same arithmetic decides when a hash table collides, why 32-bit random IDs fail early, and why cryptographic hashes like SHA-256 need 256 bits.
 
 ## Working it out
 
-Assume 365 equally likely birthdays and ignore leap years. "At least two share" has many overlapping cases, so [count the opposite](/courses/discrete-mathematics/sum-and-product-rules#count-the-opposite): the chance that all $k$ birthdays are **different**.
+Model $k$ people (with $1 \le k \le 365$) by giving each person one of $365$ birthdays chosen independently and with every day equally likely (ignoring leap years). By the [product rule](/courses/discrete-mathematics/sum-and-product-rules#the-product-rule), there are $365^k$ equally likely lists of $k$ birthdays.
 
-The first person can have any birthday. The second must avoid one day, so $364/365$. The third must avoid two days, $363/365$, and so on. These choices are [independent](/courses/discrete-mathematics/probability-and-expectation#independence), so multiply:
+Checking "at least one pair shares a birthday" directly means handling cases where two people match, three people match, or two separate pairs match. So [count the opposite](/courses/discrete-mathematics/sum-and-product-rules#count-the-opposite): find the probability that all $k$ birthdays are *different*, then subtract from $1$.
+
+How many lists of $k$ birthdays have no repeats?
+
+1. Person 1 can have any of the $365$ days.
+2. Person 2 must avoid person 1's day, leaving $364$ choices.
+3. Person 3 must avoid the two days already taken, leaving $363$ choices.
+4. Person $k$ must avoid the $k - 1$ distinct days already taken, leaving $365 - k + 1$ choices.
+
+Multiplying the choices and dividing by all $365^k$ outcomes gives the exact probability that all $k$ birthdays are distinct:
 
 $$
-P(\text{all different}) = \frac{365}{365} \cdot \frac{364}{365} \cdots \frac{365 - k + 1}{365}.
+P(\text{all different}) = \frac{365 \cdot 364 \cdot 363 \cdots (365 - k + 1)}{365^k} = \frac{365}{365} \cdot \frac{364}{365} \cdot \frac{363}{365} \cdots \frac{365 - k + 1}{365}.
 $$
 
-Then $P(\text{some pair shares}) = 1 - P(\text{all different})$. For $k = 23$ the product is about $0.493$, so the chance of a shared birthday is about $0.507$: better than even. At 70 people it's 99.9%.
+Each fraction after the first is a [conditional probability](/courses/discrete-mathematics/probability-and-expectation#conditional-probability): the chance person $i$ avoids earlier birthdays *given* that the first $i - 1$ people have distinct ones. These steps are not independent events (if two earlier people already matched, the next person would have one fewer day to avoid), so chaining the [multiplication rule](/courses/discrete-mathematics/probability-and-expectation#conditional-probability) across all $k$ steps links them.
+
+By the [complement rule](/courses/discrete-mathematics/probability-and-expectation#combining-events),
+
+$$
+P(\text{collision}) = 1 - P(\text{all different}).
+$$
+
+Plug in small values of $k$ around the threshold:
+
+- For $k = 22$, multiplying $1 \cdot \frac{364}{365} \cdot \frac{363}{365} \cdots \frac{344}{365}$ gives $P(\text{all different}) \approx 0.524$, so $P(\text{collision}) \approx 0.476$ (just under 50%).
+- For $k = 23$, multiplying one more factor $\frac{343}{365} \approx 0.9397$ pushes the product below $0.5$: $P(\text{all different}) \approx 0.4927$, so $P(\text{collision}) \approx 1 - 0.4927 = 0.5073$ (50.7%). Twenty-three is the smallest group size that passes 50%.
+- For $k = 70$, $P(\text{all different}) \approx 0.00084$, so $P(\text{collision}) \approx 0.99916$ (99.9%).
 
 Drag the slider below, or switch to a 16-bit hash with 65,536 possible values. The orange line marks 50%.
 
@@ -23,23 +44,67 @@ Drag the slider below, or switch to a 16-bit hash with 65,536 possible values. T
 
 ## Why so soon
 
-The intuition that fails is "my birthday against everyone else's." That's only $k - 1$ comparisons. But a match can be between **any** two people, and with 23 people there are $\binom{23}{2} = 253$ [pairs](/courses/discrete-mathematics/permutations-and-combinations#combinations). Each pair matches with probability $1/365$, so by [linearity of expectation](/courses/discrete-mathematics/probability-and-expectation#linearity-of-expectation) the expected number of matching pairs is
+The answer 23 surprises people because they compare *their* birthday against everyone else's, which is only $k - 1$ checks. With 23 people, you only check your birthday against $r = 22$ others. Each other person avoids your day independently with probability $364/365$. The chance none of the 22 match *you* is $(364/365)^{22} \approx 0.941$, which leaves only a $5.9\%$ chance of a match. To reach a 50% chance of someone matching *your* birthday, you would need $(364/365)^r \le 0.5$. Taking the natural logarithm ($\ln$, base $e$) of both sides gives $r \cdot \ln(364/365) \le \ln 0.5$; because $\ln(364/365) < 0$, dividing by it flips $\le$ to $\ge$, requiring $r \ge \frac{\ln 0.5}{\ln(364/365)} \approx 252.65$, or 253 *other* people (254 in the room).
+
+The birthday problem does not ask for a match to *you*; it asks for a match between *any* two people. With 23 people, the number of unordered [pairs](/courses/discrete-mathematics/permutations-and-combinations#combinations) is
 
 $$
-\frac{253}{365} \approx 0.69.
+\binom{23}{2} = \frac{23 \times 22}{2} = 253.
 $$
 
-The number of pairs grows like $k^2/2$, so collisions arrive once $k^2$ is comparable to the number of possible values, not once $k$ is.
+For each unordered pair $\{i, j\}$, define an [indicator random variable](/courses/discrete-mathematics/probability-and-expectation#random-variables-and-expectation) $X_{ij} = 1$ if person $i$ and person $j$ share a birthday, and $0$ otherwise. Whatever day person $i$ has, person $j$ lands on that same day with probability $1/365$, so $E[X_{ij}] = 1/365$. Even though these pair indicators depend on one another (if Alice matches Bob and Bob matches Carol, Alice must match Carol), [linearity of expectation](/courses/discrete-mathematics/probability-and-expectation#linearity-of-expectation) lets you add them directly:
+
+$$
+E[\text{matching pairs}] = \binom{23}{2} \cdot \frac{1}{365} = \frac{253}{365} \approx 0.693.
+$$
+
+Notice why $E[\text{matching pairs}] \approx 0.693$ is larger than $P(\text{at least one match}) \approx 0.507$: expectation counts an outcome with 2 or 3 matching pairs two or three times, while collision probability counts every outcome with at least one match just once. Because the number of pairs $\binom{k}{2} = \frac{k(k-1)}{2}$ grows like $k^2/2$, collisions become likely once $k^2$ is close to the number of possible values, not once $k$ is.
+
+<Callout tone="orange" label="Your birthday versus any two birthdays">
+Do not confuse the $1/365$ chance of matching a *single fixed* birthday with a match between *any* pair in the group. Twenty-three people give only $22$ chances to match *your* day ($5.9\%$), yet they form $\binom{23}{2} = 253$ pairs that can collide with each other ($50.7\%$).
+</Callout>
 
 ## The square-root rule
 
-The general **birthday problem** draws from $m$ equally likely values instead of 365 days. The chance of a collision passes 50% at about
+Now replace $365$ days with $m$ equally likely values (many textbooks write $N$ instead of $m$). Splitting the product $\frac{m}{m} \cdot \frac{m-1}{m} \cdots \frac{m-k+1}{m}$ term by term gives $\frac{m-i}{m} = 1 - \frac{i}{m}$ for $i = 0, 1, \dots, k - 1$. Writing $\prod_{i=0}^{k-1}$ for a product over $i$ from $0$ to $k - 1$ (just like $\sum$ writes a sum), the exact formula for $k$ items drawn uniformly from $m$ values is:
 
 $$
-k \approx 1.18\sqrt{m} \qquad (\text{more precisely } \sqrt{2 \ln 2 \cdot m}).
+P(\text{all different}) = \prod_{i=0}^{k-1} \left(1 - \frac{i}{m}\right).
 $$
 
-For $m = 365$ that gives $22.5$, and the exact answer is 23. The slider shows the same thing for a 1,000-slot table (38 keys) and a 16-bit hash (302 values).
+To solve this product for $k$, use the exponential approximation $1 - x \approx e^{-x}$ when $x$ is small (where $e \approx 2.71828$ is Euler's number; near $x = 0$, both $1 - x$ and $e^{-x}$ start at $1$ with slope $-1$). Here $i/m$ is tiny whenever $k$ is near $\sqrt{m}$ and $m$ is large. Replacing each factor $1 - i/m$ with $e^{-i/m}$ turns multiplication into addition in the exponent (writing $\exp(z)$ for $e^z$ so tall fractions stay readable):
+
+$$
+P(\text{all different}) \approx \prod_{i=0}^{k-1} e^{-i/m} = \exp\left(-\frac{0 + 1 + 2 + \cdots + (k-1)}{m}\right).
+$$
+
+Setting $n = k - 1$ in the [sum of the first $n$ integers](/courses/discrete-mathematics/induction#a-first-proof) gives $0 + 1 + \cdots + (k - 1) = \frac{k(k-1)}{2}$, so subtracting from $1$ gives the exponential birthday approximation (often written with $N$ for the space size):
+
+$$
+P(\text{collision}) \approx 1 - e^{-k(k-1)/(2m)} \qquad \left(\text{or } 1 - e^{-k(k-1)/(2N)}\right).
+$$
+
+Check it on $m = 365$ and $k = 23$: $\frac{23 \times 22}{2 \times 365} = \frac{253}{365} \approx 0.69315$, and $1 - e^{-0.69315} \approx 0.500$, matching the exact $0.507$ closely.
+
+To find where the collision probability reaches $50\%$, set $1 - e^{-k(k-1)/(2m)} = 1/2$, which means $e^{-k(k-1)/(2m)} = 1/2$, and take the natural logarithm ($\ln$, with $\ln 2 \approx 0.6931$) of both sides:
+
+$$
+-\frac{k(k-1)}{2m} = \ln\left(\frac{1}{2}\right) = -\ln 2 \quad\text{so}\quad k(k-1) = 2m \ln 2.
+$$
+
+Since $k(k-1) \approx k^2$ for moderate or large $k$, taking square roots gives $\sqrt{2 \ln 2} \approx \sqrt{1.3863} \approx 1.1774$, the 50% collision threshold:
+
+$$
+k \approx \sqrt{2 \ln 2 \cdot m} \approx 1.1774\sqrt{m} \approx 1.18\sqrt{m}.
+$$
+
+Check the formula on each space size:
+
+- For $m = 365$ days, $1.1774\sqrt{365} \approx 22.5$; the smallest integer past 50% is $23$.
+- For $m = 2^{16} = 65{,}536$, $\sqrt{2^{16}} = 2^8 = 256$, and $1.1774 \times 256 \approx 301.4$; exact threshold is $302$.
+- For $m = 2^{32} \approx 4.3 \times 10^9$, $\sqrt{2^{32}} = 2^{16} = 65{,}536$, and $1.1774 \times 65{,}536 \approx 77{,}163 \approx 77{,}000$.
+- For $m = 2^{64}$, $\sqrt{2^{64}} = 2^{32} \approx 4.295 \times 10^9$, times $1.1774$ gives about $5.06 \times 10^9$ (5 billion).
+- For $m = 2^{122}$ (random UUID), $\sqrt{2^{122}} = 2^{61} \approx 2.306 \times 10^{18}$, times $1.1774$ gives about $2.71 \times 10^{18}$.
 
 | Possible values $m$ | 50% collision chance after about |
 |---|---|
@@ -49,19 +114,23 @@ For $m = 365$ that gives $22.5$, and the exact answer is 23. The slider shows th
 | $2^{64}$ | 5 billion |
 | $2^{122}$ (random UUID) | $2.7 \times 10^{18}$ |
 
-A hash with $b$ bits has $2^b$ values, and its first collision is expected after about $2^{b/2}$ items. **You get collisions at the square root of the space, not at the space.**
+For any $b$-bit hash or random ID, there are $m = 2^b$ possible values, and $\sqrt{2^b} = 2^{b/2}$. The 50% chance of a collision arrives after roughly $1.18 \cdot 2^{b/2}$ items, which is on the order of the square root of the space size.
 
 <Callout tone="orange" label="32 bits is not enough for IDs">
-A 32-bit hash has over 4 billion values, which sounds like plenty. But a 50% chance of a collision arrives after only about 77,000 items. If you use a 32-bit hash or random number as a unique ID for anything with more than a few thousand records, plan for duplicates.
+A 32-bit hash or random ID has over 4 billion values, which sounds like plenty. Yet $\sqrt{2^{32}} = 2^{16} = 65{,}536$, so a 50% chance of a collision arrives after only about 77,000 items. If you use a 32-bit hash or random integer as a unique ID for anything larger than a few thousand records, plan for duplicates.
 </Callout>
 
 ## Collisions in practice
 
-**Hash tables.** With $k$ keys in $m$ buckets, collisions appear once $k$ is around $\sqrt{m}$, long before the table is full. A table of 1,000 buckets has better-than-even odds of a collision after only 38 keys. The [pigeonhole principle](/courses/discrete-mathematics/pigeonhole-principle#collisions-in-a-hash-table) says collisions are *certain* past $m$ keys; the birthday problem says they're *likely* long before. That's why [chaining and open addressing](/courses/advanced-algorithms/collision-resolution) are part of every hash table, not an edge case.
+In a [hash table](/courses/data-structures/hash-maps#keys-into-indexes) with $m$ buckets and $k$ keys, collisions appear once $k$ reaches around $\sqrt{m}$, long before the table is full. In a 1,000-bucket table, $1.18\sqrt{1000} \approx 37.3$, and 38 keys already give a $50.9\%$ chance of a collision. The [pigeonhole principle](/courses/discrete-mathematics/pigeonhole-principle#collisions-in-a-hash-table) says collisions are *certain* once keys exceed $m$, while the birthday problem says they are *likely* around $\sqrt{m}$. That is why every hash table builds in [chaining or open addressing](/courses/advanced-algorithms/collision-resolution) from the start.
 
-**Cryptographic hashes.** An attacker who wants *any* two inputs with the same hash doesn't search for a match to one fixed value; they generate many and wait for a pair. That's the **birthday attack**, and it means a $b$-bit hash offers only about $b/2$ bits of collision resistance. MD5's 128 bits give about $2^{64}$ work, which is why it was broken and why SHA-256 is used now: $2^{128}$ is out of reach.
+Cryptographic hashes (hashes designed so you cannot deliberately craft colliding inputs or reverse a digest) face the same square-root limit. When an attacker wants *any* two inputs that produce the same hash, they do not search for an input matching one fixed target hash. Instead, they generate many inputs, store their hashes, and wait for any pair to match. That strategy is a **birthday attack**. Because $m = 2^b$ values collide around $2^{b/2}$ items, a $b$-bit hash gives only about $b/2$ bits of collision resistance (meaning roughly $2^{b/2}$ work to find a collision). MD5's 128 bits give at most $2^{64}$ tries before a collision (and flaws in its math made collisions even faster to find). SHA-1's 160 bits give at most $2^{80}$ tries, and math attacks broke it too. Modern systems use SHA-256 ($256$ bits), which sets the birthday threshold at $2^{128}$ evaluations, far beyond what any hardware can compute.
 
-**Random IDs.** A version-4 UUID has 122 random bits. You'd need around $2.7 \times 10^{18}$ of them for an even chance of a single duplicate, which is why databases and distributed systems create them independently without checking with each other.
+<Callout tone="orange" label="Collision resistance is half the bits">
+Do not assume a 256-bit hash gives $2^{256}$ security against collisions, or that a 128-bit hash takes $2^{128}$ tries to collide. Matching one *chosen* hash takes roughly $2^b$ tries (like matching *your* birthday), while finding *any two* colliding inputs takes only about $\sqrt{2^b} = 2^{b/2}$ tries.
+</Callout>
+
+Random IDs use the same bound to avoid duplicates. A version-4 **UUID** (universally unique identifier) reserves 6 bits for format metadata and leaves 122 random bits, so there are $m = 2^{122}$ possible values. Its 50% collision threshold is around $1.18 \cdot 2^{61} \approx 2.7 \times 10^{18}$ generated IDs. That is why databases and distributed services can create UUIDs independently without checking a central server.
 
 ```python
 def p_collision(k, m):
@@ -79,19 +148,82 @@ print(round(p_collision(38, 1000), 3))  # 0.509
 
 <ApplicationsGrid>
 <PracticalApplication title="Hash sizes" tool="Git, content addressing">
-Git, IPFS and Docker name content by its hash. Their hashes are 160 or 256 bits so that the square root, $2^{80}$ or $2^{128}$, is still far out of reach.
+Git, IPFS and [Docker](/courses/advanced-software-engineering/lab-3-docker#what-docker-is) name content by its hash. Git is migrating from 160-bit SHA-1 to 256-bit SHA-256 so that the square-root threshold, $2^{128}$, stays far out of reach.
 </PracticalApplication>
 <PracticalApplication title="Short IDs" tool="URL shorteners, git short hashes">
-Git's abbreviated commit hashes grow longer in big repositories for exactly this reason: 7 hex digits is 28 bits, and collisions appear after about 19,000 objects.
+Git's short commit hashes grow longer in big repositories for this reason: 7 hex digits is 28 bits, and $1.18\sqrt{2^{28}} \approx 19{,}300$, so collisions appear after about 19,000 objects.
 </PracticalApplication>
 <PracticalApplication title="Signatures and certificates" tool="TLS, MD5, SHA-1">
-Real attacks forged certificates using MD5 collisions, found with birthday-style searches. Certificate authorities moved to SHA-256.
+Real attacks forged [TLS](/courses/computer-networks/http-and-https#https-and-tls) certificates using MD5 collisions found with birthday attacks. Certificate authorities moved to SHA-256.
 </PracticalApplication>
 <PracticalApplication title="Sampling and dedup" tool="Bloom filters, sketches">
 Estimating how many distinct items a stream contains (HyperLogLog, used in Redis) relies on the same collision statistics.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+**1.** A hash table has $m = 1{,}000$ buckets, and you insert $k = 50$ distinct keys hashed uniformly at random into the table.
+- How many unordered pairs of keys could collide?
+- What is the expected number of colliding pairs?
+- Use the approximation $P(\text{collision}) \approx 1 - e^{-k(k-1)/(2m)}$ to estimate the probability of at least one collision.
+
+<ModelAnswer>
+**Step 1: Count the pairs.**
+With $k = 50$ keys, the number of unordered pairs is
+
+$$
+\binom{50}{2} = \frac{50 \times 49}{2} = 1{,}225.
+$$
+
+**Step 2: Expected number of colliding pairs.**
+Each pair lands in the same bucket with probability $\frac{1}{m} = \frac{1}{1{,}000}$. By linearity of expectation across all $1{,}225$ pairs:
+
+$$
+E[\text{colliding pairs}] = \binom{50}{2} \cdot \frac{1}{1{,}000} = \frac{1{,}225}{1{,}000} = 1.225.
+$$
+
+**Step 3: Approximate the collision probability.**
+The exponent is $\frac{k(k-1)}{2m} = \frac{50 \times 49}{2 \times 1{,}000} = 1.225$, the same value as the expected pair count. Plugging into the formula gives
+
+$$
+P(\text{collision}) \approx 1 - e^{-1.225} \approx 1 - 0.2938 = 0.7062.
+$$
+
+Even though the table is only $5\%$ full ($50$ keys in $1{,}000$ buckets), there is roughly a $70.6\%$ chance of at least one collision (the exact product gives $71.2\%$).
+</ModelAnswer>
+
+**2.** A distributed service assigns each session a random $40$-bit ID, giving $m = 2^{40}$ possible IDs.
+- Use the square-root rule $k \approx 1.18\sqrt{m}$ to estimate how many IDs can be generated before a collision has a $50\%$ chance of occurring.
+- Compare the cost of two attacks on this $40$-bit ID space: finding an input that matches one *specific* target ID (a preimage search) versus finding *any two* IDs that collide (a birthday attack). Roughly how many tries does each take for a $50\%$ chance of success?
+
+<ModelAnswer>
+**Part 1: Collision threshold for $40$ bits.**
+Here $m = 2^{40}$, so the square root of the space size is
+
+$$
+\sqrt{2^{40}} = 2^{20} = 1{,}048{,}576 \approx 1.05 \times 10^6.
+$$
+
+Multiply by $1.18$:
+
+$$
+k \approx 1.18 \times 1{,}048{,}576 \approx 1.24 \times 10^6.
+$$
+
+After about $1.24$ million generated IDs, a duplicate has a $50\%$ chance of appearing.
+
+**Part 2: Preimage search versus birthday attack.**
+- **Birthday attack (any colliding pair):** As computed above, generating about $1.18 \cdot 2^{20} \approx 1.24 \times 10^6$ IDs (on the order of $2^{20}$) gives a $50\%$ chance that two IDs match each other.
+- **Preimage search (matching one fixed ID):** Each random guess hits the chosen ID with probability $2^{-40}$, so it misses with probability $1 - 2^{-40}$. After $n$ independent guesses, using $1 - x \approx e^{-x}$, the probability of missing every time is $(1 - 2^{-40})^n \approx (e^{-2^{-40}})^n = e^{-n / 2^{40}}$. To reach a $50\%$ chance of at least one hit ($1 - 0.5 = 0.5$ chance of missing every time), set $e^{-n / 2^{40}} = 0.5$:
+
+$$
+n \approx (\ln 2) \cdot 2^{40} \approx 0.693 \times 1.10 \times 10^{12} \approx 7.62 \times 10^{11}.
+$$
+
+Matching one specific $40$-bit ID takes around $762$ billion tries (on the order of $2^{40}$), while finding *any* colliding pair takes only $1.24$ million tries (on the order of $2^{20}$). The birthday attack is faster by a factor of roughly $2^{20}$, more than $600{,}000$ times fewer tries.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-The complement trick, the pair count, and the square-root rule: collisions show up after about $\sqrt{m}$ items, not $m$. That one rule sizes hash tables, hash functions and IDs. The [final quiz](/courses/discrete-mathematics/final-quiz) wraps up the course.
+You now have the complement trick, the $\binom{k}{2}$ pair count, the $1 - e^{-k(k-1)/(2m)}$ approximation, and the square-root rule. Collisions arrive around $\sqrt{m}$ items ($2^{b/2}$ for a $b$-bit hash), much earlier than $m$, and that single threshold sizes hash tables, cryptographic hashes, and random IDs. The [final quiz](/courses/discrete-mathematics/final-quiz) wraps up the course.
 </Callout>

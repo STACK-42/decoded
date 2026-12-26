@@ -1,21 +1,21 @@
-import { Callout, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { InvariantSearch } from "@/components/mdx/DiscreteVisualizers";
 
 # Loop Invariants: Proving Code Correct
 
-Binary search is ten lines long, and getting it right is notoriously hard. When it was studied, most professional programmers asked to write it produced bugs, and an integer-overflow bug sat in Java's standard library version for about nine years. The tool that gets it right on paper first is the **loop invariant**, which is [induction](/courses/discrete-mathematics/induction) applied to the iterations of a loop.
+Binary search is ten lines long, yet programmers get it wrong surprisingly often. In Jon Bentley's *Programming Pearls* tests, most professional programmers wrote buggy versions of it, and an integer-overflow bug sat in Java's standard library for about nine years. Testing a few arrays rarely catches the off-by-one boundary where a loop misses the last element or hangs forever. You can prove a loop correct on paper first using a loop invariant, which applies [induction](/courses/discrete-mathematics/induction) to the iterations of a loop.
 
 ## What a loop invariant is
 
-A **loop invariant** is a statement about the program's variables that is true every time the loop condition is about to be checked: before the first iteration, and after each one.
+A **loop invariant** is a statement about the program's variables that holds true every time the loop condition is about to be checked: right before the first iteration, and at the end of every iteration (including the final check when the loop exits).
 
-It's not "something that doesn't change." The variables change on every pass; the invariant is a *relationship* between them that survives each change. For a loop that sums an array,
+Despite the name, an invariant does not mean the variables stay fixed. The variables change on every pass, and the invariant can even break partway through the loop body, as long as the rest of the body restores it before the next condition check. For a loop that sums an array (where `a[0:i]` means the half-open slice `a[0], a[1], ..., a[i - 1]`, and `a[0:0]` is empty):
 
 ```python
 def array_sum(a):
     s = 0
     i = 0
-    # invariant: s == sum of a[0:i]
+    # invariant: s == sum of a[0:i] and 0 <= i <= len(a)
     while i < len(a):
         s += a[i]
         i += 1
@@ -24,59 +24,124 @@ def array_sum(a):
 print(array_sum([4, 8, 15, 16, 23, 42]))  # 108
 ```
 
-$s$ and $i$ both change, but "$s$ is the sum of the first $i$ elements" stays true throughout.
+Inside the loop body, right after `s += a[i]` runs and before `i += 1` runs, `s` holds `sum(a[0:i + 1])`, not `sum(a[0:i])`. Then `i += 1` runs, and before the loop checks `while i < len(a)` again, the invariant `s == sum(a[0:i]) and 0 <= i <= len(a)` holds again.
 
 ## The three checks
 
-To prove a loop correct with an invariant $I$, show three things:
+To prove a loop returns the right result when it finishes, check three invariant properties (and check halting separately):
 
-1. **Initialisation.** $I$ is true before the first iteration. *(The base case.)*
-2. **Maintenance.** If $I$ is true before an iteration, it's still true after it. *(The inductive step.)*
-3. **Termination.** When the loop stops, $I$ together with the reason it stopped gives the result you wanted.
+1. **Initialisation** (also spelled **initialization**): prove $I$ is true right before the loop condition is checked for the first time. *(This is the base case.)*
+2. **Maintenance:** prove that if $I$ is true and the loop condition holds at the start of an iteration, then $I$ is still true at the end of that iteration. *(This is the inductive step.)*
+3. **Termination:** prove that when the loop condition becomes false, combining $I$ with the negated loop condition gives the result you wanted.
 
-And separately, show the loop does stop: some whole number gets smaller on every pass and can't go below zero.
+Separately, show **Halting** (that the loop finishes): name a whole-number quantity (often called a **variant**) that stays $\ge 0$ at every check and strictly decreases on every iteration, so the loop cannot run forever.
 
-For `array_sum`: before the loop $s = 0$ and $a[0{:}0]$ is empty, whose sum is 0, so $I$ holds. Each pass adds $a[i]$ to $s$ and then moves $i$ one further, so $s$ is again the sum of $a[0{:}i]$. The loop ends when $i = \text{len}(a)$, and then $I$ says $s$ is the sum of the whole array. And $\text{len}(a) - i$ shrinks by 1 each time, so it stops.
+Check all three invariant properties plus halting for `array_sum(a)`:
+
+- *Initialisation.* Before the first check, `s = 0` and `i = 0`. Since `len(a) >= 0`, `0 <= i <= len(a)` holds. The slice `a[0:0]` is empty, and the sum of zero numbers is `0`, so `s == sum(a[0:0])` holds (even if `a` itself is empty).
+- *Maintenance.* Suppose `s == sum(a[0:i])`, `0 <= i <= len(a)`, and the loop condition `i < len(a)` holds at the start of an iteration. Together those give `0 <= i < len(a)`, so `a[i]` is in bounds. Adding `a[i]` changes `s` to `sum(a[0:i]) + a[i] = sum(a[0:i + 1])`. Incrementing `i` to `i_new = i + 1` gives `1 <= i_new <= len(a)` and `s == sum(a[0:i_new])`. The invariant holds again.
+- *Termination.* When the loop exits, `i < len(a)` is false, so `i >= len(a)`. Combining `i >= len(a)` with `0 <= i <= len(a)` from $I$ forces `i == len(a)`. Plugging `i = len(a)` into the invariant gives `s == sum(a[0:len(a)])`, the sum of the entire array.
+- *Halting.* Let $r = \text{len}(a) - i$. Whenever the loop enters an iteration, `i < len(a)`, so $r \ge 1$ is a positive integer. Each pass increases `i` by `1`, so $r$ drops by `1` and can never go below `0`. Thus the loop runs at most `len(a)` times and stops.
+
+<Callout tone="orange" label="Maintenance alone is not correctness">
+Checking only Initialisation and Maintenance never proves code correct. If `a` holds non-negative numbers, the weak invariant `s >= 0` passes both checks without proving `s` is the sum. Worse, an infinite loop passes Maintenance forever. You need Halting to prove the loop exits, and Termination to prove that $I$ together with the exit condition forces the right output.
+</Callout>
 
 ## Binary search, with its invariant
 
-[Binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half) looks for a target in a sorted array by keeping a window $a[lo..hi]$ and halving it. The invariant is:
+[Binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half) searches a sorted array $a$ of length $n \ge 0$ (meaning $a[0] \le a[1] \le \cdots \le a[n-1]$) by tracking an inclusive search window $a[lo..hi]$, which holds indices $lo$ through $hi$ inclusive and is empty whenever $lo > hi$:
+
+```python
+def search(a, target):
+    lo, hi = 0, len(a) - 1
+    # invariant: if target is in a, it is in a[lo..hi]
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == target:
+            return mid
+        elif a[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+print(search([2, 5, 8, 12, 16, 23, 38], 23))  # 5
+```
+
+Why is `a[mid]` always a valid index inside the loop? The variables start with $0 \le lo$ and $hi = n - 1$, and inside `while lo <= hi`, $lo$ only increases and $hi$ only decreases, so $0 \le lo \le hi \le n - 1$ always holds at `mid = (lo + hi) // 2` (which computes $\lfloor (lo + hi) / 2 \rfloor$). Adding $lo \le hi$ gives $2\,lo \le lo + hi \le 2\,hi$, so dividing by $2$ and rounding down keeps $lo \le mid \le hi$, meaning $0 \le mid \le n - 1$.
+
+The loop invariant is:
 
 $$
 I:\quad \text{if the target is anywhere in } a, \text{ it is in } a[lo..hi].
 $$
 
-- **Initialisation.** $lo = 0$, $hi = n - 1$: the window is the whole array, so $I$ holds trivially.
-- **Maintenance.** If $a[mid] <$ target, then because the array is sorted, every element at or left of $mid$ is too small too. Discarding them by setting $lo = mid + 1$ can't throw the target away. The case $a[mid] >$ target is the mirror image.
-- **Termination.** Either we found it, or $lo > hi$ and the window is empty. Then $I$ says: if the target were in $a$, it would be in an empty window. It can't be, so it isn't in $a$, and returning $-1$ is correct.
-- **It stops.** The window size $hi - lo + 1$ shrinks on every pass that doesn't return.
+Check the three invariant properties and halting for $I$:
 
-Step through it below. The blue window is $a[lo..hi]$, the yellow cell is $mid$, and the badge checks the invariant after every line. Try a target that isn't there, such as 50.
+- *Initialisation.* At entry, $lo = 0$ and $hi = n - 1$. If $n > 0$, $a[0..n-1]$ is the whole array, so if `target` is anywhere in $a$, it is in $a[lo..hi]$. If $n = 0$ (an empty array), `target` is not in $a$, so the "if `target` is in $a$..." implication is [vacuously true](/courses/discrete-mathematics/propositions-and-connectives#implication-the-one-that-trips-everyone-up).
+- *Maintenance.* Assume $I$ holds and $lo \le hi$ at the start of an iteration, and compute $mid = \lfloor (lo + hi) / 2 \rfloor$. There are three cases:
+  - If $a[mid] == \text{target}$, the function returns $mid$ immediately, which is correct because $a[mid]$ equals `target`.
+  - If $a[mid] < \text{target}$: because $a$ is sorted, every index $j$ with $lo \le j \le mid$ satisfies $a[j] \le a[mid] < \text{target}$, so none of $a[lo..mid]$ can equal `target`. By $I$, if `target` was in $a$, it was in $a[lo..hi]$; ruling out $a[lo..mid]$ leaves it in $a[mid + 1..hi]$. Setting $lo = mid + 1$ preserves $I$.
+  - If $a[mid] > \text{target}$: by the same logic, every index $j$ with $mid \le j \le hi$ satisfies $a[j] \ge a[mid] > \text{target}$, so `target` cannot be in $a[mid..hi]$. Setting $hi = mid - 1$ narrows the window to $a[lo..mid - 1]$ and preserves $I$.
+- *Termination.* If the loop exits without returning, `lo <= hi` is false, so $lo > hi$ and $a[lo..hi]$ is empty. Then $I$ says: if `target` were in $a$, it would be inside an empty window. That is impossible, so `target` is not in $a$, and returning `-1` is right.
+- *Halting.* Let $w = hi - lo + 1$ be the number of elements in $a[lo..hi]$. While the loop runs, $lo \le hi$, so $w \ge 1$. Because $lo \le mid \le hi$:
+  - setting $lo = mid + 1$ gives new width $hi - (mid + 1) + 1 = hi - mid \le hi - lo = w - 1$;
+  - setting $hi = mid - 1$ gives new width $(mid - 1) - lo + 1 = mid - lo \le hi - lo = w - 1$.
+  Either update shrinks $w$ by at least $1$, so a loop that never returns must reach $w \le 0$ and exit.
+
+Step through the search below to watch the invariant badge hold after every line. Try a target that isn't in the array, such as 50.
 
 <InvariantSearch />
 
 ## What the invariant catches
 
-The invariant tells you exactly which updates are allowed. Suppose you wrote `lo = mid` instead of `lo = mid + 1`. The invariant still holds, since you only discarded elements that were too small, but now the window might not shrink: with $lo = 4$, $hi = 5$, $mid$ is 4 and $lo$ stays 4 forever. The termination check fails, and the loop hangs.
+The invariant tells you exactly which updates are allowed. Suppose you wrote `lo = mid` instead of `lo = mid + 1`. Maintenance still holds, since you only removed elements smaller than `target`, yet Halting breaks: when $lo = 4$ and $hi = 5$, $mid = \lfloor (4 + 5)/2 \rfloor = 4$, so `lo = mid` sets $lo = 4$ again and the loop hangs forever whenever `a[4] < target`.
 
-Or suppose you wrote `while lo < hi`. Then the loop stops when the window has one element left, without checking it, and the termination argument no longer gives "not in the array." A target sitting in that last cell would be missed.
+Or suppose you wrote `while lo < hi` instead of `while lo <= hi`. Test it on a one-element array `a = [7]` with `target = 7`. At entry $lo = 0$ and $hi = 0$, so `0 < 0` is false; the loop never runs and returns `-1`, missing `7`. That exit condition breaks Termination, because $lo = hi$ leaves one unchecked element in $a[lo..hi]$ instead of an empty window.
 
-Each classic binary search bug breaks exactly one of the checks. Writing the invariant down first means you find out which.
+<Callout tone="orange" label="Off-by-one boundaries">
+Mixing inclusive slices ($a[lo..hi]$, ending at $hi$) with half-open slices ($a[lo:hi]$, ending at $hi - 1$) is the fastest way to cause an off-by-one bug. Always decide which boundary convention your invariant uses before writing `<` vs `<=` or `hi = mid` vs `hi = mid - 1`.
+</Callout>
 
 <Callout tone="orange" label="The overflow bug">
-`mid = (lo + hi) / 2` in Java or C can overflow when `lo + hi` exceeds the largest `int`, giving a negative index on arrays with more than about a billion elements. The fix is `mid = lo + (hi - lo) / 2`. Python's integers don't overflow, which is why the code here doesn't need it. Invariants check logic, not machine limits: you still have to know your number types.
+`mid = (lo + hi) / 2` in Java or C can overflow when `lo + hi` exceeds the largest signed `int`, giving a negative index on arrays with more than about a billion elements. The fix is `mid = lo + (hi - lo) / 2`. Python's integers don't overflow, which is why the code here doesn't need it. Because invariants only verify logic, you still have to watch out for machine limits like integer overflow.
 </Callout>
 
 ## Choosing an invariant
 
-Good invariants usually describe **progress so far** in terms of the loop variable:
+Good invariants usually describe progress so far in terms of the loop variable, plus what hasn't been lost:
 
-- "$s$ is the sum of the first $i$ elements."
-- "$a[0..i-1]$ is sorted" for [insertion sort](/courses/algorithm-design-and-analysis/insertion-sort).
-- "$a[0..i-1]$ holds the $i$ smallest elements, in order" for [selection sort](/courses/algorithm-design-and-analysis/selection-and-bubble-sort#selection-sort-find-the-smallest-put-it-first).
-- "every node in `visited` is reachable from the start" for a graph search.
+- "$s$ is the sum of `a[0:i]`" for `array_sum`.
+- "$a[0:i]$ holds the first $i$ original elements, in sorted order" for [insertion sort](/courses/algorithm-design-and-analysis/insertion-sort).
+- "$a[0:i]$ holds the $i$ smallest elements of $a$, in order" for [selection sort](/courses/algorithm-design-and-analysis/selection-and-bubble-sort#selection-sort-find-the-smallest-put-it-first).
+- "every node in `visited` is reachable from the start" for a [graph search](/courses/algorithm-design-and-analysis/bfs-and-dfs).
 
-A useful test: at termination, plug in the stopping condition. If the invariant then reads like the specification of the function, you've chosen well.
+Insertion sort shows why "holds the original elements" matters: a function that overwrites `a[0:i]` with zeros leaves `a[0:i]` sorted, yet fails to sort `a`:
+
+```python
+def insertion_sort(a):
+    if not a:
+        return a
+    i = 1
+    # invariant: a[0:i] holds the first i original elements, sorted
+    while i < len(a):
+        key = a[i]
+        j = i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = key
+        i += 1
+    return a
+
+print(insertion_sort([5, 2, 4, 6, 1, 3]))  # [1, 2, 3, 4, 5, 6]
+```
+
+- *Initialisation.* If `a` is empty we return it immediately. Otherwise `len(a) >= 1` and `i = 1`. The slice `a[0:1]` has one element, which is trivially sorted and holds its original value.
+- *Maintenance.* Before a pass, `1 <= i < len(a)` and `a[0:i]` holds the first `i` original elements in sorted order. The inner loop saves `key = a[i]` and shifts elements of `a[0:i]` that are larger than `key` one step right until `j == -1` or `a[j] <= key`. At that point, `a[0:j + 1]` contains values `<= key`, and `a[j + 2:i + 1]` contains the shifted values `> key` in sorted order, so placing `key` at `a[j + 1]` makes `a[0:i + 1]` sorted with all first `i + 1` original elements intact. Incrementing `i += 1` restores the invariant.
+- *Termination and halting.* `i` starts at `1 <= len(a)` and rises by `1` each pass, so `len(a) - i` drops by `1` until `i == len(a)` (and the inner loop's `j` drops from `i - 1` down to at least `-1`). At exit, `i = len(a)` plugs into the invariant to say the whole array `a[0:len(a)]` holds the original elements, sorted.
+
+A quick test for any invariant you write: plug the stopping condition into the invariant. If the result reads like the specification of the function, you've chosen well.
 
 ## Where you'll meet this
 
@@ -85,16 +150,78 @@ A useful test: at termination, plug in the stopping condition. If the invariant 
 Writing the invariant as an `assert` at the top of the loop body turns a silent wrong answer into an immediate failure on the iteration where it broke.
 </PracticalApplication>
 <PracticalApplication title="Verified software" tool="Dafny, Frama-C, SPARK">
-These tools ask you to write loop invariants as annotations, then prove all three checks automatically. Amazon Web Services uses Dafny for parts of its authorisation engine.
+These tools ask you to write loop invariants as annotations, then prove the invariant checks and halting automatically. Amazon Web Services uses Dafny for parts of its authorisation engine.
 </PracticalApplication>
 <PracticalApplication title="Interview questions" tool="Binary search, two pointers">
 Two-pointer and sliding-window problems are much easier once you state what's true about the window at each step.
 </PracticalApplication>
 <PracticalApplication title="Data structure invariants" tool="Red-black trees, heaps">
-"Every parent is ≤ its children" for a heap and the colour rules for a [red-black tree](/courses/advanced-algorithms/balanced-search-trees) are invariants that every operation must maintain.
+"Every parent is ≤ its children" for a [heap](/courses/data-structures/heaps#the-heap-rule) and the colour rules for a [red-black tree](/courses/advanced-algorithms/balanced-search-trees) are invariants that every operation must maintain.
 </PracticalApplication>
 </ApplicationsGrid>
 
+## Practice by hand
+
+### Problem 1: Proving `find_max(a)` with an invariant
+
+The function below takes a non-empty list `a` (`len(a) >= 1`) and returns its largest element. State a loop invariant for the `while` loop, then verify Initialisation, Maintenance, Termination, and Halting.
+
+```python
+def find_max(a):
+    m = a[0]
+    i = 1
+    while i < len(a):
+        if a[i] > m:
+            m = a[i]
+        i += 1
+    return m
+```
+
+<ModelAnswer>
+**Loop invariant:**
+
+$$
+I:\quad m == \max(a[0:i]) \quad \text{and} \quad 1 \le i \le \text{len}(a).
+$$
+
+1. **Initialisation:**
+   Before the loop condition `i < len(a)` is checked for the first time, `m = a[0]` and `i = 1`. Since `len(a) >= 1`, `1 <= i <= len(a)` holds. The slice `a[0:1]` contains just `[a[0]]`, whose maximum is `a[0]`, so `m == max(a[0:1])` holds (even when `len(a) == 1`).
+
+2. **Maintenance:**
+   Assume $I$ holds and `i < len(a)` is true at the start of an iteration.
+   - Combining `1 <= i <= len(a)` with `i < len(a)` gives `1 <= i < len(a)`, so `a[i]` is a valid index.
+   - If `a[i] > m`, `m` updates to `a[i]`; otherwise `m` stays unchanged. Either way, the new `m_new` equals $\max(m, a[i]) = \max(\max(a[0:i]), a[i]) = \max(a[0:i + 1])$.
+   - Next, `i += 1` sets `i_new = i + 1`. From `1 <= i < len(a)`, adding `1` gives `2 <= i_new <= len(a)`, so `1 <= i_new <= len(a)` holds, and `m_new == max(a[0:i_new])`. The invariant is restored.
+
+3. **Termination:**
+   When the loop exits, `i < len(a)` is false, so `i >= len(a)`. Combining `i >= len(a)` with `1 <= i <= len(a)` from $I$ forces `i == len(a)`. Plugging `i = len(a)` into $I$ gives `m == max(a[0:len(a)])`, the maximum of the entire list `a`.
+
+4. **Halting:**
+   Let $r = \text{len}(a) - i$. Whenever the loop enters an iteration, `i < len(a)`, so $r \ge 1$ is a positive integer. Every pass increases `i` by `1`, so $r$ decreases by `1` and can never go below `0` (since `i <= len(a)`). The loop runs `len(a) - 1` times and stops.
+</ModelAnswer>
+
+### Problem 2: Diagnosing buggy binary search on `[3, 9]`
+
+Start from the working inclusive binary search (`lo = 0`, `hi = len(a) - 1`, `mid = (lo + hi) // 2`, `while lo <= hi`, `lo = mid + 1`, `hi = mid - 1`) with the invariant $I$: "if `target` is anywhere in `a`, it is in `a[lo..hi]`."
+
+1. Suppose a programmer changes `hi = mid - 1` to `hi = mid` (leaving everything else unchanged). Trace the loop on `a = [3, 9]` with `target = 1`. Which check (Initialisation, Maintenance, Termination, or Halting) breaks, and why?
+2. Now restore `hi = mid - 1`, and instead change the loop header to `while lo < hi`. Trace the loop on `a = [3, 9]` with `target = 9`. Which check breaks here, and why?
+
+<ModelAnswer>
+1. **With `hi = mid` on `a = [3, 9]` and `target = 1`:**
+   - *Start:* `lo = 0`, `hi = 1`.
+   - *Iteration 1:* `0 <= 1` is true. `mid = (0 + 1) // 2 = 0`. Since `a[0] = 3 > 1`, the buggy line sets `hi = mid = 0`. The window is now `a[0..0]` (width $1$). Maintenance still holds because `a[1] = 9 > 1` was safe to discard.
+   - *Iteration 2:* `0 <= 0` is true. `mid = (0 + 0) // 2 = 0`. Since `a[0] = 3 > 1`, `hi = mid = 0` runs again. Neither `lo` nor `hi` changed, so the window stays `a[0..0]` with width $1$.
+   - *Iteration 3 and onward:* Every pass repeats `lo = 0, hi = 0, mid = 0` forever.
+   - **Check that breaks:** **Halting**. The window width $w = hi - lo + 1$ stays stuck at $1$ instead of strictly decreasing whenever $lo = hi$ and `a[mid] > target`.
+
+2. **With `while lo < hi` on `a = [3, 9]` and `target = 9`:**
+   - *Start:* `lo = 0`, `hi = 1`.
+   - *Iteration 1:* `0 < 1` is true. `mid = (0 + 1) // 2 = 0`. Since `a[0] = 3 < 9`, `lo = mid + 1 = 1`.
+   - *Condition check:* Now `lo = 1` and `hi = 1`. The condition `1 < 1` is false, so the loop exits and returns `-1`, missing `9` at index `1`.
+   - **Check that breaks:** **Termination**. Initialisation, Maintenance, and Halting all hold, yet when `lo < hi` becomes false we only know `lo >= hi`, which allows `lo == hi`. At exit, the window `a[1..1] = [9]` is not empty, so $I$ no longer forces `target` to be absent.
+</ModelAnswer>
+
 <Callout tone="mint" label="What you now have">
-A way to argue that a loop is right, the same three-part shape every time, and a binary search you can write without guessing at the boundaries. The [quiz](/courses/discrete-mathematics/proof-quiz) covers the whole module.
+A method to prove a loop correct using the same checks every time, and how to write binary search and insertion sort with exact boundaries. The [quiz](/courses/discrete-mathematics/proof-quiz) covers the whole module.
 </Callout>

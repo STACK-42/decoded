@@ -170,7 +170,7 @@ Two complexity rates deserve specific explanation:
 
 **Logarithmic.** $\log_2 n$ counts how many times you can halve $n$ before reaching 1. For example, $\log_2 8 = 3$ because $8 \to 4 \to 2 \to 1$ takes three halvings. Similarly, $\log_2 1024 = 10$, and $\log_2(1{,}000{,}000) \approx 20$. Logarithmic functions grow very slowly, explaining why divide-and-conquer algorithms like binary search run quickly. In asymptotic notation the base is omitted because changing logarithmic bases only multiplies by a constant factor, written simply as $\log n$.
 
-**Exponential and factorial.** An exponential term $2^n$ doubles with each unit increase in $n$, representing counts such as the number of possible [subsets](/courses/discrete-mathematics/sets#subsets) for $n$ items. A factorial $n! = n \times (n-1) \times \cdots \times 1$ represents the number of orderings for $n$ items. Both grow extremely rapidly: $2^{30}$ exceeds one billion, while $20!$ exceeds $2 \times 10^{18}$.
+**Exponential and factorial.** An exponential term $2^n$ doubles with each unit increase in $n$, representing counts such as the number of possible [subsets](/courses/discrete-mathematics/sets#subsets) for $n$ items. A [factorial](/courses/discrete-mathematics/permutations-and-combinations#permutations) $n! = n \times (n-1) \times \cdots \times 1$ represents the number of orderings for $n$ items. Both grow extremely rapidly: $2^{30}$ exceeds one billion, while $20!$ exceeds $2 \times 10^{18}$.
 
 The common classes, from fastest to slowest:
 

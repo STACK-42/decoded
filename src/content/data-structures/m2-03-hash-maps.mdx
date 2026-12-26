@@ -1,37 +1,44 @@
-import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid } from "@/components/mdx/MdxComponents";
+import { Callout, CodeTabs, PracticalApplication, ApplicationsGrid, ModelAnswer } from "@/components/mdx/MdxComponents";
 import { HashMapDemo } from "@/components/mdx/DataStructureVisualizers";
 
 # Hash Maps and Sets
 
-Look up a username among a hundred million accounts. A sorted array with [binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half) takes about 27 comparisons. A hash map takes, on average, about one. It's the most useful structure in everyday programming, and it works by turning the key itself into an array index.
+Suppose you need to check whether a username exists among a hundred million accounts. A sorted array with [binary search](/courses/algorithm-design-and-analysis/linear-and-binary-search#binary-search-throw-away-half) takes about 27 comparisons. A hash map takes, on average, about one. It is the most useful structure in everyday programming because it converts the key itself into an array index.
 
 ## Keys into indexes
 
-A **hash map** (dictionary, associative array) stores key–value pairs and supports `put`, `get` and `remove`, all **O(1) on average**. Underneath it's an array of **buckets**. To find a key's bucket:
+A **hash map** (also called a dictionary or associative array) stores key-value pairs and supports `put`, `get`, and `remove` in **O(1) average time**. When you only need to track whether keys are present with no values attached (such as checking whether a username is taken), the structure is a **hash set**. Underneath, both store an array of slots called **buckets**. To locate a key's bucket:
 
-1. Compute a **hash**: a number made from the key. The same key must always give the same number.
-2. Take it **mod** the number of buckets: `index = hash(key) mod m`.
+1. Compute a **hash**: an integer derived from the key. Equal keys must always produce the exact same hash.
+2. Take the remainder **mod** the number of buckets $m$: `index = hash(key) mod m` (for negative hashes, take a non-negative remainder).
 
-For strings, a common hash multiplies the running total by 31 and adds each character's code. That's exactly Java's `String.hashCode`, and the one the demo below uses.
+For strings, a classic hash updates `h = h * 31 + char_code` for each character, which is Java's `String.hashCode` and the formula used in the demo below. On `"cat"` (`'c' = 99`, `'a' = 97`, `'t' = 116`):
+1. Start with `h = 0`.
+2. After `'c'`: `0 * 31 + 99 = 99`.
+3. After `'a'`: `99 * 31 + 97 = 3,166`.
+4. After `'t'`: `3,166 * 31 + 116 = 98,262`.
+5. With `m = 16` buckets, `98,262 mod 16 = 6`, so `"cat"` goes into bucket `6`.
 
-Two different keys can land in the same bucket: a **collision**. With more possible keys than buckets, collisions are [guaranteed](/courses/discrete-mathematics/pigeonhole-principle#collisions-in-a-hash-table), and they start much sooner than intuition says, after only about $\sqrt{m}$ keys, by the [birthday problem](/courses/discrete-mathematics/birthday-problem#the-square-root-rule). This demo handles them by **separate chaining**: each bucket holds a short list.
+When two different keys map to the same bucket index, that is a **collision**. Whenever there are more possible keys than buckets, collisions are [guaranteed](/courses/discrete-mathematics/pigeonhole-principle#collisions-in-a-hash-table), and they start appearing after roughly $\sqrt{m}$ keys by the [birthday problem](/courses/discrete-mathematics/birthday-problem#the-square-root-rule). The demo below handles collisions using **separate chaining**, where each bucket holds a short linked list of the entries that landed there.
 
 <HashMapDemo />
 
 ## Load factor and resizing
 
-The **load factor** is $\alpha = n / m$: keys per bucket. With a decent hash, a lookup inspects about $1 + \alpha$ keys on average, so the map stays fast as long as $\alpha$ stays small. When it passes a threshold (0.75 in Java's `HashMap`, 1.0 in C++'s `unordered_map`, about 2/3 in Python's `dict`), the map **doubles** its buckets and **rehashes** every key into the new array.
+The **[load factor](/courses/discrete-mathematics/probability-and-expectation#linearity-of-expectation)** is $\alpha = n / m$, the average number of keys per bucket ($n$ keys divided by $m$ buckets). With a well-spread hash, a lookup checks the bucket slot itself plus $\alpha$ chain entries on average (`1 + α` steps), so lookups stay O(1) as long as $\alpha$ stays small.
 
-One resize is O(n), but it happens after the number of keys has doubled, so by the [same argument as the dynamic array](/courses/data-structures/dynamic-arrays#why-doubling-is-o1-per-append) inserts stay O(1) amortized.
+When $\alpha$ crosses a threshold (`0.75` in Java's `HashMap`, `1.0` in C++'s `unordered_map`, `2/3` in Python's `dict`), the map **doubles** its bucket array and **rehashes** every existing key into the new array. For example, a 16-bucket Java map with 12 keys has $\alpha = 12/16 = 0.75$. Adding a 13th key pushes $\alpha = 13/16 = 0.8125 > 0.75$, so the map allocates `32` buckets and recomputes `hash(key) mod 32` for all 13 keys.
+
+One resize takes O(n) work, yet it only runs after the number of keys doubles. By the [same argument as the dynamic array](/courses/data-structures/dynamic-arrays#why-doubling-is-o1-per-append), inserts stay O(1) amortized.
 
 ## The worst case
 
-If every key landed in one bucket, a lookup would scan them all: O(n). That happens with a bad hash function, or with an attacker who chooses keys that collide on purpose. In 2011, researchers showed that about 500 KB of carefully chosen form fields could keep a web server's CPU core busy for around a minute this way. The fixes you'll find in real systems:
+If every key lands in the same bucket, a lookup scans them all in O(n) time. That happens with a poor hash function or a **hash-flooding** attack, where an attacker feeds keys crafted to collide. In 2011, researchers showed that around 500 KB of carefully chosen HTTP form fields could pin a server's CPU core for nearly a minute this way. Real systems defend against this in two ways:
 
-- **Randomised hashing.** Python and Rust mix a secret per-process seed into string hashes, so attackers can't predict collisions. That's why `hash("hello")` in Python changes every time you restart it.
-- **Tree buckets.** Java's `HashMap` turns a bucket holding more than 8 keys into a small balanced tree (once the table has at least 64 buckets), so even the worst bucket is O(log n).
+- **Randomised hashing.** Python and Rust mix a secret per-[process](/courses/operating-systems/processes#the-process-concept) random seed into string hashes, so attackers cannot predict collisions. That is why `hash("hello")` in Python returns a different number each time you start Python.
+- **Tree buckets.** Java's `HashMap` converts any bucket holding more than 8 keys into a balanced [binary search tree](/courses/data-structures/binary-search-trees) (once the table has at least 64 buckets), bounding even a worst-case bucket to O(log n).
 
-The [Advanced Algorithms course](/courses/advanced-algorithms/collision-resolution) covers the other family of collision handling, **open addressing**, where a collided key probes for another free slot in the same array. Python's `dict` works that way.
+The [Advanced Algorithms course](/courses/advanced-algorithms/collision-resolution) covers the other main collision strategy, **open addressing**, where a colliding key probes for another empty slot inside the same array. Python's `dict` uses open addressing.
 
 <CodeTabs>
 
@@ -44,7 +51,7 @@ print(ages["alan"])  # 41
 print("bob" in ages)  # False
 print(ages.get("bob", 0))  # 0
 
-seen = set()                    # a set is a hash map with keys only
+seen = set()                    # a set is a hash map storing keys only
 for word in ["to", "be", "or", "not", "to", "be"]:
     seen.add(word)
 print(len(seen))  # 4
@@ -101,30 +108,45 @@ int main() {
 </CodeTabs>
 
 <Callout tone="orange" label="Keys must not change">
-A key's bucket is computed from its contents when it's inserted. Change the key afterwards and the map looks in the wrong bucket and can't find it. That's why Python refuses lists as dict keys (they're mutable) and accepts tuples, and why Java keys should be immutable, like `String`.
+A key's bucket is chosen from its contents when inserted. If you modify a **mutable** key (an object whose contents can change) afterward, its hash changes, so the map looks in the wrong bucket and reports the key missing. Python refuses `list` as a dict key for this reason and accepts **immutable** types like `tuple` and `str`; in Java, map keys like `String` or `Integer` should never mutate after insertion.
 </Callout>
 
 <Callout tone="sky" label="Hash maps don't keep order">
-Iterating a `HashMap` or `unordered_map` gives the keys in bucket order, which looks random and can change after a resize. Python's `dict` remembers insertion order (since 3.7), and Java's `LinkedHashMap` adds a linked list to do the same. If you need keys **sorted**, you want a [search tree](/courses/data-structures/binary-search-trees) instead.
+Iterating a `HashMap` or `unordered_map` yields keys in bucket order, which looks scrambled and changes after a resize. Python's `dict` preserves insertion order (since 3.7), and Java's `LinkedHashMap` links entries in a doubly linked list to do the same. When you need keys **sorted**, use a [binary search tree](/courses/data-structures/binary-search-trees) instead.
 </Callout>
+
+## Practice
+
+<ModelAnswer prompt="Using Java's `h = h * 31 + char_code` rule on `'A'` (`65`) and `'B'` (`66`), which bucket does `'AB'` land in when `m = 8`?">
+1. Start with `h = 0`.
+2. After `'A'`: `0 * 31 + 65 = 65`.
+3. After `'B'`: `65 * 31 + 66 = 2015 + 66 = 2081`.
+4. Bucket index: `2081 mod 8`. Since `2080 = 8 × 260`, `2081 mod 8 = 1`, so `'AB'` goes to bucket `1`.
+</ModelAnswer>
+
+<ModelAnswer prompt="A hash map starts with `m = 8` buckets and resizes when load factor $\alpha > 0.75$. You insert 6 keys, then insert a 7th. Does it resize, and what is $\alpha$ right after both inserts finish?">
+1. With 6 keys, $\alpha = 6 / 8 = 0.75$, which is not strictly greater than `0.75`, so it does not resize yet.
+2. With the 7th key, $\alpha = 7 / 8 = 0.875 > 0.75$, so it doubles to `16` buckets and rehashes all 7 keys.
+3. Right after resizing, the load factor is $7 / 16 = 0.4375$.
+</ModelAnswer>
 
 ## Where you'll meet this
 
 <ApplicationsGrid>
 <PracticalApplication title="Every language's dictionary" tool="dict, HashMap, Map, objects">
-JSON objects, Python namespaces, JavaScript objects and database caches are all hash maps.
+JSON objects, Python namespaces, JavaScript objects, and in-memory key-value stores are hash maps.
 </PracticalApplication>
 <PracticalApplication title="Counting and deduplication" tool="Counter, GROUP BY">
-Counting word frequencies or removing duplicates is one pass with a hash map or set: O(n) instead of O(n²) comparisons.
+Counting word frequencies or dropping duplicates takes one pass with a hash map or set: O(n) instead of O(n²) comparisons.
 </PracticalApplication>
 <PracticalApplication title="Caches" tool="Memcached, Redis, memoization">
-A cache is a hash map from a request to its answer. Memoizing a recursive function is the same idea, and it's half of [dynamic programming](/courses/algorithm-design-and-analysis/dynamic-programming).
+A cache maps a request to its stored answer. **Memoizing** a recursive function (caching each subproblem's result so it runs only once) uses the same table and forms half of [dynamic programming](/courses/algorithm-design-and-analysis/dynamic-programming).
 </PracticalApplication>
 <PracticalApplication title="Database joins" tool="PostgreSQL hash join">
-To join two tables, a database often builds a hash map on one table's key and probes it with each row of the other.
+To join two tables on a key, a database often builds a hash map from the smaller table and probes it once per row of the larger table.
 </PracticalApplication>
 </ApplicationsGrid>
 
 <Callout tone="mint" label="What you now have">
-How a key becomes an index, why collisions happen and how chaining handles them, the load factor that triggers a resize, and the worst case that randomised hashing defends against. The [quiz](/courses/data-structures/stacks-queues-quiz) covers the module.
+How a key maps to an index, why collisions happen and how chaining handles them, the load factor that triggers resizing, and how randomised hashing defends the worst case. The [quiz](/courses/data-structures/stacks-queues-quiz) checks Module 2.
 </Callout>

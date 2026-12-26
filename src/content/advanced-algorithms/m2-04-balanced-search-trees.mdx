@@ -3,7 +3,7 @@ import { RBTreeVisualizer, RotationDemo } from "@/components/mdx/AdvancedVisuali
 
 # Balanced Search Trees and Red-Black Trees
 
-An ordinary [binary search tree](/courses/data-structures/binary-search-trees#the-ordering-rule) (BST) is fast only when it's **bushy**. Insert keys in sorted order and it degrades into a long chain of height $n$, so every operation becomes $O(n)$. You saw this already with BST buckets in the [hashing](/courses/advanced-algorithms/hashing) lessons.
+An ordinary [binary search tree](/courses/data-structures/binary-search-trees#the-ordering-rule) (BST) is fast only when it's **bushy**. Insert keys in sorted order and it degrades into a long chain of height $n$, so every operation becomes $O(n)$. You saw this already with BST buckets in [Collision Resolution](/courses/advanced-algorithms/collision-resolution#extended-technique-a-tree-in-each-slot).
 
 A **balanced search tree** is a search-tree data structure that *guarantees* a height of $O(\lg n)$ for a dynamic set of $n$ items, whatever order they arrive in. Examples:
 
@@ -17,7 +17,7 @@ A **balanced search tree** is a search-tree data structure that *guarantees* a h
 
 A red-black tree is a BST with **one extra bit per node**: its **color**, red or black. The colors must follow four rules.
 
-<Callout tone="violet" label="Red-black properties">
+<Callout tone="sky" label="Red-black properties">
 1. Every node is either **red** or **black**.
 2. The **root** and the **leaves** (the NIL pointers) are **black**.
 3. If a node is **red**, then its **parent is black**. In other words, there are never two reds in a row on a path.
@@ -26,7 +26,7 @@ A red-black tree is a BST with **one extra bit per node**: its **color**, red or
 
 Some books list five properties: they split property 2 into "every leaf (NIL) is black" and "the root is black". Note that NIL leaves count as real (black) leaves, so every key-holding node has **two** children.
 
-Here's the example from the lecture. Turn on the NIL leaves to check property 4: from the root, every path down to a NIL passes through the same number of black nodes. That number is 2, if you count the NIL at the end but not the root itself: for example 7 → 3 → NIL, or 7 → 18 → 10 → 8 → NIL.
+Check property 4 on the tree below. Turn on the NIL leaves: from the root, every path down to a NIL passes through the same number of black nodes. That number is 2, if you count the NIL at the end but not the root itself: for example 7 → 3 → NIL, or 7 → 18 → 10 → 8 → NIL.
 
 <RBTreeVisualizer start={[7, 3, 18, 10, 22, 8, 11, 26]} />
 
@@ -46,7 +46,7 @@ $$
 
 **Intuition: merge the red nodes into their black parents.** Each red node gets absorbed into the black node above it. What's left is a tree where:
 
-- each node has **2, 3 or 4 children** (a black node plus up to two absorbed red children), so it's a **2-3-4 tree**,
+- each node has **2, 3 or 4 children** (a black node starts with 2 children, and each absorbed red child brings its own 2 children in place of itself, giving 3 or 4 children), so it's a **2-3-4 tree**,
 - all the leaves are at the **same depth** $h'$, because of property 4.
 
 Now:
@@ -59,10 +59,10 @@ $$
 n + 1 \ge 2^{h'} \;\Longrightarrow\; \lg(n + 1) \ge h' \ge h/2 \;\Longrightarrow\; h \le 2\lg(n + 1)
 $$
 
-**The induction proof** (as in the textbook). First show by induction on the height of $x$ that **the subtree rooted at any node $x$ contains at least $2^{bh(x)} - 1$ internal nodes** (nodes that hold keys).
+**The induction proof.** First show by [induction](/courses/discrete-mathematics/induction#the-domino-idea) on the height of $x$ that **the subtree rooted at any node $x$ contains at least $2^{bh(x)} - 1$ internal nodes** (nodes that hold keys).
 
 - **Base:** if $x$ is a NIL leaf, $bh(x) = 0$ and the subtree has $2^0 - 1 = 0$ internal nodes. ✓
-- **Step:** if $x$ holds a key, it has two children. Each child has black-height $bh(x)$ if it's red, or $bh(x) - 1$ if it's black, so at least $bh(x) - 1$ either way. By the hypothesis each child's subtree has at least $2^{bh(x)-1} - 1$ internal nodes. Add both children and $x$ itself:
+- **Step:** if $x$ holds a key, it has two children (each with smaller height, so the hypothesis applies to them). Because $bh(x)$ counts black nodes strictly below $x$, a red child has black-height $bh(x)$ while a black child has $bh(x) - 1$, so each child has black-height at least $bh(x) - 1$. By the hypothesis each child's subtree has at least $2^{bh(x)-1} - 1$ internal nodes. Add both children and $x$ itself:
 
 $$
 2\left(2^{bh(x)-1} - 1\right) + 1 = 2^{bh(x)} - 1 \;✓
@@ -107,15 +107,15 @@ A rotation is a small local change of structure that keeps the BST order:
 
 <RotationDemo />
 
-Rotations **keep the in-order ordering of the keys**. If $a \in \alpha$, $b \in \beta$ and $c \in \gamma$, then before and after the rotation
+Rotations **keep the in-order ordering of the keys**. Call the parent node $A$ (with left subtree $\alpha$) and its right child $B$ (with left subtree $\beta$ and right subtree $\gamma$). If $a \in \alpha$, $b \in \beta$ and $c \in \gamma$, then before and after a rotation between $A$ and $B$:
 
 $$
 a \le A \le b \le B \le c
 $$
 
-Only the subtree $\beta$ changes parent: it moves from $A$'s right side to $B$'s left side (or back). $\alpha$ and $\gamma$ stay attached to the same nodes.
+Only the subtree $\beta$ changes parent: it moves from $B$'s left side to $A$'s right side on a left rotation (or back on a right rotation). $\alpha$ and $\gamma$ stay attached to the same nodes.
 
-**What does the code for a rotation actually do?** A lot of pointer manipulation! For `leftRotate(x)`, with $z$ the right child of $x$:
+**What does the code for a rotation actually do?** A good amount of pointer manipulation. In `leftRotate(root, x)` below, $x$ plays the role of $A$ and $z$ (the right child of $x$) plays the role of $B$:
 
 - $x$ keeps its left child,
 - $z$ keeps its right child,
@@ -225,19 +225,19 @@ $$
         { id: "d", text: "Trie" },
       ],
       correctOptionId: "b",
-      explanation: "It's an ordinary BST with one colour bit per node, and the colour rules keep its height O(log n).",
+      explanation: "It's an ordinary BST with one color bit per node, and the color rules keep its height O(lg n).",
     },
     {
       id: "f2",
-      prompt: "(Finals, undated and 2026) What is special about red-black trees, and what colour must the root always be?",
+      prompt: "(Finals, undated and 2026) What is special about red-black trees, and what color must the root always be?",
       options: [
-        { id: "a", text: "Each node has a colour, red or black, and the root is always black" },
+        { id: "a", text: "Each node has a color, red or black, and the root is always black" },
         { id: "b", text: "Each node stores the height of its tree" },
         { id: "c", text: "Each node has a pointer to the next node" },
         { id: "d", text: "Each node is green or black" },
       ],
       correctOptionId: "a",
-      explanation: "One extra bit per node, the colour. The root is always black.",
+      explanation: "One extra bit per node, the color. The root is always black.",
     },
     {
       id: "f3",
@@ -309,7 +309,7 @@ $$
         { id: "d", text: "Searching" },
       ],
       correctOptionId: "b",
-      explanation: "Rotations (together with recolouring) restructure the tree in O(1) while keeping the in-order order of the keys.",
+      explanation: "Rotations (together with recoloring) restructure the tree in O(1) while keeping the in-order order of the keys.",
     },
     {
       id: "f9",
@@ -328,7 +328,7 @@ $$
         { id: "a", text: "Red" },
         { id: "b", text: "Black keys" },
         { id: "c", text: "NIL, and black" },
-        { id: "d", text: "Any colour" },
+        { id: "d", text: "Any color" },
       ],
       correctOptionId: "c",
       explanation: "The leaves are the NIL pointers, counted as black. That's why every key-holding node has two children.",

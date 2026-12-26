@@ -4,10 +4,10 @@ import { QuicksortVisualizer, RecursionTreeDiagram } from "@/components/mdx/Adva
 
 # Quicksort and Randomized Quicksort
 
-Quicksort was proposed by C.A.R. Hoare in 1962. It's a [divide-and-conquer](/courses/advanced-algorithms/divide-and-conquer) algorithm that:
+[Merge sort](/courses/advanced-algorithms/analysis-of-algorithms#merge-sort-recursion-first) guarantees $\Theta(n \lg n)$ time, but merging requires an extra $O(n)$ buffer array. What if you want to sort **in place** without giving up speed? **Quicksort**, proposed by C.A.R. Hoare in 1962, is a [divide-and-conquer](/courses/advanced-algorithms/divide-and-conquer) algorithm that:
 
-- sorts **in place**, like [insertion sort](/courses/advanced-algorithms/analysis-of-algorithms#insertion-sort) but unlike [merge sort](/courses/advanced-algorithms/analysis-of-algorithms#merge-sort-recursion-first), so it needs no extra array,
-- is **very practical**, once it's tuned.
+- sorts **in place**, like [insertion sort](/courses/advanced-algorithms/analysis-of-algorithms#insertion-sort), so it needs no extra array,
+- is **fast in practice**, once tuned.
 
 Its worst case is bad, $\Theta(n^2)$, but it's fast "on average". This lesson explains what "on average" means, and how **randomization** makes it true for *every* input.
 
@@ -31,10 +31,10 @@ Compare merge sort: there, *divide* is trivial and *combine* (the merge) does th
 ## Partitioning
 
 ```text
-PARTITION(A, p, q)          ⊳ A[p . . q]
+PARTITION(A, p, r)          ⊳ A[p . . r]
     x ← A[p]                ⊳ pivot = A[p]
     i ← p
-    for j ← p + 1 to q
+    for j ← p + 1 to r
         if A[j] ≤ x
             i ← i + 1
             exchange A[i] ↔ A[j]
@@ -45,30 +45,30 @@ PARTITION(A, p, q)          ⊳ A[p . . q]
 The running time is $\Theta(n)$ for $n$ elements: one pass of `j` from left to right.
 
 <Callout tone="violet" label="The invariant">
-While the loop runs, the subarray always looks like this:
+While the loop runs, the [invariant](/courses/discrete-mathematics/loop-invariants#what-a-loop-invariant-is) holds, so the subarray always looks like this:
 
 $$
-\underset{p}{\boxed{x}}\;\underbrace{\boxed{\;\le x\;}}_{p+1\,..\,i}\;\underbrace{\boxed{\;\ge x\;}}_{i+1\,..\,j-1}\;\underbrace{\boxed{\;\;?\;\;}}_{j\,..\,q}
+\underset{p}{\boxed{x}}\;\underbrace{\boxed{\;\le x\;}}_{p+1\,..\,i}\;\underbrace{\boxed{\;> x\;}}_{i+1\,..\,j-1}\;\underbrace{\boxed{\;\;?\;\;}}_{j\,..\,r}
 $$
 
-`i` marks the end of the "small" part, and `j` is the next element to look at. When `A[j]` is small, swap it to the end of the small part (just after `i`). When it's big, do nothing: it's already at the end of the big part.
+`i` marks the end of the "small" part, and `j` is the next element to look at. When `A[j]` is $\le x$, swap it to the end of the small part (just after `i`). When it's $> x$, do nothing: it's already at the end of the big part.
 </Callout>
 
-Step through the lecture's example, `6 10 13 5 8 3 2 11`. Watch the labels under the array grow: `≤x`, `≥x`, `?`.
+Step through `6 10 13 5 8 3 2 11`. Watch the labels under the array grow: `≤x`, `≥x`, `?`.
 
 <QuicksortVisualizer initial={[6, 10, 13, 5, 8, 3, 2, 11]} />
 
-The same run on paper. The pivot is $x = 6$. Only the steps where `A[j] ≤ 6` change anything:
+The same run on paper, with pivot $x = 6$. Steps where `A[j] > 6` leave the array unchanged; steps where `A[j] ≤ 6` swap `A[j]` into `i + 1`:
 
 | Step | `j` sees | Array after the step | `i` |
-| --- | ---: | --- | ---: |
+| --- | --- | --- | ---: |
 | start | | `6 10 13 5 8 3 2 11` | 1 |
-| 10 and 13 are bigger | | nothing moves | 1 |
-| swap $A[2] \leftrightarrow A[4]$ | 5 | `6 5 13 10 8 3 2 11` | 2 |
-| 8 is bigger | | nothing moves | 2 |
-| swap $A[3] \leftrightarrow A[6]$ | 3 | `6 5 3 10 8 13 2 11` | 3 |
-| swap $A[4] \leftrightarrow A[7]$ | 2 | `6 5 3 2 8 13 10 11` | 4 |
-| 11 is bigger | | nothing moves | 4 |
+| bigger than 6 | `10, 13` | nothing moves | 1 |
+| swap $A[2] \leftrightarrow A[4]$ | `5` | `6 5 13 10 8 3 2 11` | 2 |
+| bigger than 6 | `8` | nothing moves | 2 |
+| swap $A[3] \leftrightarrow A[6]$ | `3` | `6 5 3 10 8 13 2 11` | 3 |
+| swap $A[4] \leftrightarrow A[7]$ | `2` | `6 5 3 2 8 13 10 11` | 4 |
+| bigger than 6 | `11` | nothing moves | 4 |
 | last line: swap $A[1] \leftrightarrow A[4]$ | | `2 5 3 6 8 13 10 11` | 4 |
 
 (Positions count from 1, as in the pseudocode.) PARTITION returns 4. The pivot 6 is now in its final place, with `2 5 3` on its left and `8 13 10 11` on its right.
@@ -124,7 +124,7 @@ $$
 
 Press **Sorted input** in the visualizer above and watch the [call stack](/courses/data-structures/stacks#the-call-stack) get as deep as the array is long.
 
-### Best case (for intuition only!)
+### Best case (for intuition only)
 
 If we're lucky, PARTITION splits the array **evenly**:
 
@@ -144,9 +144,8 @@ $$
 
 Every full level costs $cn$, because $\frac{1}{10} + \frac{9}{10} = 1$.
 
-- The **shortest** path (always $\frac{1}{10}$) reaches the bottom after $\log_{10} n$ levels.
-- The **longest** path (always $\frac{9}{10}$) reaches the bottom after $\log_{10/9} n$ levels.
-- There are $O(n)$ leaves.
+- The **shortest** path (always $\frac{1}{10}$) reaches the bottom after $\log_{10} n$ levels. Every level down to that depth is completely full and costs $cn$, giving a lower bound of $cn \log_{10} n$.
+- The **longest** path (always $\frac{9}{10}$) reaches the bottom after $\log_{10/9} n$ levels. No level past that exists, and the $O(n)$ leaves contribute $O(n)$ total, giving an upper bound of $cn \log_{10/9} n + O(n)$.
 
 So
 
@@ -154,7 +153,7 @@ $$
 cn \log_{10} n \;\le\; T(n) \;\le\; cn \log_{10/9} n + O(n)
 $$
 
-and both sides are $\Theta(n \lg n)$. **Lucky!** Even a 1 : 9 split gives $n \lg n$. In fact, *any* split by a constant proportion does.
+and both sides are $\Theta(n \lg n)$. Even a 1 : 9 split gives $n \lg n$. In fact, *any* split by a constant proportion does.
 
 ### More intuition: alternating luck
 
@@ -173,7 +172,7 @@ $$
 L(n) = 2\big(L(n/2 - 1) + \Theta(n/2)\big) + \Theta(n) = 2L(n/2 - 1) + \Theta(n) = \Theta(n \lg n)
 $$
 
-**Lucky again!** A bad split now and then only adds a constant factor. **So how can we make sure we're usually lucky?**
+(Shrinking the recursive size from $n/2$ to $n/2 - 1$ only makes the tree slightly smaller than merge sort's $2T(n/2) + \Theta(n)$, so the bound is still $\Theta(n \lg n)$.) A bad split now and then only adds a constant factor. **So how can we make sure we're usually lucky?**
 
 ## Randomized quicksort
 
@@ -190,7 +189,7 @@ An adversary who hands you a sorted array can no longer hurt you. They'd have to
 
 ## Randomized quicksort analysis
 
-Let $T(n)$ be the **random variable** for the running time of randomized quicksort on an input of size $n$, assuming the random numbers are independent.
+Let $T(n)$ be the **random variable** for the running time of randomized quicksort on an input of size $n$, assuming the random numbers are [independent](/courses/discrete-mathematics/probability-and-expectation#independence).
 
 For $k = 0, 1, \dots, n-1$, define the [**indicator random variable**](/courses/discrete-mathematics/probability-and-expectation#random-variables-and-expectation)
 
@@ -219,7 +218,7 @@ $$
 
 ### Calculating the expectation
 
-Take expectations of both sides, one step at a time:
+Take expectations of both sides, one step at a time, using [linearity of expectation](/courses/discrete-mathematics/probability-and-expectation#linearity-of-expectation):
 
 $$
 \begin{aligned}
@@ -227,7 +226,7 @@ E[T(n)] &= E\left[\sum_{k=0}^{n-1} X_k\big(T(k) + T(n-k-1) + \Theta(n)\big)\righ
 &= \sum_{k=0}^{n-1} E\Big[X_k\big(T(k) + T(n-k-1) + \Theta(n)\big)\Big] && \text{linearity of expectation} \\
 &= \sum_{k=0}^{n-1} E[X_k] \cdot E\big[T(k) + T(n-k-1) + \Theta(n)\big] && X_k \text{ is independent of the other random choices} \\
 &= \frac{1}{n}\sum_{k=0}^{n-1} E[T(k)] + \frac{1}{n}\sum_{k=0}^{n-1} E[T(n-k-1)] + \frac{1}{n}\sum_{k=0}^{n-1}\Theta(n) && \text{linearity, and } E[X_k] = 1/n \\
-&= \frac{2}{n}\sum_{k=1}^{n-1} E[T(k)] + \Theta(n) && \text{the two sums have the same terms}
+&= \frac{2}{n}\sum_{k=0}^{n-1} E[T(k)] + \Theta(n) && \text{the two sums have the same terms}
 \end{aligned}
 $$
 
@@ -235,11 +234,11 @@ $$
 
 ### The hairy recurrence
 
+Absorbing the $k = 0, 1$ terms ($T(0) = \Theta(1)$ and $T(1) = \Theta(1)$) into $\Theta(n)$ gives:
+
 $$
 E[T(n)] = \frac{2}{n}\sum_{k=2}^{n-1} E[T(k)] + \Theta(n)
 $$
-
-The $k = 0, 1$ terms can be absorbed into the $\Theta(n)$.
 
 **Prove:** $E[T(n)] \le a\,n \lg n$ for some constant $a > 0$.
 
@@ -268,7 +267,7 @@ Randomized quicksort runs in **expected time $\Theta(n \lg n)$** on **every** in
 - Quicksort is a great **general-purpose** sorting algorithm.
 - It's typically **over twice as fast** as merge sort.
 - It can benefit a lot from **code tuning**: switching to insertion sort for small subarrays, choosing the pivot as the median of three, and so on.
-- It behaves well even with **caching and virtual memory**, because it scans the array sequentially, in place.
+- It behaves well even with **caching and [virtual memory](/courses/operating-systems/virtual-memory#virtual-memory)**, because it scans the array sequentially, in place.
 
 <ApplicationsGrid>
   <PracticalApplication title="C++ std::sort" tool="INTROSORT">
@@ -336,7 +335,7 @@ $$
 T(n) = c\sum_{k=1}^{n} k = \Theta(n^2)
 $$
 
-**(b)** $T(n) = T(n/10) + T(9n/10) + cn$. Every full level costs $cn$. The shortest path (always the $\frac1{10}$ side) has $\log_{10} n$ levels and the longest (always $\frac9{10}$) has $\log_{10/9} n$. So $cn \log_{10} n \le T(n) \le cn \log_{10/9} n + O(n)$: both are $\Theta(n \lg n)$. Lucky!
+**(b)** $T(n) = T(n/10) + T(9n/10) + cn$. Every full level costs $cn$. The shortest path (always the $\frac1{10}$ side) has $\log_{10} n$ levels and the longest (always $\frac9{10}$) has $\log_{10/9} n$. So $cn \log_{10} n \le T(n) \le cn \log_{10/9} n + O(n)$: both are $\Theta(n \lg n)$.
 
 **(c)** Substitute $U$ into $L$:
 
