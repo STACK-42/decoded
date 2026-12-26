@@ -149,6 +149,8 @@ export function subformulas(e: Prop): Prop[] {
     if (!seen.has(k)) { seen.add(k); out.push(x); }
   };
   walk(e);
+  // A lone variable or constant is still the whole formula: give it its result column too
+  if (!out.length) out.push(e);
   return out;
 }
 
@@ -308,7 +310,7 @@ export const PY_INDUCTION = [
   "",
   "assert P(1)                 # base case",
   "for k in range(1, N):",
-  "    # assume P(k), add k + 1 to both sides",
+  "    # assume P(k); adding k + 1 to both sides gives P(k + 1)",
   "    assert P(k + 1)          # P(k) -> P(k+1)",
 ];
 
@@ -481,7 +483,7 @@ export const PY_KAHN = [
   "    for w in graph[v]:",
   "        indegree[w] -= 1",
   "        if indegree[w] == 0: ready.append(w)",
-  "# nodes left out of order sit on a cycle",
+  "# nodes left out of order are on a cycle or depend on one",
 ];
 
 /** Kahn's algorithm. Edges point from a prerequisite to what depends on it. */
