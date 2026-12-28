@@ -20,6 +20,9 @@ jobs:
         uses: oven-sh/setup-bun@v1
         with:
           bun-version: "1.4.4" # pinned: "latest" downloads have returned 403 (#37); bump on purpose
+          # Download straight from the GitHub release: the version lookup behind setup-bun returned
+          # HTTP 502 on every run from 2026-12-27. Keep this URL in step with bun-version.
+          bun-download-url: "https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-x64.zip"
 
       - name: Install dependencies
         run: bun install
