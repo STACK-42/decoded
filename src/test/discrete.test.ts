@@ -99,6 +99,11 @@ describe("propositional logic", () => {
     ]);
   });
 
+  it("gives a lone variable or constant its own result column", () => {
+    expect(subformulas(P("p")).map(showProp)).toEqual(["p"]);
+    expect(subformulas(P("T")).map(showProp)).toHaveLength(1);
+  });
+
   it("lists subformulas innermost first", () => {
     expect(subformulas(P("!(p & q) <-> !p | !q")).map(showProp)).toEqual(["p ∧ q", "¬(p ∧ q)", "¬p", "¬q", "¬p ∨ ¬q", "¬(p ∧ q) ↔ ¬p ∨ ¬q"]);
   });

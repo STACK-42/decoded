@@ -451,6 +451,7 @@ export function RelationGrid({ start = 4 }: { start?: number }) {
   const flag = (i: number, j: number) =>
     (p.why.reflexive && p.why.reflexive[0] === i && i === j) ||
     (p.why.symmetric && ((p.why.symmetric[0] === i && p.why.symmetric[1] === j) || (p.why.symmetric[0] === j && p.why.symmetric[1] === i))) ||
+    (p.why.antisymmetric && ((p.why.antisymmetric[0] === i && p.why.antisymmetric[1] === j) || (p.why.antisymmetric[0] === j && p.why.antisymmetric[1] === i))) ||
     (p.why.transitive && ((p.why.transitive[0] === i && p.why.transitive[1] === j) || (p.why.transitive[1] === i && p.why.transitive[2] === j) || (p.why.transitive[0] === i && p.why.transitive[2] === j)));
   const props: [keyof typeof p.why, boolean, string][] = [
     ["reflexive", p.reflexive, p.why.reflexive ? `${p.why.reflexive[0] + 1} is not related to itself` : "every a relates to itself"],
@@ -945,7 +946,7 @@ export function TreeHeightLab() {
         <span>edges = n − 1 = <span className="font-bold">{n - 1}</span></span>
         <span>height = ⌊log₂ {n}⌋ = <span className="font-bold">{h}</span></span>
         <span>leaves = <span className="font-bold">{leaves}</span></span>
-        <span className="text-muted-foreground">a full level d holds 2^d nodes, so h levels hold at most 2^(h+1) − 1 = {2 ** (h + 1) - 1}</span>
+        <span className="text-muted-foreground">a full level d holds 2^d nodes, so levels 0 to h hold at most 2^(h+1) − 1 = {2 ** (h + 1) - 1}</span>
       </div>
     </Panel>
   );
