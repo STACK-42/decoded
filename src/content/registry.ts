@@ -69,6 +69,32 @@ const AaSecurity = lesson(() => import("@/content/advanced-algorithms/m5-01-secu
 const AaSubstitution = lesson(() => import("@/content/advanced-algorithms/m5-02-substitution-ciphers.mdx"));
 const AaPolyTransposition = lesson(() => import("@/content/advanced-algorithms/m5-03-polyalphabetic-one-time-and-transposition.mdx"));
 const AaRsa = lesson(() => import("@/content/advanced-algorithms/m5-04-public-key-and-rsa.mdx"));
+const AdsRbRules = lesson(() => import("@/content/advanced-data-structures/m1-01-red-black-rules-and-height.mdx"));
+const AdsRbInsert = lesson(() => import("@/content/advanced-data-structures/m1-02-red-black-insertion.mdx"));
+const AdsRbDelete = lesson(() => import("@/content/advanced-data-structures/m1-03-red-black-deletion.mdx"));
+const AdsRbQuiz = lesson(() => import("@/content/advanced-data-structures/m1-04-red-black-quiz.mdx"));
+const AdsBInsert = lesson(() => import("@/content/advanced-data-structures/m2-01-b-tree-insertion.mdx"));
+const AdsBDelete = lesson(() => import("@/content/advanced-data-structures/m2-02-b-tree-deletion.mdx"));
+const AdsIndexes = lesson(() => import("@/content/advanced-data-structures/m2-03-indexes-and-b-plus-trees.mdx"));
+const AdsExtHash = lesson(() => import("@/content/advanced-data-structures/m2-04-extendible-hashing.mdx"));
+const AdsBQuiz = lesson(() => import("@/content/advanced-data-structures/m2-05-b-tree-quiz.mdx"));
+const AdsTries = lesson(() => import("@/content/advanced-data-structures/m3-01-tries-and-suffix-tries.mdx"));
+const AdsSuffixTrees = lesson(() => import("@/content/advanced-data-structures/m3-02-suffix-trees.mdx"));
+const AdsStQuiz = lesson(() => import("@/content/advanced-data-structures/m3-03-suffix-tree-quiz.mdx"));
+const AdsSuffixArrays = lesson(() => import("@/content/advanced-data-structures/m4-01-suffix-arrays.mdx"));
+const AdsBwt = lesson(() => import("@/content/advanced-data-structures/m4-02-burrows-wheeler-transform.mdx"));
+const AdsSaQuiz = lesson(() => import("@/content/advanced-data-structures/m4-03-suffix-array-quiz.mdx"));
+const AdsIntervalTrees = lesson(() => import("@/content/advanced-data-structures/m5-01-interval-trees.mdx"));
+const AdsSegmentTrees = lesson(() => import("@/content/advanced-data-structures/m5-02-segment-trees.mdx"));
+const AdsItQuiz = lesson(() => import("@/content/advanced-data-structures/m5-03-interval-tree-quiz.mdx"));
+const AdsRangeTrees = lesson(() => import("@/content/advanced-data-structures/m6-01-range-trees.mdx"));
+const AdsKdTrees = lesson(() => import("@/content/advanced-data-structures/m6-02-kd-trees.mdx"));
+const AdsKdQuiz = lesson(() => import("@/content/advanced-data-structures/m6-03-kd-tree-quiz.mdx"));
+const AdsDisjointSets = lesson(() => import("@/content/advanced-data-structures/m7-01-disjoint-sets.mdx"));
+const AdsDsQuiz = lesson(() => import("@/content/advanced-data-structures/m7-02-disjoint-set-quiz.mdx"));
+const AdsBloom = lesson(() => import("@/content/advanced-data-structures/m8-01-bloom-filters.mdx"));
+const AdsSignatures = lesson(() => import("@/content/advanced-data-structures/m8-02-signature-files.mdx"));
+const AdsBloomQuiz = lesson(() => import("@/content/advanced-data-structures/m8-03-bloom-filter-quiz.mdx"));
 const AseAgeOfAi = lesson(() => import("@/content/advanced-software-engineering/m1-01-engineering-in-the-age-of-ai.mdx"));
 const AsePid = lesson(() => import("@/content/advanced-software-engineering/m1-02-case-study-ai-generated-pid.mdx"));
 const AseL1Practice = lesson(() => import("@/content/advanced-software-engineering/m1-03-lecture-1-practice.mdx"));
@@ -563,6 +589,93 @@ export const courses: Course[] = [
           { slug: "substitution-ciphers", title: "Substitution Ciphers and How to Break Them", duration: "16 min", Component: AaSubstitution },
           { slug: "polyalphabetic-one-time-and-transposition", title: "Polyalphabetic, One-Time Key and Transposition Ciphers", duration: "16 min", Component: AaPolyTransposition },
           { slug: "public-key-and-rsa", title: "Public-Key Cryptography and RSA", duration: "16 min", Component: AaRsa },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "advanced-data-structures",
+    title: "Advanced Data Structures",
+    tagline: "The structures behind databases, search engines and maps, one lecture at a time.",
+    description:
+      "Red-black trees, B-trees and disk indexes, extendible hashing, suffix trees and suffix arrays, the Burrows-Wheeler transform, interval and segment trees, range and Kd trees, disjoint sets, Bloom filters and signature files. Each lecture is explained with what was said in class, in Arabic with an English translation, the worked steps from the board, and simulators that run the same procedures the exams ask for.",
+    accent: "sky",
+    status: "available",
+    rounds: 1,
+    authors: [asmaaFarouq],
+    modules: [
+      {
+        title: "Red-Black Trees",
+        blurb: "Lecture 1: one color bit per node keeps a search tree's height logarithmic.",
+        lessons: [
+          { slug: "red-black-rules-and-height", title: "Red-Black Trees: The Rules and the Height", duration: "16 min", Component: AdsRbRules },
+          { slug: "red-black-insertion", title: "Red-Black Trees: Insertion", duration: "18 min", Component: AdsRbInsert },
+          { slug: "red-black-deletion", title: "Red-Black Trees: Deletion", duration: "20 min", Component: AdsRbDelete },
+          { slug: "red-black-quiz", title: "Quiz: Red-Black Trees", duration: "10 min", kind: "quiz", Component: AdsRbQuiz },
+        ],
+      },
+      {
+        title: "B-Trees and Disk Indexes",
+        blurb: "Lecture 2: nodes with many keys keep a tree a few levels deep, which is what disks need.",
+        lessons: [
+          { slug: "b-tree-insertion", title: "2-3 Trees and B-Tree Insertion", duration: "20 min", Component: AdsBInsert },
+          { slug: "b-tree-deletion", title: "B-Tree Deletion", duration: "20 min", Component: AdsBDelete },
+          { slug: "indexes-and-b-plus-trees", title: "Multi-Level Indexes and B+ Trees", duration: "12 min", Component: AdsIndexes },
+          { slug: "extendible-hashing", title: "Hash Tables and Extendible Hashing", duration: "16 min", Component: AdsExtHash },
+          { slug: "b-tree-quiz", title: "Quiz: B-Trees and Disk Indexes", duration: "10 min", kind: "quiz", Component: AdsBQuiz },
+        ],
+      },
+      {
+        title: "Suffix Trees",
+        blurb: "Lecture 3: a tree of every ending of a text finds any pattern in time proportional to the pattern.",
+        lessons: [
+          { slug: "tries-and-suffix-tries", title: "Tries and Suffix Tries", duration: "16 min", Component: AdsTries },
+          { slug: "suffix-trees", title: "Suffix Trees", duration: "18 min", Component: AdsSuffixTrees },
+          { slug: "suffix-tree-quiz", title: "Quiz: Suffix Trees", duration: "10 min", kind: "quiz", Component: AdsStQuiz },
+        ],
+      },
+      {
+        title: "Suffix Arrays",
+        blurb: "Lecture 4: the sorted suffixes as one array of numbers, and the transform that searches text without the text.",
+        lessons: [
+          { slug: "suffix-arrays", title: "Suffix Arrays and Prefix Doubling", duration: "22 min", Component: AdsSuffixArrays },
+          { slug: "burrows-wheeler-transform", title: "The Burrows-Wheeler Transform", duration: "20 min", Component: AdsBwt },
+          { slug: "suffix-array-quiz", title: "Quiz: Suffix Arrays", duration: "10 min", kind: "quiz", Component: AdsSaQuiz },
+        ],
+      },
+      {
+        title: "Interval and Segment Trees",
+        blurb: "Lecture 5: which stored intervals overlap a query, with a tree that changes and a tree built once.",
+        lessons: [
+          { slug: "interval-trees", title: "Interval Trees", duration: "18 min", Component: AdsIntervalTrees },
+          { slug: "segment-trees", title: "Segment Trees", duration: "22 min", Component: AdsSegmentTrees },
+          { slug: "interval-tree-quiz", title: "Quiz: Interval and Segment Trees", duration: "10 min", kind: "quiz", Component: AdsItQuiz },
+        ],
+      },
+      {
+        title: "Range Trees and Kd Trees",
+        blurb: "Lecture 6: every stored point inside a query rectangle, fast with a range tree or in little memory with a Kd tree.",
+        lessons: [
+          { slug: "range-trees", title: "Range Trees", duration: "20 min", Component: AdsRangeTrees },
+          { slug: "kd-trees", title: "Kd Trees", duration: "22 min", Component: AdsKdTrees },
+          { slug: "kd-tree-quiz", title: "Quiz: Range Trees and Kd Trees", duration: "10 min", kind: "quiz", Component: AdsKdQuiz },
+        ],
+      },
+      {
+        title: "Disjoint Sets",
+        blurb: "Lecture 7: merging groups and asking which group an element is in, with one array and the weight rule.",
+        lessons: [
+          { slug: "disjoint-sets", title: "Disjoint Sets and the Weight Rule", duration: "16 min", Component: AdsDisjointSets },
+          { slug: "disjoint-set-quiz", title: "Quiz: Disjoint Sets", duration: "8 min", kind: "quiz", Component: AdsDsQuiz },
+        ],
+      },
+      {
+        title: "Bloom Filters and Signature Files",
+        blurb: "Lecture 8: a few bits per element that answer \"definitely not\" for sure and \"possibly\" the rest of the time.",
+        lessons: [
+          { slug: "bloom-filters", title: "Bloom Filters", duration: "16 min", Component: AdsBloom },
+          { slug: "signature-files", title: "Signature Files", duration: "12 min", Component: AdsSignatures },
+          { slug: "bloom-filter-quiz", title: "Quiz: Bloom Filters and Signature Files", duration: "8 min", kind: "quiz", Component: AdsBloomQuiz },
         ],
       },
     ],
