@@ -15,7 +15,9 @@ An **interval** $[lo, hi]$ is every number from $lo$ to $hi$, both ends included
 
 When do two intervals $a$ and $b$ overlap? It is easier to say when they don't: one of them starts after the other one ends, so $a.lo > b.hi$ or $b.lo > a.hi$. Overlapping is the opposite of that. Take NOT of the whole thing: each $>$ becomes $\le$, and "or" becomes "and". So two intervals **overlap** when
 
-$$a.lo \le b.hi \quad\text{and}\quad b.lo \le a.hi.$$
+$$
+a.lo \le b.hi \quad\text{and}\quad b.lo \le a.hi.
+$$
 
 In words: each one starts before the other one ends.
 
@@ -50,7 +52,9 @@ An **interval tree** is a balanced [binary search tree](/courses/data-structures
 
 Sorting by $lo$ alone isn't enough to search, though. An interval far to the left can still be very long and reach the query. So every node also stores one more number, **max**: the largest $hi$ anywhere in the node's subtree.
 
-$$\text{node.max} = \max(\text{node.hi},\ \text{left.max},\ \text{right.max})$$
+$$
+\text{node.max} = \max(\text{node.hi},\ \text{left.max},\ \text{right.max})
+$$
 
 An empty child counts as $-\infty$, so a leaf's max is its own $hi$.
 
