@@ -18,14 +18,14 @@ By convention, the horizontal coordinate comes first: $(x, y)$ means $(\text{col
 
 Different graphics environments define the vertical origin differently:
 
-- **Screen coordinates** (used by web browsers, HTML canvas, Windows desktop drawing, and image formats like PNG and BMP) place (0, 0) at the top-left corner, with $y$ increasing downwards. This matches the top-to-bottom sweep of raster displays and Western reading order.
+- **Screen coordinates** (used by web browsers, HTML canvas (the browser's 2D drawing API), Windows desktop drawing, and image formats like PNG and BMP) place (0, 0) at the top-left corner, with $y$ increasing downwards. This matches the top-to-bottom sweep of raster displays and left-to-right, top-to-bottom reading order.
 - **Cartesian coordinates** (used in mathematics and [GPU](/courses/computer-graphics/crt-and-raster-scan#scan-conversion-and-the-display-processor) drawing interfaces such as OpenGL) place (0, 0) at the bottom-left corner, with $y$ increasing upwards, matching standard algebraic graphing.
 
-Click a pixel in the visualizer below and toggle between conventions. The physical pixel remains unchanged, but its coordinates update:
+Click or hover over a pixel below and toggle between conventions:
 
 <CoordinatePicker />
 
-Because 0-based row indices run from $0$ to $H - 1$ rather than $1$ to $H$, the last row sits at index $H - 1$. In an image grid $H$ rows tall, converting between top-down and bottom-up row indices takes a single subtraction:
+Because row indices start at $0$, an image $H$ rows tall has rows $0$ through $H - 1$. Converting between top-down and bottom-up row indices takes a single subtraction:
 
 $$
 y_{\text{up}} = (H - 1) - y_{\text{down}}
@@ -33,8 +33,12 @@ $$
 
 In a grid 7 rows tall, row 5 counting down from the top corresponds to row $(7 - 1) - 5 = 1$ counting up from the bottom.
 
+<Callout tone="orange" label="Two coordinate traps: order and off-by-one">
+Always put column $x$ before row $y$ in $(x, y)$. When flipping between top-down and bottom-up rows, subtract from $H - 1$, never $H$: in a 100-row grid, rows run from $0$ to $99$, so $y = 30$ flips to $99 - 30 = 69$, not $70$.
+</Callout>
+
 <Callout tone="orange" label="The upside-down texture bug">
-Passing an image from a top-left origin system into a bottom-left renderer without flipping rows draws the picture upside down. When loading image **textures** (2D bitmap artwork wrapped onto 3D surfaces) in OpenGL, developers must either flip the pixel rows in memory or calculate $(H - 1) - y$ before rendering.
+Passing an image from a top-left origin system into a bottom-left renderer without flipping rows draws the picture upside down. When loading image **textures** (2D bitmap artwork wrapped onto 3D surfaces) in OpenGL, developers either flip the pixel rows in memory using $(H - 1) - y$ before uploading or flip the vertical texture coordinate when sampling.
 </Callout>
 
 ## Is a pixel a point or a square?
@@ -42,8 +46,8 @@ Passing an image from a top-left origin system into a bottom-left renderer witho
 A physical pixel covers a small rectangular area on screen, while a mathematical coordinate is a zero-size point. Graphics frameworks handle this in two ways:
 
 - In many systems, integer coordinates identify the **centers** of pixels: coordinate $(3, 5)$ lands directly at the center of the pixel in column 3, row 5.
-- In others, including the HTML canvas 2D drawing context (the browser's 2D drawing API), integer coordinates lie on the **grid lines between pixels**. Under this rule, pixel $(3, 5)$ occupies the 1 × 1 unit square bounded from $x = 3$ to $x = 4$ and $y = 5$ to $y = 6$, placing the center of the pixel at $(3.5, 5.5)$.
+- In others, including the HTML canvas 2D drawing context, integer coordinates lie on the **grid lines between pixels**. Pixel $(3, 5)$ is the $1 \times 1$ square from $x = 3$ to $4$ and $y = 5$ to $6$, with its center at $(3.5, 5.5)$.
 
-This distinction affects single-pixel line rendering. On an HTML canvas, drawing a horizontal line from $(100, 100)$ to $(120, 100)$ places the path directly on the border between row 99 and row 100. Because the stroke covers half of each row, the renderer blends both rows to 50% gray, creating a two-pixel-tall gray band instead of a crisp black line. Offsetting the line's $y$-coordinate by half a pixel to $(100, 100.5)$ and $(120, 100.5)$ shifts the stroke into the middle of row 100, producing a sharp, one-pixel-tall black line. The [next lesson](/courses/computer-graphics/aliasing#antialiasing-partial-coverage-partial-color) explains how renderers compute that partial coverage.
+This distinction affects single-pixel line rendering. On an HTML canvas, drawing a horizontal line (or **stroke**) from $(100, 100)$ to $(120, 100)$ places the path directly on the border between row 99 and row 100. Because the line covers half of each row, the renderer paints both rows 50% gray, leaving a blurry two-pixel band. Offsetting the line's $y$-coordinate by half a pixel to $(100, 100.5)$ and $(120, 100.5)$ shifts the path into the middle of row 100, producing a sharp, one-pixel-tall black line. The [next lesson](/courses/computer-graphics/aliasing#antialiasing-partial-coverage-partial-color) explains how renderers compute that partial coverage.
 
 The line-drawing lessons that follow use the Cartesian convention ($y$ increasing upwards, $(0, 0)$ at the bottom-left) with integer coordinates placed at pixel centers, matching standard computer graphics textbooks and classroom derivations.

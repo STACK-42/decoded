@@ -130,7 +130,7 @@ Java's `int[][]` is an array of separate row arrays, so two rows do not have to 
 A NumPy array is one contiguous block of raw numbers, which is why `a.sum()` runs about 100 times faster than summing a Python list in a loop.
 </PracticalApplication>
 <PracticalApplication title="Images and video" tool="Every pixel buffer">
-A [1920 × 1080 image](/courses/computer-graphics/pixels-and-the-image-grid) is an array of about 2 million pixels in row-major order. Image filters loop across it row by row.
+A [1920 × 1080 image](/courses/computer-graphics/pixels-and-the-image-grid#a-bitmap) is an array of about 2 million pixels in row-major order. Image filters loop across it row by row.
 </PracticalApplication>
 <PracticalApplication title="Strings" tool="Every language">
 A string is an array of characters, so `s[i]` is fast while building a string with repeated `+` in a loop can copy the entire string on every step.

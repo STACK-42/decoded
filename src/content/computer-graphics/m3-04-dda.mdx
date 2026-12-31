@@ -5,7 +5,7 @@ import { LineStepper, RoundingDrift } from "@/components/mdx/GraphicsVisualizers
 
 The [naive algorithm](/courses/computer-graphics/slope-and-the-line-equation#the-naive-algorithm-evaluate-the-equation) left gaps on steep lines, divided by zero on vertical lines, and needed a [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) multiplication for every pixel. The **digital differential analyzer** (**DDA**) solves all three problems. Its name comes from early computing devices ("differential analyzers") that solved equations by accumulating small increments step by step.
 
-## Idea 1: incremental addition instead of multiplication
+## Idea 1: incremental addition
 
 Increase $x$ by 1 in $y = mx + c$:
 
@@ -13,11 +13,11 @@ $$
 y_{k+1} = m(x_k + 1) + c = (m x_k + c) + m = y_k + m
 $$
 
-Each next $y$ comes from adding slope $m$ to the previous $y$. That removes multiplication from the inner loop: the algorithm starts at the first endpoint and updates coordinates by repeated addition. Building each step from the value before is an **incremental** method.
+When stepping $y$ by 1 on a steep line, solving $x = (y - c) / m$ gives the symmetric rule $x_{k+1} = x_k + \frac{1}{m}$. Each next coordinate comes from adding one constant increment to the previous coordinate, removing multiplication from the inner loop. Building each step from the value before is an **incremental** method.
 
 ## Idea 2: step along the dominant axis
 
-To eliminate gaps, the algorithm steps by one pixel along whichever axis spans the greater distance (the **dominant axis**), and advances the other axis by a fractional step:
+To avoid gaps, the algorithm steps by one pixel along whichever axis has the larger change (the **dominant axis**), and advances the other axis by a fractional step:
 
 $$
 \text{steps} = \max(\lvert \Delta x \rvert, \lvert \Delta y \rvert)
@@ -27,7 +27,7 @@ x_{\text{inc}} = \frac{\Delta x}{\text{steps}}
 y_{\text{inc}} = \frac{\Delta y}{\text{steps}}
 $$
 
-When $\lvert \Delta x \rvert \ge \lvert \Delta y \rvert$, dividing by $\text{steps} = \lvert \Delta x \rvert$ makes $x_{\text{inc}} = \pm 1$ and $y_{\text{inc}} = \Delta y / \lvert \Delta x \rvert$ (which has magnitude $\le 1$). When $\lvert \Delta y \rvert > \lvert \Delta x \rvert$, dividing by $\lvert \Delta y \rvert$ makes $y_{\text{inc}} = \pm 1$ and $x_{\text{inc}} = \Delta x / \lvert \Delta y \rvert$ (again magnitude $\le 1$). If both $\Delta x = 0$ and $\Delta y = 0$ (both endpoints are the same pixel), $\text{steps} = 0$ and the algorithm plots that single pixel directly without dividing. Because the dominant axis always moves by 1 pixel per step, every row or column along the line gets a pixel with no gaps.
+When $\lvert \Delta x \rvert \ge \lvert \Delta y \rvert$, dividing by $\text{steps} = \lvert \Delta x \rvert$ makes $x_{\text{inc}} = \pm 1$ and $y_{\text{inc}} = \Delta y / \lvert \Delta x \rvert$ (magnitude $\le 1$). When $\lvert \Delta y \rvert > \lvert \Delta x \rvert$, dividing by $\lvert \Delta y \rvert$ makes $y_{\text{inc}} = \pm 1$ and $x_{\text{inc}} = \Delta x / \lvert \Delta y \rvert$ (also magnitude $\le 1$). If both $\Delta x = 0$ and $\Delta y = 0$ (the two endpoints are identical), $\text{steps} = 0$, so the algorithm plots that single pixel without dividing. Because the dominant axis always moves by 1 pixel per step, every row or column along the line gets a pixel with no gaps.
 
 ## The three cases
 
@@ -39,19 +39,19 @@ Although the unified formula handles any line orientation, graphics textbooks co
 | 2 | $\lvert m \rvert = 1$, diagonal | $\lvert \Delta x \rvert = \lvert \Delta y \rvert$ | $\pm 1$ | $\pm 1$ |
 | 3 | $\lvert m \rvert > 1$, steep | $\lvert \Delta y \rvert$ | $\Delta x / \lvert \Delta y \rvert$ ($+1/m$ up, $-1/m$ down) | $\pm 1$ (sign of $\Delta y$) |
 
-Because $x_{\text{inc}} = \Delta x / \text{steps}$ and $y_{\text{inc}} = \Delta y / \text{steps}$ divide the signed coordinate differences by a positive step count, the increments automatically match the signs of $\Delta x$ and $\Delta y$ in all directions.
+Because $x_{\text{inc}} = \Delta x / \text{steps}$ and $y_{\text{inc}} = \Delta y / \text{steps}$ divide signed coordinate differences by a positive step count, the increments match the signs of $\Delta x$ and $\Delta y$ in every direction automatically.
 
 ## The algorithm
 
 1. Compute coordinate differences $\Delta x = x_2 - x_1$ and $\Delta y = y_2 - y_1$.
-2. Determine total steps: $\text{steps} = \max(\lvert\Delta x\rvert, \lvert\Delta y\rvert)$.
+2. Determine total steps: $\text{steps} = \max(\lvert\Delta x\rvert, \lvert\Delta y\rvert)$. If $\text{steps} = 0$, plot $(x_1, y_1)$ and stop without dividing.
 3. Compute coordinate increments: $x_{\text{inc}} = \Delta x / \text{steps}$ and $y_{\text{inc}} = \Delta y / \text{steps}$.
 4. Initialize floating-point coordinates at the start point: $x = x_1$, $y = y_1$.
-5. Loop $\text{steps} + 1$ iterations (the extra iteration plots the initial endpoint): plot pixel $(\text{round}(x), \text{round}(y))$, then update $x \leftarrow x + x_{\text{inc}}$ and $y \leftarrow y + y_{\text{inc}}$.
+5. Loop $\text{steps} + 1$ iterations (the extra iteration plots the initial endpoint): plot pixel $(\text{round}(x), \text{round}(y))$ using nearest-integer [round](/courses/computer-graphics/slope-and-the-line-equation#rounding-vs-truncation) with `.5` halves rounded upward, then update $x \leftarrow x + x_{\text{inc}}$ and $y \leftarrow y + y_{\text{inc}}$.
 
 ## Example 1: a gentle line, (5, 4) to (12, 7)
 
-For endpoints $(5, 4)$ and $(12, 7)$, $\Delta x = 7$ and $\Delta y = 3$, giving $m = 3/7 \approx 0.429$. Because $\lvert m \rvert < 1$, this falls under Case 1: the algorithm executes 7 steps, incrementing $x$ by 1 and $y$ by $3/7 \approx 0.429$ per iteration:
+For endpoints $(5, 4)$ and $(12, 7)$, $\Delta x = 7$ and $\Delta y = 3$, so $m = 3/7 \approx 0.429$. Because $\lvert m \rvert < 1$, this falls under Case 1: the algorithm runs 7 steps, adding $1$ to $x$ and $3/7 \approx 0.429$ to $y$ on each step:
 
 <LineStepper algorithm="dda" from={[5, 4]} to={[12, 7]} />
 
@@ -70,13 +70,13 @@ For endpoints $(5, 4)$ and $(12, 7)$, $\Delta x = 7$ and $\Delta y = 3$, giving 
 Rounding the slope to a coarse decimal like $0.4$ before the loop starts introduces cumulative error. With increment $0.4$, $y$ advances as $4.0, 4.4, 4.8, 5.2, 5.6, 6.0, 6.4, 6.8$, missing the final endpoint value of $7.0$. At $x = 11$, the drifted sum $6.4$ rounds to pixel $(11, 6)$ instead of the right pixel $(11, 7)$. Each addition piles on the rounding error, so always keep slope increments as exact fractions or full-precision floating-point values.
 </Callout>
 
-The visualizer below compares exact fractional increments against early rounding, highlighting drifted pixels in orange:
+Compare exact fractional increments against early rounding below:
 
 <RoundingDrift />
 
 ## Example 2: a steep line, (5, 7) to (10, 15)
 
-For endpoints $(5, 7)$ and $(10, 15)$, $\Delta x = 5$ and $\Delta y = 8$, giving $m = 8/5 = 1.6$. Because $\lvert m \rvert > 1$, this falls under Case 3: $y$ is the dominant axis spanning 8 steps, while $x$ advances by $1/m = 5/8 = 0.625$ per step:
+For endpoints $(5, 7)$ and $(10, 15)$, $\Delta x = 5$ and $\Delta y = 8$, so $m = 8/5 = 1.6$. Because $\lvert m \rvert > 1$, this falls under Case 3: $y$ is the dominant axis spanning 8 steps, while $x$ advances by $1/m = 5/8 = 0.625$ per step:
 
 | k | x (exact) | y | pixel |
 |---|---|---|---|
@@ -100,13 +100,13 @@ Reversing direction from $(8, 10)$ to $(3, 5)$ gives $\Delta x = \Delta y = -5$,
 
 ## Example 4: horizontal, (2, 2) to (9, 2)
 
-When $\Delta y = 0$, slope $m = 0$. The algorithm computes $\text{steps} = 7$, with $x_{\text{inc}} = 1$ and $y_{\text{inc}} = 0$, generating $(2, 2), (3, 2), \dots, (9, 2)$ (8 total pixels). For a vertical line ($\Delta x = 0$), $\text{steps} = \lvert\Delta y\rvert$ gives $x_{\text{inc}} = 0$ and $y_{\text{inc}} = \pm 1$ from the exact same formula, avoiding the naive algorithm's division by zero without a separate branch.
+When $\Delta y = 0$, slope $m = 0$. The algorithm computes $\text{steps} = 7$, $x_{\text{inc}} = 1$, and $y_{\text{inc}} = 0$, plotting 8 pixels from $(2, 2)$ through $(9, 2)$. For a vertical line ($\Delta x = 0$), the exact same formula sets $\text{steps} = \lvert\Delta y\rvert$, $x_{\text{inc}} = 0$, and $y_{\text{inc}} = \pm 1$, preventing division by zero without a separate branch.
 
 ## Example 5: (2, 2) to (8, 5)
 
 Some courses call this incremental procedure the "naive line-drawing algorithm" (computing $\Delta x$ and $\Delta y$, setting $\text{steps} = \max(\lvert\Delta x\rvert, \lvert\Delta y\rvert)$, and repeatedly adding increments). In graphics textbooks, this is DDA.
 
-Tracing from $(2, 2)$ to $(8, 5)$: $\Delta x = 6$, $\Delta y = 3$, giving 6 steps with increments $x_{\text{inc}} = 6/6 = 1.0$ and $y_{\text{inc}} = 3/6 = 0.5$.
+Tracing from $(2, 2)$ to $(8, 5)$: $\Delta x = 6$ and $\Delta y = 3$. That gives 6 steps with increments $x_{\text{inc}} = 6/6 = 1.0$ and $y_{\text{inc}} = 3/6 = 0.5$.
 
 | k | x | y (exact) | pixel |
 |---|---|---|---|
@@ -119,13 +119,13 @@ Tracing from $(2, 2)$ to $(8, 5)$: $\Delta x = 6$, $\Delta y = 3$, giving 6 step
 | 6 | 8 | 5 | (8, 5) |
 
 <Callout tone="orange" label="Points vs discrete pixels">
-Listing coordinates like $(3, 2.5)$ identifies mathematical locations along the continuous line, not pixel entries in a [frame buffer](/courses/computer-graphics/crt-and-raster-scan#the-frame-buffer). The final step in DDA is always rounding each calculated coordinate to its discrete pixel center. Rounding half values upward maps $(3, 2.5)$ to pixel $(3, 3)$.
+Listing coordinates like $(3, 2.5)$ identifies a continuous geometric point along the line; a [frame buffer](/courses/computer-graphics/crt-and-raster-scan#the-frame-buffer) can only light discrete pixel centers. The final step in DDA rounds each calculated coordinate to an integer pixel center, mapping $(3, 2.5)$ to $(3, 3)$ when halves round upward.
 </Callout>
 
 Try tracing a gentle line by hand from $(3, 1)$ to $(9, 6)$ before revealing the answer:
 
 <ModelAnswer label="Check DDA trace from (3, 1) to (9, 6)">
-$\Delta x = 6$ and $\Delta y = 5$, giving $\text{steps} = 6$, $x_{\text{inc}} = 1.0$, and $y_{\text{inc}} = 5/6 \approx 0.833$. The continuous $y$ values are $1.0, 1.833, 2.667, 3.5, 4.333, 5.167,$ and $6.0$, rounding to pixels $(3, 1), (4, 2), (5, 3), (6, 4), (7, 4), (8, 5),$ and $(9, 6)$.
+$\Delta x = 6$ and $\Delta y = 5$. That sets $\text{steps} = 6$, $x_{\text{inc}} = 1.0$, and $y_{\text{inc}} = 5/6 \approx 0.833$. The continuous $y$ values are $1.0, 1.833, 2.667, 3.5, 4.333, 5.167,$ and $6.0$, rounding to pixels $(3, 1), (4, 2), (5, 3), (6, 4), (7, 4), (8, 5),$ and $(9, 6)$.
 </ModelAnswer>
 
 ## Limitations of DDA
@@ -136,7 +136,7 @@ While DDA removes gaps and replaces inner-loop multiplication with addition, it 
 - On long line segments, repeated floating-point rounding error builds up and can push calculated positions away from the true line.
 
 <PracticalApplication title="Rasterization" tool="GPUs, game engines">
-Incremental coordinate stepping is still standard in computer graphics. GPUs rasterize triangles by stepping edge coordinates incrementally across [scan lines](/courses/computer-graphics/crt-and-raster-scan#the-raster-scan). Grid-traversal DDA variants are also common in **ray casting** (shooting sight lines in [games](/courses/game-development/from-2d-to-3d)) to walk step by step across 3D block grids (**voxels**) or 2D tile maps.
+Incremental coordinate stepping is still standard in computer graphics. GPUs rasterize triangles by stepping edge coordinates incrementally across [scan lines](/courses/computer-graphics/crt-and-raster-scan#the-raster-scan). Fast grid-walking DDA variants are also common in **ray casting** (shooting sight lines in 3D scenes) to walk step by step across 3D block grids (**voxels**) or 2D tile maps.
 </PracticalApplication>
 
 The [next lesson](/courses/computer-graphics/bresenham) introduces Bresenham's algorithm, which removes floating-point arithmetic and rounding by using only integer math.

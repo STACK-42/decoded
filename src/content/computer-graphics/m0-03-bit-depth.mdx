@@ -3,17 +3,17 @@ import { BitDepthExplorer, IndexedPalette } from "@/components/mdx/GraphicsVisua
 
 # Bit Depth: How Many Shades a Pixel Holds
 
-A pixel stores its color as a number, and a number inside a computer is a fixed collection of [bits](/courses/computer-organization/bits-and-bytes). Give each pixel 1 bit and the picture can show only black or white; give it 24 bits and it can show millions of colors. The number of bits given to each pixel is the **bit depth** (or **color depth**), measured in **bits per pixel (bpp)**. Bit depth sets how many colors or brightness levels an image can display. Common formats include 1-bit, 8-bit, 16-bit, 24-bit, and 32-bit representations, sometimes called **image data types** or image color formats.
+A 1-bit black-and-white fax takes very little storage, yet saving a photograph the same way wipes out every shadow and midtone. A pixel stores its color as a number made from a fixed collection of [bits](/courses/computer-organization/bits-and-bytes). The number of bits given to each pixel is the **bit depth** (or **color depth**), measured in **bits per pixel (bpp)**. Bit depth sets how many colors or brightness levels an image can display. Common formats include 1-bit, 8-bit, 16-bit, 24-bit, and 32-bit representations, sometimes called **image data types** or image color formats.
 
 ## The rule: n bits give 2ⁿ values
 
-Each bit added to a pixel doubles the number of possible binary patterns. One bit holds two patterns (0 and 1). Two bits hold four (00, 01, 10, 11), and three bits hold eight. In general:
+Each bit added to a pixel doubles the number of possible [binary](/courses/logic-design/number-systems#binary-to-decimal) patterns, following the [product rule](/courses/discrete-mathematics/sum-and-product-rules#the-product-rule) (two choices per bit). One bit holds two patterns (0 and 1). Two bits hold four (00, 01, 10, 11), and three bits hold eight. In general:
 
 $$
 \text{number of colors} = 2^{\,\text{bits per pixel}}
 $$
 
-This formula answers most questions about bit depth. To calculate the bits needed for a specific number of colors, find the smallest power of 2 that is large enough: 256 colors need 8 bits ($2^8 = 256$). A palette (list) of 100 colors needs 7 bits, because $2^6 = 64$ is too small and $2^7 = 128$ is enough.
+This formula answers most questions about bit depth. To calculate the bits needed for a specific number of colors, find the smallest power of 2 that is large enough: 256 colors need 8 bits ($2^8 = 256$). A set of 100 colors needs 7 bits, because $2^6 = 64$ is too small and $2^7 = 128$ is enough.
 
 <Callout tone="orange" label="Bits are not colors">
 An "8-bit image" has 8 bits per pixel, which gives 256 colors, not 8. Because each bit doubles the count of combinations, color capacity grows exponentially: 24 bits uses three times the storage of 8 bits, yet holds $2^{24} \div 2^8 = 2^{16} = 65{,}536$ times as many colors.
@@ -30,7 +30,7 @@ Common bit depths:
 | 16 | $2^{16} = 65{,}536$ | high color |
 | 24 | $2^{24} = 16{,}777{,}216$ | true color |
 | 32 | $2^{32} = 4{,}294{,}967{,}296$ combinations: the same 16,777,216 colors × 256 opacity levels ([alpha](/courses/computer-graphics/color-pixels#32-bit-color-adding-alpha)) | true color with alpha |
-| 48 | $2^{48} \approx 281$ trillion | high dynamic range (16 bits each for red, green, and blue for very wide bright-to-dark range) |
+| 48 | $2^{48} \approx 281$ trillion | **HDR** (high dynamic range: 16 bits each for red, green, and blue across a wide bright-to-dark range) |
 
 Early personal computers moved down this table step by step as memory prices fell. Each step came with a new **graphics adapter**, the expansion card containing the [frame buffer](/courses/computer-graphics/crt-and-raster-scan#the-frame-buffer) (the dedicated video memory holding pixel values) that generated output signals for the display. Each card set an industry hardware standard:
 
@@ -63,11 +63,11 @@ On a scale of 0 to 255, a value of 67 produces a dark gray. (The [Number Systems
 
 ## See it: fewer bits, fewer shades
 
-The interactive gradient below fades smoothly from black to white. The top half shows the smooth gradient; the bottom half shows what survives at the bit depth you picked. Reduce the depth to 1 or 2 bits, and the smooth fade breaks into noticeable bands:
+Switch between bit depths below to see a smooth grayscale fade break into steps:
 
 <BitDepthExplorer />
 
-Each 8-bit brightness value must snap to the nearest level supported by the bit depth. With 2 bits, four levels sit evenly across the range from 0 to 255. Four levels have three gaps between them, so the interval between steps is $255 \div 3 = 85$, placing the levels at 0, 85, 170, and 255. A brightness of 67 is $67 \div 85 \approx 0.79$ of a step, which rounds to level 1 (binary `01`) and displays as $1 \times 85 = 85$. With 8 bits, an exact integer level exists for every brightness from 0 to 255, so 67 stays 67. The artificial bands that appear in low-depth images are called **banding**, frequently seen in JPEG photos of clear skies when [compression](#more-depth-costs-more-memory) discards subtle shades.
+Each 8-bit brightness value must snap to the nearest level supported by the bit depth. With 2 bits, four levels sit evenly across the range from 0 to 255. Four levels have three gaps between them, so the interval between steps is $255 \div 3 = 85$, placing the levels at 0, 85, 170, and 255. A brightness of 67 is $67 \div 85 \approx 0.79$ of a step, which rounds to level 1 (binary `01`) and displays as $1 \times 85 = 85$. With 8 bits, an exact integer level exists for every brightness from 0 to 255, so 67 stays 67. The artificial bands that appear in low-depth images are called **banding**, frequently seen in JPEG photos of clear skies when [lossy compression](/courses/computer-graphics/image-size#uncompressed-memory-versus-file-compression) discards subtle shades.
 
 ## Indexed color: 256 colors from a bigger palette
 
@@ -83,8 +83,8 @@ In a grayscale image, a pixel value of 200 means bright gray. In an indexed imag
 
 ## More depth costs more memory
 
-Higher bit depths produce smoother **gradients** (gradual transitions between colors) and better image quality, at the cost of more memory per pixel and larger files. A scanned black-and-white text document gains no clarity from 24-bit color, so storing it as a 1-bit binary image saves storage and transfer time. Software often **compresses** large image files into formats like PNG or JPEG, packing pixel data tightly. Choosing a bit depth trades image smoothness for file size, as calculated in the [image size lesson](/courses/computer-graphics/image-size).
+Higher bit depths produce smoother **gradients** (gradual transitions between colors) and better image quality, at the cost of more memory per pixel and larger files. A scanned black-and-white text document gains no clarity from 24-bit color, so storing it as a 1-bit binary image saves storage and transfer time. Software also shrinks large files with **compression**: lossless formats like PNG pack repeated pixel patterns without losing data, while lossy formats like JPEG discard subtle shades. Choosing a bit depth trades image smoothness for file size, as calculated in the [image size lesson](/courses/computer-graphics/image-size).
 
-Human vision can tell apart about ten million colors, so 24-bit color (16.7 million combinations) is enough for realistic photos. That is why it is called "true color".
+Human vision can tell apart about ten million colors, so 24-bit "true color" (about 16.8 million combinations) covers every shade needed for realistic photos.
 
-The [next lesson](/courses/computer-graphics/color-pixels) splits a color pixel into its red, green and blue components.
+The [next lesson](/courses/computer-graphics/color-pixels) splits a color pixel into its red, green, and blue components.

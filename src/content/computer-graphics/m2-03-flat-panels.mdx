@@ -1,63 +1,67 @@
 import { Callout } from "@/components/mdx/MdxComponents";
 import { SubpixelZoom, BacklightDemo, LcdCell } from "@/components/mdx/GraphicsVisualizers";
 
-# Flat Panels: LCD, LED and Plasma
+# Flat Panels: LCD, LED, OLED and Plasma
 
-A cathode-ray tube is deep and heavy because its electron beam needs space to travel and deflect. Flat-panel displays remove the beam completely. Control circuits switch every pixel electronically at its fixed spot on a flat glass panel.
+A [cathode-ray tube](/courses/computer-graphics/crt-and-raster-scan) is deep and heavy because its electron beam needs space to travel and deflect. Flat-panel displays remove the beam completely. Control circuits switch every pixel electronically at its fixed spot on a flat glass panel.
 
-Like the red, green, and blue phosphor groups on a color CRT, each flat-panel pixel splits into three microscopic **subpixels** (red, green, and blue) whose brightness levels can be controlled independently. Because subpixels are tiny, human vision blends their light into a single perceived color. On a 1920 × 1080 display, $1920 \times 1080 = 2{,}073{,}600$ pixels contain $2{,}073{,}600 \times 3 = 6{,}220{,}800$ individual subpixels, each driven by its own control circuit.
+Like the [red, green, and blue](/courses/computer-graphics/color-pixels) [phosphor](/courses/computer-graphics/crt-and-raster-scan#inside-the-tube) groups on a color CRT, each flat-panel pixel splits into three microscopic **subpixels** (red, green, and blue) whose brightness levels can be controlled independently. Because subpixels are tiny, human vision blends their light into a single perceived color. On a 1920 × 1080 display, $1920 \times 1080 = 2{,}073{,}600$ pixels contain $2{,}073{,}600 \times 3 = 6{,}220{,}800$ individual subpixels, each driven by its own control circuit.
 
 <SubpixelZoom />
 
 ## LCD: liquid crystal display
 
-A **liquid crystal** is a state of matter that flows like a liquid while its molecules keep a crystal-like alignment. Applying an electric [voltage](/courses/logic-design/voltage-current-and-switches#the-three-players-voltage-current-and-resistance) rotates these molecules and controls how much light passes through them.
+A **liquid crystal** is a state of matter that flows like a liquid while its molecules keep a crystal-like alignment. Applying an electric [voltage](/courses/logic-design/voltage-current-and-switches#the-three-players-voltage-current-and-resistance) changes that alignment and controls how much light passes through the cell. Modern panels pair each subpixel with a tiny **TFT (thin-film transistor)** switch behind the glass to hold its voltage steady between refreshes.
 
-Liquid crystal displays do not make their own light. They act as light valves that control light from a lamp behind the panel:
-
-1. A **backlight** lights the entire rear surface with white light.
-2. A rear **polarizing filter** passes only light waves vibrating in one plane. (Imagine a picket fence with vertical slits: a rope shaking up and down passes freely, while sideways waves are blocked.)
-3. A layer of liquid crystals in each subpixel cell twists the angle of the incoming light. The voltage across the cell sets how far the molecules twist.
-4. A front polarizing filter, turned 90° from the rear polarizer, passes only light rotated to line up with its slits. Changing the voltage controls whether light is nearly blocked, passed partially, or passed at full brightness.
-5. A **color filter** (red, green, or blue) over each subpixel tints the outgoing light.
-
-The interactive diagram below traces polarized light through a single red subpixel cell as the control voltage changes:
+Liquid crystal displays make no light of their own. Simple **reflective** LCDs (such as digital watches and calculators) bounce room light off a mirror behind the crystals, while monitors and phones place a white **backlight** behind the panel. In a standard LCD cell, two **polarizing filters** (which pass only light waves vibrating in one plane, like vertical slits in a fence) sit 90° apart. With zero voltage, the liquid crystal twists incoming light by 90° so it lines up with the front filter and passes through brightly, before a red, green, or blue color filter tints it. Raising the voltage untwists the molecules, so the light no longer matches the front polarizer and the cell darkens.
 
 <LcdCell />
 
-Because twisting liquid crystals requires almost no [electrical current](/courses/logic-design/voltage-current-and-switches#the-three-players-voltage-current-and-resistance), an LCD uses far less power than a bulky CRT or plasma screen, which makes it practical for battery-powered laptops and phones.
+Untwisting liquid crystals requires almost no [electrical current](/courses/logic-design/voltage-current-and-switches#the-three-players-voltage-current-and-resistance), so almost all the power in a backlit LCD goes to its rear lamp. That total draw is still far below a bulky CRT or plasma screen, and reflective LCDs without a backlight run on microwatts.
+
+<Callout tone="orange" label="Liquid crystals are shutters, not bulbs">
+Liquid crystals never emit light on their own; they act as shutters controlling light from a backlight or reflector. Even at full voltage, crystals cannot block 100% of the backlight, which is why dark scenes on standard LCDs look faintly gray.
+</Callout>
 
 ## "LED" screens are LCDs
 
-Textbooks and consumer marketing often cause confusion around **LED displays**. Most commercial "LED TVs" are standard liquid crystal displays that use **light-emitting diodes** (LEDs) as their backlight in place of older fluorescent tube backlights. An LED is a tiny [semiconductor](/courses/logic-design/what-is-electricity#why-copper-carries-electricity-and-rubber-stops-it) chip (with no moving parts or glass vacuum tube) that emits light when electricity flows through it. Backlighting LEDs sit behind the screen in two layouts:
+Most commercial "LED TVs" are standard LCDs that use **light-emitting diodes (LEDs)** as their backlight instead of older fluorescent tubes. An LED is a tiny [semiconductor](/courses/logic-design/what-is-electricity#why-copper-carries-electricity-and-rubber-stops-it) chip (with no glass vacuum tube) that emits light when current flows through it. Backlighting LEDs sit behind the screen in two layouts:
 
-- Edge LED places a strip of LEDs along the border of the screen, and a clear plastic sheet spreads light across the rear of the LCD panel. This panel is thin and cheap to build.
+- Edge LED places a strip of LEDs along the border of the screen, and a clear plastic **light guide plate** spreads light across the rear of the LCD panel. This panel is thin and cheap to build.
 - Direct LED places an array of LEDs across the entire area directly behind the panel. This panel is thicker, yet it allows **local dimming**, where individual zones of LEDs dim or turn off behind dark parts of the picture to raise **contrast** (the difference between bright white and dark black).
 
 Switch between edge and direct lighting on a night scene with a bright moon:
 
 <BacklightDemo />
 
-Liquid crystals cannot block 100% of the light from behind. On an edge-lit panel, the backlight stays on across the whole screen, so dark areas look faintly gray. Direct backlights turn off LEDs behind dark regions, so dark areas show much deeper blacks.
-
-<Callout tone="orange" label="LED backlighting vs true LED displays">
-A common mistake is thinking LED displays use more power than LCDs. In practice, LED-backlit LCDs use less power than older fluorescent-backlit panels. Displays where every pixel is an independent light-emitting diode without any separate backlight belong to a different category: **OLED** (organic light-emitting diode, built from thin carbon-based films that glow when electricity passes through them) panels in smartphones and televisions, and large LED display boards in sports arenas. Because each pixel emits its own light, OLED displays can turn off individual pixels completely to produce true black.
+<Callout tone="orange" label="LED backlights save power">
+A common mistake is thinking LED displays use more power than LCDs. Because LEDs convert electricity to light more efficiently than older fluorescent tube backlights, LED-backlit LCDs use less power, not more.
 </Callout>
+
+## OLED: self-lit pixels
+
+Displays where every pixel emits its own light without a separate backlight belong to a different family. An **OLED (organic light-emitting diode)** panel builds each subpixel from thin carbon-based films that glow red, green, or blue when electric current passes through them. (Large outdoor stadium boards use arrays of discrete inorganic LEDs the same way.)
+
+Because OLED panels need no backlight, liquid crystal layer, or polarizers, they can be paper-thin and even flexible. Turning off individual pixels gives true black and high contrast. Their trade-offs are higher cost and **burn-in**: permanent faint ghost marks left when static icons or menus stay bright for thousands of hours, wearing those organic emitters down faster than their neighbors.
 
 ## Plasma
 
-A **plasma display** (also called a **gas-discharge display**) is a flat grid of sealed glass chambers holding neon and xenon gas. Applying voltage across metal plates (**electrodes**) strips electrons from the gas atoms (**ionizes** them) into **plasma**, an electrically conductive state that emits ultraviolet light. This invisible ultraviolet light hits a [phosphor](/courses/computer-graphics/crt-and-raster-scan#inside-the-tube) coating inside each cell so it glows red, green, or blue. Like a CRT, plasma uses glowing phosphors to produce color, yet excites them with ionized gas instead of a sweeping electron beam.
+A **plasma display** (also called a **gas-discharge display**) is a flat grid of sealed glass chambers holding neon and xenon gas. Applying voltage across metal **electrodes** accelerates free electrons that collide with gas atoms (**ionizing** them) into **plasma**, an electrically conductive gas whose excited atoms release ultraviolet light. This invisible ultraviolet light hits a [phosphor](/courses/computer-graphics/crt-and-raster-scan#inside-the-tube) coating inside each cell so it glows red, green, or blue. Like a CRT, plasma uses glowing phosphors for color, excited by gas discharge instead of a sweeping electron beam.
 
-Because each cell emits its own light, plasma displays deliver high **contrast ratios** (the difference between the brightest white and darkest black), deep blacks, and wide **viewing angles**, keeping accurate color from sharp side angles. They were heavy, drew high power, ran hot, and could not easily shrink into tiny cells for compact screens or dense displays, so LCD and OLED panels replaced them.
+<Callout tone="orange" label="Plasma gas does not emit RGB light directly">
+The ionized neon and xenon gas inside a plasma cell emits invisible ultraviolet photons, not visible red, green, and blue light. The phosphor coating on the chamber walls turns that ultraviolet light into color, and holding static menus too long can leave phosphor burn-in.
+</Callout>
+
+Because each cell emits its own light, plasma displays deliver high contrast, deep blacks, and wide **viewing angles**, keeping accurate color from sharp side angles. They were heavy, drew high power, ran hot, suffered from burn-in, and could not easily shrink into tiny cells for compact or high-density monitors, so LCD and OLED panels replaced them.
 
 ## Side by side
 
 | | Makes its own light? | Strengths | Weaknesses |
 |---|---|---|---|
-| CRT | Yes (phosphor) | Fast response, deep blacks | Deep, heavy, flickers |
+| CRT | Yes (phosphor) | Fast **response time** (instant pixel change), deep blacks | Deep, heavy, flickers |
 | LCD | No, needs a backlight | Thin, low power, inexpensive | Blacks glow gray, narrower viewing angles |
 | LED-backlit LCD | No, LED backlight | Lower power; thinner (edge) or local dimming (direct) | Still leaks some light through liquid crystals |
 | OLED | Yes (organic LED per pixel) | True blacks, thin, wide viewing angles | Higher cost, risk of pixel burn-in |
-| Plasma | Yes (gas + phosphor) | Deep blacks, wide viewing angles | Heavy, high power use, discontinued |
+| Plasma | Yes (gas + phosphor) | Deep blacks, wide viewing angles | Heavy, high power use, burn-in, discontinued |
 
-Every flat-panel technology operates as a raster display: an addressable array of pixels refreshed continuously from a frame buffer. The [next lesson](/courses/computer-graphics/raster-and-vector-images) examines how image data itself is structured into raster and vector representations.
+Every flat-panel technology is a raster display: an addressable array of pixels refreshed continuously from a [frame buffer](/courses/computer-graphics/crt-and-raster-scan#the-frame-buffer). The [next lesson](/courses/computer-graphics/raster-and-vector-images) examines how image data itself is structured into raster and vector representations.

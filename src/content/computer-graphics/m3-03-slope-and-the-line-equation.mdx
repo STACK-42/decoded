@@ -1,13 +1,13 @@
-import { Callout } from "@/components/mdx/MdxComponents";
+import { Callout, ModelAnswer, PracticalApplication } from "@/components/mdx/MdxComponents";
 import { LineStepper, SlopeExplorer } from "@/components/mdx/GraphicsVisualizers";
 
 # Slope and the Line Equation
 
-To draw a straight line between two coordinates on a pixel grid, a program has to pick which squares to light so the path looks straight. A **line-drawing algorithm** does that approximation, and every raster line method starts from the mathematical equation of a line.
+To draw a straight line between two coordinates on a pixel grid, a program has to pick which squares to light so the path looks straight. A **line-drawing algorithm** does that approximation, and every [raster](/courses/computer-graphics/raster-and-vector-images#raster-images) line method starts from the mathematical equation of a line.
 
 ## Slope
 
-A straight line has a constant rate of change called its **slope**, denoted by $m$. Slope measures vertical displacement (rise) divided by horizontal displacement (run) between two points $P_1(x_1, y_1)$ and $P_2(x_2, y_2)$:
+A straight line has a constant rate of change called its **slope**, denoted by $m$. Slope measures vertical change (rise) divided by horizontal change (run) between two points $P_1(x_1, y_1)$ and $P_2(x_2, y_2)$:
 
 $$
 m = \frac{\text{rise}}{\text{run}} = \frac{\Delta y}{\Delta x} = \frac{y_2 - y_1}{x_2 - x_1}
@@ -22,22 +22,22 @@ $$
 This line rises two-thirds of a pixel vertically for every single pixel it advances horizontally to the right.
 
 <Callout tone="orange" label="Order of coordinates in slope calculation">
-Slope is always the change in $y$ divided by the change in $x$, never the reverse. Also, subtract the coordinates in the same order in both top and bottom: $(14 - 10) / (11 - 5)$ and $(10 - 14) / (5 - 11)$ both give $2/3$, while reversing the order in only one term, such as $(14 - 10) / (5 - 11)$, gives $-2/3$ and flips the slope sign.
+Slope is always $\Delta y$ divided by $\Delta x$. Dividing $\Delta x$ by $\Delta y$ flips the fraction upside down. Also subtract the coordinates in the same order top and bottom: $(14 - 10) / (11 - 5)$ and $(10 - 14) / (5 - 11)$ both give $2/3$. Reversing the order in only one term, such as $(14 - 10) / (5 - 11)$, gives $-2/3$ and flips the slope sign.
 </Callout>
 
 ## What the slope tells you
 
 | Slope | Line behavior | Angle with x-axis |
 |---|---|---|
-| $m > 0$ | Rises from left to right | Between 0° and 90° |
-| $m < 0$ | Falls from left to right | Between −90° and 0° (or 90° to 180° counterclockwise) |
-| $m = 0$ | Purely horizontal ($\Delta y = 0$): $y$ stays constant | 0° |
-| Undefined | Purely vertical ($\Delta x = 0$): division by zero | 90° |
-| $\lvert m \rvert < 1$ | **Gentle**: horizontal run exceeds vertical rise | $\lvert\theta\rvert < 45°$ |
-| $\lvert m \rvert = 1$ | Perfect diagonal | $\lvert\theta\rvert = 45°$ |
-| $\lvert m \rvert > 1$ | **Steep**: vertical rise exceeds horizontal run | $\lvert\theta\rvert > 45°$ |
+| $m > 0$ | Rises from left to right | Between 0° and 90° (or −180° to −90° if drawn right-to-left) |
+| $m < 0$ | Falls from left to right | Between −90° and 0° (or 90° to 180° if drawn right-to-left) |
+| $m = 0$ | Purely horizontal ($\Delta y = 0$): $y$ stays constant | 0° (or 180°) |
+| Undefined | Purely vertical ($\Delta x = 0$): division by zero | ±90° |
+| $\lvert m \rvert < 1$ | **Gentle**: horizontal run exceeds vertical rise | Within 45° of horizontal |
+| $\lvert m \rvert = 1$ | Perfect diagonal | At 45° to the axes |
+| $\lvert m \rvert > 1$ | **Steep**: vertical rise exceeds horizontal run | More than 45° from horizontal |
 
-The slope equals the tangent (rise over run) of the angle $\theta$ that the line forms with the positive x-axis: $m = \tan\theta$. A 45° diagonal line has a slope of $\tan 45° = 1$. In our example, the inverse tangent gives $\theta = \tan^{-1}(2/3) \approx 33.7°$, which is below 45° because its slope is less than 1.
+A line with $\lvert m \rvert < 1$ is **gentle** (horizontal change exceeds vertical change, within 45° of horizontal), whereas $\lvert m \rvert > 1$ is **steep** (vertical change exceeds horizontal change). For left-to-right segments, slope equals the tangent of the angle $\theta$ with the positive x-axis: $m = \tan\theta$. A 45° diagonal has $\tan 45° = 1$. In our example, $\theta = \tan^{-1}(2/3) \approx 33.7°$, which is below 45° because its slope is less than 1.
 
 Drag the endpoints in the visualizer below to observe how rise, run, and slope behave across gentle, steep, horizontal, and vertical lines:
 
@@ -61,17 +61,17 @@ $$
 c = y_1 - m x_1 = 10 - \frac{2}{3} \times 5 = 10 - 3.333 = 6.667
 $$
 
-In exact fractions, $c = 10 - \frac{10}{3} = \frac{20}{3}$. The line passing through $P_1(5, 10)$ and $P_2(11, 14)$ is $y = \frac{2}{3}x + \frac{20}{3}$, or roughly $y = 0.667x + 6.667$. Plugging in the second endpoint with the exact fraction checks out: $\frac{2}{3} \times 11 + \frac{20}{3} = \frac{42}{3} = 14$ (whereas the rounded decimals give $0.667 \times 11 + 6.667 = 14.004$, already showing small rounding drift).
+In exact fractions, $c = 10 - \frac{10}{3} = \frac{20}{3}$. The line passing through $P_1(5, 10)$ and $P_2(11, 14)$ is $y = \frac{2}{3}x + \frac{20}{3}$, or roughly $y = 0.667x + 6.667$. Plugging in the second endpoint with exact fractions checks out: $\frac{2}{3} \times 11 + \frac{20}{3} = \frac{42}{3} = 14$. Rounded decimals give $0.667 \times 11 + 6.667 = 14.004$, already showing slight rounding drift.
 
 ## The naive algorithm: evaluate the equation
 
 The most direct line-drawing approach evaluates this equation directly at each integer step:
 
-1. Calculate slope $m$ and intercept $c$ from the given endpoints.
+1. Calculate slope $m$ and intercept $c$ from the given endpoints (swap endpoints if $x_1 > x_2$ so $x$ steps upward).
 2. For each integer $x$ from $x_1$ to $x_2$, calculate continuous $y = mx + c$.
 3. Because raster displays contain pixels only at discrete coordinates, **round** $y$ to the nearest integer and plot pixel $(x, \text{round}(y))$.
 
-Step through the calculation for $P_1(5, 10)$ to $P_2(11, 14)$. The blue indicator shows the continuous position along the line, while the highlighted square marks the plotted pixel:
+Step through the calculation for $P_1(5, 10)$ to $P_2(11, 14)$ below:
 
 <LineStepper algorithm="naive" from={[5, 10]} to={[11, 14]} />
 
@@ -86,12 +86,19 @@ Step through the calculation for $P_1(5, 10)$ to $P_2(11, 14)$. The blue indicat
 | 11 | 14 | 14 | (11, 14) |
 
 <Callout tone="orange" label="Do not round the intercept">
-Rounding the intercept $c = 6.667$ to $7$ before plotting shifts the whole line up by a third of a pixel. Evaluating $y = 0.667x + 7$ gives pixels $(7, 12)$ and $(10, 14)$ instead of $(7, 11)$ and $(10, 13)$, and the continuous line no longer passes through $(5, 10)$ ($0.667 \times 5 + 7 = 10.335$, even though rounding still lands on pixel $(5, 10)$). Keep full precision for $m$ and $c$, and round only when turning the final $y$ coordinate into a pixel index.
+Rounding the intercept $c = 6.667$ to $7$ before plotting shifts the whole line up by a third of a pixel. Evaluating $y = 0.667x + 7$ gives pixels $(7, 12)$ and $(10, 14)$ instead of $(7, 11)$ and $(10, 13)$. The line no longer passes through $(5, 10)$ ($0.667 \times 5 + 7 = 10.335$). Keep full precision for $m$ and $c$, and round only when turning the final $y$ coordinate into a pixel index.
 </Callout>
+
+Try evaluating $y = mx + c$ by hand for the line from $(1, 2)$ to $(5, 5)$ before checking the answer:
+
+<ModelAnswer label="Check line equation and pixels from (1, 2) to (5, 5)">
+Slope $m = (5 - 2) / (5 - 1) = 3/4 = 0.75$, and intercept $c = 2 - 0.75 \times 1 = 1.25$, so $y = 0.75x + 1.25$.
+Evaluating $x = 1 \dots 5$ gives exact $y = 2.0, 2.75, 3.5, 4.25, 5.0$, which rounds (with halves up) to pixels $(1, 2), (2, 3), (3, 4), (4, 4), (5, 5)$.
+</ModelAnswer>
 
 ### Rounding vs truncation
 
-Some software implementations convert (**cast**) [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) coordinates to integer types, which **truncates** instead of rounding: it drops the fraction toward zero, turning both 10.99 and 10.01 into 10. Truncating this sample line gives:
+Some software implementations convert (**cast**) [floating-point](/courses/logic-design/codes-and-floating-point#floating-point-very-large-and-very-small-numbers) coordinates to integer types, which **truncates** the number: it drops the fraction toward zero, turning both 10.99 and 10.01 into 10. Truncating this sample line gives:
 
 | x | exact y | rounded | truncated |
 |---|---|---|---|
@@ -103,14 +110,18 @@ Some software implementations convert (**cast**) [floating-point](/courses/logic
 | 10 | 13.333 | 13 | 13 |
 | 11 | 14 | 14 | 14 |
 
-For positive coordinates, truncation always rounds downward, so plotted pixels fall up to nearly a full pixel below the mathematical line. True rounding keeps every plotted pixel within half a pixel of the continuous line. In C and C++, `round(y)` rounds to the nearest integer, and for non-negative coordinates `(int)(y + 0.5)` (or `static_cast<int>(y + 0.5)` in C++) rounds `.5` upward.
+For positive coordinates, truncation always rounds downward, so plotted pixels fall up to nearly a full pixel below the mathematical line. True rounding keeps every plotted pixel within half a pixel of the continuous line. In C and C++, `<cmath>` `round(y)` returns a floating-point value rounded to the nearest integer (use `lround(y)` or `static_cast<int>(round(y))` for an integer), and for non-negative values `(int)(y + 0.5)` (or `static_cast<int>(y + 0.5)`) rounds `.5` upward.
 
 ## Where the naive algorithm breaks
 
 Evaluating $y = mx + c$ sequentially across $x$ has three drawbacks:
 
-1. Steep lines ($\lvert m \rvert > 1$): For a line spanning 9 rows ($\Delta y = 8$) across only 3 columns ($\Delta x = 2$), such as from $(2, 1)$ to $(4, 9)$, stepping along $x$ plots only 3 pixels. The resulting line has large vertical gaps between rows. To draw steep lines without gaps, the algorithm has to step along $y$ by 1 and solve for $x = (y - c) / m$.
+1. Steep lines ($\lvert m \rvert > 1$): A line from $(2, 1)$ to $(4, 9)$ spans 9 rows ($\Delta y = 8$) across only 3 columns ($\Delta x = 2$). Stepping along $x$ plots only 3 pixels, leaving large vertical gaps. Drawing steep lines without gaps requires stepping along $y$ by 1 and solving for $x = (y - c) / m$.
 2. Vertical lines: When a line is purely vertical ($\Delta x = 0$), the slope $m = \Delta y / \Delta x$ divides by zero, so the formula breaks.
 3. Repeated multiplication: Every pixel needs a floating-point multiplication ($m \cdot x$), a floating-point addition, and a rounding step. On hardware drawing thousands of lines per frame, repeated floating-point multiplication slows rendering down.
+
+<PracticalApplication title="Why hardware avoids inner-loop division and multiplication" tool="Early CAD terminals, embedded displays">
+On microcontrollers without floating-point hardware and on high-throughput rasterizers, avoiding a multiply per pixel speeds up plotting. Switching to incremental addition lets the loop advance using only the step increment from the previous pixel.
+</PracticalApplication>
 
 The [next lesson](/courses/computer-graphics/dda) introduces the Digital Differential Analyzer, which fixes these three limits by replacing multiplication with step-by-step addition.

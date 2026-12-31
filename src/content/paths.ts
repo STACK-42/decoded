@@ -39,6 +39,12 @@ export const learningPaths: LearningPath[] = [
     description: "The structures your code is made of, the machine and network it runs on, then how to design systems that stay easy to change.",
     courses: ["data-structures", "operating-systems", "computer-networks", "advanced-software-engineering"],
   },
+  {
+    slug: "graphics-and-games",
+    title: "Graphics and games",
+    description: "How screens draw pixels and lines, then how a real-time engine updates scenes, physics, and 3D worlds.",
+    courses: ["computer-organization", "computer-graphics", "game-development"],
+  },
 ];
 
 /** Courses that make a course easier. Nothing is locked; these are only suggestions. */
@@ -53,6 +59,7 @@ export const prerequisites: Record<string, string[]> = {
   "computer-organization": ["computer-literacy"],
   "operating-systems": ["computer-organization", "data-structures"],
   "computer-graphics": ["computer-organization"],
+  "game-development": ["computer-graphics"],
   microprocessors: ["logic-design", "computer-organization"],
   "computer-architecture": ["logic-design", "computer-organization", "microprocessors"],
 };

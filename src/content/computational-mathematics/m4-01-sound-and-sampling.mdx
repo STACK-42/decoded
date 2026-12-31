@@ -39,7 +39,7 @@ The sample rate is also measured in hertz, because hertz simply means "per secon
 
 <SamplingDemo />
 
-Now set the wave to $f = 5$ Hz and the sample rate to $F_s = 7$ Hz. Every $1/7$ of a second the wave advances by $5/7$ of a cycle. Advancing by $5/7$ of a full turn reaches the same point as stepping *backward* by $2/7$ of a turn ($1 - 5/7 = 2/7$). For sine, $\sin(2\pi \cdot \tfrac{5}{7} n) = \sin(2\pi n - 2\pi \cdot \tfrac{2}{7} n) = -\sin(2\pi \cdot \tfrac{2}{7} n)$, which is an inverted 2 Hz wave ($7 - 5 = 2$ Hz). The computer keeps only the dots, so after recording it cannot tell the real 5 Hz wave from a 2 Hz wave. Sampling too slowly makes a fast wave look like a slower one. This mistake is called **aliasing**, the same idea behind [jagged edges in computer graphics](/courses/computer-graphics/aliasing).
+Now set the wave to $f = 5$ Hz and the sample rate to $F_s = 7$ Hz. Every $1/7$ of a second the wave advances by $5/7$ of a cycle. Advancing by $5/7$ of a full turn reaches the same point as stepping *backward* by $2/7$ of a turn ($1 - 5/7 = 2/7$). For sine, $\sin(2\pi \cdot \tfrac{5}{7} n) = \sin(2\pi n - 2\pi \cdot \tfrac{2}{7} n) = -\sin(2\pi \cdot \tfrac{2}{7} n)$, which is an inverted 2 Hz wave ($7 - 5 = 2$ Hz). The computer keeps only the dots, so after recording it cannot tell the real 5 Hz wave from a 2 Hz wave. Sampling too slowly makes a fast wave look like a slower one. This mistake is called **aliasing**, the same idea behind [jagged edges in computer graphics](/courses/computer-graphics/aliasing#aliasing-all-or-nothing).
 
 The rule that prevents it is the **Nyquist rule**:
 

@@ -3,35 +3,35 @@ import { ScanDisplay } from "@/components/mdx/GraphicsVisualizers";
 
 # The CRT and the Raster Scan
 
-Before flat panels existed, monitors were heavy glass boxes called **cathode-ray tubes (CRTs)** that painted images with an electron beam sweeping row by row from top to bottom. Modern LCD and OLED panels still use that same row-by-row scan vocabulary.
+Modern flat-panel monitors switch tiny grid cells electronically, yet digital video cables and graphics APIs still use terms like "scan line" and "vertical blanking." Those words come from heavy glass vacuum tubes called **cathode-ray tubes (CRTs)** that painted pictures with a moving electron beam.
 
 Whatever its underlying technology, the screen component of a computer is called the **display**, the **monitor**, or the **video display unit (VDU)**.
 
 ## Inside the tube
 
-A CRT is a sealed glass vacuum tube. Three main parts create, aim, and light up the picture:
+A CRT is a sealed glass **vacuum tube** with the air pumped out so gas molecules cannot scatter the moving electrons. Three main parts create, aim, and light up the picture:
 
-1. **An electron gun** at the narrow rear of the tube holds a heated, negatively charged metal filament called a **cathode**. The cathode emits [electrons](/courses/logic-design/what-is-electricity#matter-is-built-from-pushing-and-pulling-charges), and the gun accelerates and focuses them into a narrow stream called a **cathode ray**. A color CRT uses three separate guns: one aimed at red dots, one at green, and one at blue.
-2. **Deflection coils** mounted around the neck of the tube generate magnetic fields that bend the beam horizontally and vertically to reach any coordinate on the screen. Some laboratory tubes steer the beam with electric fields between metal plates, known as **electrostatic deflection**, but television sets and computer monitors use magnetic coils.
-3. **The screen** at the wide front of the tube is coated on the inside with **phosphor**, a material that glows when electrons strike it. A color screen arranges red, green, and blue phosphor dots into microscopic groups of three, where each group of three forms one pixel. A thin metal sheet with tiny holes (**shadow mask**) sits directly behind the glass so electrons from each gun can strike only their matching color dot.
+1. **An electron gun** at the narrow rear of the tube holds a heated, negatively charged metal filament called a **cathode**. The cathode emits [electrons](/courses/logic-design/what-is-electricity#matter-is-built-from-pushing-and-pulling-charges), a positively charged anode accelerates them forward, a **focusing system** narrows the stream into a **cathode ray**, and a **control grid** adjusts how many electrons pass through to set brightness. A monochrome CRT uses one electron gun; a color CRT uses three guns (one each for red, green, and blue).
+2. **Deflection coils** mounted around the neck of the tube generate magnetic fields (**magnetic deflection**) that bend the beam horizontally and vertically to reach any [coordinate](/courses/computer-graphics/pixel-coordinates) on the screen. Some laboratory tubes steer the beam with electric fields between metal plates, known as **electrostatic deflection**, while television sets and computer monitors use magnetic coils.
+3. **The screen** at the wide front of the tube is coated on the inside with **phosphor**, a material that glows when electrons strike it. A color screen arranges [red, green, and blue](/courses/computer-graphics/color-pixels) phosphor dots (or vertical stripes) into microscopic groups of three. A thin metal plate with tiny holes (**shadow mask**) or fine vertical wires (**aperture grille**) sits behind the glass. Because the three electron guns sit at slightly different angles, each beam passes through the mask holes to hit only its matching color phosphor dot. (Unlike flat panels with fixed cells, a CRT's logical pixels can vary with screen settings instead of matching phosphor groups one-to-one.)
 
-Where the beam strikes the phosphor coating, the spot lights up. Sending a stronger flow of electrons (a higher [**beam current**](/courses/logic-design/voltage-current-and-switches#the-three-players-voltage-current-and-resistance)) produces a brighter glow at that point.
+Where the beam strikes the phosphor coating, the spot lights up. Sending a stronger flow of electrons (a higher beam [current](/courses/logic-design/voltage-current-and-switches#the-three-players-voltage-current-and-resistance)) produces a brighter glow at that point.
 
 ## Persistence and refresh
 
 Phosphor does not keep glowing on its own. It dims within a fraction of a second after the electron beam moves away. How long a phosphor keeps emitting light is its **persistence**.
 
-Because phosphor dims quickly, you cannot draw the screen once and leave it static. The beam must trace over the entire screen repeatedly before the glow fades. This continuous redrawing is called **refreshing** the screen, and the number of full redraws per second is the **refresh rate**, measured in [hertz (Hz)](/courses/computer-organization/machine-cycle) or frames per second. CRTs typically refresh between 60 Hz and 85 Hz. At 60 Hz, the display has $1 \div 60 \approx 0.0167$ seconds, or roughly 16.7 milliseconds, to draw an entire frame from top to bottom.
+Because phosphor dims quickly, you cannot draw the screen once and leave it static. The beam must trace over the entire screen repeatedly before the glow fades. This continuous redrawing is called **refreshing** the screen, and the number of full redraws per second is the **refresh rate**, measured in [hertz (Hz)](/courses/computer-organization/machine-cycle#keeping-time-with-the-clock) or frames per second. CRTs typically refresh between 60 Hz and 85 Hz. Since [period is the reciprocal of frequency](/courses/logic-design/signals#the-clock) ($T = 1 / f$), at 60 Hz the display has $1 \div 60 \approx 0.0167$ seconds ($0.0167 \times 1{,}000 \approx 16.7$ milliseconds) to draw an entire frame from top to bottom.
 
 Two rates describe the sweep of the beam:
 
 - The **vertical refresh rate** is the number of complete frames drawn per second from top to bottom, such as 60 Hz.
-- The **horizontal refresh rate** (or scan rate) is the number of individual rows drawn per second from left to right. Because each frame contains hundreds of rows, this rate is much higher. A display with 480 visible rows refreshed at 60 Hz already requires $480 \times 60 = 28{,}800$ rows per second. Counting the extra off-screen sweeps while the beam switches off and moves back between rows and frames (roughly 525 row periods per frame, $525 \times 60 = 31{,}500$), a standard 640 × 480 monitor runs at a horizontal scan rate of roughly 31.5 kHz ($1\text{ kHz} = 1{,}000\text{ Hz}$).
+- The **horizontal refresh rate** (or scan rate) is the number of individual rows drawn per second from left to right. A display with 480 visible rows refreshed at 60 Hz already requires $480 \times 60 = 28{,}800$ rows per second. Including roughly 45 off-screen row periods for the beam to switch off and reset between frames gives 525 row periods per frame, or $525 \times 60 = 31{,}500$ rows per second. Dividing by $1{,}000$ gives a horizontal scan rate of $31.5$ kHz ($1\text{ kHz} = 1{,}000\text{ Hz}$).
 
-The [graphics adapter](/courses/computer-graphics/bit-depth#the-rule-n-bits-give-2ⁿ-values) and the monitor set these rates together. Larger screens make **flicker** (dimming between sweeps that strains the eyes) easy to spot in peripheral vision, and higher resolutions pack more rows into every frame. To prevent flicker, a standard 640 × 480 monitor commonly ran at 60 Hz or higher, while larger high-resolution CRTs (such as 1600 × 1200) often ran at 75 Hz to 85 Hz.
+The [graphics adapter](/courses/computer-graphics/bit-depth#the-rule-n-bits-give-2ⁿ-values) and the monitor set these rates together. Slow vertical refresh rates cause **flicker** (visible dimming between sweeps that strains the eyes), which is easiest to spot on larger screens in the edges of your vision. Higher resolutions pack more rows into each frame, forcing a higher horizontal scan rate to keep the vertical refresh at 75 Hz to 85 Hz without flicker.
 
 <Callout tone="orange" label="Long persistence is not always better">
-Assuming longer phosphor persistence is always better backfires on moving images. Long persistence reduces flicker, yet it smears motion because earlier frames keep glowing when new ones arrive. Short persistence keeps moving objects sharp, at the cost of needing a higher refresh rate to avoid flicker.
+Assuming longer phosphor persistence is always better backfires on moving images. Long persistence reduces flicker, yet it leaves moving objects blurred because earlier frames keep glowing when new ones arrive. Short persistence keeps moving objects sharp, at the cost of needing a higher refresh rate to avoid flicker.
 </Callout>
 
 ## The raster scan
@@ -40,33 +40,37 @@ A **raster-scan display** sweeps the electron beam across the screen in a fixed,
 
 1. Start at the top-left corner.
 2. Sweep from left to right along one row, called a **scan line**, varying the beam's strength for each pixel's brightness and turning it off where pixels stay dark.
-3. At the end of the row, turn the beam off and move it back to the left edge of the next row down. This return stroke is the **horizontal retrace**.
+3. At the end of the row, turn the beam off and move it back to the left edge of the next row down. This return stroke is the **horizontal retrace**, happening hundreds of times per frame.
 4. Repeat this sequence until the bottom row is complete.
-5. Turn the beam off and return it to the top-left corner to begin the next frame. This return trip is the **vertical retrace**.
+5. Turn the beam off and return it to the top-left corner to begin the next frame. This return trip is the **vertical retrace**, happening once per frame.
 
 <Callout tone="orange" label="Retrace draws nothing">
-The beam is **blanked** (turned off) during both retraces, so it draws nothing while traveling back. The two retraces differ in frequency: a horizontal retrace occurs at the end of every row, hundreds of times per frame, while a vertical retrace occurs once per frame.
+The beam is **blanked** (turned off) during both horizontal and vertical retrace, so it never leaves stray diagonal lines across the phosphor while traveling back.
 </Callout>
 
 Press **Start the beam** and watch it draw a house:
 
 <ScanDisplay initialMode="raster" />
 
-The beam visits every position on the screen, including the blank sky around the house. The sweep pattern is fixed; the hardware adjusts the beam strength at each pixel position.
+To keep flicker low without doubling signal bandwidth, older analog televisions and early CRT modes used **interlaced** scanning (such as 1080i in the [screen resolution lesson](/courses/computer-graphics/screen-resolution#reading-a-resolution)): the beam drew all odd rows in a first pass (field), then returned to draw all even rows in a second pass. Modern displays use **progressive** scanning (such as 1080p), drawing every row in order on every frame so fast motion stays sharp.
 
 ## The frame buffer
 
-As the beam sweeps across the screen, the display system needs a record of which pixels to illuminate and at what intensity. That record is stored in the **frame buffer** (also called the **refresh buffer**): a dedicated block of memory that holds one color value for every pixel on the display.
+As the beam sweeps across the screen, the display system needs a record of which pixels to illuminate and at what intensity. That record is stored in the **frame buffer** (also called the **refresh buffer**): a dedicated block of memory holding one color value for every pixel on the display in [row-major order](/courses/computer-graphics/pixels-and-the-image-grid#a-bitmap).
 
-The display's output hardware (the **display controller**) reads the frame buffer row by row in sync with the electron beam, while graphics software updates the image by writing values into this buffer.
+The display's output hardware (the **display controller**, or **video controller**) reads the frame buffer row by row in sync with the electron beam, while graphics software updates the image by writing values into this buffer.
 
-The memory needed for a frame buffer follows directly from the [image size calculation](/courses/computer-graphics/image-size#the-method): horizontal resolution × vertical resolution × bytes per pixel. For example, a 1920 × 1080 display at 32 bits (4 bytes) per pixel has $1920 \times 1080 = 2{,}073{,}600$ pixels and requires $2{,}073{,}600 \times 4 = 8{,}294{,}400$ bytes. Dividing by 1024 gives $8{,}100$ KB, and dividing by 1024 again gives $8{,}100 \div 1024 \approx 7.91$ MB for a single frame. This buffer can sit in dedicated video memory on a graphics card or in reserved system [RAM](/courses/computer-organization/ram-and-rom).
+The memory needed for a frame buffer follows directly from the [image size calculation](/courses/computer-graphics/image-size#the-method): horizontal resolution × vertical resolution × bytes per pixel. For example, a 1920 × 1080 display at 32 bits (4 bytes) per pixel has $1920 \times 1080 = 2{,}073{,}600$ pixels and requires $2{,}073{,}600 \times 4 = 8{,}294{,}400$ bytes. Dividing by 1024 gives $8{,}100$ KB, and dividing by 1024 again gives $8{,}100 \div 1024 \approx 7.91$ MB for a single frame. At 60 Hz, the display controller must read $8{,}294{,}400 \times 60 = 497{,}664{,}000$ bytes per second (about $474.6$ MB/s) continuously. This buffer sits in dedicated video memory on a graphics card or in reserved system [RAM](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip).
+
+<Callout tone="orange" label="Vertical Hz vs horizontal kHz">
+Do not confuse the two scan rates: vertical refresh rate (60 to 85 Hz) counts full frames per second, whereas horizontal scan rate (tens of kHz) counts individual rows per second. When sizing a frame buffer, remember to convert bits per pixel into bytes ($\div 8$) before dividing by 1024.
+</Callout>
 
 ## Scan conversion and the display processor
 
-Software rarely specifies pictures pixel by pixel. Instead, programs issue geometric commands such as drawing a line between two coordinates or filling a polygon. Converting these geometric shapes into pixel values in the frame buffer is called **scan conversion** (or **rasterization**). The [line-drawing algorithms](/courses/computer-graphics/slope-and-the-line-equation) later in this course perform this exact task.
+Software rarely specifies pictures pixel by pixel. Instead, programs issue geometric commands such as drawing a line between two coordinates or filling a **polygon** (a closed multi-sided shape such as a triangle or rectangle). Converting these geometric shapes into pixel values in the frame buffer is called **scan conversion** (or **rasterization**). The [line-drawing algorithms](/courses/computer-graphics/slope-and-the-line-equation) later in this course perform this exact task.
 
-To free the main [CPU](/courses/computer-organization/inside-the-cpu) from calculating every pixel, computer systems use a dedicated **display processor** (also called a **display processing unit**). Its main job is scan conversion: filling shapes, drawing styled lines, and writing pixel values into the frame buffer so the display controller can read them out. Modern **GPUs** (graphics processing units) developed directly from these early display processors.
+To free the main [CPU](/courses/computer-organization/inside-the-cpu) from calculating every pixel, computer systems use a dedicated **display processor** (also called a **display processing unit**). Its main job is scan conversion: filling shapes, drawing styled lines, and writing pixel values into the frame buffer so the display controller can read them out. Early display processors also handled input devices such as mice and joysticks. Modern [**GPUs**](/courses/computer-architecture/parallel-processing#simd-one-instruction-many-values) (graphics processing units) developed directly from these early display processors.
 
 <PracticalApplication title="Modern screens" tool="LCD, OLED, HDMI">
 Flat panels (like LCD and OLED, covered in the [flat-panels lesson](/courses/computer-graphics/flat-panels)) do not use electron beams, yet digital video cables like HDMI still transmit pixels from the frame buffer row by row, from top to bottom, at 60 Hz or higher. The short pause between consecutive frames is still called the **vertical blanking interval**, matching the timing of CRT retrace. In [games](/courses/game-development/the-game-loop-and-unity-model#the-game-loop), **screen tearing** occurs when the GPU overwrites the frame buffer while the display controller is halfway through sending a frame to the screen.

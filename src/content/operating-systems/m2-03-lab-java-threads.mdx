@@ -310,7 +310,7 @@ Each thread writes to **its own row**, so no two threads ever touch the same cel
     A Java web server handles each incoming request on a thread from a pool, so thousands of users are served concurrently.
   </PracticalApplication>
   <PracticalApplication title="Image filters and games" tool="PARALLEL WORK">
-    Splitting an image into rows and handing each to a thread is the same idea as the matrix exercise, and it's how photo editors use all your cores.
+    Splitting an [image](/courses/computer-graphics/pixels-and-the-image-grid#a-bitmap) into rows and handing each to a thread is the same idea as the matrix exercise, and it's how photo editors use all your cores.
   </PracticalApplication>
   <PracticalApplication title="Waiting for downloads" tool="JOIN">
     "Download these 10 files, then zip them" is a join: start ten threads, wait for all of them, then continue.

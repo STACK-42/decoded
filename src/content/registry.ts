@@ -1273,7 +1273,7 @@ export const courses: Course[] = [
     title: "Computer Graphics",
     tagline: "How a screen turns numbers into pictures, one pixel at a time.",
     description:
-      "Pixels, color depth and image size, resolution and pixel density, how CRT, LCD and LED displays light a picture, raster against vector images, and the algorithms that decide which pixels a straight line should light. Sweep a CRT beam, mix a pixel's bytes, zoom into jaggies and step through DDA and Bresenham pixel by pixel.",
+      "Pixels, color depth and image size, resolution and pixel density, how CRT, LCD, LED, OLED and plasma displays light a picture, raster against vector images, and the algorithms that decide which pixels a straight line should light. Sweep a CRT beam, mix a pixel's bytes, zoom into jaggies and step through DDA and Bresenham side by side.",
     accent: "sky",
     status: "available",
     rounds: 8,
@@ -1306,7 +1306,7 @@ export const courses: Course[] = [
         lessons: [
           { slug: "crt-and-raster-scan", title: "The CRT and the Raster Scan", duration: "12 min", Component: CgCrt },
           { slug: "random-scan", title: "Random Scan Displays", duration: "8 min", Component: CgRandom },
-          { slug: "flat-panels", title: "Flat Panels: LCD, LED and Plasma", duration: "11 min", Component: CgPanels },
+          { slug: "flat-panels", title: "Flat Panels: LCD, LED, OLED and Plasma", duration: "11 min", Component: CgPanels },
           { slug: "raster-and-vector-images", title: "Raster and Vector Images", duration: "10 min", Component: CgRasterVector },
           { slug: "displays-quiz", title: "Quiz: Displays and Image Types", duration: "8 min", kind: "quiz", Component: CgDisplaysQuiz },
         ],

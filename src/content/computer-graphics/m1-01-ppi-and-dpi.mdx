@@ -3,11 +3,11 @@ import { PrintSizeCalculator } from "@/components/mdx/GraphicsVisualizers";
 
 # Resolution: PPI and DPI
 
-The same 1200 × 800 photo can print as a crisp postcard or a grainy poster, even though the file's pixels stay identical. People often call both things "resolution," which mixes up two separate quantities. **Image dimensions** count how many pixels wide and tall an image is, like 1200 × 800, fixed inside the file. **Image resolution** measures how tightly those pixels pack onto paper or screen, in **pixels per inch** (**PPI**). (How many pixels a physical display holds is [screen resolution](/courses/computer-graphics/screen-resolution), covered in the next lesson.)
+The same 1200 × 800 photo can print as a sharp postcard or a grainy poster, even though the file's [pixels](/courses/computer-graphics/what-is-computer-graphics#a-screen-is-a-grid-of-dots) never change. Calling both pixel count and print density "resolution" mixes up two separate quantities. **Image dimensions** (or **pixel dimensions**, often called **pixel resolution** in photography) count how many pixels wide and tall an image is, fixed inside the file. **Image resolution** measures how tightly those pixels pack onto paper or screen, in **pixels per inch** (**PPI**). Next, the [screen resolution lesson](/courses/computer-graphics/screen-resolution) applies the same idea to physical displays.
 
 ## PPI: pixels per inch
 
-PPI counts how many pixels fit along one linear inch. More pixels per inch means each pixel takes up less physical space, so edges and curves look smoother at that physical size.
+**PPI** counts how many pixels fit along one linear inch (a straight one-inch line, as opposed to a square inch holding $\text{PPI}^2$ pixels). More pixels per inch means each pixel takes up less physical space, so edges and curves look smoother at that physical size.
 
 To find the printed size of an image, divide its pixels by the PPI:
 
@@ -27,9 +27,13 @@ $$
 \frac{1200}{300} = 4 \text{ in wide}, \qquad \frac{800}{300} \approx 2.667 \text{ in tall}
 $$
 
-Raising the PPI from 72 to 300 divides the print width and height by $300 \div 72 \approx 4.17$, so the postcard becomes less than a quarter as wide. To convert inches to centimeters, multiply by 2.54: 4 inches is 10.16 cm. Try it:
+Raising the PPI from 72 to 300 divides the print width and height by $300 \div 72 \approx 4.17$, shrinking a wide 16.7-inch sheet down to a $4 \times 2.67$-inch postcard. Since $1\text{ inch} = 2.54\text{ cm}$, multiplying by $2.54$ converts to centimeters: $4\text{ inches} = 4 \times 2.54 = 10.16\text{ cm}$.
 
 <PrintSizeCalculator />
+
+<Callout tone="orange" label="Linear inches, not square inches">
+300 PPI means 300 pixels along one inch of length, not 300 pixels per square inch. One square inch at 300 PPI holds $300 \times 300 = 90{,}000$ pixels. Also check the direction when converting to print size: divide pixels by PPI, never multiply.
+</Callout>
 
 ## Finding the pixels you need
 
@@ -39,44 +43,44 @@ $$
 \text{pixels} = \text{inches} \times \text{PPI}
 $$
 
-To print a 4 × 6 inch photo at a quality of 240 PPI, you need:
+To print a 5 × 7 inch photo at 300 PPI, you need:
 
 $$
-240 \times 4 = 960 \text{ pixels wide}, \qquad 240 \times 6 = 1440 \text{ pixels tall}
+300 \times 5 = 1500 \text{ pixels wide}, \qquad 300 \times 7 = 2100 \text{ pixels tall}
 $$
 
 An image with fewer pixels will either print smaller or have to be stretched. Stretching causes blur because the software must invent extra pixels by averaging neighboring ones (**resampling**, adding or removing pixels), and averages are softer than real detail.
 
 ## Finding the PPI of a print
 
-When you know both the pixel count and the physical print size, divide pixels by inches to find the density:
+When you know both the pixel count and the physical print size, divide pixels by inches to find the **effective PPI** (the real pixel density on the finished print):
 
 $$
 \text{PPI} = \frac{\text{pixels}}{\text{inches}}
 $$
 
-A 1200-pixel-wide photo printed 8 inches wide comes out at $1200 \div 8 = 150$ PPI. That looks fine for a poster seen from across a room, but soft up close.
+A 1200-pixel-wide photo printed 8 inches wide (nearly the width of a sheet of letter paper) comes out at $1200 \div 8 = 150$ PPI. That looks acceptable for a flyer viewed at arm's length, though soft in a handheld photo.
 
 <Callout tone="orange" label="More PPI is not more detail">
-Typing a larger PPI into an image's file settings only shrinks the default print size so those existing pixels pack closer together, without adding new pixels or detail. If you enlarge the print back to the original physical size, the **effective PPI** (actual pixels divided by printed inches) drops right back down.
+Typing a larger PPI into an image's file settings only shrinks the default print size so those existing pixels pack closer together, without adding new pixels or detail. If you enlarge the print back to the original physical size, its effective PPI drops right back down.
 </Callout>
 
 ## DPI: dots per inch
 
-Physical printers measure ink density in **DPI (dots per inch)**, counting how many ink dots the printer places along one linear inch. While screens add [red, green, and blue light](/courses/computer-graphics/color-pixels), printers spray tiny drops of cyan, magenta, yellow, and black ink onto white paper. It takes a cluster of overlapping ink dots to imitate one pixel's color, so printers need a higher dot density than the image's pixel density. Inkjet printers usually lay down 300 to 720 DPI, and laser printers reach 600 to 2,400 DPI.
+Physical printers measure ink density in **DPI (dots per inch)**, counting how many dots a printer places along one linear inch. While screens add [red, green, and blue light](/courses/computer-graphics/color-pixels), color printers combine cyan, magenta, yellow, and black (**CMYK**) pigments on paper: inkjets spray tiny liquid ink drops (usually 300 to 720 DPI), while laser printers fuse dry **toner** powder (reaching 600 to 2,400 DPI). Because it takes a cluster of overlapping dots to reproduce one pixel's color, printers need a higher dot density than the image's pixel density. (Scanner hardware ratings also use DPI for optical samples per inch.)
 
 | | PPI | DPI |
 |---|---|---|
-| Measures | pixels in an image or on a screen | ink dots a printer lays down |
-| Belongs to | the digital file or display | the physical printer |
-| Set when | preparing an image file | selecting print quality |
+| Measures | pixels in an image or on a screen | ink or toner dots a printer lays down |
+| Belongs to | the digital file or display | the physical printer (or scanner) |
+| Set when | preparing an image file (or built into a display) | selecting print quality |
 
 <Callout tone="orange" label="Used interchangeably anyway">
 Many software tools and textbooks write "DPI" when they mean PPI, especially for screens and print-ready files. In precise technical usage, write PPI for digital images and screens, and DPI for physical printers.
 </Callout>
 
 <PracticalApplication title="Design and printing" tool="Photoshop's Image Size, print shops">
-A print shop often asks for "300 DPI" files. What they mean is enough pixels for 300 pixels per inch at the final printed size. Changing the PPI field in an image editor without resampling changes only the printed dimensions, exactly as in the calculator above.
+A print shop often asks for "300 DPI" files. What they mean is enough pixels for 300 pixels per inch at the final printed size. In Photoshop's Image Size dialog, changing the **Resolution** field (measured in pixels per inch) with Resample unchecked updates only the **Document Size** (printing width and height), keeping every pixel untouched.
 </PracticalApplication>
 
-The [next lesson](/courses/computer-graphics/screen-resolution) applies the same idea to screens, where both pixel dimensions and physical size in inches are fixed by hardware, and the question is how tightly packed those pixels are and what shape they form.
+The [next lesson](/courses/computer-graphics/screen-resolution) applies these same pixel and density ideas to screens, where both pixel dimensions and physical size in inches are fixed by hardware.

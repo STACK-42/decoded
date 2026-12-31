@@ -3,29 +3,29 @@ import { ImageSizeCalculator } from "@/components/mdx/GraphicsVisualizers";
 
 # How Much Memory an Image Needs
 
-Every pixel in an uncompressed image takes a fixed number of bits, so finding total memory takes only multiplication and division. Following the same sequence of steps every time avoids unit errors.
+A 4000 × 3000 JPEG photo takes only 2 MB on disk, yet opening it in an image editor can use over 34 MB of RAM. Inside memory, every raw pixel takes a fixed number of bits, so finding that memory size takes only multiplication and division. Following the same sequence of steps every time avoids unit errors.
 
 ## The method
 
 1. Find total pixels: width × height.
-2. Find total bits: pixels × bits per pixel.
+2. Find total bits: pixels × [bits per pixel](/courses/computer-graphics/bit-depth).
 3. Convert to bytes: divide by 8.
 4. Convert to kilobytes: divide by 1024.
 5. Convert to megabytes: divide by 1024 again.
 
-Why divide by 1024 instead of 1000? Operating systems and hardware measure memory capacities using [powers of two](/courses/computer-organization/bits-and-bytes#how-much-is-a-lot), where $2^{10} = 1024$ bytes equal one binary kilobyte (written KiB in strict IEC units, and KB in most graphics textbooks). Use 1024 for [RAM](/courses/computer-organization/ram-and-rom) and [frame buffer](/courses/computer-graphics/crt-and-raster-scan#the-frame-buffer) sizes unless a specification explicitly states decimal units (1000).
+Why divide by 1024 instead of 1000? Operating systems and hardware measure memory capacities using [powers of two](/courses/computer-organization/bits-and-bytes#how-much-is-a-lot), where $2^{10} = 1024$ bytes equal one binary kilobyte (written KiB in strict IEC, International Electrotechnical Commission, units, and KB in most graphics textbooks) and $1024 \text{ KiB} = 1{,}048{,}576$ bytes equal one mebibyte (MiB, or MB). Use 1024 for [RAM](/courses/computer-organization/ram-and-rom) and [frame buffer](/courses/computer-graphics/crt-and-raster-scan#the-frame-buffer) sizes unless a specification explicitly states decimal units (1000).
 
-<Callout tone="orange" label="Two classic slips">
-Skipping step 3 leaves the answer in bits instead of bytes, making the result 8 times too large. Also, step 2 multiplies by the **bit depth** (such as 24 for true color), never by the number of possible colors ($16{,}777{,}216$).
+<Callout tone="orange" label="Do not stop at bits">
+Skipping step 3 leaves the answer in bits instead of bytes, making the result 8 times too large.
 </Callout>
 
-When bit depth is a multiple of 8, you can combine steps 2 and 3 into one step. For a 24-bit image, multiplying pixels directly by 3 gives bytes ($24 \div 8 = 3$). This shortcut works for 8-bit (1 byte), 16-bit (2 bytes), 24-bit (3 bytes), and 32-bit (4 bytes) formats, though sub-byte formats like 1-bit or 4-bit images still need division by 8.
+Step 2 multiplies by the bit depth (such as 24 for true color), never by the number of possible colors ($16{,}777{,}216$). When bit depth is a multiple of 8, you can combine steps 2 and 3 into one step. For a 24-bit image, multiplying pixels directly by 3 gives bytes ($24 \div 8 = 3$). This shortcut works for 8-bit (1 byte), 16-bit (2 bytes), 24-bit (3 bytes), and 32-bit (4 bytes) formats, though sub-byte formats like 1-bit or 4-bit images still need division by 8.
 
 ## Worked example: one image, five depths
 
 Consider an image measuring 640 × 480 pixels. It contains $640 \times 480 = 307{,}200$ pixels.
 
-**1-bit (binary):**
+With 1 bit per pixel (binary):
 
 $$
 \begin{aligned}
@@ -34,13 +34,13 @@ $$
 \end{aligned}
 $$
 
-**8-bit (grayscale):** one byte per pixel.
+With 8 bits per pixel (grayscale, one byte per pixel):
 
 $$
 307{,}200 \text{ bytes} \div 1024 = 300 \text{ KB}
 $$
 
-**16-bit (high color):** two bytes per pixel.
+With 16 bits per pixel (high color, two bytes per pixel):
 
 $$
 \begin{aligned}
@@ -49,7 +49,7 @@ $$
 \end{aligned}
 $$
 
-**24-bit (true color):** three bytes per pixel.
+With 24 bits per pixel (true color, three bytes per pixel):
 
 $$
 \begin{aligned}
@@ -58,7 +58,7 @@ $$
 \end{aligned}
 $$
 
-**32-bit (true color with alpha):** four bytes per pixel.
+With 32 bits per pixel (true color with alpha, four bytes per pixel):
 
 $$
 \begin{aligned}
@@ -89,8 +89,8 @@ $$
 \begin{aligned}
 4700 \times 3133 &= 14{,}725{,}100 \text{ pixels} \\
 14{,}725{,}100 \times 3 &= 44{,}175{,}300 \text{ bytes} \\
-44{,}175{,}300 \div 1024 &\approx 43{,}139.94 \text{ KB} \\
-43{,}139.94 \div 1024 &\approx 42.13 \text{ MB}
+44{,}175{,}300 \div 1024 &= 43{,}139.94140625 \text{ KB} \\
+44{,}175{,}300 \div 1024^2 &\approx 42.13 \text{ MB}
 \end{aligned}
 $$
 
@@ -98,14 +98,16 @@ $$
 Keep full precision through the middle steps and round only at the very end. For example, $44{,}175{,}300 \div 1024^2 \approx 42.1288\text{ MB}$ rounds to 42.13 MB, whereas truncating `42.1288` to two decimal places gives 42.12 MB, and rounding the intermediate KB value early to $43{,}100$ gives $43{,}100 \div 1024 \approx 42.09\text{ MB}$.
 </Callout>
 
-## Try your own
-
-Select preset pixel dimensions or enter custom width and height. The calculator displays every step so you can verify your work line by line:
+## Image size calculator
 
 <ImageSizeCalculator />
 
 ## Uncompressed memory versus file compression
 
-These calculations measure the memory an image takes in RAM or inside a display frame buffer while being shown or edited, as well as file sizes in uncompressed formats like BMP. Image files stored on disk as JPEG or PNG are usually much smaller because they pack repeated patterns (PNG) or discard fine color detail that human eyes barely notice (JPEG). Display hardware cannot draw compressed formats straight to the screen, though: before an image appears, software or hardware must decode it into an uncompressed pixel grid in memory.
+These calculations measure **uncompressed** memory: the space an image takes in RAM or inside a display frame buffer while being shown or edited, as well as file sizes in uncompressed formats like BMP. Files stored on disk as JPEG or PNG are usually much smaller because they **compress** the data: **lossless** formats like PNG pack repeated pixel patterns without losing any data, while **lossy** formats like JPEG discard fine color detail that human eyes barely notice.
+
+<Callout tone="orange" label="Disk size is not memory size">
+A 2 MB JPEG photo on disk does not stay 2 MB when opened. Display hardware and image editors cannot read compressed pixels straight from disk, so software decodes the file back into every uncompressed pixel in RAM.
+</Callout>
 
 This completes the Pixels and Color module. [Test yourself on these concepts](/courses/computer-graphics/images-quiz) before continuing to resolution.
