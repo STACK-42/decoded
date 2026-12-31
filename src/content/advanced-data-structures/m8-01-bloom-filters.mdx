@@ -86,7 +86,9 @@ The more bits you give the filter, the fewer false positives it makes. The lectu
 3. Inserting $n$ elements is $nk$ calls: $q = (1 - 1/m)^{nk}$, and the bit is 1 with probability $p = 1 - (1 - 1/m)^{nk}$.
 4. An element that isn't in the set is a false positive when all its $k$ bits happen to be 1: $fp = p^k$.
 
-$$fp = \left(1 - \left(1 - \frac{1}{m}\right)^{nk}\right)^k \approx \left(1 - e^{-nk/m}\right)^k$$
+$$
+fp = \left(1 - \left(1 - \frac{1}{m}\right)^{nk}\right)^k \approx \left(1 - e^{-nk/m}\right)^k
+$$
 
 The approximation uses $1 - 1/m \approx e^{-1/m}$.
 

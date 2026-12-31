@@ -105,19 +105,27 @@ The tree from above, with L1 at the root ($X = 4.5$), L2 ($Y = 6.5$) and L3 ($Y 
 
 On the right, the [master theorem](/courses/advanced-algorithms/solving-recurrences#4-the-master-method) $T(n) = aT(n/b) + O(n^k)$ and:
 
-$$T(n) = 2T(n/4) + O(1) = O(\sqrt{n})$$
+$$
+T(n) = 2T(n/4) + O(1) = O(\sqrt{n})
+$$
 
-$$T(n) = 4T(n/8) + O(1) \text{ in 3D}, \qquad T(n) = 2^{d-1}\, T(n / 2^d) + O(1)$$
+$$
+T(n) = 4T(n/8) + O(1) \text{ in 3D}, \qquad T(n) = 2^{d-1}\, T(n / 2^d) + O(1)
+$$
 
 with $a = 2^{d-1}$, $b = 2^d$, $k = 0$, so $a > b^k$ and the power is
 
-$$\log_{2^d} 2^{d-1} = \frac{(d-1)\log 2}{d \log 2} = 1 - \frac{1}{d}.$$
+$$
+\log_{2^d} 2^{d-1} = \frac{(d-1)\log 2}{d \log 2} = 1 - \frac{1}{d}.
+$$
 
 </Board>
 
 Take a rectangle as thin as a horizontal line and go down two levels, one $x$ and one $y$. At the $x$ level the line crosses the separator, so the search goes both ways. At the $y$ level it is on one side, so it goes one way. Of the four grandchildren it visits only two, and each holds $n/4$ points:
 
-$$T(n) = 2T(n/4) + O(1).$$
+$$
+T(n) = 2T(n/4) + O(1).
+$$
 
 Here $a = 2$, $b = 4$ and $k = 0$, and $2 > 4^0$, so $T(n) = O(n^{\log_4 2}) = O(n^{1/2}) = O(\sqrt{n})$. In $d$ dimensions, go down $d$ levels; only one of them is one-way, which gives $T(n) = 2^{d-1} T(n/2^d) + O(1) = O(n^{1 - 1/d})$. Add $k$ for the reported points.
 

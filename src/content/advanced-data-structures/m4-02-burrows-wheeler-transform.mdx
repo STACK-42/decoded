@@ -11,7 +11,9 @@ A [suffix array](/courses/advanced-data-structures/suffix-arrays) needs the orig
 
 Sort the suffixes of the text, as for the suffix array. The **lex-order** of a suffix is its place in that sorted list, counting from 0. Then:
 
-$$B[j] = \text{the character just before the suffix of lex-order } j$$
+$$
+B[j] = \text{the character just before the suffix of lex-order } j
+$$
 
 The suffix that starts at position 0 has nothing before it, so its B is `$`. The array B is the **Burrows-Wheeler transform** of the text.
 
@@ -48,7 +50,9 @@ Read one row: row 2 is `ippi$`, which starts at 7. The character at position 6 i
 
 ## L[ ]: the row of the suffix one character longer
 
-$$L[j] = \text{the lex-order of the suffix that starts one character before the suffix of lex-order } j$$
+$$
+L[j] = \text{the lex-order of the suffix that starts one character before the suffix of lex-order } j
+$$
 
 Row 7 is `ppi$`, which starts at 8. One character earlier, at 7, starts `ippi$`, which is row 2. So L[7] = 2.
 

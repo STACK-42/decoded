@@ -15,7 +15,9 @@ The index is much smaller than the data, but it is still a big sorted file, and 
 
 Treat the index as a sorted file and build a sparse index on it, then an index on that, until the top level fits in one block. Each level is $f$ times smaller than the one below, so
 
-$$\text{levels} = \lceil \log_f(\text{entries in the first level}) \rceil, \qquad \text{block reads per search} = \text{levels} + 1$$
+$$
+\text{levels} = \lceil \log_f(\text{entries in the first level}) \rceil, \qquad \text{block reads per search} = \text{levels} + 1
+$$
 
 (one read per index level, then one for the data block).
 
