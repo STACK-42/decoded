@@ -15,6 +15,10 @@ One switch gives only two choices (`0` or `1`), enough for a single yes-or-no fl
 - 3 bits give $2^3 = 8$ patterns (`000` through `111`).
 - 8 bits give $2^8 = 256$ patterns (`00000000` through `11111111`, representing integers `0` through `255`).
 
+<Callout tone="orange" label="Usual mistake: confusing pattern count with the largest number">
+Eight bits give $256$ distinct patterns, not $256$ as the highest unsigned number. Because counting starts at `00000000` (`0`), the highest number 8 bits can hold is $2^8 - 1 = 255$ (`11111111`).
+</Callout>
+
 ## The byte
 
 A group of 8 bits is a **byte**. Eight bits give 256 patterns, enough to hold one letter, digit, or punctuation mark with space left over, and 8 is itself a power of two ($2^3$).
@@ -33,22 +37,28 @@ Toggle the switches below to build different numbers from 0 to 255. (The hex and
 
 To convert larger integers, see [positional number representation](/courses/logic-design/number-systems#positional-number-representation-and-the-radix) in Logic Design; for negative integers, see [two's complement](/courses/logic-design/binary-arithmetic#3-signed-twos-complement).
 
+A **word** is the chunk of data a CPU handles in one operation, usually a multiple of 8 bits (16, 32, or 64 bits). Calling a processor "64-bit" describes its [word size](/courses/microprocessors/inside-the-8086): its main [registers](/courses/computer-organization/inside-the-cpu#the-registers-that-matter-most) hold 64-bit (8-byte) numbers and addresses. It does not mean the chip has 64 separate CPU cores (independent processing units) or runs 64 programs at once.
+
 ## Letters are numbers
 
 Memory holds only numbers, never tiny pictures of letters. To store text, computers use a **character encoding**: a shared table mapping each character to a number.
 
 - **ASCII** (American Standard Code for Information Interchange) is a 7-bit table ($2^7 = 128$ codes, usually padded with a leading `0` to fit in 1 byte). It covers English letters, digits `0` to `9`, punctuation, and control characters such as newline and tab. In ASCII, uppercase `G` is `71` (`01000111`), and lowercase `g` is `103`.
-- **Unicode** expands that table to more than 149,000 characters across the world's writing systems, including Arabic, Chinese, math symbols, and emoji. Most web pages, Linux files, and languages like Python store Unicode text as **UTF-8** (Unicode Transformation Format, 8-bit). UTF-8 encodes the first 128 ASCII characters in 1 byte each, and uses 2 to 4 bytes for accented Latin letters, other scripts, and emoji.
+- **Unicode** expands that table to more than 154,000 characters across the world's writing systems, including Arabic, Chinese, math symbols, and emoji. Most web pages, Linux files, and languages like Python store Unicode text as **UTF-8** (Unicode Transformation Format, 8-bit). UTF-8 encodes the first 128 ASCII characters in 1 byte each, and uses 2 to 4 bytes for accented Latin letters, other scripts, and emoji.
 
-Type a short word below, and try adding a non-Latin letter such as `ش` or `中` to see characters that need more than one byte.
+Type a short word below to inspect its character codes.
 
 <TextToBytes />
 
+<Callout tone="orange" label="Usual mistake: mixing up the digit '7' with the number 7">
+The text character `'7'` is not stored as the binary number `00000111` (7). In ASCII and UTF-8, `'7'` is stored as `55` (`00110111`), while `7` is an integer used for math. Also remember that only the first 128 ASCII characters take 1 byte in UTF-8; accented letters, non-Latin scripts, and emoji take 2 to 4 bytes.
+</Callout>
+
 ## How much is a lot?
 
-Memory sizes grow in powers of two because addresses use binary wires. Ten bits give $2^{10} = 1{,}024$, which is close to $1{,}000$. Because $1{,}024$ and $1{,}000$ differ by only 2.4%, people started using the same names for both. By the time you reach gigabytes ($1{,}024^3 = 1{,}073{,}741{,}824$ vs $1{,}000^3 = 1{,}000{,}000{,}000$), that gap grows past 7%.
+Memory sizes grow in powers of two because memory locations, called [addresses](/courses/computer-organization/ram-and-rom), are selected by binary wires. Ten bits give $2^{10} = 1{,}024$, which is close to $1{,}000$. Because $1{,}024$ and $1{,}000$ differ by only 2.4%, people started using the same names for both. By the time you reach gigabytes ($1{,}024^3 = 1{,}073{,}741{,}824$ vs $1{,}000^3 = 1{,}000{,}000{,}000$), that gap grows past 7%.
 
-To keep the two straight, standards define **KB, MB, GB, TB, PB** as decimal powers of $1{,}000$, and **KiB, MiB, GiB, TiB, PiB** (kibibyte through pebibyte) as binary powers of $1{,}024$. Operating systems like Windows, as well as the size ladder below, still label binary powers of $1{,}024$ as "KB", "MB", "GB", "TB", and "PB" (petabyte), so always check which convention a tool uses.
+To keep the two straight, standards define **KB, MB, GB, TB, PB** (kilobyte through petabyte) as decimal powers of $1{,}000$, and **KiB, MiB, GiB, TiB, PiB** (kibibyte through pebibyte) as binary powers of $1{,}024$. Operating systems like Windows still label binary powers of $1{,}024$ as "KB", "MB", "GB", "TB", and "PB" (and the size ladder below uses those older labels too), so always check which rule a tool uses.
 
 <UnitLadder />
 
@@ -62,13 +72,11 @@ $$
 Windows prints that result as "465 GB". Nothing is missing; the same bytes are measured in a larger unit.
 </Callout>
 
-Pay attention to letter case when reading speeds and sizes: lowercase **b** means **bits**, while uppercase **B** means **bytes**. Network tools and internet plans quote [throughput](/courses/computer-networks/delay-and-throughput#latency-round-trips-and-throughput) in megabits per second (**Mbps**), while file managers show megabytes per second (**MB/s**). Because 1 byte is 8 bits, a 100 Mbps link downloads at most $100 \div 8 = 12.5$ MB/s.
+Pay attention to letter case when reading speeds and sizes: lowercase **b** means bits, while uppercase **B** means bytes. Network tools and internet plans quote [throughput](/courses/computer-networks/delay-and-throughput#latency-round-trips-and-throughput) in megabits per second (**Mbps**), while file managers show megabytes per second (**MB/s**). Because 1 byte is 8 bits, a 100 Mbps link downloads at most $100 \div 8 = 12.5$ MB/s.
 
 <Callout tone="orange" label="Usual mistake: confusing bits with bytes">
 A 100 Mbps internet plan cannot download a 100 MB file in 1 second. Since 1 byte holds 8 bits, $100\text{ MB}$ (decimal megabytes) equals $800\text{ Mb}$, so the transfer takes at least 8 seconds. Check whether the `b` is lowercase (bits) or uppercase (bytes) before you calculate.
 </Callout>
-
-A **word** is the chunk of data a CPU handles in one operation, usually a multiple of 8 bits (16, 32, or 64 bits). Calling a processor "64-bit" describes its [word size](/courses/microprocessors/inside-the-8086): its main [registers](/courses/computer-organization/inside-the-cpu#the-registers-that-matter-most) hold 64-bit (8-byte) numbers and addresses. It does not mean the chip has 64 cores or runs 64 tasks at once.
 
 <Callout tone="mint" label="What you now have">
 Everything in a computer reduces to bits (`0` and `1`) grouped into 8-bit bytes for numbers and text, scaled in powers of $1{,}000$ (decimal) or $1{,}024$ (binary), and moved in CPU-sized words.

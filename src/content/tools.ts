@@ -208,6 +208,7 @@ export const tools: Tool[] = [
     what: "Why the same code can run far faster depending on how it touches memory.",
     lessons: [
       { course: "computer-organization", lesson: "memory-hierarchy", mentions: "cache" },
+      { course: "computer-organization", lesson: "machine-cycle", mentions: "perf" },
       { course: "computer-architecture", lesson: "cache-mapping", mentions: "cache" },
       { course: "computer-architecture", lesson: "cache-policies", mentions: "cache" },
       { course: "microprocessors", lesson: "bus-cycles", mentions: "cache" },
@@ -220,6 +221,7 @@ export const tools: Tool[] = [
     lessons: [
       { course: "computer-organization", lesson: "whats-inside", mentions: "Task Manager" },
       { course: "computer-organization", lesson: "ram-and-rom", mentions: "Task Manager" },
+      { course: "computer-organization", lesson: "buses", mentions: "lspci" },
       { course: "operating-systems", lesson: "processes", mentions: "Task Manager" },
       { course: "operating-systems", lesson: "cpu-scheduling-basics", mentions: "Task Manager" },
       { course: "operating-systems", lesson: "os-design-and-structure", mentions: "`top`" },
@@ -427,9 +429,10 @@ export const tools: Tool[] = [
   },
   {
     name: "Drive health and TRIM (smartctl, fstrim)",
-    what: "How operating systems keep SSDs fast with TRIM and monitor spinning disks for early mechanical wear.",
+    what: "Formatting drives (mkfs, NTFS, APFS, ext4), keeping SSDs fast with TRIM, and monitoring disks for wear.",
     lessons: [
       { course: "computer-organization", lesson: "hard-disks", mentions: "smartctl" },
+      { course: "computer-organization", lesson: "hard-disks", mentions: "mkfs" },
       { course: "computer-organization", lesson: "ssds-and-optical", mentions: "TRIM" },
     ],
   },

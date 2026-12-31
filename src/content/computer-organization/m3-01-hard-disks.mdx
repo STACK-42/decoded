@@ -3,7 +3,7 @@ import { HardDisk, DiskCalculator } from "@/components/mdx/OrganizationVisualize
 
 # Hard Disks
 
-Why can a 4 TB hard disk cost less than a 1 TB solid-state drive, yet take ten times longer to boot an OS or open small files? A hard disk stores huge amounts of data cheaply on spinning magnetic metal, while moving a physical arm to reach scattered bytes takes millions of nanoseconds.
+Why can a 4 TB hard disk cost less than a 1 TB solid-state drive, yet take ten times longer to boot an OS or open small files? A hard disk stores huge amounts of data cheaply on spinning magnetic metal, while moving a physical arm to reach scattered bytes takes several milliseconds.
 
 A **hard disk drive (HDD)** works like a tiny high-speed record player. Inside a sealed case, metal or glass discs called **platters**, coated in a thin magnetic layer, spin thousands of times a minute on a central spindle. On a swinging arm, tiny **read/write heads** float nanometers above the top and bottom surfaces of every platter.
 
@@ -14,7 +14,7 @@ Each microscopic spot on the surface is magnetized in one of two opposite direct
 Before reading any byte, a drive divides each spinning platter into concentric rings and wedges:
 
 - **Track**: one thin concentric ring around a platter surface.
-- **Sector**: one wedge-shaped slice along a track, holding a fixed block of data (often 512 bytes, or 4,096 bytes on newer Advanced Format drives).
+- **Sector**: one wedge-shaped slice along a track, holding a fixed block of data (often 512 bytes, or 4,096 bytes on modern Advanced Format drives).
 - **Cylinder**: the stack of matching tracks sitting directly above and below each other across all platters in the drive, so one arm move reaches the whole cylinder at once.
 - **Cluster**: a group of adjacent sectors that the operating system treats as one unit when saving files.
 
@@ -28,7 +28,7 @@ Reading data from a hard disk adds three physical delays, measured in **ms** (mi
 2. **Rotational latency** (rotational wait): the platter turns until the target sector passes under the head.
 3. **Transfer time**: the bytes stream off the surface as the sector passes under the head.
 
-Physical movement takes milliseconds ($10^{-3}$ s) while CPU and RAM electronics answer in nanoseconds ($10^{-9}$ s), making disks roughly a million times slower than cache. That mechanical delay puts disks at the bottom of the [memory hierarchy](/courses/computer-organization/memory-hierarchy).
+Physical movement takes milliseconds ($10^{-3}$ s) while CPU and RAM electronics answer in nanoseconds ($10^{-9}$ s). A 10 ms disk read is roughly ten million times slower than 1 ns L1 cache, and 100,000 times slower than 100 ns RAM. That mechanical delay puts disks at the bottom of the [memory hierarchy](/courses/computer-organization/memory-hierarchy).
 
 ## How the surface is organized
 
@@ -37,7 +37,7 @@ A blank platter has no built-in tracks or folders. Preparing it takes two steps:
 - **Low-level formatting** (done at the factory) marks out the physical tracks and sectors and writes guide signals for the head.
 - **High-level formatting** (what you run with `mkfs`, Windows Format, or macOS Disk Utility) creates the [file system](/courses/computer-literacy/language-layer#the-file-system)'s directory tables, using formats such as NTFS, APFS, or ext4, so the OS can track files and folders.
 
-Because outer tracks are longer around than inner tracks, newer drives use **zoned bit recording** to pack more sectors onto outer rings. Software does not track physical cylinder, head, and sector numbers directly. Instead, drives use **logical block addressing (LBA)**, numbering every usable sector `0, 1, 2, ...` in a flat list while the drive's onboard circuit board (its **controller**) maps each LBA number to a physical spot.
+Because outer tracks are longer than inner tracks, modern drives use **zoned bit recording** to pack more sectors onto outer rings. Software does not track physical cylinder, head, and sector numbers directly. Instead, drives use **logical block addressing (LBA)**, numbering every usable sector `0, 1, 2, ...` in a flat list while the drive's onboard circuit board (its **controller**) maps each LBA number to a physical spot.
 
 Saving and deleting files over time leaves empty gaps across the disk. A file split across scattered clusters suffers from **fragmentation**, forcing the mechanical arm to jump around to read one file. Defragmenting moves those clusters back next to each other to cut down arm seeks.
 
@@ -63,6 +63,8 @@ To find **average rotational wait**, assume the target sector is halfway around 
 - At 7,200 rpm: $7{,}200 \div 60 = 120\text{ rev/s}$, so one turn takes $1{,}000 \div 120 \approx 8.33\text{ ms}$, and half a turn takes about 4.17 ms.
 - At 15,000 rpm: $15{,}000 \div 60 = 250\text{ rev/s}$, so one turn takes $1{,}000 \div 250 = 4.0\text{ ms}$, and half a turn takes 2.0 ms.
 
+For total read latency, add seek time, rotational wait, and transfer time. At a typical sequential transfer rate of 150 MB/s, streaming a 4 KiB cluster takes only $4{,}096 \div 150{,}000{,}000 \approx 0.03\text{ ms}$, so mechanical seek and rotation dominate small random reads.
+
 Try different drive values and spin speeds below.
 
 <DiskCalculator />
@@ -70,13 +72,13 @@ Try different drive values and spin speeds below.
 <Callout tone="orange" label="Usual mistake: forgetting to halve rpm wait or multiply by sector bytes">
 Two slips cost easy marks on hard-disk questions:
 
-1. **Full turn instead of half turn**: Average rotational wait is half a turn, not a full turn. For a 7,200 rpm drive, $8.33\text{ ms}$ is the worst-case wait; the average wait is $4.17\text{ ms}$.
-2. **Forgetting sector size**: Multiplying $\text{cylinders} \times \text{heads} \times \text{sectors per track}$ counts *sectors*, not bytes. Multiply by bytes per sector (often 512 or 4,096) to get bytes.
+1. Average rotational wait is half a turn, not a full turn. For a 7,200 rpm drive, $8.33\text{ ms}$ is the worst-case wait; the average wait is $4.17\text{ ms}$.
+2. Multiplying $\text{cylinders} \times \text{heads} \times \text{sectors per track}$ counts *sectors*, not bytes. Multiply by bytes per sector (often 512 or 4,096) to get bytes.
 </Callout>
 
 ## Connecting a drive
 
-A drive talks to the motherboard over a storage interface. **SATA** (Serial **ATA**, Advanced Technology Attachment) replaced the wide ribbon cables of **PATA/IDE** (Parallel ATA / Integrated Drive Electronics) in desktop PCs, using [serial signaling](/courses/computer-architecture/buses-and-arbitration#the-shift-to-switched-serial-fabrics-pcie) to avoid parallel ribbon limits. Servers often use **SAS** (Serial Attached SCSI, successor to **SCSI**, Small Computer System Interface) for multi-drive arrays. Tools like `smartctl` read built-in **S.M.A.R.T.** (Self-Monitoring, Analysis, and Reporting Technology) sensors inside HDDs to catch wear early, letting cloud backup services rely on cheap high-capacity HDDs safely.
+A drive talks to the motherboard over a storage [bus](/courses/computer-organization/buses) interface. **SATA** (Serial **ATA**, Advanced Technology Attachment) replaced the wide ribbon cables of **PATA/IDE** (Parallel ATA / Integrated Drive Electronics) in desktop PCs, using [serial signaling](/courses/computer-architecture/buses-and-arbitration#the-shift-to-switched-serial-fabrics-pcie) to avoid parallel ribbon limits. Servers often use **SAS** (Serial Attached SCSI, successor to **SCSI**, Small Computer System Interface) for multi-drive arrays. Tools like `smartctl` read built-in **S.M.A.R.T.** (Self-Monitoring, Analysis, and Reporting Technology) sensors inside HDDs to catch wear early before a drive fails and loses data.
 
 <Callout tone="mint" label="What you now have">
 Hard disks store terabytes cheaply on spinning magnetic platters organized into tracks, sectors, and cylinders, at the cost of millisecond seek and rotational delays.

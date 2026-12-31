@@ -5,9 +5,9 @@ import { HddVsSsd, OpticalDisc } from "@/components/mdx/OrganizationVisualizers"
 
 Bump a laptop running a spinning hard drive, and the read/write head can scrape the magnetic platter in a head crash. Even without bumps, booting an OS or opening a code editor reads thousands of small scattered files, forcing a mechanical arm to seek over and over. Two other storage families avoid moving arms altogether: one traps electric charge inside silicon chips, and the other reads tiny bumps with laser light.
 
-## Solid state drives
+## Solid-state drives
 
-A **solid state drive (SSD)** stores data inside non-volatile [flash memory](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip) chips (built from dense [NAND](/courses/logic-design/universal-gates) flash cells, named after the NAND gate structure they resemble) with no moving parts. Reaching any block takes roughly 0.1 ms, or 100 **microseconds** ($\mu$s, millionths of a second, where $1\text{ ms} = 1{,}000\text{ }\mu\text{s}$), anywhere on the chip. Drag the slider below to watch the timing gap grow as scattered reads add up.
+A **solid-state drive (SSD)** stores data inside non-volatile [flash memory](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip) chips (built from dense [NAND](/courses/logic-design/universal-gates) flash cells, named after the NAND gate structure they resemble) with no moving parts. Each cell traps electrons inside an insulated pocket (a floating gate or charge-trap transistor) so the bit stays put without power, though forcing electrons through that insulator during repeated erases slowly wears it down. Reaching any block takes roughly 0.1 ms, or 100 **microseconds** ($\mu$s, millionths of a second, where $1\text{ ms} = 1{,}000\text{ }\mu\text{s}$), anywhere on the chip. Drag the slider below to watch the timing gap grow as scattered reads add up.
 
 <HddVsSsd />
 
@@ -21,7 +21,16 @@ A **solid state drive (SSD)** stores data inside non-volatile [flash memory](/co
 
 Compare 200 random small-file reads during app startup to see why swapping an HDD for an SSD makes an old computer feel fast. At 8 ms each on an HDD, those reads take $200 \times 8 = 1{,}600\text{ ms}$ (1.6 s). At 0.1 ms each on an SSD, they finish in $200 \times 0.1 = 20\text{ ms}$ (0.02 s), eighty times faster.
 
-The motherboard connection also sets an SSD's top **sequential speed** (reading or writing bytes stored next to each other in one continuous stream). Older SSDs use [SATA](/courses/computer-organization/hard-disks#connecting-a-drive), capping sequential speeds near 600 MB/s. Newer drives use **NVMe** (Non-Volatile Memory Express) directly over PCIe lanes, reaching several gigabytes per second (often on a narrow **M.2** circuit board instead of a 2.5-inch case).
+The motherboard connection also sets an SSD's top **sequential speed** (reading or writing bytes stored next to each other in one continuous stream). Older SSDs use [SATA](/courses/computer-organization/hard-disks#connecting-a-drive), which caps sequential speeds near 600 MB/s and was built around one 32-command queue for spinning platters. Newer drives use **NVMe** (Non-Volatile Memory Express) directly over [PCIe](/courses/computer-architecture/buses-and-arbitration#the-shift-to-switched-serial-fabrics-pcie) lanes, reaching several gigabytes per second (often on a narrow **M.2** circuit board instead of a 2.5-inch case) by pairing parallel lanes with tens of thousands of command queues.
+
+Flash cells also trade endurance and write speed for lower price per gigabyte depending on how many bits each cell holds:
+
+| Flash type | Bits per cell | Voltage levels | Trade-off |
+|---|---|---|---|
+| **SLC** (single-level cell) | 1 | 2 | Fastest writes and longest endurance, highest cost |
+| **MLC** (multi-level cell) | 2 | 4 | Balanced endurance and density |
+| **TLC** (triple-level cell) | 3 | 8 | Common in consumer SSDs; lower cost, moderate wear |
+| **QLC** (quad-level cell) | 4 | 16 | Highest density and lowest cost, slowest writes and fewest erase cycles |
 
 ### The controller
 
@@ -31,7 +40,7 @@ To hide both limits from the OS, every SSD has a built-in processor called a **c
 
 - **Wear leveling**: spreads writes evenly across all flash blocks so frequent edits to one file do not wear out the same cells early.
 - **Garbage collection**: copies still-valid pages out of half-stale blocks, erases the old blocks, and returns them to the free pool. Operating systems help with the **TRIM** command (`fstrim` on Linux or Optimize Drives on Windows). TRIM tells the SSD right away when a file is deleted so it stops copying dead pages.
-- **Error-correcting code (ECC)**: adds check bits to spot and fix flipped bits as flash cells age.
+- **Error-correcting code (ECC)**: adds check bits (similar to the [error-detecting codes](/courses/logic-design/codes-and-floating-point#parity-bits-for-error-detection) in Logic Design) to spot and fix flipped bits as flash cells age.
 
 <Callout tone="orange" label="Usual mistake: defragmenting an SSD">
 Students sometimes run an HDD defragmenter on an SSD hoping for a speedup. Defragmenting moves clusters into order to save arm seeks, which helps a spinning platter. An SSD has no moving arm, so random reads already take about 0.1 ms, and shuffling gigabytes around burns finite flash erase cycles for nothing. Modern OS tools recognize SSDs and run **TRIM** instead.
@@ -41,7 +50,7 @@ Students sometimes run an HDD defragmenter on an SSD hoping for a speedup. Defra
 
 **CDs** (Compact Discs), **DVDs** (Digital Versatile Discs), and **Blu-ray discs** store bits along one long spiral track pressed into plastic, winding outward from the center hole to the outer edge. The track alternates between sunken **pits** and flat **lands**.
 
-Below the disc, a laser shines onto a reflective layer. When the beam hits a flat land, it bounces straight back to a sensor, while the edge of a pit scatters the light and drops the reflected brightness. The sensor turns those bright and dim changes into `0`s and `1`s.
+Below the disc, a laser shines onto a reflective layer. When the beam hits a flat land, it reflects strongly to a sensor; when it crosses a pit (stamped to a depth of a quarter of the laser's wavelength inside the plastic), light from the pit bottom interferes destructively with light from the surrounding land and dims the reflection. The sensor turns transitions between bright and dim into `1`s and steady stretches into `0`s.
 
 <OpticalDisc />
 
@@ -51,7 +60,7 @@ Below the disc, a laser shines onto a reflective layer. When the beam hits a fla
 | **DVD** | 650 nm (red) | 4.7 GB | 8.5 GB |
 | **Blu-ray** | 405 nm (blue-violet) | 25 GB | 50 GB |
 
-All three discs have the same 120 mm diameter, and laser wavelengths are measured in **nm** (nanometers, billionths of a meter). Capacity jumps from 700 MB on a CD to 25 GB on a single-layer Blu-ray because shorter-wavelength light focuses to a smaller spot. As a result, 405 nm blue-violet light packs pits closer along narrower spiral loops than 780 nm infrared light.
+All three discs have the same 120 mm diameter, and laser wavelengths are measured in **nm** (nanometers, billionths of a meter). Capacity jumps from 700 MB on a CD to 25 GB on a single-layer Blu-ray because shorter-wavelength light focuses to a smaller spot. As a result, 405 nm blue-violet light packs pits closer along narrower spiral loops than 780 nm infrared light. Dual-layer discs nearly double capacity by stacking a semi-transparent reflective layer above a deeper second layer and refocusing the laser between them.
 
 Suffix letters show how a disc can be used: **ROM** (factory-pressed, read-only), **R** (written once), and **RW** / **RE** (ReWritable / Recordable Erasable, using a metal-alloy **phase-change layer** whose reflectivity switches when heated by the laser). Archival Blu-ray discs such as M-DISC are still used for long-term offline backups immune to magnetic fields.
 

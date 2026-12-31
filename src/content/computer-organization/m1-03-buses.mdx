@@ -3,15 +3,15 @@ import { BusTrip, BusWidths } from "@/components/mdx/OrganizationVisualizers";
 
 # Buses: The Computer's Roads
 
-A **motherboard** (the main circuit board) links a CPU, memory chips, a graphics card, an SSD, and USB ports. Running private wires between every pair of chips would take far too many pins and copper board tracks (**traces**). Instead, components share groups of parallel wires called buses.
+A **motherboard** (the main circuit board) links a CPU, memory chips, a graphics card, an SSD, and USB ports. Running private wires between every pair of chips would take far too many pins and copper board tracks. Instead, components share groups of wires called buses.
 
-A **bus** is a shared set of wires carrying binary signals between parts of a computer. Wires linking registers and the ALU inside the processor form the **internal bus**. Wires leaving the CPU to reach memory and expansion slots form the **external bus** (or **system bus**). Modern interconnects such as **PCIe** (Peripheral Component Interconnect Express, for graphics cards and fast SSDs) and **USB** (Universal Serial Bus, for external devices) replace shared parallel wires with fast point-to-point serial links.
+A **bus** is a shared set of wires carrying binary signals between parts of a computer. Wires linking registers and the ALU inside the processor form the **internal bus**. Wires leaving the CPU to reach memory and expansion slots form the **external bus** (or **system bus**). Modern expansion and peripheral interconnects such as **PCIe** (Peripheral Component Interconnect Express, for graphics cards and fast SSDs) and **USB** (Universal Serial Bus, for external devices) replaced shared parallel expansion buses with fast point-to-point [serial](/courses/logic-design/signals#serial-transmission) links, while CPU-to-RAM memory channels still use [parallel](/courses/logic-design/signals#parallel-transmission) address and data lines (such as a 64-bit DDR memory bus or a PCIe ×16 graphics slot; tools like `lspci` and `lsusb` on Linux or Windows Device Manager list the devices on those buses).
 
 To read or write one memory cell, the CPU sends three things over three buses:
 
 <BusTrip />
 
-In normal CPU-to-memory transfers, the **address bus** is **unidirectional** (one way, CPU to memory) because the CPU chooses which cell to read or write from `MAR`. The **data bus** is **bidirectional** (both ways) because values move into the CPU on a read and out to RAM on a write. The **control bus** coordinates timing and access with signals such as `READ`, `WRITE`, `CLOCK`, `RESET` (which restarts hardware to a known state), and [interrupts](/courses/microprocessors/interrupts#interrupts).
+In normal CPU-to-memory transfers, the **address bus** carries signals one way (from the CPU to memory), so it is **unidirectional**, because the CPU chooses which cell to read or write from `MAR`. The **data bus** carries values both ways (into the CPU on a read and out to RAM on a write), so it is **bidirectional**. The **control bus** coordinates timing and access with signals such as `READ`, `WRITE`, `CLOCK`, `RESET` (which restarts hardware to a known state), and [interrupts](/courses/microprocessors/interrupts#interrupts).
 
 ## Bus width
 
@@ -19,14 +19,14 @@ Think of a bus as a highway where each wire (line) carries one bit per clock tra
 
 <BusWidths />
 
-- **Address bus width sets how much memory you can name.** In a **byte-addressable** computer, every byte has its own numbered address. Each extra wire doubles the binary patterns you can form, so $k$ address lines name $2^k$ bytes:
+- Address bus width sets how much memory you can name. In a **byte-addressable** computer, every byte has its own numbered address. Each extra wire doubles the binary patterns you can form, so $k$ address lines name $2^k$ bytes:
   - $2$ lines name $2^2 = 4$ bytes (`00`, `01`, `10`, `11`).
   - $16$ lines name $2^{16} = 65{,}536$ bytes = $64$ KiB (often written 64 KB).
   - $24$ lines name $2^{24} = 16{,}777{,}216$ bytes = $16$ MiB (16 MB).
   - $32$ lines name $2^{32} = 4{,}294{,}967{,}296$ bytes = $4$ GiB (4 GB), which capped older 32-bit PCs at 4 GiB of RAM.
-- **Data bus width sets how many bits move per trip.** A 32-bit (4-byte) data bus moves four times as many bits per clock transfer as an 8-bit (1-byte) bus. To move one 64-bit (8-byte) number, an 8-bit data bus takes $8 \div 1 = 8$ trips, a 32-bit bus takes $8 \div 4 = 2$ trips, and a 64-bit bus takes 1 trip.
+- Data bus width sets how many bits move per trip. A 32-bit (4-byte) data bus moves four times as many bits per clock transfer as an 8-bit (1-byte) bus. To move one 64-bit (8-byte) number, an 8-bit data bus takes $8 \div 1 = 8$ trips, a 32-bit bus takes $8 \div 4 = 2$ trips, and a 64-bit bus takes 1 trip.
 
-Because a bus is shared, only one device may send on those wires at a time. Choosing whose turn it is to send is called **arbitration**, covered in [bus arbitration](/courses/computer-architecture/buses-and-arbitration#arbitration-whose-turn-is-it). To avoid electrical collisions on shared lines, idle chips disconnect using [tri-state buffers](/courses/logic-design/memory-unit#tri-state-logic-and-shared-system-buses), while [multiplexers](/courses/logic-design/multiplexers) select between input lines inside the CPU.
+Because a bus is shared, only one device may send on those wires at a time. Choosing whose turn it is to send is called **arbitration**, covered in [bus arbitration](/courses/computer-architecture/buses-and-arbitration#arbitration-whose-turn-is-it). If two chips drive `1` and `0` onto the same wire at once, they create an electrical short circuit that scrambles the signal. To avoid collisions on shared lines, idle chips disconnect using [tri-state buffers](/courses/logic-design/memory-unit#tri-state-logic-and-shared-system-buses), while [multiplexers](/courses/logic-design/multiplexers#the-multiplexer-data-selector) select between input lines inside the CPU.
 
 <Callout tone="orange" label="Usual mistake: mixing up address width and data width">
 Students often confuse how widening each bus scales a computer:

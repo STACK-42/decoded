@@ -3,7 +3,7 @@ import { TinyCpu } from "@/components/mdx/OrganizationVisualizers";
 
 # The Machine Cycle
 
-When you write `total = a + b` in Python or Java, it looks like one quick step. Inside a simple processor, each instruction runs step by step through one repeating loop called the **machine cycle** (also called the **fetch-decode-execute cycle** or **instruction cycle**):
+When you write `total = a + b` in Python or Java, it looks like one quick step. Behind that line, the ALU can perform only one small operation at a time and knows nothing about source code. To bridge that gap, a simple processor runs each instruction step by step through one repeating loop called the **machine cycle** (also called the **fetch-decode-execute cycle** or **instruction cycle**):
 
 1. **Fetch**: copy the next instruction from the memory address in `PC` into `IR`, and move `PC` forward to the next address.
 2. **Decode**: the control unit inspects `IR` and splits it into its **opcode** (what to do, like `LOAD` or `ADD`) and its **operand** (which address or value to use, like `4`).
@@ -11,7 +11,7 @@ When you write `total = a + b` in Python or Java, it looks like one quick step. 
 4. **Store**: write the result to the destination register (`AC`) or out to memory.
 5. Repeat from step 1 until a `HALT` instruction stops the loop.
 
-A web browser and a [video game](/courses/game-development/the-game-loop-and-unity-model#the-game-loop) both reduce to this same loop running billions of times a second.
+Every program, from a web browser to a [video game](/courses/game-development/the-game-loop-and-unity-model#the-game-loop), runs as millions or billions of CPU machine cycles every second.
 
 ## Watch one run
 
@@ -21,9 +21,9 @@ Trace the first two instructions on paper before clicking Step:
 
 1. Start with `PC = 0`, `AC = 0`.
 2. **Fetch `LOAD 4`**: `MAR` gets `0`, memory returns `LOAD 4` into `DR`, `IR` copies `LOAD 4`, and `PC` moves from `0` to `1`.
-3. **Decode, execute, and store `LOAD 4`**: the control unit reads opcode `LOAD` and operand `4`, puts `4` in `MAR`, reads `2` from cell `4` into `DR`, and stores `2` in `AC`.
+3. **Decode and execute `LOAD 4`**: the control unit reads opcode `LOAD` and operand `4`, puts `4` in `MAR`, reads `2` from cell `4` into `DR`, and writes `2` into `AC`.
 4. **Fetch `ADD 5`**: `MAR` gets `1`, memory returns `ADD 5` into `DR`, `IR` copies `ADD 5`, and `PC` moves to `2`.
-5. **Decode, execute, and store `ADD 5`**: the control unit puts `5` in `MAR`, memory returns `3` into `DR`, and the ALU computes `AC + DR = 2 + 3 = 5` and stores `5` in `AC`.
+5. **Decode and execute `ADD 5`**: the control unit puts `5` in `MAR`, memory returns `3` into `DR`, and the ALU computes `AC + DR = 2 + 3 = 5` and writes `5` into `AC`.
 
 Now step through the live machine below and watch each register and bus line light up.
 
@@ -31,15 +31,19 @@ Now step through the live machine below and watch each register and bus line lig
 
 ## What to notice
 
-**Memory does not tag instructions or data.** Cell `0` and cell `4` both hold plain numbers. The only reason `LOAD 4` runs as an instruction is that `PC` pointed at cell `0` during Fetch, following the [stored program](/courses/computer-organization/whats-inside#the-idea-that-makes-it-all-work) rule.
+In real hardware memory, cell `0` (holding `LOAD 4` encoded as a binary number) and cell `4` (holding `2`) both store plain numbers. The only reason `LOAD 4` runs as an instruction is that `PC` pointed at cell `0` during Fetch, following the [stored program](/courses/computer-organization/whats-inside#the-idea-that-makes-it-all-work) rule.
 
-**The PC moves before the instruction runs.** By the time `ADD 5` runs, `PC` already holds `2`. Moving `PC` forward during Fetch instead of after Execute is on purpose. Suppose an instruction at address `10` is `JMP 4` (jump to address 4). During Execute, `JMP 4` writes `4` into `PC`. If the CPU added 1 *after* Execute, `PC` would become `5` and skip address `4`. Moving `PC` early makes jumps land on their exact target, so every loop and `if` statement works.
+By the time `ADD 5` runs, `PC` already holds `2`. The CPU advances `PC` during Fetch so jump instructions land on their exact target. Suppose an instruction at address `10` is `JMP 4` (jump to address 4). During Execute, `JMP 4` writes `4` into `PC`. If the CPU added 1 *after* Execute, `PC` would become `5` and skip address `4`. Moving `PC` early makes jumps land cleanly, so every loop and `if` statement works.
 
-**Most of the work is moving data around.** Compare how many steps copy values across the bus against the single step where the ALU adds `2 + 3`. Memory trips take most of the time, which is why [cache mapping](/courses/computer-architecture/cache-mapping) spends so much effort keeping data close to the CPU.
+Compare how many steps copy values across the bus against the single step where the ALU adds `2 + 3`: most of the work is moving data around. Memory trips take most of the time, which is why modern CPUs keep recently used values in a fast [cache](/courses/computer-organization/memory-hierarchy#cache-the-desk-next-to-the-cpu) (see [cache mapping](/courses/computer-architecture/cache-mapping) for how cache slots are assigned).
+
+<Callout tone="orange" label="Usual mistake: forgetting when PC increments">
+On trace questions, students often think `PC` stays equal to the current instruction's address until Execute finishes. `PC` moves to the *next* instruction during Fetch. While cell `1` (`ADD 5`) is decoding or running, `PC` already holds `2`.
+</Callout>
 
 ## Keeping time with the clock
 
-Each small step above is timed by pulses of the CPU's [clock](/courses/logic-design/signals), measured in **hertz** (Hz, cycles per second). A 4 **GHz** (gigahertz, or billion cycles per second) processor ticks 4 billion times every second.
+Each small step above is timed by pulses of the CPU's [clock](/courses/logic-design/signals#the-clock), measured in **hertz** (Hz, cycles per second). A 4 **GHz** (gigahertz, or billion cycles per second) processor ticks 4 billion times every second.
 
 <Callout tone="sky" label="Clock period from frequency">
 At $4\text{ GHz} = 4 \times 10^9\text{ Hz}$, one clock tick lasts:
@@ -49,10 +53,10 @@ T = \frac{1}{4 \times 10^9\text{ Hz}} = 0.25 \times 10^{-9}\text{ s} = 0.25\text
 $$
 </Callout>
 
-Clock speed alone does not tell you how fast a chip is. Some designs finish more work per tick or overlap several instructions at once with [pipelining](/courses/computer-architecture/pipelining), as [measuring performance](/courses/computer-architecture/measuring-performance) shows.
+Clock speed alone does not tell you how fast a chip is. Some designs finish more work per tick or overlap several instructions at once with [pipelining](/courses/computer-architecture/pipelining), as [measuring performance](/courses/computer-architecture/measuring-performance#the-clock-speed-trap) shows.
 
-<Callout tone="orange" label="Usual mistake: forgetting when PC increments">
-On trace questions, students often think `PC` stays equal to the current instruction's address until Execute finishes. `PC` moves to the *next* instruction during Fetch. While cell `1` (`ADD 5`) is decoding or running, `PC` already holds `2`.
+<Callout tone="orange" label="Usual mistake: equating higher GHz with faster chips">
+Students often assume a 4 GHz chip runs twice as fast as a 2 GHz chip, or finishes one instruction per clock tick. Simple non-pipelined designs take multiple clock ticks per instruction, while modern processors finish different numbers of instructions per tick depending on cache hits and pipeline design.
 </Callout>
 
 The list of commands a processor understands is its **instruction set**. Adding `SUB` (subtract) and `JMP` (jump) to the four commands above (`LOAD`, `ADD`, `STORE`, `HALT`) forms a tiny six-instruction set. In [x86 assembly](/courses/microprocessors/first-program), you will write real commands (`MOV`, `ADD`, `JMP`) for an Intel 8086 chip running this same cycle, and profilers like Linux `perf` measure how many clock ticks each instruction takes on modern chips.

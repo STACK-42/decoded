@@ -7,7 +7,7 @@ When you launch a program, a chip no bigger than a postage stamp begins running 
 
 People often call the **CPU** (central processing unit, or **processor**) the computer's brain, though it is more like a fast, literal clerk. It knows only a small list of basic operations (load a number, add two numbers, store a result, jump to another line) and follows them one by one.
 
-Earlier we grouped the CPU as a **control unit**, an **ALU** (arithmetic logic unit, which handles arithmetic and [logic gates](/courses/logic-design/logic-gates) tests like `AND`, `OR`, and comparisons), and **registers**. Inside the chip, a fourth part, the **internal bus**, wires those three together. Click each part below to inspect its job.
+Earlier we grouped the CPU as a **control unit**, an **ALU** (arithmetic logic unit, which handles arithmetic and logic tests like `AND`, `OR`, and comparisons, built from [logic gates](/courses/logic-design/logic-gates)), and **registers**. Inside the chip, a fourth part, the **internal bus**, wires those three together (see [Buses](/courses/computer-organization/buses#buses-the-computers-roads) for how internal and external buses compare). Click each part below to inspect its job.
 
 <CpuParts />
 
@@ -20,39 +20,43 @@ Earlier we grouped the CPU as a **control unit**, an **ALU** (arithmetic logic u
 | **PC** | Program Counter | The memory address of the **next** instruction |
 | **IR** | Instruction Register | The instruction running **right now** |
 | **MAR** (or AR) | Memory Address Register | The memory address the CPU wants to read or write |
-| **DR** (or MDR / MBR) | Data Register (Memory Buffer Register) | The value arriving from or going out to memory |
-| **AC** | Accumulator | The working total: inputs to and results from the ALU |
+| **DR** (or MDR / MBR) | Data Register (Memory Data Register / Memory Buffer Register) | The value arriving from or going out to memory |
+| **AC** | Accumulator | The working total: one input to and the result from the ALU |
 
 Think of baking from a recipe card. The **program counter** (**PC**) is your finger pointing to the line you will read next. The **instruction register** (**IR**) is the step you are carrying out right now, and the **accumulator** (**AC**) is the mixing bowl holding your running total.
 
-Why keep separate `MAR` and `DR` registers instead of one? On a write, the CPU must hold *both* the destination address and the outgoing value at the same time. Suppose `IR` holds `ADD 200` (add the number at memory cell 200 to `AC`). The CPU keeps `200` steady in `MAR` on the [address bus](/courses/computer-organization/buses#buses-the-computers-roads) while memory looks up that cell and returns the value into `DR`. Keeping `ADD 200` in `IR` lets the control unit remember the operation once the number arrives.
+Why keep separate `MAR` and `DR` registers instead of one? During a write, the CPU must hold both the destination address and the outgoing value at the same time. Suppose `IR` holds `STORE 200` (an instruction code meaning "save" paired with memory address `200`). The CPU places `200` in `MAR`, which drives the [address bus](/courses/computer-organization/buses#buses-the-computers-roads), and places the outgoing value in `DR`, which drives the data bus, until memory finishes writing. On a read such as `ADD 200`, `MAR` holds `200` while memory returns the stored number into `DR`, and `IR` keeps `ADD 200` so the control unit remembers what operation to run once that number arrives.
 
-Real processors also include **general-purpose registers** (such as `RAX` and `RBX` in [x86](/courses/microprocessors/registers#later-processors-32-bit-and-64-bit-expansion) chips, or `X0` through `X30` in ARM processors used in phones and Apple Macs). Having 16 or 32 general registers lets programs compiled into machine code keep loop counters and local variables inside the CPU instead of sending them to main memory on every step. Debugging tools like `gdb` and `lldb` let you pause a running program and inspect the live values inside `PC` and each register.
+Real processors also include **general-purpose registers** (such as `RAX` and `RBX` in [x86](/courses/microprocessors/registers#later-processors-32-bit-and-64-bit-expansion) chips, or `X0` through `X30` in ARM processors used in phones and Apple Macs). Having 16 or 32 general registers lets programs compiled into [machine code](/courses/microprocessors/first-program) keep loop counters and local variables inside the CPU instead of sending them to main memory on every step. Debugging tools like `gdb` and `lldb` let you pause a running program and inspect the live values inside `PC` (called `RIP` on x86-64) and each register.
 
-<Callout tone="violet" label="How they're built">
-A register is a row of [flip-flops](/courses/logic-design/flip-flops), and the **ALU** is built from [adders](/courses/logic-design/adders) and [multiplexers](/courses/logic-design/multiplexers). Logic Design builds [registers](/courses/logic-design/registers) from gates one bit at a time; here we treat them as blocks and watch how they work together.
+<Callout tone="sky" label="What sits inside each block">
+A register is a row of [flip-flops](/courses/logic-design/flip-flops), and the ALU is built from [adders](/courses/logic-design/adders) and [multiplexers](/courses/logic-design/multiplexers). Logic Design builds [registers](/courses/logic-design/registers) from gates one bit at a time; here we treat them as blocks and watch how they work together.
 </Callout>
 
 <Callout tone="orange" label="Usual mistake: mixing up PC with IR, and MAR with DR">
 Two register pairs often trip people up on exams:
 
-1. **PC vs IR**: The **PC** holds an *address* (where to fetch the next instruction from), never the instruction itself. The **IR** holds the actual instruction currently running.
-2. **MAR vs DR**: The **MAR** holds *where* in memory to look (the address `200`), while the **DR** holds *what* lives there (the value stored at `200`).
+1. The `PC` holds an *address* (where to fetch the next instruction from), never the instruction itself; the `IR` holds the actual instruction currently running.
+2. The `MAR` holds *where* in memory to look (for example, address `200`), while the `DR` holds *what* is being read from or written to that address.
 </Callout>
 
 ## Why have registers at all?
 
-Why not skip registers and use main memory for every variable? Speed. A **nanosecond** (ns) is one billionth of a second ($10^{-9}$ s). A register answers in a fraction of a nanosecond (around $0.3\text{ ns}$ on a modern CPU), while main memory takes $50$ to $100\text{ ns}$, roughly $200$ to $300$ times slower.
+CPUs use registers instead of keeping every variable in main memory because of speed. A **nanosecond** (ns) is one billionth of a second ($10^{-9}$ s). A register answers in a fraction of a nanosecond (around $0.3\text{ ns}$ on a modern CPU), while main memory takes $50$ to $100\text{ ns}$, roughly $200$ to $300$ times slower.
 
 To picture that gap: if reaching a register took 1 second, walking out to main memory would take about 5 minutes. If the CPU walked to main memory for every small step in a loop, it would spend almost all its time waiting on wires. The [memory hierarchy](/courses/computer-organization/memory-hierarchy) lesson scales this timing gap up to disk storage.
 
+<Callout tone="orange" label="Usual mistake: thinking registers are numbered RAM">
+Registers are tiny, fast, volatile slots inside the CPU itself, not bytes in main RAM. A CPU only has a handful of them (holding a few hundred bytes total, never megabytes), and they do not have RAM addresses; instructions name them directly (like `RAX` or `AC`).
+</Callout>
+
 <Callout tone="mint" label="What you now have">
-Inside the CPU, the control unit directs work, the ALU computes, the internal bus links them, and five key registers (`PC`, `IR`, `MAR`, `DR`, `AC`) hold instructions, addresses, and data in a fraction of a nanosecond.
+Inside the CPU, the control unit directs work, the ALU computes, the internal bus links them, and five core registers (`PC`, `IR`, `MAR`, `DR`, `AC`) hold instructions, addresses, and data in a fraction of a nanosecond.
 </Callout>
 
 ## Check yourself
 
-A CPU is about to execute `ADD 350` (add the number stored at memory address 350 to the accumulator, where cell 350 currently holds `42`). Which value sits in `IR`, which sits in `MAR`, and which arrives in `DR`?
+As a CPU executes `ADD 350` (add the number stored at memory address 350 to the accumulator, where cell 350 currently holds `42`), which value sits in `IR`, which sits in `MAR`, and which arrives in `DR`?
 
 <ModelAnswer>
 - `IR` holds `ADD 350` (the instruction currently running).

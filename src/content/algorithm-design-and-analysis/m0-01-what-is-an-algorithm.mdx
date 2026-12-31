@@ -97,7 +97,7 @@ Often there are multiple correct algorithms for one problem, and which one is be
 
 1. **How many items there are.** For 20 items, a simple sort whose work grows with the *square* of the number of items (a **quadratic** sort: 20 items, about 400 steps) runs right away. For 20 million items, that same method takes 400 trillion steps and becomes unusable.
 2. **Restrictions on the values.** If every value is a whole number from 0 to 100, you can sort by counting how many times each value appears, without comparing items at all.
-3. **Where the data is stored:** main memory, disks, or solid-state drives. Jumping between random locations on a disk is slow, so sequential reads are much faster. That is why [merge sort is used for data too big for memory](/courses/algorithm-design-and-analysis/merge-sort#where-this-shows-up-today).
+3. **Where the data is stored:** [main memory](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip), [disks](/courses/computer-organization/hard-disks), or [solid-state drives](/courses/computer-organization/ssds-and-optical#solid-state-drives). Jumping between random locations on a disk is slow, so sequential reads are much faster. That is why [merge sort is used for data too big for memory](/courses/algorithm-design-and-analysis/merge-sort#where-this-shows-up-today).
 4. **How sorted the items already are.** On a nearly sorted array, [insertion sort](/courses/algorithm-design-and-analysis/insertion-sort#why-its-the-best-of-the-simple-sorts) runs in close to **linear** time, meaning time roughly proportional to the number of items: twice the items, twice the time.
 
 ## Algorithm vs. program

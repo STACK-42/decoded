@@ -17,7 +17,7 @@ A complete system bus comprises three distinct functional signal groups:
 | **Address Lines** | $A_0 \dots A_{31}$ or $A_{47}$ | Selects the target memory address or I/O device port | Driven by Master |
 | **Control Lines** | $\overline{\text{MEMR}}$, $\overline{\text{MEMW}}$, $\overline{\text{IOR}}$, $\overline{\text{IOW}}$, `CLK`, `READY` | Coordinates timing, commands, bus requests, and interrupts | Unidirectional or Shared |
 
-The number of data lines is the **bus width**, which determines how many bytes move in a single transfer cycle. An $n$-line address bus selects among $2^n$ distinct memory bytes or I/O ports. A 32-bit address bus addresses $4\text{ GB}$ ($2^{32}$ bytes) of space, while a 48-bit bus addresses $256\text{ TB}$ ($2^{48}$ bytes).
+The number of data lines is the **[bus width](/courses/computer-organization/buses#bus-width)**, which determines how many bytes move in a single transfer cycle. An $n$-line address bus selects among $2^n$ distinct memory bytes or I/O ports. A 32-bit address bus addresses $4\text{ GB}$ ($2^{32}$ bytes) of space, while a 48-bit bus addresses $256\text{ TB}$ ($2^{48}$ bytes).
 
 A single complete sequence of bus operations required to read or write a data item is a **bus transaction**.
 
@@ -70,7 +70,7 @@ Today's computers organize communication in a hierarchy of specialized links con
 
 - Short, coherent processor-memory interconnects (such as Intel UPI/QPI or AMD Infinity Fabric) run at gigahertz speeds directly between CPU sockets and memory controllers.
 - The PCIe system expansion fabric links graphics processors, [NVMe SSDs](/courses/computer-organization/ssds-and-optical#solid-state-drives), and high-speed network cards to the CPU Root Complex (the bridge on the processor die joining CPU cores and memory to PCIe).
-- Slower peripheral buses (USB, SATA, SPI, I2C, UART) connect through a chipset (Platform Controller Hub, or PCH).
+- Slower peripheral buses (USB, [SATA](/courses/computer-organization/hard-disks#connecting-a-drive), SPI, I2C, UART) connect through a chipset (Platform Controller Hub, or PCH).
 
 ## Bus protocols and timing: synchronous vs. asynchronous
 

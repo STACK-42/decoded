@@ -3,7 +3,7 @@ import { Handshake, IoMethods } from "@/components/mdx/ArchitectureVisualizers";
 
 # Input and Output
 
-A central processing unit executes billions of instructions per second, completing an internal register operation every fraction of a nanosecond. External peripherals operate on very different time scales: a mechanical keyboard delivers a few keystrokes per second, an optical mouse sends position updates every millisecond, a solid-state disk reads flash memory in microseconds, and a high-speed network transceiver captures packets every few tens of nanoseconds.
+A central processing unit executes billions of instructions per second, completing an internal register operation every fraction of a nanosecond. External peripherals operate on very different time scales: a mechanical keyboard delivers a few keystrokes per second, an optical mouse sends position updates every millisecond, a [solid-state disk](/courses/computer-organization/ssds-and-optical#solid-state-drives) reads [flash memory](/courses/computer-organization/ram-and-rom#primary-memory-four-kinds-of-chip) in microseconds, and a high-speed network transceiver captures packets every few tens of nanoseconds.
 
 Connecting these devices directly to the high-speed CPU datapath would stall the processor. **Input and output** (**I/O**) systems bridge the differences in operating speeds, data formats, and electrical voltages between peripherals and the CPU, allowing the processor to coordinate external devices without stalling user programs.
 
@@ -22,7 +22,7 @@ Each peripheral attaches to the computer through an interface chip called an **I
 
 An I/O controller handles three tasks:
 
-1. It converts motherboard bus voltages (such as $1.2\text{ V}$ or $3.3\text{ V}$ logic levels) into the voltages, differential signals, or optical pulses used by external cables (such as USB, SATA, HDMI, or Ethernet).
+1. It converts motherboard bus voltages (such as $1.2\text{ V}$ or $3.3\text{ V}$ logic levels) into the voltages, differential signals, or optical pulses used by external cables (such as USB, [SATA](/courses/computer-organization/hard-disks#connecting-a-drive), HDMI, or Ethernet).
 2. It holds temporary data in internal storage called a **buffer**. For example, a solid-state disk reads an entire 4,096-byte page in one burst, and the controller buffer holds those incoming bytes until the system bus is free. Buffering prevents **buffer overrun** (new data overwrites unread data) and **buffer underrun** (an output device runs out of bytes mid-transmission).
 3. It translates between parallel data words on the CPU bus and serial bit streams on external cables, and computes [error-detecting codes](/courses/logic-design/codes-and-floating-point#parity-bits-for-error-detection) such as a **cyclic redundancy check** (**CRC**) to catch transmission noise.
 

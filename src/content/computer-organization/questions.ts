@@ -18,6 +18,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation: "The control unit directs, the ALU calculates, and registers hold active values inside the chip (wired by the internal bus). Main memory, RAM, ROM, disks, and I/O units sit outside the CPU and connect to it over external buses.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/final-quiz/q2",
@@ -32,7 +33,8 @@ export const questions: Question[] = [
       { id: "d", text: "Instructions sit in memory in the same form as data" },
     ],
     correctOptionId: "d",
-    explanation: "Keeping instructions as numbers in the same main memory as data lets one piece of hardware run different software without rewiring when new numbers are loaded. Saving files to a hard disk is permanent storage, not the stored-program rule, and programs in RAM can be replaced anytime.",
+    explanation: "Keeping instructions as numbers in the same main memory as data lets one general-purpose CPU run many different programs without rewiring or needing a separate CPU for each program. Saving files to a hard disk is permanent storage, not the stored-program rule, and programs in RAM can be replaced anytime.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/final-quiz/q3",
@@ -48,6 +50,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation: "The PC (program counter) holds the memory address of the next instruction. The instruction running now sits in the IR, and calculation results go in the AC; PC does not count how many instructions have finished.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/final-quiz/q4",
@@ -63,6 +66,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation: "The CPU must fetch an instruction from memory before it can decode the opcode, decode it before executing the operation, and execute before storing the result. Decoding or executing before fetching has no instruction to work on.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/final-quiz/q5",
@@ -77,7 +81,8 @@ export const questions: Question[] = [
       { id: "d", text: "1 MiB (1 MB)" },
     ],
     correctOptionId: "a",
-    explanation: "Each address line doubles the locations you can name, so 24 lines reach $2^{24} = 16{,}777{,}216$ bytes = 16 MiB (often written 16 MB). 24 MiB confuses line count with megabytes; 1 MiB is $2^{20}$ (20 lines) and 4 GiB is $2^{32}$ (32 lines).",
+    explanation: "Each address line doubles the locations you can name, so 24 lines reach 2²⁴ = 16,777,216 bytes = 16 MiB (often written 16 MB). 24 MiB confuses line count with megabytes; 1 MiB is 2²⁰ (20 lines) and 4 GiB is 2³² (32 lines).",
+    difficulty: 2,
   },
   {
     id: "computer-organization/final-quiz/q6",
@@ -87,12 +92,13 @@ export const questions: Question[] = [
     prompt: "Which bus carries data values in both directions between the CPU and memory?",
     options: [
       { id: "a", text: "The address bus" },
-      { id: "b", text: "Neither of them" },
-      { id: "c", text: "All buses equally" },
+      { id: "b", text: "The control bus" },
+      { id: "c", text: "Only the internal CPU bus" },
       { id: "d", text: "The data bus" },
     ],
     correctOptionId: "d",
-    explanation: "The CPU reads values from memory and writes values back to memory over the data bus, making it bidirectional. In normal CPU-to-memory transfers, only the CPU drives addresses onto the address bus (one way), so neither \"All buses equally\" nor \"Neither of them\" is right.",
+    explanation: "The CPU reads values from memory and writes values back to memory over the data bus, making it bidirectional. In normal CPU-to-memory transfers, only the CPU drives addresses onto the address bus (one way), the control bus coordinates timing and commands instead of carrying data values, and the internal bus stays inside the CPU chip.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/final-quiz/q7",
@@ -108,6 +114,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation: "SRAM uses around six transistors per bit, making it fast enough for cache without refreshing, while DRAM uses one transistor and one capacitor so gigabytes fit cheaply in main memory. Both SRAM and DRAM are volatile and lose data without power, and DRAM is slower than SRAM, not faster or barred from sitting near the CPU.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/final-quiz/q8",
@@ -123,6 +130,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation: "Locality of reference makes cache work: the loop counter and instructions are reused soon (temporal locality), and neighboring array elements sit together in the same cache line (spatial locality). Volatility means losing data at power-off, random access means equal access time to any address, and parallelism means running multiple tasks at once.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/final-quiz/q9",
@@ -137,7 +145,8 @@ export const questions: Question[] = [
       { id: "d", text: "204,800,000 bytes" },
     ],
     correctOptionId: "d",
-    explanation: "Multiply all four values: $1{,}000 \\times 4 \\times 100 \\times 512 = 204{,}800{,}000$ bytes. 400,000 leaves out the 512 bytes per sector (counting sectors instead of bytes), and 20,480,000 or 2,048,000 drop powers of 10.",
+    explanation: "Multiply all four values: 1,000 × 4 × 100 × 512 = 204,800,000 bytes. 400,000 leaves out the 512 bytes per sector (counting sectors instead of bytes), and 20,480,000 or 2,048,000 drop powers of 10.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/final-quiz/q10",
@@ -152,7 +161,8 @@ export const questions: Question[] = [
       { id: "d", text: "It stores bits magnetically instead of optically" },
     ],
     correctOptionId: "c",
-    explanation: "Blu-ray uses a 405 nm blue-violet laser instead of a CD's 780 nm infrared laser, focusing a smaller spot so more pits fit on the same 120 mm disc. Spin speed changes data rate rather than capacity, plastic density does not change pit spacing, and optical discs use laser light rather than magnetism.",
+    explanation: "Blu-ray uses a 405 nm blue-violet laser instead of a CD's 780 nm infrared laser, focusing a smaller spot so more pits fit on the same 120 mm disc. Spin speed changes data rate instead of capacity, plastic density does not change pit spacing, and optical discs read pits with laser light instead of magnetism.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/final-quiz/q11",
@@ -167,7 +177,8 @@ export const questions: Question[] = [
       { id: "d", text: "1.6 seconds" },
     ],
     correctOptionId: "b",
-    explanation: "80 Mbps (megabits per second) equals $80 \\div 8 = 10$ MB/s (megabytes per second). Dividing 50 MB by 10 MB/s gives 5 seconds. 0.625 seconds divides 50 by 80 without converting bits to bytes, 40 seconds multiplies by 8 instead of dividing, and 1.6 seconds divides speed by size ($80 \\div 50$).",
+    explanation: "80 Mbps (megabits per second) equals 80 ÷ 8 = 10 MB/s (megabytes per second). Dividing 50 MB by 10 MB/s gives 5 seconds. 0.625 seconds divides 50 by 80 without converting bits to bytes, 40 seconds multiplies by 8 instead of dividing, and 1.6 seconds divides speed by size (80 ÷ 50).",
+    difficulty: 2,
   },
   {
     id: "computer-organization/final-quiz/q12",
@@ -182,7 +193,8 @@ export const questions: Question[] = [
       { id: "d", text: "90.1 ns" },
     ],
     correctOptionId: "a",
-    explanation: "90% of lookups finish in 1 ns ($0.90 \\times 1 = 0.9$ ns), and the remaining 10% check L1 then wait 100 ns in RAM ($0.10 \\times 101 = 10.1$ ns), totaling $0.9 + 10.1 = 11.0$ ns. 1.0 ns ignores the 10% of lookups that miss to RAM, 50.5 ns averages 1 ns and 100 ns evenly (50% hit rate), and 90.1 ns swaps the hit and miss weights.",
+    explanation: "90% of lookups finish in 1 ns (0.90 × 1 = 0.9 ns), and the remaining 10% check L1 then wait 100 ns in RAM (0.10 × 101 = 10.1 ns), totaling 0.9 + 10.1 = 11.0 ns. 1.0 ns ignores the 10% of lookups that miss to RAM, 50.5 ns averages 1 ns and 100 ns evenly (50% hit rate), and 90.1 ns swaps the hit and miss weights.",
+    difficulty: 3,
   },
   {
     id: "computer-organization/whats-inside/memory-vs-storage",
@@ -197,12 +209,13 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation: "Open tabs and running apps live in main memory (RAM) while powered on, so 8 GB fills up well before the 512 GB SSD does. Secondary storage holds saved files, the ALU runs math operations, and the output unit only displays pixels or audio.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/whats-inside/five-units",
     lesson: "whats-inside",
     section: "the-five-units",
-    prompt: "Which of these is NOT one of the five units every computer has?",
+    prompt: "Which hardware component can an embedded computer, such as a microwave controller, leave out while keeping all five core units?",
     options: [
       { id: "a", text: "The system bus" },
       { id: "b", text: "Main memory" },
@@ -210,7 +223,8 @@ export const questions: Question[] = [
       { id: "d", text: "Input units" },
     ],
     correctOptionId: "c",
-    explanation: "Every computer has a CPU, main memory, input, output, and the bus that connects them. A graphics card is an optional expansion device; embedded controllers, such as one inside a microwave, have no graphics card.",
+    explanation: "Every computer needs a CPU, main memory (for the running program), input units (such as keypad buttons or sensors), output units, and a bus connecting them. A dedicated graphics card is an optional expansion part that simple embedded systems skip.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/whats-inside/data-information",
@@ -221,10 +235,11 @@ export const questions: Question[] = [
       { id: "a", text: "The marks are data; the average is information" },
       { id: "b", text: "The average is data; the marks are information" },
       { id: "c", text: "Both are information, because the computer understands them" },
-      { id: "d", text: "Both are hardware" },
+      { id: "d", text: "Both are data, because both sit as numbers in RAM" },
     ],
     correctOptionId: "a",
-    explanation: "Data means raw facts, here the individual marks. Information is the processed result that helps a person, here the average. The computer runs the arithmetic without understanding either, and numbers in memory are data rather than physical hardware.",
+    explanation: "Data means raw facts, here the individual marks. Information is the processed result that helps a person, here the average. The computer runs the arithmetic without understanding either, and calling both raw data ignores that the average is computed to answer a question.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/bits-and-bytes/drive-size",
@@ -239,6 +254,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation: "500,000,000,000 bytes ÷ 1,073,741,824 bytes per GiB ≈ 465.7 GiB, which Windows labels 'GB'. Nothing is defective, hidden in system files, or lost to formatting: the same byte count is measured in a larger binary unit.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/bits-and-bytes/ascii-g",
@@ -253,6 +269,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation: "71 = 64 + 4 + 2 + 1, so the bits worth 64, 4, 2, and 1 are on: 01000111. 00000071 mixes decimal digits into a byte, 01110001 equals 113, and 11100010 reverses the bits of 71 (giving 226).",
+    difficulty: 2,
   },
   {
     id: "computer-organization/bits-and-bytes/word-64",
@@ -267,6 +284,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation: "A word is the chunk of data a CPU handles in one operation, and \"64-bit\" is that word size: 64 bits = 8 bytes. It describes the CPU's register and operation width, not 64 GB of RAM, 64 simultaneous instructions, or a 64 MHz clock speed.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/inside-the-cpu/ir",
@@ -281,6 +299,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation: "The IR holds the current instruction. The PC holds the address of the next instruction, the MAR holds the address the CPU wants to read or write, and the AC holds ALU inputs and results.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/inside-the-cpu/mar",
@@ -295,6 +314,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation: "The MAR holds the memory address the CPU wants to use. The value returned from location 200 arrives in the DR (data register), while IR holds the running instruction and AC holds ALU results. Confusing the address with the data is the usual slip.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/inside-the-cpu/why-registers",
@@ -309,20 +329,22 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation: "A register answers in a fraction of a nanosecond, while main memory takes 50 to 100 ns, hundreds of times slower. Registers hold only a tiny number of values (far less than RAM), RAM holds both code and data, and registers are volatile.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/machine-cycle/order",
     lesson: "machine-cycle",
     section: "the-machine-cycle",
-    prompt: "A CPU has fetched an instruction. What does it do next?",
+    prompt: "During Fetch, the CPU copies an instruction into IR and increments PC. What must happen before it can execute the operation?",
     options: [
-      { id: "a", text: "Executes the operation right away" },
-      { id: "b", text: "Stores the result back to memory" },
-      { id: "c", text: "Decodes the opcode and operand" },
-      { id: "d", text: "Fetches the next instruction from PC" },
+      { id: "a", text: "Store the previous ALU result out to memory" },
+      { id: "b", text: "Increment PC again to read the operand" },
+      { id: "c", text: "Decode the opcode and operand inside IR" },
+      { id: "d", text: "Write the instruction back into main memory" },
     ],
     correctOptionId: "c",
-    explanation: "The cycle is fetch, decode, execute, store, then back to fetch. The CPU cannot execute or store a result before decoding what opcode and operand it fetched, and it fetches the next instruction only after the current cycle finishes.",
+    explanation: "Before Execute can run, the control unit must decode the bits in IR to learn which opcode to run and which operand to use. Storing happens after Execute, PC moves once per instruction during Fetch (and operands are read during Execute, not by incrementing PC again), and Fetch never writes the instruction back to RAM.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/machine-cycle/pc-moves-first",
@@ -337,6 +359,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation: "The PC increments during Fetch before the instruction runs, so while address 1 executes, PC already holds 2 (not 1 or 0). That makes a jump simple because Execute can overwrite PC with the target address. The instruction itself sits in IR.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/machine-cycle/instruction-or-data",
@@ -351,6 +374,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation: "Memory does not tag instructions or data: there is no separate instruction memory or tag bit, and instructions can sit at any address. A number is treated as an instruction only because PC pointed at it during Fetch, following the stored-program rule.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/buses/address-width",
@@ -365,6 +389,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation: "k address lines name 2ᵏ locations: 2¹⁶ = 65,536. 16 is just the wire count, 256 is 2⁸ (for 8 lines), and 32 is 2 × 16, multiplying instead of raising 2 to the 16th power.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/buses/data-width",
@@ -379,6 +404,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation: "Data bus width sets how many bits move per transfer: 32 bits against 8 is 4 times as much. Reachable memory is set by the address bus, not the data bus. Running at the same clock speed gives the same trips per second, and fewer wires move fewer bits per trip.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/buses/arbitration",
@@ -393,6 +419,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation: "A bus is one set of shared wires, so two senders at once collide and scramble the voltages; choosing whose turn it is to send is arbitration. Speed is not the reason, the data bus carries values both ways, and buses carry both instructions and data.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/ram-and-rom/words",
@@ -407,6 +434,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation: "A k-bit address reaches 2ᵏ locations: 2¹² = 4,096. 12 is only the number of address lines, 1,024 is 2¹⁰ (for a 10-bit address), and 144 is 12².",
+    difficulty: 2,
   },
   {
     id: "computer-organization/ram-and-rom/volatile",
@@ -417,10 +445,11 @@ export const questions: Question[] = [
       { id: "a", text: "ROM" },
       { id: "b", text: "Flash" },
       { id: "c", text: "RAM" },
-      { id: "d", text: "All of them" },
+      { id: "d", text: "EEPROM" },
     ],
     correctOptionId: "c",
-    explanation: "RAM is volatile, so unsaved programs and data disappear in a power cut. ROM holds firmware permanently without power, and flash keeps files without electricity, which rules out \"All of them\".",
+    explanation: "RAM is volatile, so unsaved programs and data disappear in a power cut. ROM, EEPROM, and flash are all non-volatile and keep their stored bits without electricity.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/ram-and-rom/ddr",
@@ -435,6 +464,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "a",
     explanation: "DDR (double data rate) SDRAM moves data on both the rising and falling edge of every tick, giving two transfers per clock cycle without needing two memory chips. It is still DRAM, not SRAM, and still needs refreshing.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/memory-hierarchy/search-order",
@@ -449,6 +479,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation: "The CPU searches from the fastest, smallest level down: L1, L2, RAM, then disk. Checking L1 first lets most lookups finish in about 1 ns without waiting for RAM or disk, whereas checking slower layers first or probing all levels together would waste time and power.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/memory-hierarchy/spatial",
@@ -463,6 +494,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation: "Temporal locality is reusing the same address again soon, like the loop counter. Spatial locality is reading addresses next to what you used, like walking an array. There is no \"virtual locality\", and loop counters are cached like other variables.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/memory-hierarchy/virtual-memory",
@@ -477,20 +509,22 @@ export const questions: Question[] = [
     ],
     correctOptionId: "c",
     explanation: "Virtual memory uses part of the disk (swap) as extra room when RAM fills up, and disk lookups are orders of magnitude slower than RAM. A full cache simply replaces old lines, ROM is not rewritten at runtime, and CPU registers always hold only a few active values.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/hard-disks/capacity",
     lesson: "hard-disks",
     section: "capacity",
-    prompt: "A disk has 2,000 cylinders, 8 heads, 63 sectors per track, and 512-byte sectors. What is its capacity?",
+    prompt: "A 3-platter double-sided hard disk has 1,000 cylinders, 100 sectors per track, and 512-byte sectors. What is its capacity?",
     options: [
-      { id: "a", text: "516,096,000 bytes" },
-      { id: "b", text: "8,064,000 bytes" },
-      { id: "c", text: "1,008,000 bytes" },
-      { id: "d", text: "516,096,000,000 bytes" },
+      { id: "a", text: "307,200,000 bytes" },
+      { id: "b", text: "153,600,000 bytes" },
+      { id: "c", text: "600,000 bytes" },
+      { id: "d", text: "30,720,000 bytes" },
     ],
     correctOptionId: "a",
-    explanation: "Multiply all four: $2{,}000 \\times 8 \\times 63 \\times 512 = 516{,}096{,}000$ bytes (about $492.2\\text{ MiB}$, or $516.1\\text{ MB}$). 1,008,000 leaves out the 512 bytes per sector (counting sectors instead of bytes), 8,064,000 multiplies by 8 instead of 512, and 516,096,000,000 is a thousand times too large.",
+    explanation: "Each double-sided platter uses 2 heads, so 3 platters give 6 heads. Multiply all four: 1,000 × 6 × 100 × 512 = 307,200,000 bytes (about 293.0 MiB, or 307.2 MB). 153,600,000 uses 3 heads instead of 6 (forgetting both sides), 600,000 leaves out the 512 bytes per sector, and 30,720,000 drops a factor of 10.",
+    difficulty: 3,
   },
   {
     id: "computer-organization/hard-disks/rpm",
@@ -504,7 +538,8 @@ export const questions: Question[] = [
       { id: "d", text: "About 120 ms" },
     ],
     correctOptionId: "c",
-    explanation: "7,200 turns a minute is $7{,}200 \\div 60 = 120$ turns a second, so one full turn takes $1{,}000 \\div 120 \\approx 8.3$ ms. On average the sector is half a turn away: about 4.2 ms. 8.3 ms is a full turn (worst case), 120 ms confuses revolutions per second (120) with milliseconds, and 0.14 ms divides 1,000 ms by 7,200 rpm instead of by 120 rev/s.",
+    explanation: "7,200 turns a minute is 7,200 ÷ 60 = 120 turns a second, so one full turn takes 1,000 ÷ 120 ≈ 8.3 ms. On average the sector is half a turn away: about 4.2 ms. 8.3 ms is a full turn (worst case), 120 ms confuses revolutions per second (120) with milliseconds, and 0.14 ms divides 1,000 ms by 7,200 rpm instead of by 120 rev/s.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/hard-disks/fragmentation",
@@ -519,6 +554,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "b",
     explanation: "Each seek and rotational wait costs milliseconds, and scattered clusters force many of them. Fragmentation does not enlarge the file, compress it, or damage the magnetic coating. On an SSD, with no moving arm, scattered blocks matter far less.",
+    difficulty: 1,
   },
   {
     id: "computer-organization/ssds-and-optical/wear-levelling",
@@ -533,6 +569,7 @@ export const questions: Question[] = [
     ],
     correctOptionId: "d",
     explanation: "Each flash block survives only a finite number of erases, so the controller spreads writes across all blocks. Fixing flipped bits is error correction (ECC), and SSDs have no spinning platters or outer tracks (those belong to HDDs).",
+    difficulty: 1,
   },
   {
     id: "computer-organization/ssds-and-optical/startup",
@@ -540,13 +577,14 @@ export const questions: Question[] = [
     section: "solid-state-drives",
     prompt: "Why does swapping a hard disk for an SSD make an old computer start programs much faster?",
     options: [
-      { id: "a", text: "An SSD holds more data at the same price" },
-      { id: "b", text: "An SSD draws less power from the battery" },
-      { id: "c", text: "An SSD reads scattered files in ~0.1 ms vs 5 to 10 ms" },
-      { id: "d", text: "An SSD raises the CPU's clock frequency" },
+      { id: "a", text: "An SSD holds more bytes at the same price than an HDD" },
+      { id: "b", text: "An SSD draws less power from the laptop battery" },
+      { id: "c", text: "An SSD reaches scattered files with no arm seek wait" },
+      { id: "d", text: "An SSD raises the processor's maximum clock speed" },
     ],
     correctOptionId: "c",
     explanation: "Starting programs reads many small scattered files, which forces a hard disk to seek and wait 5 to 10 ms each time while an SSD reaches any block in about 0.1 ms. At the same price SSDs usually hold less than HDDs, lower power does not speed up reads, and an SSD does not change the CPU clock.",
+    difficulty: 2,
   },
   {
     id: "computer-organization/ssds-and-optical/clv",
@@ -554,12 +592,13 @@ export const questions: Question[] = [
     section: "how-optical-drives-spin",
     prompt: "A CD is read at a steady bit rate along its one spiral track. How must its spinning speed change?",
     options: [
-      { id: "a", text: "It stays at one constant speed" },
+      { id: "a", text: "It stays at one steady speed from center to edge" },
       { id: "b", text: "It spins faster near the center and slower near the edge" },
-      { id: "c", text: "It spins faster near the outer edge" },
-      { id: "d", text: "It stops briefly between tracks" },
+      { id: "c", text: "It spins slower near the center and faster near the edge" },
+      { id: "d", text: "It pauses briefly whenever the laser jumps between tracks" },
     ],
     correctOptionId: "b",
-    explanation: "One outer loop is longer than one inner loop, so to read bits at a steady rate (CLV) the disc must spin faster near the center and slower near the edge. Spinning at one constant speed (CAV) or faster at the edge would pass bits far faster at the rim, and a CD has one continuous spiral with no separate tracks to stop between.",
+    explanation: "One outer loop is longer than one inner loop, so to read bits at a steady rate (CLV) the disc must spin faster near the center and slower near the edge. Spinning at one constant speed (CAV) or faster at the edge would pass bits far faster at the rim, and a CD has one continuous spiral with no separate tracks to pause between.",
+    difficulty: 2,
   },
 ];

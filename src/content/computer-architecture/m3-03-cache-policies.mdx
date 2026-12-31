@@ -107,7 +107,7 @@ $$
 Where:
 - $t_{\text{hit}}$ is the time to hit in the cache (typically 1 to 4 clock cycles for L1).
 - $\text{Miss Rate}$ is the fraction of all memory accesses that miss.
-- $\text{Miss Penalty}$ is the additional time required to fetch the block from the lower level of the memory hierarchy.
+- $\text{Miss Penalty}$ is the additional time required to fetch the block from the lower level of the [memory hierarchy](/courses/computer-organization/memory-hierarchy).
 
 Every memory reference queries the cache first. The processor cannot know whether a request will hit or miss until it searches the tag array, so the cache hit latency $t_{\text{hit}}$ is spent on every reference, whether it hits or misses.
 

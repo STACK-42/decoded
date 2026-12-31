@@ -760,7 +760,7 @@ export const courses: Course[] = [
     title: "Computer Organization",
     tagline: "What's inside the box, and how the parts work together.",
     description:
-      "A top-down tour of a computer with the history left out. Step a working CPU through a program, follow a read across the buses, cut the power on RAM, and spin a hard disk to see why it's the slowest part of the machine.",
+      "Follow a computer from its five core parts down to silicon and spinning disks. Step a working CPU through a program, follow a read across the buses, cut the power on RAM and flash, and see why caches, SSDs, and hard drives behave the way they do.",
     accent: "sky",
     status: "available",
     rounds: 8,
@@ -771,7 +771,7 @@ export const courses: Course[] = [
         blurb: "What a computer is made of, and why it all comes down to bits.",
         lessons: [
           { slug: "whats-inside", title: "What's Inside a Computer", duration: "8 min", Component: OrgInside },
-          { slug: "bits-and-bytes", title: "Bits and Bytes", duration: "9 min", Component: OrgBits },
+          { slug: "bits-and-bytes", title: "Bits and Bytes", duration: "11 min", Component: OrgBits },
         ],
       },
       {
@@ -779,7 +779,7 @@ export const courses: Course[] = [
         blurb: "The parts of a processor and the one loop it runs forever.",
         lessons: [
           { slug: "inside-the-cpu", title: "Inside the CPU", duration: "8 min", Component: OrgCpu },
-          { slug: "machine-cycle", title: "The Machine Cycle", duration: "12 min", Component: OrgCycle },
+          { slug: "machine-cycle", title: "The Machine Cycle", duration: "10 min", Component: OrgCycle },
           { slug: "buses", title: "Buses: The Computer's Roads", duration: "9 min", Component: OrgBuses },
         ],
       },
@@ -795,7 +795,7 @@ export const courses: Course[] = [
         title: "Storage",
         blurb: "Where data lives when the power's off: disks, flash and light.",
         lessons: [
-          { slug: "hard-disks", title: "Hard Disks", duration: "10 min", Component: OrgHdd },
+          { slug: "hard-disks", title: "Hard Disks", duration: "11 min", Component: OrgHdd },
           { slug: "ssds-and-optical", title: "SSDs and Optical Discs", duration: "10 min", Component: OrgSsd },
           { slug: "final-quiz", title: "Quiz: Computer Organization", duration: "10 min", kind: "quiz", Component: OrgQuiz },
         ],
